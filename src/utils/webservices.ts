@@ -1,0 +1,126 @@
+interface RequestOptions {
+  headers?: Record<string, string>;
+  timeout?: number;
+}
+
+interface GetDataParams {
+  endpoint: string;
+  params?: Record<string, any>;
+  options?: RequestOptions;
+}
+
+interface SetDataParams {
+  endpoint: string;
+  data?: any;
+  method?: 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  options?: RequestOptions;
+}
+
+class WebServices {
+  private baseURL: string;
+  private defaultHeaders: Record<string, string>;
+  private defaultTimeout: number;
+
+  constructor(baseURL: string = '', defaultHeaders: Record<string, string> = {}) {
+    this.baseURL = baseURL;
+    this.defaultHeaders = {
+      'Content-Type': 'application/json',
+      ...defaultHeaders,
+    };
+    this.defaultTimeout = 10000;
+  }
+
+  private buildURL(endpoint: string): string {
+    return `${this.baseURL}${endpoint}`;
+  }
+
+  private async handleResponse<T>(response: Response): Promise<T> {
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`HTTP ${response.status}: ${errorText}`);
+    }
+
+    const contentType = response.headers.get('content-type');
+    if (contentType && contentType.includes('application/json')) {
+      return response.json();
+    }
+    
+    return response.text() as T;
+  }
+
+  async GetData<T = any>({ endpoint, options = {} }: GetDataParams): Promise<T> {
+    const url = this.buildURL(endpoint);
+    const headers = { ...this.defaultHeaders, ...options.headers };
+    const timeout = options.timeout || this.defaultTimeout;
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeout);
+
+    try {
+      const response = await fetch(url, {
+        method: 'GET',
+        headers,
+        signal: controller.signal,
+      });
+
+      clearTimeout(timeoutId);
+      return this.handleResponse<T>(response);
+    } catch (error) {
+      clearTimeout(timeoutId);
+      if (error instanceof Error && error.name === 'AbortError') {
+        throw new Error('Request timeout');
+      }
+      throw error;
+    }
+  }
+
+  async SetData<T = any>({ 
+    endpoint, 
+    data, 
+    method = 'POST', 
+    options = {} 
+  }: SetDataParams): Promise<T> {
+    const url = this.buildURL(endpoint);
+    const headers = { ...this.defaultHeaders, ...options.headers };
+    const timeout = options.timeout || this.defaultTimeout;
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeout);
+
+    try {
+      const response = await fetch(url, {
+        method,
+        headers,
+        body: data ? JSON.stringify(data) : undefined,
+        signal: controller.signal,
+      });
+
+      clearTimeout(timeoutId);
+      return this.handleResponse<T>(response);
+    } catch (error) {
+      clearTimeout(timeoutId);
+      if (error instanceof Error && error.name === 'AbortError') {
+        throw new Error('Request timeout');
+      }
+      throw error;
+    }
+  }
+
+  setBaseURL(baseURL: string): void {
+    this.baseURL = baseURL;
+  }
+
+  setDefaultHeaders(headers: Record<string, string>): void {
+    this.defaultHeaders = { ...this.defaultHeaders, ...headers };
+  }
+
+  setAuthToken(token: string): void {
+    this.setDefaultHeaders({ Authorization: `Bearer ${token}` });
+  }
+}
+
+const webServices = new WebServices('http://localhost:3000');
+
+export default webServices;
+export { WebServices };
+export type { GetDataParams, SetDataParams, RequestOptions };

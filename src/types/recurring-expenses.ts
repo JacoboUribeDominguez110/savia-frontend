@@ -1,0 +1,38 @@
+export interface EssentialExpenseCategory {
+  id: number
+  name: string
+  category_name: string
+  category_id: number
+  value: string
+}
+
+export type ViewType = 'monthly' | 'biweekly'
+
+export interface EssentialExpenseAllocation {
+  id: number
+  category_id: number
+  person: string
+  percentage: number
+  amount: number
+}
+
+export interface ApiResponse<T = any> {
+  data: T
+  message: string
+  success: boolean
+}
+
+export interface EssentialExpenseCategoryAllocation {
+  category_id: number,
+  category_name: string,
+  total_amount: number,
+  expense_name: string,
+  percentage: number,
+  allocated_amount: number
+}
+
+export interface EssentialExpenseAllocation {
+  person_id: number,
+  person_name: string,
+  categories: EssentialExpenseCategoryAllocation[]
+}

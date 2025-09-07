@@ -1,0 +1,65 @@
+import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
+import webServices from '../../utils/webservices'
+import type { EssentialExpenseCategory, EssentialExpenseAllocation } from '../../types/recurring-expenses'
+import type { ApiResponse } from '../../types/api'
+
+interface RecurringExpensesState {
+  categories: EssentialExpenseCategory[]
+  allocations: EssentialExpenseAllocation[]
+  loading: boolean
+  error: string | null
+}
+
+const initialState: RecurringExpensesState = {
+  categories: [],
+  allocations: [],
+  loading: false,
+  error: null,
+}
+
+export const fetchRecurringExpenses = createAsyncThunk<{ categories: EssentialExpenseCategory[], allocations: EssentialExpenseAllocation[] }>(
+  'recurringExpenses/fetchAll',
+  async () => {
+    const promises = [
+      webServices.GetData<ApiResponse<EssentialExpenseCategory[]>>({ 
+        endpoint: '/api/expenses/essential' 
+      }),
+      webServices.GetData<ApiResponse<EssentialExpenseAllocation[]>>({ 
+        endpoint: '/api/expenses/essential/allocations' 
+      })
+    ]
+    
+    const [categoriesResponse, allocationsResponse] = await Promise.all(promises)
+    const categoriesData = categoriesResponse as ApiResponse<EssentialExpenseCategory[]>
+    const allocationsData = allocationsResponse as ApiResponse<EssentialExpenseAllocation[]>
+    
+    return {
+      categories: categoriesData.data || [],
+      allocations: allocationsData.data || []
+    }
+  }
+)
+
+const recurringExpensesSlice = createSlice({
+  name: 'recurringExpenses',
+  initialState,
+  reducers: {},
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchRecurringExpenses.pending, (state) => {
+        state.loading = true
+        state.error = null
+      })
+      .addCase(fetchRecurringExpenses.fulfilled, (state, action) => {
+        state.loading = false
+        state.categories = action.payload.categories
+        state.allocations = action.payload.allocations
+      })
+      .addCase(fetchRecurringExpenses.rejected, (state, action) => {
+        state.loading = false
+        state.error = action.error.message || 'Failed to fetch recurring expenses'
+      })
+  },
+})
+
+export default recurringExpensesSlice.reducer

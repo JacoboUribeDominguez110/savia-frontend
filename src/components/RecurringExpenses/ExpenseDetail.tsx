@@ -1,0 +1,150 @@
+import { useState, useEffect } from 'react'
+import { Home } from 'lucide-react'
+import { Slider } from 'primereact/slider'
+import type { EssentialExpenseAllocation, ViewType } from '../../types/recurring-expenses'
+
+interface ExpenseDetailProps {
+  allocations: EssentialExpenseAllocation[]
+  viewType: ViewType
+}
+
+const ExpenseDetail = ({ allocations, viewType }: ExpenseDetailProps) => {
+  const [localAllocations, setLocalAllocations] = useState<EssentialExpenseAllocation[]>(allocations)
+
+  useEffect(() => {
+    setLocalAllocations(allocations)
+  }, [allocations])
+
+  const updateCategoryPercentage = (personId: number, categoryId: number, newPercentage: number) => {
+    setLocalAllocations(prev => prev.map(person => {
+      if (person.person_id === personId) {
+        return {
+          ...person,
+          categories: person.categories.map(category => {
+            if (category.category_id === categoryId) {
+              const newAllocatedAmount = (category.total_amount * newPercentage) / 100
+              return {
+                ...category,
+                percentage: newPercentage,
+                allocated_amount: newAllocatedAmount
+              }
+            }
+            return category
+          })
+        }
+      }
+      return person
+    }))
+  }
+
+  return (
+    <div className="space-y-4">
+      <h3 className="text-lg font-semibold text-secondary-900">Detalle de Gastos</h3>
+      
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+        {localAllocations.flatMap(person => 
+          person.categories.map(category => (
+            <div key={`${person.person_id}-${category.category_id}`} className="bg-white rounded-xl shadow-sm border border-secondary-200 p-4 hover:shadow-md transition-shadow">
+              <div className="text-center space-y-4">
+                {/* Category Header */}
+                <div>
+                  <div className="bg-primary-100 p-3 rounded-lg inline-flex mb-2">
+                    <Home size={20} className="text-primary-600" />
+                  </div>
+                  <h4 className="text-sm font-medium text-secondary-900">{category.expense_name}</h4>
+                  <p className="text-xs text-secondary-500">
+                    ${viewType === 'monthly' 
+                      ? category.total_amount.toLocaleString() 
+                      : (category.total_amount / 2).toLocaleString()} 
+                    {viewType === 'monthly' ? ' mensual' : ' quincenal'}
+                  </p>
+                </div>
+                
+                {/* Person Allocation Section */}
+                <div className={`flex flex-col gap-4 rounded-lg p-3 ${
+                  person.person_name.toLowerCase() === 'jako' ? 'bg-accent/5' : 'bg-info/5'
+                }`}>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className={`text-xs font-medium ${
+                      person.person_name.toLowerCase() === 'jako' ? 'text-accent-600' : 'text-info'
+                    }`}>
+                      {person.person_name}
+                    </span>
+                    <div className="flex items-center space-x-1">
+                      <input
+                        type="number"
+                        min="0"
+                        max="100"
+                        value={category.percentage}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          if (value === '') {
+                            return;
+                          }
+                          const numValue = Math.min(100, Math.max(0, parseInt(value) || 0));
+                          updateCategoryPercentage(person.person_id, category.category_id, numValue);
+                        }}
+                        onBlur={(e) => {
+                          const value = e.target.value;
+                          if (value === '') {
+                            updateCategoryPercentage(person.person_id, category.category_id, 0);
+                          }
+                        }}
+                        className={`w-12 text-xs font-semibold bg-transparent border text-center focus:outline-none focus:ring-1 rounded px-1 py-0.5 ${
+                          person.person_name.toLowerCase() === 'jako' 
+                            ? 'text-accent-600 border-accent/20 focus:ring-accent-400'
+                            : 'text-info border-info/20 focus:ring-info/40'
+                        }`}
+                      />
+                      <span className={`text-xs font-semibold ${
+                        person.person_name.toLowerCase() === 'jako' ? 'text-accent-600' : 'text-info'
+                      }`}>%</span>
+                    </div>
+                  </div>
+                  <Slider
+                    value={category.percentage}
+                    onChange={(e) => updateCategoryPercentage(person.person_id, category.category_id, e.value as number)}
+                    min={0}
+                    max={100}
+                    className="w-full"
+                    style={{ 
+                      height: '8px',
+                      background: '#e2e8f0'
+                    }}
+                    pt={{
+                      handle: {
+                        style: {
+                          backgroundColor: person.person_name.toLowerCase() === 'jako' ? '#d946ef' : '#3b82f6',
+                          borderColor: person.person_name.toLowerCase() === 'jako' ? '#d946ef' : '#3b82f6',
+                          width: '20px',
+                          height: '20px',
+                          transform: 'translateY(-50%)'
+                        }
+                      },
+                      range: {
+                        style: {
+                          backgroundColor: person.person_name.toLowerCase() === 'jako' ? '#d946ef' : '#3b82f6',
+                        }
+                      }
+                    }}
+                  />
+                  <div className="text-center">
+                    <span className={`text-sm font-semibold ${
+                      person.person_name.toLowerCase() === 'jako' ? 'text-accent-600' : 'text-info'
+                    }`}>
+                      ${viewType === 'monthly' 
+                        ? category.allocated_amount.toLocaleString()
+                        : (category.allocated_amount / 2).toLocaleString()}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  )
+}
+
+export default ExpenseDetail
