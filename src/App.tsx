@@ -5,6 +5,7 @@ import { TrendingUp, Home, Receipt, BarChart3 } from 'lucide-react'
 
 import { fetchRecurringExpenses } from './store/slices/recurringExpensesSlice'
 import { fetchExpenses } from './store/slices/expensesSlice'
+import { fetchSalary } from './store/slices/salarySlice'
 import type { AppDispatch } from './store'
 
 import Header from './components/layout/Header'
@@ -39,6 +40,7 @@ function App() {
   useEffect(() => {
     dispatch(fetchRecurringExpenses())
     dispatch(fetchExpenses())
+    dispatch(fetchSalary())
   }, [dispatch])
 
   return (
