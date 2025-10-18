@@ -1,13 +1,10 @@
 import FinancialSummary from './FinancialSummary'
-import PaymentSchedule from './PaymentSchedule'
+import PaymentSchedule from './PaymentSchedule/PaymentSchedule'
 
 const Dashboard = () => {
   return (
     <div className="space-y-8">
-      {/* Financial Summary */}
       <FinancialSummary />
-
-      {/* Payment Schedule */}
       <PaymentSchedule />
     </div>
   )

@@ -1,8 +1,8 @@
 import { Calendar } from 'lucide-react'
 
-import PaymentCard from './PaymentCard'
+import PaymentCard from './PaymentCard';
 
-import type { PaymentItem } from './PaymentCard'
+import type { PaymentItem } from './PaymentCard';
 
 interface SectionCardProps {
   title: string

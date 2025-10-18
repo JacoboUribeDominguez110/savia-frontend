@@ -1,5 +1,5 @@
 import { useSelector } from 'react-redux'
-import type { RootState } from '../../store'
+import type { RootState } from '../../../store'
 
 import SectionCard from './SectionCard'
 
@@ -12,7 +12,6 @@ const PaymentSchedule = () => {
     const firstHalf: PaymentItem[] = []
     const secondHalf: PaymentItem[] = []
 
-    // Process scheduled expenses
     scheduledExpenses.forEach(expense => {
       const paymentItem: PaymentItem = {
         id: expense.id,
@@ -20,7 +19,7 @@ const PaymentSchedule = () => {
         amount: parseFloat((parseFloat(expense.amount) / 2).toFixed(2).toString()),
         dueDate: expense.due_day,
         type: 'scheduled',
-        isCurrentMonth: true, // For now, assuming current month - this could be enhanced
+        isCurrentMonth: true,
         category: expense.expense_type_name,
         category_color: expense.category_color as ColorKey
       }

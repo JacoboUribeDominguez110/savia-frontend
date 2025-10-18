@@ -9,7 +9,7 @@ import { fetchSalary } from './store/slices/salarySlice'
 import type { AppDispatch } from './store'
 
 import Header from './components/layout/Header'
-import Dashboard from './components/Dashboard/Dashboard'
+import Dashboard from './components/dashboard/Dashboard'
 import Presupuesto from './components/Presupuesto'
 import RecurringExpenses from './components/RecurringExpenses/RecurringExpenses'
 import Expenses from './components/Expenses/Expenses'

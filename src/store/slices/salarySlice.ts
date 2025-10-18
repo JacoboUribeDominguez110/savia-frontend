@@ -2,6 +2,7 @@ import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import webServices from '../../utils/webservices'
 import type { Salary } from '../../types/salary'
 import type { ApiResponse } from '../../types/api'
+import type { RootState } from '../index'
 
 interface SalaryState {
   salary: Salary | null
@@ -15,14 +16,15 @@ const initialState: SalaryState = {
   error: null,
 }
 
-const HARDCODED_USER_ID = '1bc12aed-a38b-468a-8fd7-a4247a087b20'
-
-export const fetchSalary = createAsyncThunk<Salary>(
+export const fetchSalary = createAsyncThunk<Salary, void, { state: RootState }>(
   'salary/fetch',
-  async (_, { rejectWithValue }) => {
+  async (_, { rejectWithValue, getState }) => {
     try {
+      const state = getState()
+      const userId = state.shared.user_id
+
       const response = await webServices.GetData<ApiResponse<Salary>>({
-        endpoint: `/api/salaries/${HARDCODED_USER_ID}`
+        endpoint: `/api/salaries/${userId}`
       })
 
       if (!response.success) {
