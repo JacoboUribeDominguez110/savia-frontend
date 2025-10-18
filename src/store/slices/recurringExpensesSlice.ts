@@ -2,6 +2,7 @@ import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import webServices from '../../utils/webservices'
 import type { EssentialExpenseCategory, EssentialExpenseAllocation } from '../../types/recurring-expenses'
 import type { ApiResponse } from '../../types/api'
+import type { RootState } from '../index'
 
 interface RecurringExpensesState {
   categories: EssentialExpenseCategory[]
@@ -17,22 +18,29 @@ const initialState: RecurringExpensesState = {
   error: null,
 }
 
-export const fetchRecurringExpenses = createAsyncThunk<{ categories: EssentialExpenseCategory[], allocations: EssentialExpenseAllocation[] }>(
+export const fetchRecurringExpenses = createAsyncThunk<
+  { categories: EssentialExpenseCategory[], allocations: EssentialExpenseAllocation[] },
+  void,
+  { state: RootState }
+>(
   'recurringExpenses/fetchAll',
-  async () => {
+  async (_, { getState }) => {
+    const state = getState()
+    const userId = state.shared.user_id
+
     const promises = [
-      webServices.GetData<ApiResponse<EssentialExpenseCategory[]>>({ 
-        endpoint: '/api/expenses/essential' 
+      webServices.GetData<ApiResponse<EssentialExpenseCategory[]>>({
+        endpoint: `/api/expenses/essential/${userId}`
       }),
-      webServices.GetData<ApiResponse<EssentialExpenseAllocation[]>>({ 
-        endpoint: '/api/expenses/essential/allocations' 
+      webServices.GetData<ApiResponse<EssentialExpenseAllocation[]>>({
+        endpoint: `/api/expenses/essential/allocations/${userId}`
       })
     ]
-    
+
     const [categoriesResponse, allocationsResponse] = await Promise.all(promises)
     const categoriesData = categoriesResponse as ApiResponse<EssentialExpenseCategory[]>
     const allocationsData = allocationsResponse as ApiResponse<EssentialExpenseAllocation[]>
-    
+
     return {
       categories: categoriesData.data || [],
       allocations: allocationsData.data || []

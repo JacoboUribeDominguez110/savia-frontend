@@ -21,7 +21,6 @@ const RecurringExpenses = () => {
           <p className="text-secondary-600">Administra tus gastos mensuales compartidos</p>
         </div>
         
-        {/* View Toggle */}
         <div className="flex bg-secondary-100 rounded-lg p-1">
           <button 
             className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
