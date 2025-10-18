@@ -19,7 +19,8 @@ const CATEGORY_COLORS = {
     accent: 'border-l-blue-500',
     text: 'text-blue-700',
     icon: 'bg-blue-100 text-blue-600',
-    light: 'bg-blue-25'
+    light: 'bg-blue-25',
+    progress: 'bg-blue-200'
   },
   purple: {
     bg: 'bg-purple-50', 
@@ -27,7 +28,8 @@ const CATEGORY_COLORS = {
     accent: 'border-l-purple-500',
     text: 'text-purple-700',
     icon: 'bg-purple-100 text-purple-600',
-    light: 'bg-purple-25'
+    light: 'bg-purple-25',
+    progress: 'bg-purple-200'
   },
   orange: {
     bg: 'bg-orange-50',
@@ -35,7 +37,8 @@ const CATEGORY_COLORS = {
     accent: 'border-l-orange-500', 
     text: 'text-orange-700',
     icon: 'bg-orange-100 text-orange-600',
-    light: 'bg-orange-25'
+    light: 'bg-orange-25',
+    progress: 'bg-orange-200'
   },
   emerald: {
     bg: 'bg-emerald-50',
@@ -43,7 +46,8 @@ const CATEGORY_COLORS = {
     accent: 'border-l-emerald-500',
     text: 'text-emerald-700', 
     icon: 'bg-emerald-100 text-emerald-600',
-    light: 'bg-emerald-25'
+    light: 'bg-emerald-25',
+    progress: 'bg-emerald-200'
   }
 } as const
 
@@ -88,7 +92,7 @@ const CategoryCard = ({ category, viewType }: CategoryCardProps) => {
   )
 
   return (
-    <div className={`bg-white rounded-lg border-l-4 shadow-sm hover:shadow-md transition-shadow duration-200 ${colors.accent} ${colors.border} border-t border-r border-b`}>
+    <div className={`flex flex-col bg-white rounded-lg border-l-4 shadow-sm hover:shadow-md transition-shadow duration-200 ${colors.accent} ${colors.border} border-t border-r border-b`}>
       <div className={`${colors.bg} p-4 rounded-t-lg`}>
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
@@ -114,53 +118,55 @@ const CategoryCard = ({ category, viewType }: CategoryCardProps) => {
         </div>
       </div>
 
-      <div className="p-4">
-        {/* Quick Stats */}
-        <div className="grid grid-cols-2 gap-4 mb-4">
-          <div className="text-center p-3 bg-secondary-50 rounded-lg">
-            <p className="text-sm text-secondary-600">Recurrentes</p>
-            <p className="text-xl font-bold text-primary-600">{recurringExpenses.length}</p>
+      <div className="flex-1 flex flex-col p-4">
+        <div>
+          <div className="flex items-center gap-3 mb-4">
+            <div className="inline-flex items-center gap-1 px-2 py-1 bg-primary-50 border border-primary-200 rounded-full">
+              <Repeat size={12} className="text-primary-600" />
+              <span className="text-xs font-medium text-primary-700">Recurrentes</span>
+              <span className="text-xs font-bold text-primary-900">{recurringExpenses.length}</span>
+            </div>
+            <div className="inline-flex items-center gap-1 px-2 py-1 bg-accent-50 border border-accent-200 rounded-full">
+              <DollarSign size={12} className="text-accent-600" />
+              <span className="text-xs font-medium text-accent-700">Variables</span>
+              <span className="text-xs font-bold text-accent-900">{variableExpenses.length}</span>
+            </div>
           </div>
-          <div className="text-center p-3 bg-secondary-50 rounded-lg">
-            <p className="text-sm text-secondary-600">Variables</p>
-            <p className="text-xl font-bold text-accent-600">{variableExpenses.length}</p>
-          </div>
+
+          <button
+            onClick={() => setIsExpanded(!isExpanded)}
+            className="w-full flex items-center justify-between gap-2 p-3 bg-secondary-100 hover:bg-secondary-200 rounded-lg transition-all duration-200 cursor-pointer group"
+          >
+            <span className="font-medium text-secondary-700 group-hover:text-secondary-900">
+              {isExpanded ? 'Ocultar' : 'Ver'} Detalles
+            </span>
+            {isExpanded ? (
+              <ChevronUp className="text-secondary-600 group-hover:text-secondary-900" size={18} />
+            ) : (
+              <ChevronDown className="text-secondary-600 group-hover:text-secondary-900" size={18} />
+            )}
+          </button>
+
+          {isExpanded && (
+            <div className="mt-4 space-y-4">
+              {recurringExpenses.length > 0 && (
+                <ExpensesList expenses={recurringExpenses} title="Gastos Recurrentes" />
+              )}
+              {variableExpenses.length > 0 && (
+                <ExpensesList expenses={variableExpenses} title="Gastos Variables" />
+              )}
+            </div>
+          )}
         </div>
 
-        {/* Expense Breakdown Toggle */}
-        <button
-          onClick={() => setIsExpanded(!isExpanded)}
-          className="w-full flex items-center justify-between p-3 bg-secondary-50 hover:bg-secondary-100 rounded-lg transition-colors duration-200"
-        >
-          <span className="font-medium text-secondary-800">Detalles de Gastos</span>
-          {isExpanded ? (
-            <ChevronUp className="text-secondary-600" size={20} />
-          ) : (
-            <ChevronDown className="text-secondary-600" size={20} />
-          )}
-        </button>
-
-        {/* Expandable Expense Details */}
-        {isExpanded && (
-          <div className="mt-4 space-y-4">
-            {recurringExpenses.length > 0 && (
-              <ExpensesList expenses={recurringExpenses} title="Gastos Recurrentes" />
-            )}
-            {variableExpenses.length > 0 && (
-              <ExpensesList expenses={variableExpenses} title="Gastos Variables" />
-            )}
-          </div>
-        )}
-
-        {/* Progress Bar */}
-        <div className="mt-4">
+        <div className="mt-4 flex-1 flex flex-col justify-end">
           <div className="flex justify-between text-sm text-secondary-600 mb-2">
             <span>Distribución del gasto total</span>
             <span>{((totalAmount / (viewType === 'monthly' ? 2550000 : 1275000)) * 100).toFixed(1)}%</span>
           </div>
           <div className="w-full bg-secondary-200 rounded-full h-2">
             <div 
-              className={`h-2 rounded-full transition-all duration-300 ${colors.text.replace('text-', 'bg-')}`}
+              className={`h-2 ${colors.progress} rounded-full transition-all duration-300 ${colors.text.replace('text-', 'bg-')}`}
               style={{ width: `${Math.min(((totalAmount / (viewType === 'monthly' ? 2550000 : 1275000)) * 100), 100)}%` }}
             ></div>
           </div>

@@ -5,9 +5,8 @@ import CategoryCard from './CategoryCard'
 import ViewToggle from './ViewToggle'
 
 import type { ViewType } from '../../types/recurring-expenses'
-import type { CategorySummary, ExpenseItem } from './types'
+import type { CategorySummary } from './types'
 
-// Mock data - follows existing expense patterns with color coding
 const MOCK_CATEGORY_DATA: CategorySummary[] = [
   {
     id: 1,
@@ -77,7 +76,6 @@ const CategoryVisualizer = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header Section */}
       <div className="bg-white rounded-lg border border-secondary-200 p-6">
         <div className="flex items-center justify-between mb-4">
           <div>
@@ -92,9 +90,8 @@ const CategoryVisualizer = () => {
           <ViewToggle viewType={viewType} onViewChange={setViewType} />
         </div>
 
-        {/* Summary Stats */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-primary-50 rounded-lg p-4">
+          <div className="col-span-2 bg-primary-50 rounded-lg p-4">
             <div className="flex items-center space-x-3">
               <div className="p-2 bg-primary-100 rounded-lg">
                 <TrendingUp className="text-primary-600" size={20} />
@@ -106,18 +103,6 @@ const CategoryVisualizer = () => {
                 <p className="text-xl font-bold text-primary-700">
                   ${totalSpending.toLocaleString()}
                 </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-accent-50 rounded-lg p-4">
-            <div className="flex items-center space-x-3">
-              <div className="p-2 bg-accent-100 rounded-lg">
-                <CreditCard className="text-accent-600" size={20} />
-              </div>
-              <div>
-                <p className="text-sm text-accent-600 font-medium">Categorías Activas</p>
-                <p className="text-xl font-bold text-accent-700">{MOCK_CATEGORY_DATA.length}</p>
               </div>
             </div>
           </div>
@@ -136,7 +121,6 @@ const CategoryVisualizer = () => {
         </div>
       </div>
 
-      {/* Categories Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {MOCK_CATEGORY_DATA.map((category) => (
           <CategoryCard 
@@ -145,39 +129,6 @@ const CategoryVisualizer = () => {
             viewType={viewType}
           />
         ))}
-      </div>
-
-      {/* Footer Insights */}
-      <div className="bg-white rounded-lg border border-secondary-200 p-6">
-        <h3 className="text-lg font-semibold text-secondary-900 mb-4">Insights Rápidos</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="bg-secondary-50 rounded-lg p-4">
-            <h4 className="font-medium text-secondary-800">Distribución por Tipo</h4>
-            <div className="mt-2 space-y-1">
-              <div className="flex justify-between text-sm">
-                <span className="text-secondary-600">Gastos Recurrentes</span>
-                <span className="text-secondary-900">
-                  {Math.round((MOCK_CATEGORY_DATA.reduce((sum, cat) => sum + cat.expenses.filter(e => e.isRecurring).length, 0) / MOCK_CATEGORY_DATA.reduce((sum, cat) => sum + cat.expenses.length, 0)) * 100)}%
-                </span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-secondary-600">Gastos Variables</span>
-                <span className="text-secondary-900">
-                  {Math.round((MOCK_CATEGORY_DATA.reduce((sum, cat) => sum + cat.expenses.filter(e => !e.isRecurring).length, 0) / MOCK_CATEGORY_DATA.reduce((sum, cat) => sum + cat.expenses.length, 0)) * 100)}%
-                </span>
-              </div>
-            </div>
-          </div>
-          <div className="bg-secondary-50 rounded-lg p-4">
-            <h4 className="font-medium text-secondary-800">Promedio por Categoría</h4>
-            <p className="text-2xl font-bold text-secondary-900 mt-2">
-              ${Math.round(totalSpending / MOCK_CATEGORY_DATA.length).toLocaleString()}
-            </p>
-            <p className="text-sm text-secondary-600">
-              {viewType === 'monthly' ? 'por mes' : 'por quincena'}
-            </p>
-          </div>
-        </div>
       </div>
     </div>
   )
