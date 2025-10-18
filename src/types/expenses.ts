@@ -8,6 +8,7 @@ export interface ScheduledExpense {
   is_active: boolean
   created_at: string
   updated_at: string
+  category_color: string
 }
 
 export interface VariableExpense {
@@ -23,6 +24,7 @@ export interface VariableExpense {
   expense_type: string
   personas: string
   cantidadPersonas: number
+  category_color: string
 }
 
 export type ExpenseFormData = Omit<ScheduledExpense, 'id'> | Omit<VariableExpense, 'id' | 'quantity' | 'total'>

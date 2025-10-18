@@ -3,6 +3,7 @@ export interface EssentialExpenseCategory {
   name: string
   category_name: string
   category_id: number
+  category_color: string
   value: string
 }
 

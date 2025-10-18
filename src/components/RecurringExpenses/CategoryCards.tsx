@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Home } from 'lucide-react'
 
 import type { EssentialExpenseCategory, ViewType } from '../../types/recurring-expenses'
+import { getCategoryColor } from '../../utils/categoryColors'
 
 interface CategoryCardsProps {
   expensesCategories: EssentialExpenseCategory[]
@@ -40,12 +41,14 @@ const CategoryCards = ({ expensesCategories, viewType }: CategoryCardsProps) => 
 
   return (
     <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-      {expensesCategories.map((expense) => (
-        <div key={expense.id} className="bg-white rounded-xl shadow-sm border border-secondary-200 p-4 hover:shadow-md transition-shadow">
-          <div className="text-center">
-            <div className="bg-primary-100 p-3 rounded-lg inline-flex mb-3">
-              <Home size={24} className="text-primary-600" />
-            </div>
+      {expensesCategories.map((expense) => {
+        const colorScheme = getCategoryColor(expense.name)
+        return (
+          <div key={expense.id} className="bg-white rounded-xl shadow-sm border border-secondary-200 p-4 hover:shadow-md transition-shadow">
+            <div className="text-center">
+              <div className={`${colorScheme.bg} p-3 rounded-lg inline-flex mb-3`}>
+                <Home size={24} className={colorScheme.text} />
+              </div>
             <h4 className="text-sm font-medium text-secondary-900 mb-2">{expense.name}</h4>
             <div className="space-y-2">
               <div className="relative">
@@ -62,10 +65,11 @@ const CategoryCards = ({ expensesCategories, viewType }: CategoryCardsProps) => 
               <p className="text-xs text-secondary-500">
                 {viewType === 'monthly' ? 'Mensual' : `Quincenal: $${(parseInt(expense.value) / 2).toLocaleString()}`}
               </p>
+              </div>
             </div>
           </div>
-        </div>
-      ))}
+        )
+      })}
     </div>
   )
 }

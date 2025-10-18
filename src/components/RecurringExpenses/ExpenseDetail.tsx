@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Home } from 'lucide-react'
 import { Slider } from 'primereact/slider'
 import type { EssentialExpenseAllocation, ViewType } from '../../types/recurring-expenses'
+import { getCategoryColor } from '../../utils/categoryColors'
 
 interface ExpenseDetailProps {
   allocations: EssentialExpenseAllocation[]
@@ -43,14 +44,16 @@ const ExpenseDetail = ({ allocations, viewType }: ExpenseDetailProps) => {
       
       <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
         {localAllocations.flatMap(person => 
-          person.categories.map(category => (
-            <div key={`${person.person_id}-${category.category_id}`} className="bg-white rounded-xl shadow-sm border border-secondary-200 p-4 hover:shadow-md transition-shadow">
-              <div className="text-center space-y-4">
-                {/* Category Header */}
-                <div>
-                  <div className="bg-primary-100 p-3 rounded-lg inline-flex mb-2">
-                    <Home size={20} className="text-primary-600" />
-                  </div>
+          person.categories.map(category => {
+            const colorScheme = getCategoryColor(category.expense_name)
+            return (
+              <div key={`${person.person_id}-${category.category_id}`} className="bg-white rounded-xl shadow-sm border border-secondary-200 p-4 hover:shadow-md transition-shadow">
+                <div className="text-center space-y-4">
+                  {/* Category Header */}
+                  <div>
+                    <div className={`${colorScheme.bg} p-3 rounded-lg inline-flex mb-2`}>
+                      <Home size={20} className={colorScheme.text} />
+                    </div>
                   <h4 className="text-sm font-medium text-secondary-900">{category.expense_name}</h4>
                   <p className="text-xs text-secondary-500">
                     ${viewType === 'monthly' 
@@ -137,10 +140,11 @@ const ExpenseDetail = ({ allocations, viewType }: ExpenseDetailProps) => {
                         : (category.allocated_amount / 2).toLocaleString()}
                     </span>
                   </div>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))
+            )
+          })
         )}
       </div>
     </div>

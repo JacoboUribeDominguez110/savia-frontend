@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useDispatch } from 'react-redux'
 
-import { TrendingUp, Home, Receipt } from 'lucide-react'
+import { TrendingUp, Home, Receipt, BarChart3 } from 'lucide-react'
 
 import { fetchRecurringExpenses } from './store/slices/recurringExpensesSlice'
 import { fetchExpenses } from './store/slices/expensesSlice'
@@ -12,13 +12,15 @@ import Dashboard from './components/Dashboard/Dashboard'
 import Presupuesto from './components/Presupuesto'
 import RecurringExpenses from './components/RecurringExpenses/RecurringExpenses'
 import Expenses from './components/Expenses/Expenses'
+import CategoryVisualizer from './components/Categories/CategoryVisualizer'
 
 enum TabKeys {
   DASHBOARD = 'dashboard',
   TRANSACTIONS = 'transactions',
   BUDGET = 'budget',
   RECURRING_EXPENSES = 'recurringExpenses',
-  EXPENSES = 'expenses'
+  EXPENSES = 'expenses',
+  CATEGORIES = 'categories'
 }
 
 const TAB_COMPONENTS = {
@@ -26,7 +28,8 @@ const TAB_COMPONENTS = {
   [TabKeys.TRANSACTIONS]: null,
   [TabKeys.BUDGET]: Presupuesto,
   [TabKeys.RECURRING_EXPENSES]: RecurringExpenses,
-  [TabKeys.EXPENSES]: Expenses
+  [TabKeys.EXPENSES]: Expenses,
+  [TabKeys.CATEGORIES]: CategoryVisualizer
 } as const
 
 function App() {
@@ -99,6 +102,17 @@ function App() {
             >
               <Receipt size={18} />
               <span>Otros gastos</span>
+            </button>
+            <button 
+              className={`flex items-center space-x-2 px-6 py-4 text-sm font-medium border-b-2 transition-colors duration-200 ${
+                activeTab === TabKeys.CATEGORIES 
+                  ? 'border-primary-500 text-primary-600 bg-primary-50' 
+                  : 'border-transparent text-secondary-600 hover:text-secondary-900 hover:bg-secondary-50'
+              }`}
+              onClick={() => setActiveTab(TabKeys.CATEGORIES)}
+            >
+              <BarChart3 size={18} />
+              <span>Categorías</span>
             </button>
           </div>
         </div>
