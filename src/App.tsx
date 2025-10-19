@@ -3,17 +3,18 @@ import { useDispatch } from 'react-redux'
 
 import { TrendingUp, Home, Receipt, BarChart3 } from 'lucide-react'
 
+import type { AppDispatch } from './store'
 import { fetchRecurringExpenses } from './store/slices/recurringExpensesSlice'
 import { fetchExpenses } from './store/slices/expensesSlice'
 import { fetchSalary } from './store/slices/salarySlice'
-import type { AppDispatch } from './store'
+import { fetchCategories } from './store/slices/categoriesSlice'
 
 import Header from './components/layout/Header'
 import Dashboard from './components/dashboard/Dashboard'
 import Presupuesto from './components/Presupuesto'
 import RecurringExpenses from './components/RecurringExpenses/RecurringExpenses'
 import Expenses from './components/Expenses/Expenses'
-import CategoryVisualizer from './components/Categories/CategoryVisualizer'
+import Categories from './components/Categories/Categories'
 
 enum TabKeys {
   DASHBOARD = 'dashboard',
@@ -30,7 +31,7 @@ const TAB_COMPONENTS = {
   [TabKeys.BUDGET]: Presupuesto,
   [TabKeys.RECURRING_EXPENSES]: RecurringExpenses,
   [TabKeys.EXPENSES]: Expenses,
-  [TabKeys.CATEGORIES]: CategoryVisualizer
+  [TabKeys.CATEGORIES]: Categories
 } as const
 
 function App() {
@@ -41,6 +42,7 @@ function App() {
     dispatch(fetchRecurringExpenses())
     dispatch(fetchExpenses())
     dispatch(fetchSalary())
+    dispatch(fetchCategories())
   }, [dispatch])
 
   return (

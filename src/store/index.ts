@@ -3,6 +3,7 @@ import recurringExpensesReducer from './slices/recurringExpensesSlice'
 import expensesReducer from './slices/expensesSlice'
 import salaryReducer from './slices/salarySlice'
 import sharedReducer from './slices/sharedSlice'
+import categoriesReducer from './slices/categoriesSlice'
 
 export const store = configureStore({
   reducer: {
@@ -10,6 +11,7 @@ export const store = configureStore({
     expenses: expensesReducer,
     salary: salaryReducer,
     shared: sharedReducer,
+    categories: categoriesReducer,
   },
 })
 

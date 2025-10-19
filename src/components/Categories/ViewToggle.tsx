@@ -1,13 +1,19 @@
 import { Calendar, CalendarDays } from 'lucide-react'
-import type { ViewToggleProps } from './types'
 
+import { CATEGORY_VIEW_TYPES } from '../../types/categories'
+import type { ViewType } from '../../types/categories'
+
+interface ViewToggleProps {
+  viewType: ViewType
+  onViewChange: (view: ViewType) => void
+}
 const ViewToggle = ({ viewType, onViewChange }: ViewToggleProps) => {
   return (
     <div className="bg-secondary-100 rounded-lg p-1 flex">
       <button
-        onClick={() => onViewChange('monthly')}
+        onClick={() => onViewChange(CATEGORY_VIEW_TYPES.MONTHLY)}
         className={`flex items-center space-x-2 px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${
-          viewType === 'monthly'
+          viewType === CATEGORY_VIEW_TYPES.MONTHLY
             ? 'bg-white text-primary-600 shadow-sm'
             : 'text-secondary-600 hover:text-secondary-800'
         }`}
@@ -16,9 +22,9 @@ const ViewToggle = ({ viewType, onViewChange }: ViewToggleProps) => {
         <span>Mensual</span>
       </button>
       <button
-        onClick={() => onViewChange('biweekly')}
+        onClick={() => onViewChange(CATEGORY_VIEW_TYPES.BIWEEKLY)}
         className={`flex items-center space-x-2 px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${
-          viewType === 'biweekly'
+          viewType === CATEGORY_VIEW_TYPES.BIWEEKLY
             ? 'bg-white text-primary-600 shadow-sm'
             : 'text-secondary-600 hover:text-secondary-800'
         }`}
