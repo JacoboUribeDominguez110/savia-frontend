@@ -6,11 +6,11 @@ import SummaryCards from './SummaryCards'
 import CategoryCards from './CategoryCards'
 import ExpenseDetail from './ExpenseDetail'
 
-import type { ViewType } from '../../types/recurring-expenses'
 import type { RootState } from '../../store'
+import { CATEGORY_VIEW_TYPES, type ViewType } from '../../types/view'
 
 const RecurringExpenses = () => {
-  const [viewType, setViewType] = useState<ViewType>('monthly')
+  const [viewType, setViewType] = useState<ViewType>(CATEGORY_VIEW_TYPES.MONTHLY)
   const { categories: expensesCategories, allocations } = useSelector((state: RootState) => state.recurringExpenses)
 
   return (
@@ -22,24 +22,24 @@ const RecurringExpenses = () => {
         </div>
         
         <div className="flex bg-secondary-100 rounded-lg p-1">
-          <button 
+          <button
             className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
-              viewType === 'monthly' 
-                ? 'bg-white text-primary-600 shadow-sm' 
+              viewType === CATEGORY_VIEW_TYPES.MONTHLY
+                ? 'bg-white text-primary-600 shadow-sm'
                 : 'text-secondary-600 hover:text-secondary-900'
             }`}
-            onClick={() => setViewType('monthly')}
+            onClick={() => setViewType(CATEGORY_VIEW_TYPES.MONTHLY)}
           >
             <Calculator size={16} className="inline mr-2" />
             Mensual
           </button>
-          <button 
+          <button
             className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
-              viewType === 'biweekly' 
-                ? 'bg-white text-primary-600 shadow-sm' 
+              viewType === CATEGORY_VIEW_TYPES.BIWEEKLY
+                ? 'bg-white text-primary-600 shadow-sm'
                 : 'text-secondary-600 hover:text-secondary-900'
             }`}
-            onClick={() => setViewType('biweekly')}
+            onClick={() => setViewType(CATEGORY_VIEW_TYPES.BIWEEKLY)}
           >
             <Calculator size={16} className="inline mr-2" />
             Quincenal

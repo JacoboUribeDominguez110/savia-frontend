@@ -30,13 +30,6 @@ export interface CategorySummary {
   expenses: ExpenseCategory[]
 }
 
-export const CATEGORY_VIEW_TYPES = {
-  MONTHLY: 'monthly',
-  BIWEEKLY: 'biweekly'
-} as const
-
-export type ViewType = typeof CATEGORY_VIEW_TYPES[keyof typeof CATEGORY_VIEW_TYPES]
-
 export const CATEGORY_ICONS = {
   blue: Home,
   emerald: Car,

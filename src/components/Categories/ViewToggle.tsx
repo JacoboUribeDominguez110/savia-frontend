@@ -1,7 +1,6 @@
 import { Calendar, CalendarDays } from 'lucide-react'
 
-import { CATEGORY_VIEW_TYPES } from '../../types/categories'
-import type { ViewType } from '../../types/categories'
+import { CATEGORY_VIEW_TYPES, type ViewType } from '../../types/view';
 
 interface ViewToggleProps {
   viewType: ViewType

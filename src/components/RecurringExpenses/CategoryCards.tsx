@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { Home } from 'lucide-react'
 
+import { CATEGORY_VIEW_TYPES } from '../../types/view'
 import type { EssentialExpenseCategory, ViewType } from '../../types/recurring-expenses'
 import { getCategoryColor } from '../../utils/categoryColors'
 
@@ -63,7 +64,7 @@ const CategoryCards = ({ expensesCategories, viewType }: CategoryCardsProps) => 
                 />
               </div>
               <p className="text-xs text-secondary-500">
-                {viewType === 'monthly' ? 'Mensual' : `Quincenal: $${(parseInt(expense.value) / 2).toLocaleString()}`}
+                {viewType === CATEGORY_VIEW_TYPES.MONTHLY ? 'Mensual' : `Quincenal: $${(parseInt(expense.value) / 2).toLocaleString()}`}
               </p>
               </div>
             </div>

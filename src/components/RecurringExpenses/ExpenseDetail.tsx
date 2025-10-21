@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Home } from 'lucide-react'
 import { Slider } from 'primereact/slider'
+import { CATEGORY_VIEW_TYPES } from '../../types/view'
 import type { EssentialExpenseAllocation, ViewType } from '../../types/recurring-expenses'
 import { getCategoryColor } from '../../utils/categoryColors'
 
@@ -56,10 +57,10 @@ const ExpenseDetail = ({ allocations, viewType }: ExpenseDetailProps) => {
                     </div>
                   <h4 className="text-sm font-medium text-secondary-900">{category.expense_name}</h4>
                   <p className="text-xs text-secondary-500">
-                    ${viewType === 'monthly' 
-                      ? category.total_amount.toLocaleString() 
-                      : (category.total_amount / 2).toLocaleString()} 
-                    {viewType === 'monthly' ? ' mensual' : ' quincenal'}
+                    ${viewType === CATEGORY_VIEW_TYPES.MONTHLY
+                      ? category.total_amount.toLocaleString()
+                      : (category.total_amount / 2).toLocaleString()}
+                    {viewType === CATEGORY_VIEW_TYPES.MONTHLY ? ' mensual' : ' quincenal'}
                   </p>
                 </div>
                 
@@ -135,7 +136,7 @@ const ExpenseDetail = ({ allocations, viewType }: ExpenseDetailProps) => {
                     <span className={`text-sm font-semibold ${
                       person.person_name.toLowerCase() === 'jako' ? 'text-accent-600' : 'text-info'
                     }`}>
-                      ${viewType === 'monthly' 
+                      ${viewType === CATEGORY_VIEW_TYPES.MONTHLY
                         ? category.allocated_amount.toLocaleString()
                         : (category.allocated_amount / 2).toLocaleString()}
                     </span>

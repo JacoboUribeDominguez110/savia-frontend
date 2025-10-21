@@ -6,7 +6,8 @@ import type { RootState } from '../../store'
 import { ChevronDown, ChevronUp, Repeat, DollarSign, Calendar } from 'lucide-react'
 
 import type { AllowedColor, CategorySummary, ExpenseCategory } from '../../types/categories'
-import { CATEGORY_VIEW_TYPES, CATEGORY_ICONS, CATEGORY_COLORS, type ViewType, EXPENSE_TYPES } from '../../types/categories'
+import { CATEGORY_ICONS, CATEGORY_COLORS, EXPENSE_TYPES } from '../../types/categories'
+import { CATEGORY_VIEW_TYPES, type ViewType } from '../../types/view';
 
 const getValidColor = (color: string): AllowedColor => {
   const defaultColor = 'blue';

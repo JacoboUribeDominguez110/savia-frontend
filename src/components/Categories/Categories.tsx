@@ -8,7 +8,8 @@ import ViewToggle from './ViewToggle'
 import { Skeleton } from 'primereact/skeleton'
 
 import type { RootState } from '../../store'
-import { CATEGORY_VIEW_TYPES, type AllowedColor, type CategorySummary, type ViewType } from '../../types/categories'
+import { type AllowedColor, type CategorySummary } from '../../types/categories'
+import { CATEGORY_VIEW_TYPES, type ViewType } from '../../types/view';
 
 const Categories = () => {
   const [viewType, setViewType] = useState<ViewType>(CATEGORY_VIEW_TYPES.MONTHLY)

@@ -1,5 +1,6 @@
 import { Calculator, Users } from 'lucide-react'
 
+import { CATEGORY_VIEW_TYPES } from '../../types/view'
 import type { EssentialExpenseCategory, EssentialExpenseAllocation, ViewType } from '../../types/recurring-expenses'
 
 interface SummaryCardsProps {
@@ -11,7 +12,6 @@ interface SummaryCardsProps {
 const SummaryCards = ({ expensesCategories, allocations, viewType }: SummaryCardsProps) => {
   const totalAmount = expensesCategories.reduce((sum, expense) => sum + parseInt(expense.value), 0)
   
-  // Calculate totals per person from allocations
   const personTotals = allocations.reduce((acc, person) => {
     const personTotal = person.categories.reduce((sum, category) => sum + category.allocated_amount, 0)
     acc[person.person_name] = personTotal
@@ -23,14 +23,14 @@ const SummaryCards = ({ expensesCategories, allocations, viewType }: SummaryCard
       <div className="bg-white rounded-xl shadow-sm border border-secondary-200 p-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-medium text-secondary-600 uppercase tracking-wide">
-            Total {viewType === 'monthly' ? 'Mensual' : 'Quincenal'}
+            Total {viewType === CATEGORY_VIEW_TYPES.MONTHLY ? 'Mensual' : 'Quincenal'}
           </h3>
           <div className="bg-primary-100 p-2 rounded-lg">
             <Calculator size={20} className="text-primary-600" />
           </div>
         </div>
         <p className="text-3xl font-bold text-primary-600">
-          ${viewType === 'monthly' 
+          ${viewType === CATEGORY_VIEW_TYPES.MONTHLY
             ? totalAmount.toLocaleString()
             : (totalAmount / 2).toLocaleString()}
         </p>
@@ -38,7 +38,7 @@ const SummaryCards = ({ expensesCategories, allocations, viewType }: SummaryCard
       
       {allocations.map((person) => {
         const isJako = person.person_name.toLowerCase() === 'jako'
-        const displayAmount = viewType === 'monthly' 
+        const displayAmount = viewType === CATEGORY_VIEW_TYPES.MONTHLY
           ? personTotals[person.person_name] || 0
           : (personTotals[person.person_name] || 0) / 2
           
@@ -48,7 +48,7 @@ const SummaryCards = ({ expensesCategories, allocations, viewType }: SummaryCard
               <h3 className="text-sm font-medium text-secondary-600 uppercase tracking-wide">
                 {person.person_name}
               </h3>
-              <div className={`p-2 rounded-lg ${isJako ? 'bg-accent/10' : 'bg-info/10'}`}>
+              <div className={`p-2 rounded-lg ${isJako ? 'bg-accent-500/10' : 'bg-info/10'}`}>
                 <Users size={20} className={isJako ? 'text-accent-600' : 'text-info'} />
               </div>
             </div>

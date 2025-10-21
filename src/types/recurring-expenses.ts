@@ -1,3 +1,5 @@
+import type { ViewType } from './view'
+
 export interface EssentialExpenseCategory {
   id: number
   name: string
@@ -7,7 +9,7 @@ export interface EssentialExpenseCategory {
   value: string
 }
 
-export type ViewType = 'monthly' | 'biweekly'
+export type { ViewType }
 
 export interface EssentialExpenseAllocation {
   id: number
