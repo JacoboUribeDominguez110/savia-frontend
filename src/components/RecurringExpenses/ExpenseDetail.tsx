@@ -44,13 +44,12 @@ const ExpenseDetail = ({ allocations, viewType }: ExpenseDetailProps) => {
       <h3 className="text-lg font-semibold text-secondary-900">Detalle de Gastos</h3>
       
       <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-        {localAllocations.flatMap(person => 
+        {localAllocations.flatMap((person, personIndex) => 
           person.categories.map(category => {
             const colorScheme = getCategoryColor(category.expense_name)
             return (
               <div key={`${person.person_id}-${category.category_id}`} className="bg-white rounded-xl shadow-sm border border-secondary-200 p-4 hover:shadow-md transition-shadow">
                 <div className="text-center space-y-4">
-                  {/* Category Header */}
                   <div>
                     <div className={`${colorScheme.bg} p-3 rounded-lg inline-flex mb-2`}>
                       <Home size={20} className={colorScheme.text} />
@@ -64,13 +63,12 @@ const ExpenseDetail = ({ allocations, viewType }: ExpenseDetailProps) => {
                   </p>
                 </div>
                 
-                {/* Person Allocation Section */}
                 <div className={`flex flex-col gap-4 rounded-lg p-3 ${
-                  person.person_name.toLowerCase() === 'jako' ? 'bg-accent/5' : 'bg-info/5'
+                  personIndex % 2 !== 0 ? 'bg-accent-500/5' : 'bg-info/5'
                 }`}>
                   <div className="flex items-center justify-between mb-1">
                     <span className={`text-xs font-medium ${
-                      person.person_name.toLowerCase() === 'jako' ? 'text-accent-600' : 'text-info'
+                      personIndex % 2 !== 0 ? 'text-accent-600' : 'text-info'
                     }`}>
                       {person.person_name}
                     </span>
@@ -95,13 +93,13 @@ const ExpenseDetail = ({ allocations, viewType }: ExpenseDetailProps) => {
                           }
                         }}
                         className={`w-12 text-xs font-semibold bg-transparent border text-center focus:outline-none focus:ring-1 rounded px-1 py-0.5 ${
-                          person.person_name.toLowerCase() === 'jako' 
+                          personIndex % 2 !== 0
                             ? 'text-accent-600 border-accent/20 focus:ring-accent-400'
                             : 'text-info border-info/20 focus:ring-info/40'
                         }`}
                       />
                       <span className={`text-xs font-semibold ${
-                        person.person_name.toLowerCase() === 'jako' ? 'text-accent-600' : 'text-info'
+                        personIndex % 2 !== 0 ? 'text-accent-600' : 'text-info'
                       }`}>%</span>
                     </div>
                   </div>
@@ -118,8 +116,8 @@ const ExpenseDetail = ({ allocations, viewType }: ExpenseDetailProps) => {
                     pt={{
                       handle: {
                         style: {
-                          backgroundColor: person.person_name.toLowerCase() === 'jako' ? '#d946ef' : '#3b82f6',
-                          borderColor: person.person_name.toLowerCase() === 'jako' ? '#d946ef' : '#3b82f6',
+                          backgroundColor: personIndex % 2 !== 0 ? '#d946ef' : '#3b82f6',
+                          borderColor: personIndex % 2 !== 0 ? '#d946ef' : '#3b82f6',
                           width: '20px',
                           height: '20px',
                           transform: 'translateY(-50%)'
@@ -127,14 +125,14 @@ const ExpenseDetail = ({ allocations, viewType }: ExpenseDetailProps) => {
                       },
                       range: {
                         style: {
-                          backgroundColor: person.person_name.toLowerCase() === 'jako' ? '#d946ef' : '#3b82f6',
+                          backgroundColor: personIndex % 2 !== 0 ? '#d946ef' : '#3b82f6',
                         }
                       }
                     }}
                   />
                   <div className="text-center">
                     <span className={`text-sm font-semibold ${
-                      person.person_name.toLowerCase() === 'jako' ? 'text-accent-600' : 'text-info'
+                      personIndex % 2 !== 0 ? 'text-accent-600' : 'text-info'
                     }`}>
                       ${viewType === CATEGORY_VIEW_TYPES.MONTHLY
                         ? category.allocated_amount.toLocaleString()

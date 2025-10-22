@@ -36,8 +36,7 @@ const SummaryCards = ({ expensesCategories, allocations, viewType }: SummaryCard
         </p>
       </div>
       
-      {allocations.map((person) => {
-        const isJako = person.person_name.toLowerCase() === 'jako'
+      {allocations.map((person, index) => {
         const displayAmount = viewType === CATEGORY_VIEW_TYPES.MONTHLY
           ? personTotals[person.person_name] || 0
           : (personTotals[person.person_name] || 0) / 2
@@ -48,11 +47,11 @@ const SummaryCards = ({ expensesCategories, allocations, viewType }: SummaryCard
               <h3 className="text-sm font-medium text-secondary-600 uppercase tracking-wide">
                 {person.person_name}
               </h3>
-              <div className={`p-2 rounded-lg ${isJako ? 'bg-accent-500/10' : 'bg-info/10'}`}>
-                <Users size={20} className={isJako ? 'text-accent-600' : 'text-info'} />
+              <div className={`p-2 rounded-lg ${index % 2 !== 0 ? 'bg-accent-500/10' : 'bg-info/10'}`}>
+                <Users size={20} className={index % 2 !== 0 ? 'text-accent-600' : 'text-info'} />
               </div>
             </div>
-            <p className={`text-3xl font-bold ${isJako ? 'text-accent-600' : 'text-info'}`}>
+            <p className={`text-3xl font-bold ${index % 2 !== 0 ? 'text-accent-600' : 'text-info'}`}>
               ${displayAmount.toLocaleString()}
             </p>
           </div>

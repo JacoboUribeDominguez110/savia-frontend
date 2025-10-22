@@ -1,6 +1,11 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import webServices from '../../utils/webservices'
-import type { EssentialExpenseCategory, EssentialExpenseAllocation } from '../../types/recurring-expenses'
+import type {
+  EssentialExpenseCategory,
+  EssentialExpenseAllocation,
+  UpdateEssentialValueExpense,
+  UpdateEssentialValuesResponse
+} from '../../types/recurring-expenses'
 import type { ApiResponse } from '../../types/api'
 import type { RootState } from '../index'
 
@@ -48,6 +53,29 @@ export const fetchRecurringExpenses = createAsyncThunk<
   }
 )
 
+export const updateEssentialValues = createAsyncThunk<
+  EssentialExpenseCategory[],
+  UpdateEssentialValueExpense[],
+  { state: RootState }
+>(
+  'recurringExpenses/updateValues',
+  async (expenses, { getState }) => {
+    const state = getState()
+    const userId = state.shared.user_id
+
+    const response = await webServices.SetData<UpdateEssentialValuesResponse>({
+      endpoint: '/api/expenses/essential/values',
+      method: 'PATCH',
+      data: {
+        userId,
+        expenses
+      }
+    })
+
+    return response.data
+  }
+)
+
 const recurringExpensesSlice = createSlice({
   name: 'recurringExpenses',
   initialState,
@@ -66,6 +94,21 @@ const recurringExpensesSlice = createSlice({
       .addCase(fetchRecurringExpenses.rejected, (state, action) => {
         state.loading = false
         state.error = action.error.message || 'Failed to fetch recurring expenses'
+      })
+      .addCase(updateEssentialValues.pending, (state) => {
+        state.loading = true
+        state.error = null
+      })
+      .addCase(updateEssentialValues.fulfilled, (state, action) => {
+        state.loading = false
+        const updatedMap = new Map(action.payload.map(cat => [cat.id, cat]))
+        state.categories = state.categories.map(cat =>
+          updatedMap.get(cat.id) || cat
+        )
+      })
+      .addCase(updateEssentialValues.rejected, (state, action) => {
+        state.loading = false
+        state.error = action.error.message || 'Failed to update essential values'
       })
   },
 })

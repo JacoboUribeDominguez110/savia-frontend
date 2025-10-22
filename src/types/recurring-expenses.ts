@@ -39,3 +39,20 @@ export interface EssentialExpenseAllocation {
   person_name: string,
   categories: EssentialExpenseCategoryAllocation[]
 }
+
+export interface UpdateEssentialValueExpense {
+  expenseId: string
+  value: number
+}
+
+export interface UpdateEssentialValuesPayload {
+  userId: string
+  expenses: UpdateEssentialValueExpense[]
+}
+
+export interface UpdateEssentialValuesResponse {
+  success: boolean
+  data: EssentialExpenseCategory[]
+  message: string
+  updated_count: number
+}
