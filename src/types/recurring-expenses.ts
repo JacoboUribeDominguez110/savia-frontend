@@ -26,11 +26,12 @@ export interface ApiResponse<T = any> {
 }
 
 export interface EssentialExpenseCategoryAllocation {
-  category_id: number,
-  category_name: string,
-  total_amount: number,
-  expense_name: string,
-  percentage: number,
+  allocation_id: number
+  category_id: number
+  category_name: string
+  total_amount: number
+  expense_name: string
+  percentage: number
   allocated_amount: number
 }
 
@@ -53,6 +54,29 @@ export interface UpdateEssentialValuesPayload {
 export interface UpdateEssentialValuesResponse {
   success: boolean
   data: EssentialExpenseCategory[]
+  message: string
+  updated_count: number
+}
+
+export interface UpdateAllocationPercentage {
+  allocationId: number
+  percentage: number
+}
+
+export interface UpdateAllocationPercentagesPayload {
+  userId: string
+  allocations: UpdateAllocationPercentage[]
+}
+
+export interface UpdateAllocationPercentagesResponse {
+  success: boolean
+  data: Array<{
+    id: number
+    expense_base_id: string
+    person_id: string
+    percentage: string
+    participant_name: string
+  }>
   message: string
   updated_count: number
 }

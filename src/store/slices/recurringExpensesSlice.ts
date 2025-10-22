@@ -4,7 +4,9 @@ import type {
   EssentialExpenseCategory,
   EssentialExpenseAllocation,
   UpdateEssentialValueExpense,
-  UpdateEssentialValuesResponse
+  UpdateEssentialValuesResponse,
+  UpdateAllocationPercentage,
+  UpdateAllocationPercentagesResponse
 } from '../../types/recurring-expenses'
 import type { ApiResponse } from '../../types/api'
 import type { RootState } from '../index'
@@ -76,6 +78,29 @@ export const updateEssentialValues = createAsyncThunk<
   }
 )
 
+export const updateAllocationPercentages = createAsyncThunk<
+  UpdateAllocationPercentagesResponse['data'],
+  UpdateAllocationPercentage[],
+  { state: RootState }
+>(
+  'recurringExpenses/updatePercentages',
+  async (allocations, { getState }) => {
+    const state = getState()
+    const userId = state.shared.user_id
+
+    const response = await webServices.SetData<UpdateAllocationPercentagesResponse>({
+      endpoint: '/api/expenses/essential/allocations/percentages',
+      method: 'PATCH',
+      data: {
+        userId,
+        allocations
+      }
+    })
+
+    return response.data
+  }
+)
+
 const recurringExpensesSlice = createSlice({
   name: 'recurringExpenses',
   initialState,
@@ -109,6 +134,33 @@ const recurringExpensesSlice = createSlice({
       .addCase(updateEssentialValues.rejected, (state, action) => {
         state.loading = false
         state.error = action.error.message || 'Failed to update essential values'
+      })
+      .addCase(updateAllocationPercentages.pending, (state) => {
+        state.loading = true
+        state.error = null
+      })
+      .addCase(updateAllocationPercentages.fulfilled, (state, action) => {
+        state.loading = false
+        const updatedMap = new Map(action.payload.map(alloc => [alloc.id, parseFloat(alloc.percentage)]))
+
+        state.allocations = state.allocations.map(person => ({
+          ...person,
+          categories: person.categories.map(category => {
+            const newPercentage = updatedMap.get(category.allocation_id)
+            if (newPercentage !== undefined) {
+              return {
+                ...category,
+                percentage: newPercentage,
+                allocated_amount: (category.total_amount * newPercentage) / 100
+              }
+            }
+            return category
+          })
+        }))
+      })
+      .addCase(updateAllocationPercentages.rejected, (state, action) => {
+        state.loading = false
+        state.error = action.error.message || 'Failed to update allocation percentages'
       })
   },
 })
