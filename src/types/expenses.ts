@@ -1,5 +1,7 @@
 export interface ScheduledExpense {
   id: number
+  user_id?: string
+  category_id?: string
   name: string
   amount: string
   due_day: 1 | 15 // Day of month: 1st or 15th

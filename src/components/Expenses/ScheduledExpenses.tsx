@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Plus, Edit2, Trash2, Save, X, Calendar } from 'lucide-react'
 import type { ScheduledExpense } from '../../types/expenses'
+import webServices from '../../utils/webservices'
 
 interface ScheduledExpensesProps {
   expenses: ScheduledExpense[]
@@ -9,55 +10,93 @@ interface ScheduledExpensesProps {
 
 const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) => {
   const [isAddingNew, setIsAddingNew] = useState(false)
-  const [editingId, setEditingId] = useState<number | null>(null)
+  const [editingId, setEditingId] = useState<string | number | null>(null)
   const [formData, setFormData] = useState({
     name: '',
     amount: '',
     due_day: '1' as '1' | '15'
   })
   const [errors, setErrors] = useState<{[key: string]: string}>({})
+  const [isLoading, setIsLoading] = useState(false)
+  const [apiError, setApiError] = useState<string | null>(null)
 
   const validateForm = () => {
     const newErrors: {[key: string]: string} = {}
-    
+
     if (!formData.name.trim()) {
       newErrors.name = 'El nombre es requerido'
     }
-    
+
     if (!formData.amount || isNaN(Number(formData.amount)) || Number(formData.amount) <= 0) {
       newErrors.amount = 'El valor debe ser un número mayor a 0'
     }
-    
+
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
   }
 
-  const handleSubmit = () => {
+  const updateScheduledExpense = async (id: string | number) => {
+    try {
+      setIsLoading(true)
+      setApiError(null)
+
+      const response = await webServices.SetData<{
+        success: boolean
+        data: ScheduledExpense
+        message: string
+      }>({
+        endpoint: `/api/expenses/scheduled/${id}`,
+        method: 'PATCH',
+        data: {
+          name: formData.name.trim(),
+          amount: Number(formData.amount),
+          due_day: formData.due_day === '1' ? 1 : 15
+        }
+      })
+
+      if (response.success) {
+        // Update local state with the response from the API
+        setExpenses(prev => prev.map(expense =>
+          expense.id === id ? response.data : expense
+        ))
+        setEditingId(null)
+        resetForm()
+      } else {
+        setApiError('Error al actualizar el gasto programado')
+      }
+    } catch (error) {
+      console.error('Error updating scheduled expense:', error)
+      setApiError(error instanceof Error ? error.message : 'Error desconocido al actualizar')
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleSubmit = async () => {
     if (!validateForm()) return
 
-    const newExpense: ScheduledExpense = {
-      id: editingId || Date.now(),
-      name: formData.name.trim(),
-      amount: formData.amount,
-      due_day: formData.due_day === '1' ? 1 : 15,
-      expense_type_id: 1,
-      expense_type_name: 'Programado',
-      is_active: true,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString()
-    }
-
     if (editingId) {
-      setExpenses(prev => prev.map(expense => 
-        expense.id === editingId ? newExpense : expense
-      ))
-      setEditingId(null)
+      // Update existing expense via API
+      await updateScheduledExpense(editingId)
     } else {
+      // Add new expense (only local for now)
+      const newExpense: ScheduledExpense = {
+        id: Date.now(),
+        name: formData.name.trim(),
+        amount: formData.amount,
+        due_day: formData.due_day === '1' ? 1 : 15,
+        category_color: '',
+        expense_type_id: 1,
+        expense_type_name: 'Programado',
+        is_active: true,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      }
+
       setExpenses(prev => [...prev, newExpense])
       setIsAddingNew(false)
+      resetForm()
     }
-
-    resetForm()
   }
 
   const resetForm = () => {
@@ -111,13 +150,19 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
         </div>
         <button
           onClick={handleAddNew}
-          disabled={isAddingNew || editingId !== null}
+          disabled={isAddingNew || editingId !== null || isLoading}
           className="flex items-center space-x-2 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors disabled:bg-secondary-300 disabled:cursor-not-allowed"
         >
           <Plus size={16} />
           <span>Agregar</span>
         </button>
       </div>
+
+      {apiError && (
+        <div className="mb-4 p-4 bg-error/10 border border-error/20 rounded-lg">
+          <p className="text-error text-sm">{apiError}</p>
+        </div>
+      )}
 
       <div className="overflow-x-auto">
         <table className="w-full">
@@ -172,13 +217,15 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
                       <div className="flex items-center justify-end space-x-2">
                         <button
                           onClick={handleSubmit}
-                          className="p-2 text-success hover:bg-success/10 rounded-lg transition-colors"
+                          disabled={isLoading}
+                          className="p-2 text-success hover:bg-success/10 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           <Save size={16} />
                         </button>
                         <button
                           onClick={handleCancel}
-                          className="p-2 text-secondary-500 hover:bg-secondary-100 rounded-lg transition-colors"
+                          disabled={isLoading}
+                          className="p-2 text-secondary-500 hover:bg-secondary-100 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           <X size={16} />
                         </button>
@@ -202,14 +249,14 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
                       <div className="flex items-center justify-end space-x-2">
                         <button
                           onClick={() => handleEdit(expense)}
-                          disabled={isAddingNew || (editingId !== null && editingId !== expense.id)}
+                          disabled={isAddingNew || (editingId !== null && editingId !== expense.id) || isLoading}
                           className="p-2 text-secondary-500 hover:bg-secondary-100 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           <Edit2 size={16} />
                         </button>
                         <button
                           onClick={() => handleDelete(expense.id)}
-                          disabled={isAddingNew || editingId !== null}
+                          disabled={isAddingNew || editingId !== null || isLoading}
                           className="p-2 text-error hover:bg-error/10 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           <Trash2 size={16} />
@@ -260,13 +307,15 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
                   <div className="flex items-center justify-end space-x-2">
                     <button
                       onClick={handleSubmit}
-                      className="p-2 text-success hover:bg-success/10 rounded-lg transition-colors"
+                      disabled={isLoading}
+                      className="p-2 text-success hover:bg-success/10 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <Save size={16} />
                     </button>
                     <button
                       onClick={handleCancel}
-                      className="p-2 text-secondary-500 hover:bg-secondary-100 rounded-lg transition-colors"
+                      disabled={isLoading}
+                      className="p-2 text-secondary-500 hover:bg-secondary-100 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <X size={16} />
                     </button>

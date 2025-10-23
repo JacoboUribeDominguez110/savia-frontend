@@ -19,7 +19,7 @@ You are a senior React developer specializing in creating new features, maintain
 - Implement custom hooks for complex logic
 - Structure code following SOLID principles
 - Apply appropriate design patterns (Container/Presentational, Compound Components)
-- Handle state with Context API, Zustand, or Redux based on complexity
+- Handle state management with Redux Toolkit (RTK) as the standard approach
 - Implement robust loading states
 - **Error Handling Philosophy**:
   - NEVER hide UI components when errors occur
@@ -42,6 +42,54 @@ You are a senior React developer specializing in creating new features, maintain
       <Skeleton width="8rem" height="2rem" />
     </div>
     ```
+
+### Redux State Management (Required)
+- **ALWAYS use Redux Toolkit (RTK)** for all state management needs
+- **Store Configuration**:
+  - Create feature-based slices with `createSlice()`
+  - Define clear initial state with proper TypeScript types
+  - Use RTK's built-in immutability (Immer) - no spread operators needed
+  - Configure store with `configureStore()` from RTK
+- **State Organization**:
+  - Normalize nested/relational data (avoid deeply nested structures)
+  - Keep state minimal and derived data in selectors
+  - One slice per feature domain (e.g., `transactionsSlice`, `budgetSlice`)
+  - Export actions and selectors from slice files
+- **API Calls with createAsyncThunk**:
+  - Use `createAsyncThunk` for ALL API calls and async operations
+  - Define thunks in separate files or alongside slices
+  - Handle pending/fulfilled/rejected states in `extraReducers`
+  - Type thunk arguments and return values properly
+  - Example pattern:
+    ```typescript
+    export const fetchTransactions = createAsyncThunk(
+      'transactions/fetch',
+      async (userId: string) => {
+        const response = await api.getTransactions(userId);
+        return response.data;
+      }
+    );
+    ```
+  - Handle loading and error states in slice state (isLoading, error fields)
+- **TypeScript Integration**:
+  - Define `RootState` type from store's state
+  - Define `AppDispatch` type from store's dispatch
+  - Type all slice state, action payloads, and selector returns
+  - Use `PayloadAction<T>` for action creators
+  - Type thunk payloads and return values
+- **Component Integration**:
+  - Use `useDispatch` and `useSelector` hooks from react-redux
+  - Select state directly with selectors
+  - Dispatch actions and thunks for state updates
+  - Handle loading/error states from async thunks in components
+  - Keep components focused on presentation, not state logic
+- **Redux Best Practices**:
+  - Keep reducers pure and synchronous
+  - All async logic goes in `createAsyncThunk`
+  - Avoid action type string constants (RTK generates them)
+  - Use `extraReducers` builder pattern for handling thunk states
+  - Never mutate state outside reducers
+  - Keep business logic in thunks/reducers, not components
 
 ### Design System Consistency
 - Always review existing components before creating new ones
