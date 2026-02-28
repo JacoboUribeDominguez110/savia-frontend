@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Plus, Edit2, Trash2, Save, X, Calendar } from 'lucide-react'
 
 import { useDispatch } from 'react-redux'
-import { updateScheduledExpenseCategory } from '../../store/slices/categoriesSlice'
+import { addScheduledExpenseCategory, updateScheduledExpenseCategory } from '../../store/slices/categoriesSlice'
 
 import { useToast } from '../../hooks/useToast'
 
@@ -94,6 +94,55 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
     }
   }
 
+  const createScheduledExpense = async (newExpense: ScheduledExpense) => {
+    try {
+      setIsLoading(true)
+      setApiError(null)
+
+      const response = await webServices.SetData<{
+        success: boolean
+        data: ScheduledExpense
+        message: string
+      }>({
+        endpoint: `/api/expenses/scheduled`,
+        method: 'POST',
+        data: {
+          name: newExpense.name,
+          amount: Number(newExpense.amount),
+          due_day: newExpense.due_day.toString() === '1' ? 1 : 15,
+          user_id: '1bc12aed-a38b-468a-8fd7-a4247a087b20',
+          category_id: 1
+        }
+      })
+
+      if (response.success) {
+
+        const updatedExpense = {
+          ...newExpense,
+          id: response.data.id,
+          user_id: response.data.user_id,
+          category_id: response.data.category_id,
+          category_color: response.data.category_color,
+          is_active: response.data.is_active,
+          created_at: response.data.created_at,
+          updated_at: response.data.updated_at,
+        }
+
+        setExpenses([...expenses, updatedExpense])
+        dispatch(addScheduledExpenseCategory(updatedExpense));
+        setIsAddingNew(false)
+        resetForm()
+      } else {
+        setApiError('Error al actualizar el gasto programado')
+      }
+    } catch (error) {
+      console.error('Error updating scheduled expense:', error)
+      setApiError(error instanceof Error ? error.message : 'Error desconocido al actualizar')
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
   const handleSubmit = async () => {
     if (!validateForm()) return
 
@@ -113,9 +162,7 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
         updated_at: new Date().toISOString()
       }
 
-      setExpenses([...expenses, newExpense])
-      setIsAddingNew(false)
-      resetForm()
+      await createScheduledExpense(newExpense);
     }
   }
 
@@ -168,6 +215,10 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
     resetForm()
   }
 
+  const sortExpensesByName = () => {
+    return [...expenses].sort((a, b) => a.name.localeCompare(b.name, 'es'))
+  }
+
   return (
     <div className="bg-white rounded-xl shadow-sm border border-secondary-200 p-6">
       <div className="flex items-center justify-between mb-6">
@@ -207,7 +258,7 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
             </tr>
           </thead>
           <tbody>
-            {expenses.map((expense) => (
+            {sortExpensesByName().map((expense) => (
               <tr key={expense.id} className="border-b border-secondary-100 hover:bg-secondary-50">
                 {editingId === expense.id ? (
                   <>

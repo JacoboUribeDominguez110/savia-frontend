@@ -67,6 +67,20 @@ const categoriesSlice = createSlice({
         }
       })
     },
+    addScheduledExpenseCategory: (state, action: PayloadAction<ScheduledExpense>) => {
+      const selectedExpense = action.payload;
+      state.categories = state.categories.map(category => {
+        if (category.id !== Number(selectedExpense.category_id)) return category;
+        const oldExpenses = category.expenses;
+        const expenses = [...oldExpenses, {
+          id: selectedExpense.id,
+          name: selectedExpense.name,
+          type: 'scheduled',
+          total: Number(selectedExpense.amount),
+        }]
+        return { ...category, expenses }
+      })
+    },
     clearCategoriesError: (state) => {
       state.error = null
     },
@@ -88,5 +102,5 @@ const categoriesSlice = createSlice({
   },
 })
 
-export const { updateScheduledExpenseCategory, clearCategoriesError } = categoriesSlice.actions
+export const { updateScheduledExpenseCategory, addScheduledExpenseCategory, clearCategoriesError } = categoriesSlice.actions
 export default categoriesSlice.reducer
