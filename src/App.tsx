@@ -17,10 +17,9 @@ import Expenses from './components/Expenses/Expenses'
 import Categories from './components/Categories/Categories'
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-  `flex items-center space-x-2 px-6 py-4 text-sm font-medium border-b-2 transition-colors duration-200 ${
-    isActive
-      ? 'border-primary-500 text-primary-600 bg-primary-50'
-      : 'border-transparent text-secondary-600 hover:text-secondary-900 hover:bg-secondary-50'
+  `flex items-center space-x-2 px-6 py-4 text-sm font-medium border-b-2 transition-colors duration-200 ${isActive
+    ? 'border-primary-500 text-primary-600 bg-primary-50'
+    : 'border-transparent text-secondary-600 hover:text-secondary-900 hover:bg-secondary-50'
   }`
 
 function App() {
@@ -44,15 +43,15 @@ function App() {
               <TrendingUp size={18} />
               <span>Dashboard</span>
             </NavLink>
-            <NavLink to="/gastos-compartidos" className={navLinkClass}>
+            <NavLink to="/shared" className={navLinkClass}>
               <Home size={18} />
               <span>Gastos Compartidos</span>
             </NavLink>
-            <NavLink to="/otros-gastos" className={navLinkClass}>
+            <NavLink to="/others" className={navLinkClass}>
               <Receipt size={18} />
               <span>Otros gastos</span>
             </NavLink>
-            <NavLink to="/categorias" className={navLinkClass}>
+            <NavLink to="/categories" className={navLinkClass}>
               <BarChart3 size={18} />
               <span>Categorías</span>
             </NavLink>
@@ -63,9 +62,9 @@ function App() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Routes>
           <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/gastos-compartidos" element={<RecurringExpenses />} />
-          <Route path="/otros-gastos" element={<Expenses />} />
-          <Route path="/categorias" element={<Categories />} />
+          <Route path="/shared" element={<RecurringExpenses />} />
+          <Route path="/others" element={<Expenses />} />
+          <Route path="/categories" element={<Categories />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </main>

@@ -1,7 +1,12 @@
 import { useState } from 'react'
+
 import { Plus, Edit2, Trash2, Save, X, Calendar } from 'lucide-react'
-import type { ScheduledExpense } from '../../types/expenses'
+
+import { useToast } from '../../hooks/useToast'
+
 import webServices from '../../utils/webservices'
+
+import type { ScheduledExpense } from '../../types/expenses'
 
 interface ScheduledExpensesProps {
   expenses: ScheduledExpense[]
@@ -9,6 +14,9 @@ interface ScheduledExpensesProps {
 }
 
 const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) => {
+
+  const { showSuccess, showError } = useToast()
+
   const [isAddingNew, setIsAddingNew] = useState(false)
   const [editingId, setEditingId] = useState<string | number | null>(null)
   const [formData, setFormData] = useState({
@@ -16,12 +24,12 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
     amount: '',
     due_day: '1' as '1' | '15'
   })
-  const [errors, setErrors] = useState<{[key: string]: string}>({})
+  const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const [isLoading, setIsLoading] = useState(false)
   const [apiError, setApiError] = useState<string | null>(null)
 
   const validateForm = () => {
-    const newErrors: {[key: string]: string} = {}
+    const newErrors: { [key: string]: string } = {}
 
     if (!formData.name.trim()) {
       newErrors.name = 'El nombre es requerido'
@@ -126,9 +134,21 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
     resetForm()
   }
 
-  const handleDelete = (id: number) => {
-    if (window.confirm('¿Estás seguro de que quieres eliminar este gasto?')) {
+  const handleDelete = async (id: number) => {
+    try {
+      setIsLoading(true)
+
+      await webServices.SetData<{ success: boolean; message: string }>({
+        endpoint: `/api/expenses/scheduled/${id}`,
+        method: 'DELETE',
+      })
+
       setExpenses(expenses.filter(expense => expense.id !== id))
+      showSuccess('Eliminado', 'Gasto eliminado exitosamente')
+    } catch {
+      showError('Error', 'Ocurrió un error inesperado al eliminar el gasto')
+    } finally {
+      setIsLoading(false)
     }
   }
 
@@ -186,9 +206,8 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
                         type="text"
                         value={formData.name}
                         onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${
-                          errors.name ? 'border-error' : 'border-secondary-300'
-                        }`}
+                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${errors.name ? 'border-error' : 'border-secondary-300'
+                          }`}
                         placeholder="Nombre del gasto"
                       />
                       {errors.name && <p className="text-error text-xs mt-1">{errors.name}</p>}
@@ -198,9 +217,8 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
                         type="number"
                         value={formData.amount}
                         onChange={(e) => setFormData(prev => ({ ...prev, amount: e.target.value }))}
-                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${
-                          errors.amount ? 'border-error' : 'border-secondary-300'
-                        }`}
+                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${errors.amount ? 'border-error' : 'border-secondary-300'
+                          }`}
                         placeholder="Valor"
                       />
                       {errors.amount && <p className="text-error text-xs mt-1">{errors.amount}</p>}
@@ -239,11 +257,10 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
                     <td className="py-3 px-4 font-medium text-secondary-900">{expense.name}</td>
                     <td className="py-3 px-4 text-secondary-700">${expense.amount.toLocaleString()}</td>
                     <td className="py-3 px-4 text-secondary-700">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                        expense.due_day === 1 
-                          ? 'bg-primary-100 text-primary-700' 
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${expense.due_day === 1
+                          ? 'bg-primary-100 text-primary-700'
                           : 'bg-accent-100 text-accent-700'
-                      }`}>
+                        }`}>
                         Día {expense.due_day}
                       </span>
                     </td>
@@ -276,9 +293,8 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
                     type="text"
                     value={formData.name}
                     onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${
-                      errors.name ? 'border-error' : 'border-secondary-300'
-                    }`}
+                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${errors.name ? 'border-error' : 'border-secondary-300'
+                      }`}
                     placeholder="Nombre del gasto"
                   />
                   {errors.name && <p className="text-error text-xs mt-1">{errors.name}</p>}
@@ -288,9 +304,8 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
                     type="number"
                     value={formData.amount}
                     onChange={(e) => setFormData(prev => ({ ...prev, amount: e.target.value }))}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${
-                      errors.amount ? 'border-error' : 'border-secondary-300'
-                    }`}
+                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${errors.amount ? 'border-error' : 'border-secondary-300'
+                      }`}
                     placeholder="Valor"
                   />
                   {errors.amount && <p className="text-error text-xs mt-1">{errors.amount}</p>}

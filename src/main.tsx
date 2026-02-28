@@ -9,11 +9,14 @@ import './styles/index.css'
 
 import App from './App.tsx'
 import { store } from './store'
+import { ToastProvider } from './hooks/useToast'
 
 createRoot(document.getElementById('root')!).render(
   <Provider store={store}>
     <BrowserRouter>
-      <App />
+      <ToastProvider>
+        <App />
+      </ToastProvider>
     </BrowserRouter>
   </Provider>,
 )
