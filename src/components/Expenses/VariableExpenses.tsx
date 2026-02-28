@@ -1,6 +1,17 @@
 import { useState } from 'react'
-import { Plus, Edit2, Trash2, Save, X, TrendingUp } from 'lucide-react'
+
+import { Plus, Edit2, Trash2, Save, X, TrendingUp, Users, UserCircle2 } from 'lucide-react'
+
+import { useToast } from '../../hooks/useToast'
+
+import Modal from '../shared/modal/Modal'
+
+import { decimalFormatter } from '../../utils/format'
+import webServices from '../../utils/webservices'
+import { hasErrors } from '../../utils/form/common-validations'
+
 import type { VariableExpense } from '../../types/expenses'
+import { getCreateVariableExpenseErrors } from '../../utils/form/variable-validations'
 
 interface VariableExpensesProps {
   expenses: VariableExpense[]
@@ -8,59 +19,44 @@ interface VariableExpensesProps {
 }
 
 const VariableExpenses = ({ expenses, setExpenses }: VariableExpensesProps) => {
+  const { showSuccess, showError } = useToast()
+  const [isLoading, setIsLoading] = useState(false)
+  const [personsModal, setPersonsModal] = useState<{ isOpen: boolean; persons: string[]; expenseName: string }>({
+    isOpen: false,
+    persons: [],
+    expenseName: '',
+  })
   const [isAddingNew, setIsAddingNew] = useState(false)
   const [editingId, setEditingId] = useState<number | null>(null)
   const [formData, setFormData] = useState({
     name: '',
     unit_value: '',
     personas: '',
-    cantidadPersonas: ''
+    quantity: ''
   })
-  const [errors, setErrors] = useState<{[key: string]: string}>({})
+  const [errors, setErrors] = useState<{ [key: string]: string }>({})
 
-  console.log(expenses)
-
-  const validateForm = () => {
-    const newErrors: {[key: string]: string} = {}
-    
-    if (!formData.name.trim()) {
-      newErrors.name = 'El nombre es requerido'
-    }
-    
-    if (!formData.unit_value || isNaN(Number(formData.unit_value)) || Number(formData.unit_value) <= 0) {
-      newErrors.unit_value = 'El valor unidad debe ser un número mayor a 0'
-    }
-    
-    if (!formData.personas.trim()) {
-      newErrors.personas = 'Las personas son requeridas'
-    }
-    
-    if (!formData.cantidadPersonas || isNaN(Number(formData.cantidadPersonas)) || Number(formData.cantidadPersonas) <= 0) {
-      newErrors.cantidadPersonas = 'La cantidad de personas debe ser un número mayor a 0'
-    }
-    
-    setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
-  }
-
-  const calculateFields = (valorUnidad: number, cantidadPersonas: number) => {
-    const cantidad = cantidadPersonas // In this context, cantidad = cantidadPersonas
-    const total = cantidad * valorUnidad
-    return { cantidad, total }
+  const calculateAllocationFields = (unit_value: number, quantity: number) => {
+    const total = quantity * unit_value
+    return { quantity, total }
   }
 
   const handleSubmit = () => {
-    if (!validateForm()) return
+
+    const errors = getCreateVariableExpenseErrors(formData)
+    setErrors(errors)
+
+    if (hasErrors(errors)) return
 
     const unit_value = Number(formData.unit_value)
-    const cantidadPersonas = Number(formData.cantidadPersonas)
-    const { cantidad, total } = calculateFields(unit_value, cantidadPersonas)
+    const quantity = Number(formData.quantity)
+    const { total } = calculateAllocationFields(unit_value, quantity)
 
     const newExpense: VariableExpense = {
       id: editingId || Date.now(),
       name: formData.name.trim(),
       unit_value: formData.unit_value,
-      quantity: cantidad,
+      quantity,
       category_color: '',
       total: total.toString(),
       expense_date: new Date().toISOString(),
@@ -69,11 +65,11 @@ const VariableExpenses = ({ expenses, setExpenses }: VariableExpensesProps) => {
       expense_type_name: 'Variable',
       expense_type: 'variable',
       personas: formData.personas.trim(),
-      cantidadPersonas
+      participants: [],
     }
 
     if (editingId) {
-      setExpenses(prev => prev.map(expense => 
+      setExpenses(prev => prev.map(expense =>
         expense.id === editingId ? newExpense : expense
       ))
       setEditingId(null)
@@ -85,12 +81,66 @@ const VariableExpenses = ({ expenses, setExpenses }: VariableExpensesProps) => {
     resetForm()
   }
 
+  const handleEditSubmit = async () => {
+
+
+    const errors = getCreateVariableExpenseErrors(formData)
+    setErrors(errors)
+
+    if (hasErrors(errors) || !editingId) return
+
+    const unit_value = Number(formData.unit_value)
+    const quantity = Number(formData.quantity)
+    const total = quantity * unit_value;
+
+    const newExpense: VariableExpense = {
+      id: editingId,
+      name: formData.name.trim(),
+      unit_value: formData.unit_value,
+      quantity,
+      category_color: '',
+      total: total.toString(),
+      expense_date: new Date().toISOString(),
+      description: formData.name.trim(),
+      created_at: new Date().toISOString(),
+      expense_type_name: 'Variable',
+      expense_type: 'variable',
+      personas: '',
+      participants: [],
+    }
+
+    try {
+      setIsLoading(true)
+
+      await webServices.SetData<{ success: boolean; message: string }>({
+        endpoint: `/api/expenses/variable/${editingId}`,
+        data: {
+          name: newExpense.name,
+          unit_value: Number(newExpense.unit_value),
+          quantity: Number(quantity)
+        },
+        method: 'PATCH',
+      })
+
+      setExpenses(prev => prev.map(expense =>
+        expense.id === editingId ? newExpense : expense
+      ))
+      setEditingId(null)
+      resetForm()
+      showSuccess('Eliminado', 'Gasto eliminado exitosamente')
+    } catch {
+      showError('Error', 'Ocurrió un error inesperado al eliminar el gasto')
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
   const resetForm = () => {
     setFormData({
       name: '',
       unit_value: '',
       personas: '',
-      cantidadPersonas: ''
+      quantity: ''
     })
     setErrors({})
   }
@@ -101,7 +151,7 @@ const VariableExpenses = ({ expenses, setExpenses }: VariableExpensesProps) => {
       name: expense.name,
       unit_value: expense.unit_value,
       personas: expense.personas,
-      cantidadPersonas: expense.cantidadPersonas.toString()
+      quantity: expense.quantity.toString()
     })
     setIsAddingNew(false)
   }
@@ -112,9 +162,21 @@ const VariableExpenses = ({ expenses, setExpenses }: VariableExpensesProps) => {
     resetForm()
   }
 
-  const handleDelete = (id: number) => {
-    if (window.confirm('¿Estás seguro de que quieres eliminar este gasto?')) {
+  const handleDelete = async (id: number) => {
+    try {
+      setIsLoading(true)
+
+      await webServices.SetData<{ success: boolean; message: string }>({
+        endpoint: `/api/expenses/variable/${id}`,
+        method: 'DELETE',
+      })
+
       setExpenses(prev => prev.filter(expense => expense.id !== id))
+      showSuccess('Eliminado', 'Gasto eliminado exitosamente')
+    } catch {
+      showError('Error', 'Ocurrió un error inesperado al eliminar el gasto')
+    } finally {
+      setIsLoading(false)
     }
   }
 
@@ -125,11 +187,11 @@ const VariableExpenses = ({ expenses, setExpenses }: VariableExpensesProps) => {
   }
 
   const getPreviewValues = () => {
-    if (formData.unit_value && formData.cantidadPersonas && 
-        !isNaN(Number(formData.unit_value)) && !isNaN(Number(formData.cantidadPersonas))) {
-      return calculateFields(Number(formData.unit_value), Number(formData.cantidadPersonas))
+    if (formData.unit_value && formData.quantity &&
+      !isNaN(Number(formData.unit_value)) && !isNaN(Number(formData.quantity))) {
+      return calculateAllocationFields(Number(formData.unit_value), Number(formData.quantity))
     }
-    return { cantidad: 0, total: 0 }
+    return { quantity: 0, total: 0 }
   }
 
   const previewValues = getPreviewValues()
@@ -179,9 +241,8 @@ const VariableExpenses = ({ expenses, setExpenses }: VariableExpensesProps) => {
                         type="text"
                         value={formData.name}
                         onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${
-                          errors.name ? 'border-error' : 'border-secondary-300'
-                        }`}
+                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${errors.name ? 'border-error' : 'border-secondary-300'
+                          }`}
                         placeholder="Nombre"
                       />
                       {errors.name && <p className="text-error text-xs mt-1">{errors.name}</p>}
@@ -191,40 +252,39 @@ const VariableExpenses = ({ expenses, setExpenses }: VariableExpensesProps) => {
                         type="number"
                         value={formData.unit_value}
                         onChange={(e) => setFormData(prev => ({ ...prev, unit_value: e.target.value }))}
-                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${
-                          errors.unit_value ? 'border-error' : 'border-secondary-300'
-                        }`}
+                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${errors.unit_value ? 'border-error' : 'border-secondary-300'
+                          }`}
                         placeholder="Valor"
                       />
                       {errors.unit_value && <p className="text-error text-xs mt-1">{errors.unit_value}</p>}
                     </td>
                     <td className="py-3 px-4">
-                      <input
-                        type="text"
-                        value={formData.personas}
-                        onChange={(e) => setFormData(prev => ({ ...prev, personas: e.target.value }))}
-                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${
-                          errors.personas ? 'border-error' : 'border-secondary-300'
-                        }`}
-                        placeholder="Personas"
-                      />
-                      {errors.personas && <p className="text-error text-xs mt-1">{errors.personas}</p>}
+                      <button
+                        onClick={() => setPersonsModal({
+                          isOpen: true,
+                          persons: expense.participants.map(p => p.participant_name),
+                          expenseName: expense.name,
+                        })}
+                        disabled={isAddingNew || editingId !== null}
+                        className="p-2 text-secondary-500 hover:bg-secondary-100 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        <Users size={16} />
+                      </button>
                     </td>
                     <td className="py-3 px-4">
                       <input
                         type="number"
-                        value={formData.cantidadPersonas}
-                        onChange={(e) => setFormData(prev => ({ ...prev, cantidadPersonas: e.target.value }))}
-                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${
-                          errors.cantidadPersonas ? 'border-error' : 'border-secondary-300'
-                        }`}
+                        value={formData.quantity}
+                        onChange={(e) => setFormData(prev => ({ ...prev, quantity: e.target.value }))}
+                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${errors.quantity ? 'border-error' : 'border-secondary-300'
+                          }`}
                         placeholder="Cantidad"
                       />
-                      {errors.cantidadPersonas && <p className="text-error text-xs mt-1">{errors.cantidadPersonas}</p>}
+                      {errors.quantity && <p className="text-error text-xs mt-1">{errors.quantity}</p>}
                     </td>
                     <td className="py-3 px-4">
                       <div className="px-3 py-2 bg-secondary-50 rounded-lg text-secondary-700 text-sm">
-                        {previewValues.cantidad}
+                        {previewValues.quantity}
                       </div>
                     </td>
                     <td className="py-3 px-4">
@@ -235,7 +295,7 @@ const VariableExpenses = ({ expenses, setExpenses }: VariableExpensesProps) => {
                     <td className="py-3 px-4">
                       <div className="flex items-center justify-end space-x-2">
                         <button
-                          onClick={handleSubmit}
+                          onClick={handleEditSubmit}
                           className="p-2 text-success hover:bg-success/10 rounded-lg transition-colors"
                         >
                           <Save size={16} />
@@ -253,15 +313,23 @@ const VariableExpenses = ({ expenses, setExpenses }: VariableExpensesProps) => {
                   <>
                     <td className="py-3 px-4 font-medium text-secondary-900">{expense.name}</td>
                     <td className="py-3 px-4 text-secondary-700">${parseFloat(expense.unit_value).toLocaleString()}</td>
-                    <td className="py-3 px-4 text-secondary-700">
-                      <span className="px-2 py-1 bg-secondary-100 rounded-full text-xs font-medium text-secondary-700">
-                        {expense.personas}
-                      </span>
+                    <td className="py-3 px-4">
+                      <button
+                        onClick={() => setPersonsModal({
+                          isOpen: true,
+                          persons: expense.participants.map(p => p.participant_name),
+                          expenseName: expense.name,
+                        })}
+                        disabled={isAddingNew || editingId !== null}
+                        className="p-2 text-secondary-500 hover:bg-secondary-100 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        <Users size={16} />
+                      </button>
                     </td>
-                    <td className="py-3 px-4 text-secondary-700">{expense.cantidadPersonas}</td>
-                    <td className="py-3 px-4 text-secondary-700 font-medium">0</td>
+                    <td className="py-3 px-4 text-secondary-700">{expense.quantity || 0}</td>
+                    <td className="py-3 px-4 text-secondary-700 font-medium">{(expense.quantity || 0) * expense.participants.length}</td>
                     {/* <td className="py-3 px-4 text-secondary-700 font-medium">{expense.quantity}</td> */}
-                    <td className="py-3 px-4 text-accent-600 font-semibold">0</td>
+                    <td className="py-3 px-4 text-accent-600 font-semibold">$ {decimalFormatter.format((expense.quantity || 0) * expense.participants.length * Number(expense.unit_value))}</td>
                     {/* <td className="py-3 px-4 text-accent-600 font-semibold">${parseFloat(expense.total || '0').toLocaleString()}</td> */}
                     <td className="py-3 px-4">
                       <div className="flex items-center justify-end space-x-2">
@@ -292,9 +360,8 @@ const VariableExpenses = ({ expenses, setExpenses }: VariableExpensesProps) => {
                     type="text"
                     value={formData.name}
                     onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${
-                      errors.name ? 'border-error' : 'border-secondary-300'
-                    }`}
+                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${errors.name ? 'border-error' : 'border-secondary-300'
+                      }`}
                     placeholder="Nombre del gasto"
                   />
                   {errors.name && <p className="text-error text-xs mt-1">{errors.name}</p>}
@@ -304,40 +371,35 @@ const VariableExpenses = ({ expenses, setExpenses }: VariableExpensesProps) => {
                     type="number"
                     value={formData.unit_value}
                     onChange={(e) => setFormData(prev => ({ ...prev, unit_value: e.target.value }))}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${
-                      errors.unit_value ? 'border-error' : 'border-secondary-300'
-                    }`}
+                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${errors.unit_value ? 'border-error' : 'border-secondary-300'
+                      }`}
                     placeholder="Valor unidad"
                   />
                   {errors.unit_value && <p className="text-error text-xs mt-1">{errors.unit_value}</p>}
                 </td>
                 <td className="py-3 px-4">
-                  <input
-                    type="text"
-                    value={formData.personas}
-                    onChange={(e) => setFormData(prev => ({ ...prev, personas: e.target.value }))}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${
-                      errors.personas ? 'border-error' : 'border-secondary-300'
-                    }`}
-                    placeholder="ej: Jako, Yuri, Ambos"
-                  />
-                  {errors.personas && <p className="text-error text-xs mt-1">{errors.personas}</p>}
+                  <button
+                    onClick={() => null}
+                    disabled={isAddingNew}
+                    className="p-2 text-secondary-500 hover:bg-secondary-100 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <Users size={16} />
+                  </button>
                 </td>
                 <td className="py-3 px-4">
                   <input
                     type="number"
-                    value={formData.cantidadPersonas}
-                    onChange={(e) => setFormData(prev => ({ ...prev, cantidadPersonas: e.target.value }))}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${
-                      errors.cantidadPersonas ? 'border-error' : 'border-secondary-300'
-                    }`}
+                    value={formData.quantity}
+                    onChange={(e) => setFormData(prev => ({ ...prev, quantity: e.target.value }))}
+                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${errors.quantity ? 'border-error' : 'border-secondary-300'
+                      }`}
                     placeholder="Cantidad"
                   />
-                  {errors.cantidadPersonas && <p className="text-error text-xs mt-1">{errors.cantidadPersonas}</p>}
+                  {errors.quantity && <p className="text-error text-xs mt-1">{errors.quantity}</p>}
                 </td>
                 <td className="py-3 px-4">
                   <div className="px-3 py-2 bg-secondary-50 rounded-lg text-secondary-700 text-sm">
-                    {previewValues.cantidad}
+                    {previewValues.quantity}
                   </div>
                 </td>
                 <td className="py-3 px-4">
@@ -374,6 +436,30 @@ const VariableExpenses = ({ expenses, setExpenses }: VariableExpensesProps) => {
           <p className="text-secondary-600 mb-4">Agrega tu primer gasto variable para empezar</p>
         </div>
       )}
+
+      <Modal
+        isOpen={personsModal.isOpen}
+        onClose={() => setPersonsModal(prev => ({ ...prev, isOpen: false }))}
+        title={`Personas — ${personsModal.expenseName}`}
+      >
+        {personsModal.persons.length === 0 ? (
+          <p className="text-sm text-secondary-500 text-center py-4">Sin personas registradas</p>
+        ) : (
+          <ul className="space-y-2">
+            {personsModal.persons.map((person, index) => (
+              <li
+                key={index}
+                className="flex items-center space-x-3 px-3 py-2.5 rounded-xl bg-secondary-50 hover:bg-secondary-100 transition-colors"
+              >
+                <div className="flex items-center justify-center w-8 h-8 rounded-full bg-primary-100 text-primary-600 shrink-0">
+                  <UserCircle2 size={18} />
+                </div>
+                <span className="text-sm font-medium text-secondary-800">{person}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Modal>
     </div>
   )
 }

@@ -25,7 +25,6 @@ export interface VariableExpense {
   expense_type_name: string
   expense_type: string
   personas: string
-  cantidadPersonas: number
   participants: any[]
   category_color: string
 }

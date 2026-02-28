@@ -16,6 +16,10 @@ const Categories = () => {
   const { categories, loading } = useSelector((state: RootState) => state.categories)
 
   const formattedCategories: CategorySummary[] = categories.map(category => {
+    console.log('category', {
+      name: category.name,
+      expenses: category.expenses
+    })
     const monthlyTotal = category.expenses.reduce((sum, expense) => sum + expense.total, 0)
     return {
       id: category.id,
