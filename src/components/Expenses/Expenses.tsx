@@ -59,8 +59,7 @@ const Expenses = () => {
 
       <ScheduledExpenses 
         expenses={scheduledExpenses}
-        // setExpenses={(expenses) => dispatch(setScheduledExpenses(expenses))}
-        setExpenses={(expenses) => null}
+        setExpenses={(expenses) => dispatch(setScheduledExpenses(expenses))}
       />
 
       <VariableExpenses 

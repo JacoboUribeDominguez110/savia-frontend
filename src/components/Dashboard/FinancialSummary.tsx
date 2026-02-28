@@ -23,7 +23,7 @@ const FinancialSummary = () => {
     })
 
     variableExpenses.forEach(expense => {
-      total += parseFloat(expense.total) / 2
+      total += (parseFloat(expense.unit_value) * (expense.participants.length || 1)) / 2
     })
 
     return total

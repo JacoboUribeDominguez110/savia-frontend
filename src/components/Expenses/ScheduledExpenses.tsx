@@ -5,7 +5,7 @@ import webServices from '../../utils/webservices'
 
 interface ScheduledExpensesProps {
   expenses: ScheduledExpense[]
-  setExpenses: React.Dispatch<React.SetStateAction<ScheduledExpense[]>>
+  setExpenses: (expenses: ScheduledExpense[]) => void
 }
 
 const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) => {
@@ -55,9 +55,13 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
       })
 
       if (response.success) {
-        // Update local state with the response from the API
-        setExpenses(prev => prev.map(expense =>
-          expense.id === id ? response.data : expense
+        setExpenses(expenses.map(expense =>
+          expense.id === id ? ({
+            ...expense,
+            name: response.data.name,
+            amount: response.data.amount,
+            due_day: response.data.due_day
+          }) : expense
         ))
         setEditingId(null)
         resetForm()
@@ -76,10 +80,8 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
     if (!validateForm()) return
 
     if (editingId) {
-      // Update existing expense via API
       await updateScheduledExpense(editingId)
     } else {
-      // Add new expense (only local for now)
       const newExpense: ScheduledExpense = {
         id: Date.now(),
         name: formData.name.trim(),
@@ -93,7 +95,7 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
         updated_at: new Date().toISOString()
       }
 
-      setExpenses(prev => [...prev, newExpense])
+      setExpenses([...expenses, newExpense])
       setIsAddingNew(false)
       resetForm()
     }
@@ -126,7 +128,7 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
 
   const handleDelete = (id: number) => {
     if (window.confirm('¿Estás seguro de que quieres eliminar este gasto?')) {
-      setExpenses(prev => prev.filter(expense => expense.id !== id))
+      setExpenses(expenses.filter(expense => expense.id !== id))
     }
   }
 

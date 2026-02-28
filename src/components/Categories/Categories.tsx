@@ -40,10 +40,10 @@ const Categories = () => {
 
   const largestCategory = formattedCategories.length > 0
     ? formattedCategories.reduce((prev, current) => {
-        const prevAmount = viewType === CATEGORY_VIEW_TYPES.MONTHLY ? prev.monthlyTotal : prev.biweeklyTotal
-        const currentAmount = viewType === CATEGORY_VIEW_TYPES.MONTHLY ? current.monthlyTotal : current.biweeklyTotal
-        return currentAmount > prevAmount ? current : prev
-      })
+      const prevAmount = viewType === CATEGORY_VIEW_TYPES.MONTHLY ? prev.monthlyTotal : prev.biweeklyTotal
+      const currentAmount = viewType === CATEGORY_VIEW_TYPES.MONTHLY ? current.monthlyTotal : current.biweeklyTotal
+      return currentAmount > prevAmount ? current : prev
+    })
     : null
 
   if (loading) {

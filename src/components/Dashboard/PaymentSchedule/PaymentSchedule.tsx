@@ -27,11 +27,13 @@ const PaymentSchedule = () => {
       secondHalf.push(paymentItem)
     })
 
+    const paymentCounter = 2;
+
     variableExpenses.forEach(expense => {
       const paymentItem: PaymentItem = {
         id: expense.id,
         name: expense.name,
-        amount: parseFloat((parseFloat(expense.total) / 2).toFixed(2).toString()),
+        amount: parseFloat((((parseFloat(expense.unit_value) * (expense.participants.length || 1)) / paymentCounter)).toFixed(2).toString()),
         dueDate: new Date(expense.expense_date).getDate(),
         type: 'variable',
         isCurrentMonth: true,

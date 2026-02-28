@@ -18,6 +18,8 @@ const VariableExpenses = ({ expenses, setExpenses }: VariableExpensesProps) => {
   })
   const [errors, setErrors] = useState<{[key: string]: string}>({})
 
+  console.log(expenses)
+
   const validateForm = () => {
     const newErrors: {[key: string]: string} = {}
     
@@ -59,6 +61,7 @@ const VariableExpenses = ({ expenses, setExpenses }: VariableExpensesProps) => {
       name: formData.name.trim(),
       unit_value: formData.unit_value,
       quantity: cantidad,
+      category_color: '',
       total: total.toString(),
       expense_date: new Date().toISOString(),
       description: formData.name.trim(),
@@ -121,7 +124,6 @@ const VariableExpenses = ({ expenses, setExpenses }: VariableExpensesProps) => {
     resetForm()
   }
 
-  // Calculate preview values for form
   const getPreviewValues = () => {
     if (formData.unit_value && formData.cantidadPersonas && 
         !isNaN(Number(formData.unit_value)) && !isNaN(Number(formData.cantidadPersonas))) {
@@ -161,7 +163,7 @@ const VariableExpenses = ({ expenses, setExpenses }: VariableExpensesProps) => {
               <th className="text-left py-3 px-4 font-medium text-secondary-700">Nombre</th>
               <th className="text-left py-3 px-4 font-medium text-secondary-700">Valor Unidad</th>
               <th className="text-left py-3 px-4 font-medium text-secondary-700">Personas</th>
-              <th className="text-left py-3 px-4 font-medium text-secondary-700">Cant. Personas</th>
+              <th className="text-left py-3 px-4 font-medium text-secondary-700">Cant. por persona</th>
               <th className="text-left py-3 px-4 font-medium text-secondary-700">Cantidad</th>
               <th className="text-left py-3 px-4 font-medium text-secondary-700">Total</th>
               <th className="text-right py-3 px-4 font-medium text-secondary-700">Acciones</th>
@@ -257,8 +259,10 @@ const VariableExpenses = ({ expenses, setExpenses }: VariableExpensesProps) => {
                       </span>
                     </td>
                     <td className="py-3 px-4 text-secondary-700">{expense.cantidadPersonas}</td>
-                    <td className="py-3 px-4 text-secondary-700 font-medium">{expense.quantity}</td>
-                    <td className="py-3 px-4 text-accent-600 font-semibold">${parseFloat(expense.total || '0').toLocaleString()}</td>
+                    <td className="py-3 px-4 text-secondary-700 font-medium">0</td>
+                    {/* <td className="py-3 px-4 text-secondary-700 font-medium">{expense.quantity}</td> */}
+                    <td className="py-3 px-4 text-accent-600 font-semibold">0</td>
+                    {/* <td className="py-3 px-4 text-accent-600 font-semibold">${parseFloat(expense.total || '0').toLocaleString()}</td> */}
                     <td className="py-3 px-4">
                       <div className="flex items-center justify-end space-x-2">
                         <button
