@@ -3,6 +3,7 @@ import { Home, Car, Coffee, Zap } from 'lucide-react'
 export type AllowedColor = 'blue' | 'purple' | 'orange' | 'emerald';
 
 export interface ExpenseCategory {
+  id: number;
   name: string
   type: string
   total: number
@@ -78,6 +79,6 @@ export const CATEGORY_COLORS = {
 
 export const EXPENSE_TYPES = {
   RECURRING: 'recurring',
-  SCHEDULED: 'programado',
+  SCHEDULED: 'scheduled',
   VARIABLE: 'variable'
 } as const

@@ -2,9 +2,13 @@ import { useState } from 'react'
 
 import { Plus, Edit2, Trash2, Save, X, Calendar } from 'lucide-react'
 
+import { useDispatch } from 'react-redux'
+import { updateScheduledExpenseCategory } from '../../store/slices/categoriesSlice'
+
 import { useToast } from '../../hooks/useToast'
 
 import webServices from '../../utils/webservices'
+import { decimalFormatter } from '../../utils/format'
 
 import type { ScheduledExpense } from '../../types/expenses'
 
@@ -14,6 +18,8 @@ interface ScheduledExpensesProps {
 }
 
 const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) => {
+
+  const dispatch = useDispatch();
 
   const { showSuccess, showError } = useToast()
 
@@ -63,14 +69,18 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
       })
 
       if (response.success) {
-        setExpenses(expenses.map(expense =>
-          expense.id === id ? ({
-            ...expense,
-            name: response.data.name,
-            amount: response.data.amount,
-            due_day: response.data.due_day
-          }) : expense
-        ))
+        const oldExpense = expenses.find((expense) => expense.id === id)
+        if (!oldExpense) throw new Error('Updated expense not found');
+
+        const newExpense = {
+          ...oldExpense,
+          name: response.data.name,
+          amount: response.data.amount,
+          due_day: response.data.due_day
+        }
+
+        setExpenses(expenses.map(expense => expense.id === id ? newExpense : expense))
+        dispatch(updateScheduledExpenseCategory(newExpense));
         setEditingId(null)
         resetForm()
       } else {
@@ -255,11 +265,11 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
                 ) : (
                   <>
                     <td className="py-3 px-4 font-medium text-secondary-900">{expense.name}</td>
-                    <td className="py-3 px-4 text-secondary-700">${expense.amount.toLocaleString()}</td>
+                    <td className="py-3 px-4 text-secondary-700">${decimalFormatter.format(Number(expense.amount))}</td>
                     <td className="py-3 px-4 text-secondary-700">
                       <span className={`px-2 py-1 rounded-full text-xs font-medium ${expense.due_day === 1
-                          ? 'bg-primary-100 text-primary-700'
-                          : 'bg-accent-100 text-accent-700'
+                        ? 'bg-primary-100 text-primary-700'
+                        : 'bg-accent-100 text-accent-700'
                         }`}>
                         Día {expense.due_day}
                       </span>

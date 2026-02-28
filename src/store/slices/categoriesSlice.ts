@@ -1,8 +1,12 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
+import { createSlice, createAsyncThunk, type PayloadAction } from '@reduxjs/toolkit'
+
 import webServices from '../../utils/webservices'
-import type { Category } from '../../types/categories'
-import type { ApiResponse } from '../../types/api'
+
 import type { RootState } from '../index'
+import type { ApiResponse } from '../../types/api'
+
+import { EXPENSE_TYPES, type Category } from '../../types/categories'
+import type { ScheduledExpense } from '../../types/expenses'
 
 interface CategoriesState {
   categories: Category[]
@@ -45,6 +49,24 @@ const categoriesSlice = createSlice({
   name: 'categories',
   initialState,
   reducers: {
+    updateScheduledExpenseCategory: (state, action: PayloadAction<ScheduledExpense>) => {
+      const selectedExpense = action.payload;
+      state.categories = state.categories.map(category => {
+        const oldExpenses = category.expenses;
+        const expenses = oldExpenses.map(currentExpense => {
+          if (currentExpense.type !== EXPENSE_TYPES.SCHEDULED) return currentExpense;
+          if (currentExpense.id !== selectedExpense.id) return currentExpense;
+          return {
+            ...currentExpense,
+            total: Number(selectedExpense.amount)
+          }
+        })
+        return {
+          ...category,
+          expenses: expenses
+        }
+      })
+    },
     clearCategoriesError: (state) => {
       state.error = null
     },
@@ -66,5 +88,5 @@ const categoriesSlice = createSlice({
   },
 })
 
-export const { clearCategoriesError } = categoriesSlice.actions
+export const { updateScheduledExpenseCategory, clearCategoriesError } = categoriesSlice.actions
 export default categoriesSlice.reducer

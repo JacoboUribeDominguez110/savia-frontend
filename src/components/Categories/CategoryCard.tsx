@@ -100,7 +100,7 @@ const CategoryCard = ({ category, viewType }: CategoryCardProps) => {
               </p>
             </div>
           </div>
-          
+
           <div className="text-right">
             <p className="text-2xl font-bold text-secondary-900">
               ${totalAmount.toLocaleString()}

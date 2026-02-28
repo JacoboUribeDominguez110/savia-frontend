@@ -5,7 +5,7 @@ import { BarChart3, Calendar, TrendingUp } from 'lucide-react'
 
 import CategoryCard from './CategoryCard'
 import ViewToggle from './ViewToggle'
-import { Skeleton } from 'primereact/skeleton'
+import CategoriesEmptyState from '../shared/emptyStates/CategoriesEmptyState'
 
 import type { RootState } from '../../store'
 import { type AllowedColor, type CategorySummary } from '../../types/categories'
@@ -13,11 +13,7 @@ import { CATEGORY_VIEW_TYPES, type ViewType } from '../../types/view';
 
 const Categories = () => {
   const [viewType, setViewType] = useState<ViewType>(CATEGORY_VIEW_TYPES.MONTHLY)
-  const { categories, loading, error } = useSelector((state: RootState) => state.categories)
-
-  if (error) {
-    console.error('Error fetching categories:', error)
-  }
+  const { categories, loading } = useSelector((state: RootState) => state.categories)
 
   const formattedCategories: CategorySummary[] = categories.map(category => {
     const monthlyTotal = category.expenses.reduce((sum, expense) => sum + expense.total, 0)
@@ -46,72 +42,7 @@ const Categories = () => {
     })
     : null
 
-  if (loading) {
-    return (
-      <div className="space-y-6">
-        <div className="bg-white rounded-lg border border-secondary-200 p-6">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex-1">
-              <div className="flex items-center space-x-2 mb-2">
-                <Skeleton shape="circle" size="1.75rem" />
-                <Skeleton width="15rem" height="1.5rem" />
-              </div>
-              <Skeleton width="25rem" height="1rem" />
-            </div>
-            <Skeleton width="10rem" height="2.5rem" />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="col-span-2 bg-primary-50 rounded-lg p-4">
-              <div className="flex items-center space-x-3">
-                <Skeleton shape="circle" size="2.5rem" className="bg-primary-100" />
-                <div className="flex-1">
-                  <Skeleton width="8rem" height="0.875rem" className="mb-2" />
-                  <Skeleton width="10rem" height="1.5rem" />
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-blue-50 rounded-lg p-4">
-              <div className="flex items-center space-x-3">
-                <Skeleton shape="circle" size="2.5rem" className="bg-blue-100" />
-                <div className="flex-1">
-                  <Skeleton width="6rem" height="0.875rem" className="mb-2" />
-                  <Skeleton width="8rem" height="1.5rem" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="bg-white rounded-lg border-l-4 border-secondary-300 shadow-sm">
-              <div className="bg-secondary-50 p-4 rounded-t-lg">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-3">
-                    <Skeleton shape="circle" size="3rem" />
-                    <div>
-                      <Skeleton width="8rem" height="1.125rem" className="mb-2" />
-                      <Skeleton width="10rem" height="0.875rem" />
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <Skeleton width="8rem" height="2rem" className="mb-1" />
-                    <Skeleton width="6rem" height="0.875rem" />
-                  </div>
-                </div>
-              </div>
-              <div className="p-4">
-                <Skeleton width="100%" height="2.5rem" className="mb-4" />
-                <Skeleton width="100%" height="2.5rem" />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    )
-  }
+  if (loading) return <CategoriesEmptyState />
 
   return (
     <div className="space-y-6">

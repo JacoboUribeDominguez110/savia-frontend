@@ -112,13 +112,14 @@ const ExpenseDetail = ({ allocations, viewType }: ExpenseDetailProps) => {
                         type="number"
                         min="0"
                         max="100"
+                        step="0.01"
                         value={category.percentage}
                         onChange={(e) => {
                           const value = e.target.value
                           if (value === '') {
                             return
                           }
-                          const numValue = Math.min(100, Math.max(0, parseInt(value) || 0))
+                          const numValue = Math.min(100, Math.max(0, parseFloat(value) || 0))
                           handlePercentageChange(category.allocation_id, person.person_id, category.category_id, numValue)
                         }}
                         onBlur={(e) => {
