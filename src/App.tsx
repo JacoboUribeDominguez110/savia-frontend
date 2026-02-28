@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useEffect } from 'react'
 import { useDispatch } from 'react-redux'
+import { NavLink, Routes, Route, Navigate } from 'react-router-dom'
 
 import { TrendingUp, Home, Receipt, BarChart3 } from 'lucide-react'
 
@@ -11,31 +12,18 @@ import { fetchCategories } from './store/slices/categoriesSlice'
 
 import Header from './components/layout/Header'
 import Dashboard from './components/dashboard/Dashboard'
-import Presupuesto from './components/Presupuesto'
 import RecurringExpenses from './components/RecurringExpenses/RecurringExpenses'
 import Expenses from './components/Expenses/Expenses'
 import Categories from './components/Categories/Categories'
 
-enum TabKeys {
-  DASHBOARD = 'dashboard',
-  TRANSACTIONS = 'transactions',
-  BUDGET = 'budget',
-  RECURRING_EXPENSES = 'recurringExpenses',
-  EXPENSES = 'expenses',
-  CATEGORIES = 'categories'
-}
-
-const TAB_COMPONENTS = {
-  [TabKeys.DASHBOARD]: Dashboard,
-  [TabKeys.TRANSACTIONS]: null,
-  [TabKeys.BUDGET]: Presupuesto,
-  [TabKeys.RECURRING_EXPENSES]: RecurringExpenses,
-  [TabKeys.EXPENSES]: Expenses,
-  [TabKeys.CATEGORIES]: Categories
-} as const
+const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+  `flex items-center space-x-2 px-6 py-4 text-sm font-medium border-b-2 transition-colors duration-200 ${
+    isActive
+      ? 'border-primary-500 text-primary-600 bg-primary-50'
+      : 'border-transparent text-secondary-600 hover:text-secondary-900 hover:bg-secondary-50'
+  }`
 
 function App() {
-  const [activeTab, setActiveTab] = useState<TabKeys>(TabKeys.DASHBOARD)
   const dispatch = useDispatch<AppDispatch>()
 
   useEffect(() => {
@@ -52,81 +40,34 @@ function App() {
       <nav className="bg-white border-b border-secondary-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex space-x-1">
-            <button 
-              className={`flex items-center space-x-2 px-6 py-4 text-sm font-medium border-b-2 transition-colors duration-200 ${
-                activeTab === TabKeys.DASHBOARD 
-                  ? 'border-primary-500 text-primary-600 bg-primary-50' 
-                  : 'border-transparent text-secondary-600 hover:text-secondary-900 hover:bg-secondary-50'
-              }`}
-              onClick={() => setActiveTab(TabKeys.DASHBOARD)}
-            >
+            <NavLink to="/dashboard" className={navLinkClass}>
               <TrendingUp size={18} />
               <span>Dashboard</span>
-            </button>
-            {/* <button 
-              className={`flex items-center space-x-2 px-6 py-4 text-sm font-medium border-b-2 transition-colors duration-200 ${
-                activeTab === 'transactions' 
-                  ? 'border-primary-500 text-primary-600 bg-primary-50' 
-                  : 'border-transparent text-secondary-600 hover:text-secondary-900 hover:bg-secondary-50'
-              }`}
-              onClick={() => setActiveTab('transactions')}
-            >
-              <CreditCard size={18} />
-              <span>Transacciones</span>
-            </button> */}
-            {/* <button 
-              className={`flex items-center space-x-2 px-6 py-4 text-sm font-medium border-b-2 transition-colors duration-200 ${
-                activeTab === 'budget' 
-                  ? 'border-primary-500 text-primary-600 bg-primary-50' 
-                  : 'border-transparent text-secondary-600 hover:text-secondary-900 hover:bg-secondary-50'
-              }`}
-              onClick={() => setActiveTab('budget')}
-            >
-              <Wallet size={18} />
-              <span>Presupuesto</span>
-            </button> */}
-            <button 
-              className={`flex items-center space-x-2 px-6 py-4 text-sm font-medium border-b-2 transition-colors duration-200 ${
-                activeTab === TabKeys.RECURRING_EXPENSES 
-                  ? 'border-primary-500 text-primary-600 bg-primary-50' 
-                  : 'cursor-pointer border-transparent text-secondary-600 hover:text-secondary-900 hover:bg-secondary-50'
-              }`}
-              onClick={() => setActiveTab(TabKeys.RECURRING_EXPENSES)}
-            >
+            </NavLink>
+            <NavLink to="/gastos-compartidos" className={navLinkClass}>
               <Home size={18} />
               <span>Gastos Compartidos</span>
-            </button>
-            <button 
-              className={`flex items-center space-x-2 px-6 py-4 text-sm font-medium border-b-2 transition-colors duration-200 ${
-                activeTab === TabKeys.EXPENSES 
-                  ? 'border-primary-500 text-primary-600 bg-primary-50' 
-                  : 'border-transparent text-secondary-600 hover:text-secondary-900 hover:bg-secondary-50'
-              }`}
-              onClick={() => setActiveTab(TabKeys.EXPENSES)}
-            >
+            </NavLink>
+            <NavLink to="/otros-gastos" className={navLinkClass}>
               <Receipt size={18} />
               <span>Otros gastos</span>
-            </button>
-            <button 
-              className={`flex items-center space-x-2 px-6 py-4 text-sm font-medium border-b-2 transition-colors duration-200 ${
-                activeTab === TabKeys.CATEGORIES 
-                  ? 'border-primary-500 text-primary-600 bg-primary-50' 
-                  : 'border-transparent text-secondary-600 hover:text-secondary-900 hover:bg-secondary-50'
-              }`}
-              onClick={() => setActiveTab(TabKeys.CATEGORIES)}
-            >
+            </NavLink>
+            <NavLink to="/categorias" className={navLinkClass}>
               <BarChart3 size={18} />
               <span>Categorías</span>
-            </button>
+            </NavLink>
           </div>
         </div>
       </nav>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {(() => {
-          const ActiveComponent = TAB_COMPONENTS[activeTab]
-          return ActiveComponent ? <ActiveComponent /> : null
-        })()}
+        <Routes>
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/gastos-compartidos" element={<RecurringExpenses />} />
+          <Route path="/otros-gastos" element={<Expenses />} />
+          <Route path="/categorias" element={<Categories />} />
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        </Routes>
       </main>
     </div>
   )
