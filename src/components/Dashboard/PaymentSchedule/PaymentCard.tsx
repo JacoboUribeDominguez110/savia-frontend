@@ -1,4 +1,5 @@
-import { Clock, CheckCircle, Home, Zap, Coffee, Car } from 'lucide-react'
+import { Home, Zap, Coffee, Car, RefreshCw, AlertTriangle } from 'lucide-react'
+import { copFormatter } from '../../../utils/format'
 
 // Type definitions for colors
 export type ColorKey = 'blue' | 'purple' | 'orange' | 'emerald'
@@ -7,50 +8,51 @@ export interface PaymentItem {
   id: number
   name: string
   amount: number
-  dueDate: number
+  dueDate: number | null
   type: 'recurring' | 'scheduled' | 'variable'
   isCurrentMonth: boolean
   category?: string
   category_color?: ColorKey
 }
 
-// 4-color palette for category visualization
 const CATEGORY_COLORS = {
   blue: {
-    bg: 'bg-blue-50',
-    border: 'border-l-blue-500',
-    text: 'text-blue-700',
     icon: 'bg-blue-100 text-blue-600',
+    text: 'text-blue-700',
     iconComponent: Home
   },
   purple: {
-    bg: 'bg-purple-50', 
-    border: 'border-l-purple-500',
-    text: 'text-purple-700',
     icon: 'bg-purple-100 text-purple-600',
+    text: 'text-purple-700',
     iconComponent: Zap
   },
   orange: {
-    bg: 'bg-orange-50',
-    border: 'border-l-orange-500', 
-    text: 'text-orange-700',
     icon: 'bg-orange-100 text-orange-600',
+    text: 'text-orange-700',
     iconComponent: Coffee
   },
   emerald: {
-    bg: 'bg-emerald-50',
-    border: 'border-l-emerald-500',
-    text: 'text-emerald-700', 
     icon: 'bg-emerald-100 text-emerald-600',
+    text: 'text-emerald-700',
     iconComponent: Car
   }
 } as const
 
-// Fallback to blue color if category_color is not provided or invalid
-const getValidColor = (category_color?: ColorKey): ColorKey => {
-  return category_color && ['blue', 'purple', 'orange', 'emerald'].includes(category_color) 
-    ? category_color 
+const getValidColor = (category_color?: ColorKey): ColorKey =>
+  category_color && ['blue', 'purple', 'orange', 'emerald'].includes(category_color)
+    ? category_color
     : 'blue'
+
+const TYPE_BADGE = {
+  recurring: 'bg-secondary-100 text-secondary-500',
+  scheduled: 'bg-primary-100 text-primary-700',
+  variable: 'bg-accent-100 text-accent-700',
+}
+
+const TYPE_LABEL = {
+  recurring: 'Recurrente',
+  scheduled: 'Programado',
+  variable: 'Variable',
 }
 
 interface PaymentCardProps {
@@ -58,39 +60,53 @@ interface PaymentCardProps {
 }
 
 const PaymentCard = ({ payment }: PaymentCardProps) => {
+  const isRecurring = payment.type === 'recurring'
+  const isNonRecurring = !isRecurring
   const colorKey = getValidColor(payment.category_color)
   const colors = CATEGORY_COLORS[colorKey]
   const IconComponent = colors.iconComponent
 
   return (
-    <div className={`p-4 rounded-lg border-l-4 transition-colors duration-200 hover:shadow-md ${colors.bg} ${colors.border}`}>
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-3">
-          <div className={`p-2 rounded-lg ${colors.icon}`}>
-            <IconComponent size={16} />
-          </div>
-          <div>
-            <h4 className="font-medium text-secondary-900">{payment.name}</h4>
-            <div className="flex items-center space-x-2">
-              <span className={`text-sm font-medium ${colors.text}`}>
-                {payment.category || 'Sin categoría'}
-              </span>
-              {payment.isCurrentMonth ? (
-                <CheckCircle className="w-3 h-3 text-success" />
-              ) : (
-                <Clock className="w-3 h-3 text-warning" />
-              )}
-            </div>
-            <p className="text-xs text-secondary-500 mt-1">
-              {payment.type === 'recurring' ? 'Gasto Recurrente' : `Vence el ${payment.dueDate}`}
-            </p>
-          </div>
-        </div>
-        <div className="text-right">
-          <p className="font-semibold text-secondary-900">
-            ${payment.amount.toLocaleString()}
-          </p>
-        </div>
+    <div className={`flex items-center gap-3 p-3 rounded-lg border transition-shadow duration-200 hover:shadow-sm ${
+      isNonRecurring
+        ? 'bg-amber-50 border-amber-200'
+        : 'bg-white border-secondary-200'
+    }`}>
+      {/* Date badge */}
+      <div className={`shrink-0 w-11 h-11 rounded-lg flex flex-col items-center justify-center ${
+        isNonRecurring ? 'bg-amber-100' : 'bg-secondary-100'
+      }`}>
+        {isRecurring ? (
+          <RefreshCw size={16} className="text-secondary-500" />
+        ) : (
+          <>
+            <span className={`text-base font-bold leading-none ${isNonRecurring ? 'text-amber-700' : 'text-secondary-700'}`}>
+              {payment.dueDate}
+            </span>
+            <span className="text-xs text-secondary-400 leading-none mt-0.5">día</span>
+          </>
+        )}
+      </div>
+
+      {/* Category icon */}
+      <div className={`shrink-0 p-2 rounded-full ${isNonRecurring ? 'bg-amber-100 text-amber-600' : colors.icon}`}>
+        {isNonRecurring ? <AlertTriangle size={14} /> : <IconComponent size={14} />}
+      </div>
+
+      {/* Info */}
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-medium text-secondary-900 truncate">{payment.name}</p>
+        <p className={`text-xs truncate ${isNonRecurring ? 'text-amber-600' : colors.text}`}>
+          {payment.category || 'Sin categoría'}
+        </p>
+      </div>
+
+      {/* Amount + type */}
+      <div className="shrink-0 text-right">
+        <p className="text-sm font-semibold text-secondary-900">{copFormatter.format(payment.amount)}</p>
+        <span className={`text-xs font-medium px-1.5 py-0.5 rounded-full ${TYPE_BADGE[payment.type]}`}>
+          {TYPE_LABEL[payment.type]}
+        </span>
       </div>
     </div>
   )

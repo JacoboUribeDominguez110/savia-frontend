@@ -1,0 +1,114 @@
+import { useState, useEffect } from 'react'
+import { useSelector } from 'react-redux'
+
+import type { RootState } from '../../store'
+import type { Pocket, PocketColor } from '../../data/pockets'
+import { getPockets, renamePocket } from '../../services/pockets.services'
+
+const CYCLE_COLORS: PocketColor[] = ['primary', 'accent', 'info', 'success']
+
+let nextPocketId = 4
+let nextExpenseId = 100
+
+interface UsePocketsResult {
+  pockets: Pocket[]
+  isLoading: boolean
+  isModalOpen: boolean
+  totalAll: number
+  totalExpenses: number
+  setIsModalOpen: (open: boolean) => void
+  handleCreatePocket: (name: string, color: PocketColor) => void
+  handleDeletePocket: (id: string) => void
+  handleRenamePocket: (id: string, name: string) => Promise<void>
+  handleAddExpense: (pocketId: string, name: string, amount: number) => void
+  handleRemoveExpense: (pocketId: string, expenseId: number) => void
+}
+
+export const usePockets = (): UsePocketsResult => {
+  const userId = useSelector((state: RootState) => state.shared.user_id)
+
+  const [pockets, setPockets] = useState<Pocket[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [isModalOpen, setIsModalOpen] = useState(false)
+
+  useEffect(() => {
+    const fetchPockets = async () => {
+      try {
+        setIsLoading(true)
+        const response = await getPockets(userId)
+        setPockets(
+          response.data.map((p, index) => ({
+            id: p.pocket_id,
+            name: p.pocket_name,
+            color: CYCLE_COLORS[index % CYCLE_COLORS.length],
+            expenses: p.expenses.map((e) => ({
+              id: nextExpenseId++,
+              name: e.name,
+              amount: e.value,
+            })),
+          }))
+        )
+      } catch {
+        setPockets([])
+      } finally {
+        setIsLoading(false)
+      }
+    }
+
+    fetchPockets()
+  }, [userId])
+
+  const totalAll = pockets.reduce((sum, p) => sum + p.expenses.reduce((s, e) => s + e.amount, 0), 0)
+  const totalExpenses = pockets.reduce((sum, p) => sum + p.expenses.length, 0)
+
+  const handleCreatePocket = (name: string, color: PocketColor) => {
+    setPockets((prev) => [...prev, { id: String(nextPocketId++), name, color, expenses: [] }])
+    setIsModalOpen(false)
+  }
+
+  const handleDeletePocket = (id: string) => {
+    setPockets((prev) => prev.filter((p) => p.id !== id))
+  }
+
+  const handleRenamePocket = async (id: string, name: string) => {
+    const previous = pockets
+    setPockets((prev) => prev.map((p) => (p.id === id ? { ...p, name } : p)))
+    try {
+      await renamePocket(id, name)
+    } catch {
+      setPockets(previous)
+    }
+  }
+
+  const handleAddExpense = (pocketId: string, name: string, amount: number) => {
+    setPockets((prev) =>
+      prev.map((p) =>
+        p.id === pocketId
+          ? { ...p, expenses: [...p.expenses, { id: nextExpenseId++, name, amount }] }
+          : p
+      )
+    )
+  }
+
+  const handleRemoveExpense = (pocketId: string, expenseId: number) => {
+    setPockets((prev) =>
+      prev.map((p) =>
+        p.id === pocketId ? { ...p, expenses: p.expenses.filter((e) => e.id !== expenseId) } : p
+      )
+    )
+  }
+
+  return {
+    pockets,
+    isLoading,
+    isModalOpen,
+    totalAll,
+    totalExpenses,
+    setIsModalOpen,
+    handleCreatePocket,
+    handleDeletePocket,
+    handleRenamePocket,
+    handleAddExpense,
+    handleRemoveExpense,
+  }
+}

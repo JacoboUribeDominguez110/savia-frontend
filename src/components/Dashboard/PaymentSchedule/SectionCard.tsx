@@ -1,8 +1,7 @@
 import { Calendar } from 'lucide-react'
-
-import PaymentCard from './PaymentCard';
-
-import type { PaymentItem } from './PaymentCard';
+import PaymentCard from './PaymentCard'
+import type { PaymentItem } from './PaymentCard'
+import { copFormatter } from '../../../utils/format'
 
 interface SectionCardProps {
   title: string
@@ -10,35 +9,50 @@ interface SectionCardProps {
   period: string
 }
 
+const sortByDueDate = (payments: PaymentItem[]): PaymentItem[] =>
+  [...payments].sort((a, b) => {
+    if (a.dueDate === null) return 1
+    if (b.dueDate === null) return -1
+    return a.dueDate - b.dueDate
+  })
+
 const SectionCard = ({ title, payments, period }: SectionCardProps) => {
-  const total = payments.reduce((sum, payment) => sum + payment.amount, 0)
-  
+  const total = payments.reduce((sum, p) => sum + p.amount, 0)
+  const sorted = sortByDueDate(payments)
+
   return (
     <div className="bg-white rounded-xl shadow-sm border border-secondary-200 p-6">
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center space-x-3">
-          <div className="bg-primary/10 p-2 rounded-lg">
-            <Calendar size={20} className="text-primary-600" />
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-3">
+          <div className="bg-primary-100 p-2 rounded-lg">
+            <Calendar size={18} className="text-primary-600" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-secondary-900">{title}</h3>
-            <p className="text-sm text-secondary-600">{period}</p>
+            <h3 className="text-base font-semibold text-secondary-900">{title}</h3>
+            <p className="text-xs text-secondary-500">{period}</p>
           </div>
         </div>
         <div className="text-right">
-          <p className="text-sm text-secondary-500">Total período</p>
-          <p className="text-2xl font-bold text-primary-600">${total.toLocaleString()}</p>
+          <p className="text-xs text-secondary-500">Total período</p>
+          <p className="text-xl font-bold text-accent-600">{copFormatter.format(total)}</p>
         </div>
       </div>
-      
-      <div className="space-y-3">
-        {payments.length === 0 ? (
+
+      <div className="flex items-center gap-2 mb-3">
+        <span className="text-xs text-secondary-400">
+          {payments.length} pago{payments.length !== 1 ? 's' : ''}
+        </span>
+        <div className="flex-1 h-px bg-secondary-100" />
+      </div>
+
+      <div className="space-y-2">
+        {sorted.length === 0 ? (
           <div className="text-center py-8">
-            <Calendar size={48} className="mx-auto text-secondary-300 mb-4" />
-            <p className="text-secondary-500">No hay pagos programados para este período</p>
+            <Calendar size={36} className="mx-auto text-secondary-300 mb-3" />
+            <p className="text-sm text-secondary-400">Sin pagos para este período</p>
           </div>
         ) : (
-          payments.map(payment => (
+          sorted.map(payment => (
             <PaymentCard key={`${payment.type}-${payment.id}`} payment={payment} />
           ))
         )}

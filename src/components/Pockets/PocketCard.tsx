@@ -1,0 +1,123 @@
+import { useState } from 'react'
+import { Wallet, Plus, Trash2, Pencil, Check, X, ShoppingBag } from 'lucide-react'
+
+import { type Pocket, POCKET_COLOR_CONFIG } from '../../data/pockets'
+
+const formatCOP = (value: number) =>
+  new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(value)
+
+const COLOR_CONFIG = POCKET_COLOR_CONFIG
+
+interface PocketCardProps {
+  pocket: Pocket
+  onDelete: (id: string) => void
+  onRename: (id: string, name: string) => void
+  onAddExpense: (pocketId: string, name: string, amount: number) => void
+  onRemoveExpense: (pocketId: string, expenseId: number) => void
+}
+
+const PocketCard = ({ pocket, onDelete, onRename, onRemoveExpense }: PocketCardProps) => {
+  const [isEditingName, setIsEditingName] = useState(false)
+  const [nameInput, setNameInput] = useState(pocket.name)
+
+  const colors = COLOR_CONFIG[pocket.color]
+  const total = pocket.expenses.reduce((sum, e) => sum + e.amount, 0)
+
+  const handleConfirmRename = () => {
+    if (nameInput.trim()) onRename(pocket.id, nameInput.trim())
+    setIsEditingName(false)
+  }
+
+  const handleCancelRename = () => {
+    setNameInput(pocket.name)
+    setIsEditingName(false)
+  }
+
+  return (
+    <div className={`flex flex-col bg-white rounded-xl shadow-sm border border-secondary-200 border-l-4 ${colors.border} overflow-hidden`}>
+      <div className={`${colors.headerBg} px-5 py-4`}>
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3 flex-1 min-w-0">
+            <div className={`p-2 rounded-lg shrink-0 ${colors.icon}`}>
+              <Wallet size={18} />
+            </div>
+
+            {isEditingName ? (
+              <div className="flex items-center gap-2 flex-1">
+                <input
+                  autoFocus
+                  value={nameInput}
+                  onChange={(e) => setNameInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') handleConfirmRename()
+                    if (e.key === 'Escape') handleCancelRename()
+                  }}
+                  className="flex-1 text-sm font-semibold bg-white border border-secondary-200 rounded-lg px-3 py-1.5 text-secondary-900 outline-none focus:ring-2 focus:ring-primary-300 min-w-0"
+                />
+                <button onClick={handleConfirmRename} className="p-1.5 rounded-lg text-success hover:bg-green-100 transition-colors">
+                  <Check size={15} />
+                </button>
+                <button onClick={handleCancelRename} className="p-1.5 rounded-lg text-error hover:bg-red-100 transition-colors">
+                  <X size={15} />
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                <h3 className="text-base font-semibold text-secondary-900 truncate">{pocket.name}</h3>
+                <button
+                  onClick={() => { setNameInput(pocket.name); setIsEditingName(true) }}
+                  className="p-1 rounded text-secondary-400 hover:text-secondary-700 hover:bg-secondary-100 transition-colors shrink-0"
+                >
+                  <Pencil size={12} />
+                </button>
+              </div>
+            )}
+          </div>
+
+          <button
+            onClick={() => onDelete(pocket.id)}
+            className="p-1.5 rounded-lg text-secondary-400 hover:text-error hover:bg-red-50 transition-colors shrink-0"
+          >
+            <Trash2 size={15} />
+          </button>
+        </div>
+
+        <div className="mt-3">
+          <p className="text-xs text-secondary-500 mb-0.5">
+            {pocket.expenses.length} gasto{pocket.expenses.length !== 1 ? 's' : ''}
+          </p>
+          <p className={`text-2xl font-bold ${colors.text}`}>{formatCOP(total)}</p>
+        </div>
+      </div>
+
+      <div className="flex-1 px-5 py-4 space-y-2">
+        {pocket.expenses.length === 0 && (
+          <p className="text-sm text-secondary-400 text-center py-4">Sin gastos aún</p>
+        )}
+
+        {pocket.expenses.map((expense) => (
+          <div
+            key={expense.id}
+            className="flex items-center justify-between gap-2 p-2.5 bg-secondary-50 rounded-lg border border-secondary-100 group"
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <ShoppingBag size={13} className="text-secondary-400 shrink-0" />
+              <span className="text-sm text-secondary-700 truncate">{expense.name}</span>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="text-sm font-medium text-secondary-800">{formatCOP(expense.amount)}</span>
+              <button
+                onClick={() => onRemoveExpense(pocket.id, expense.id)}
+                className="p-1 rounded text-secondary-300 hover:text-error hover:bg-red-50 transition-colors opacity-0 group-hover:opacity-100"
+              >
+                <X size={13} />
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export default PocketCard;

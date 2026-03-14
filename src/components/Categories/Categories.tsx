@@ -1,25 +1,23 @@
 import { useState } from 'react'
 import { useSelector } from 'react-redux'
+import type { RootState } from '../../store'
 
 import { BarChart3, Calendar, TrendingUp } from 'lucide-react'
 
 import CategoryCard from './CategoryCard'
 import ViewToggle from './ViewToggle'
-import CategoriesEmptyState from '../shared/emptyStates/CategoriesEmptyState'
+import CategoriesLoader from '../shared/loaders/CategoriesLoader'
 
-import type { RootState } from '../../store'
 import { type AllowedColor, type CategorySummary } from '../../types/categories'
 import { CATEGORY_VIEW_TYPES, type ViewType } from '../../types/view';
 
 const Categories = () => {
+
   const [viewType, setViewType] = useState<ViewType>(CATEGORY_VIEW_TYPES.MONTHLY)
+
   const { categories, loading } = useSelector((state: RootState) => state.categories)
 
   const formattedCategories: CategorySummary[] = categories.map(category => {
-    console.log('category', {
-      name: category.name,
-      expenses: category.expenses
-    })
     const monthlyTotal = category.expenses.reduce((sum, expense) => sum + expense.total, 0)
     return {
       id: category.id,
@@ -46,7 +44,9 @@ const Categories = () => {
     })
     : null
 
-  if (loading) return <CategoriesEmptyState />
+
+
+  if (loading) return <CategoriesLoader />
 
   return (
     <div className="space-y-6">

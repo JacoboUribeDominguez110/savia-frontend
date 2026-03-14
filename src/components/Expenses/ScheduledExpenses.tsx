@@ -254,6 +254,7 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
               <th className="text-left py-3 px-4 font-medium text-secondary-700">Nombre</th>
               <th className="text-left py-3 px-4 font-medium text-secondary-700">Valor</th>
               <th className="text-left py-3 px-4 font-medium text-secondary-700">Vencimiento</th>
+              <th className="text-left py-3 px-4 font-medium text-secondary-700">Tipo</th>
               <th className="text-right py-3 px-4 font-medium text-secondary-700">Acciones</th>
             </tr>
           </thead>
@@ -294,6 +295,7 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
                         <option value="15">Día 15</option>
                       </select>
                     </td>
+                    <td className="py-3 px-4 text-secondary-700">🤝 Compartido</td>
                     <td className="py-3 px-4">
                       <div className="flex items-center justify-end space-x-2">
                         <button
@@ -325,6 +327,7 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
                         Día {expense.due_day}
                       </span>
                     </td>
+                    <td className="py-3 px-4 text-secondary-700">🤝 Compartido</td>
                     <td className="py-3 px-4">
                       <div className="flex items-center justify-end space-x-2">
                         <button
@@ -381,6 +384,7 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
                     <option value="15">Día 15</option>
                   </select>
                 </td>
+                <td className="py-3 px-4 text-secondary-700">🤝 Compartido</td>
                 <td className="py-3 px-4">
                   <div className="flex items-center justify-end space-x-2">
                     <button

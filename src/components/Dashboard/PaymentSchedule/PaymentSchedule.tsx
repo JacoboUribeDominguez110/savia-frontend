@@ -18,13 +18,18 @@ const PaymentSchedule = () => {
         name: expense.name,
         amount: parseFloat((parseFloat(expense.amount) / 2).toFixed(2).toString()),
         dueDate: expense.due_day,
-        type: 'scheduled',
+        type: !expense.due_day ? 'recurring' : 'scheduled',
         isCurrentMonth: true,
         category: expense.expense_type_name,
         category_color: expense.category_color as ColorKey
       }
-      firstHalf.push(paymentItem)
-      secondHalf.push(paymentItem)
+
+      if (!paymentItem.dueDate || paymentItem.dueDate < 15) {
+        firstHalf.push(paymentItem)
+      }
+      if (!paymentItem.dueDate || paymentItem.dueDate >= 15) {
+        secondHalf.push(paymentItem)
+      }
     })
 
     const paymentCounter = 2;
@@ -34,14 +39,18 @@ const PaymentSchedule = () => {
         id: expense.id,
         name: expense.name,
         amount: parseFloat((((parseFloat(expense.unit_value) * (expense.participants.length || 1)) / paymentCounter)).toFixed(2).toString()),
-        dueDate: new Date(expense.expense_date).getDate(),
-        type: 'variable',
+        dueDate: expense.expense_date ? new Date(expense.expense_date).getDate() : null,
+        type: !expense.expense_date ? 'recurring' : 'variable',
         isCurrentMonth: true,
         category: expense.expense_type_name,
         category_color: expense.category_color as ColorKey
       }
-      firstHalf.push(paymentItem)
-      secondHalf.push(paymentItem)
+      if (!paymentItem.dueDate || paymentItem.dueDate < 15) {
+        firstHalf.push(paymentItem)
+      }
+      if (!paymentItem.dueDate || paymentItem.dueDate >= 15) {
+        secondHalf.push(paymentItem)
+      }
     })
 
     return { firstHalf, secondHalf }
@@ -57,16 +66,16 @@ const PaymentSchedule = () => {
           Pagos organizados por períodos del mes con indicadores de vencimiento
         </p>
       </div>
-      
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <SectionCard 
-          title="Primera Quincena" 
+        <SectionCard
+          title="Primera Quincena"
           payments={firstHalf}
           period="Del 1 al 15"
         />
-        
-        <SectionCard 
-          title="Segunda Quincena" 
+
+        <SectionCard
+          title="Segunda Quincena"
           payments={secondHalf}
           period="Del 15 al fin de mes"
         />

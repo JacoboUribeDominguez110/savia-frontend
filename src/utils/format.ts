@@ -41,7 +41,25 @@ class DecimalNumberFormatter implements FormatterStrategy<number, string> {
 }
 
 
-export { FormatterContext, DecimalNumberFormatter }
+class CurrencyFormatter implements FormatterStrategy<number, string> {
+  private readonly intlFormatter: Intl.NumberFormat
+
+  constructor(currency: string, locale: string = 'es-CO') {
+    this.intlFormatter = new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency,
+      maximumFractionDigits: 0,
+    })
+  }
+
+  format(value: number): string {
+    return this.intlFormatter.format(value)
+  }
+}
+
+
+export { FormatterContext, DecimalNumberFormatter, CurrencyFormatter }
 export type { FormatterStrategy, DecimalNumberOptions }
 
 export const decimalFormatter = new FormatterContext(new DecimalNumberFormatter())
+export const copFormatter = new FormatterContext(new CurrencyFormatter('COP'))

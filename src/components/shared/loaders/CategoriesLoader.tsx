@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { Skeleton } from "primereact/skeleton"
 
-const CategoriesEmptyState: React.FC = (): JSX.Element => {
+const CategoriesLoader: React.FC = (): JSX.Element => {
   return (
     <div className="space-y-6">
       <div className="bg-white rounded-lg border border-secondary-200 p-6">
@@ -69,4 +69,4 @@ const CategoriesEmptyState: React.FC = (): JSX.Element => {
   )
 }
 
-export default CategoriesEmptyState
+export default CategoriesLoader
