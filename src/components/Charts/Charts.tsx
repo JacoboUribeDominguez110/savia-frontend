@@ -17,17 +17,7 @@ import Sidebar from './Sidebar';
 
 import { getCategoryChart } from '../../services/charts.services';
 
-import type { CustomPieChart } from '../../types/charts.types';
-
-const EXPENSE_BY_CATEGORY = [
-  { name: 'Alimentación', value: 450000, color: '#22c55e' },
-  { name: 'Transporte', value: 180000, color: '#d946ef' },
-  { name: 'Entretenimiento', value: 120000, color: '#3b82f6' },
-  { name: 'Salud', value: 90000, color: '#f59e0b' },
-  { name: 'Servicios', value: 320000, color: '#64748b' },
-  { name: 'Arriendo', value: 850000, color: '#ef4444' },
-  { name: 'Otros', value: 85000, color: '#8b5cf6' },
-]
+import type { CategoryPieChartValue } from '../../types/charts.types';
 
 const formatCOP = (value: number) =>
   new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(value)
@@ -36,10 +26,9 @@ const ExpensesByCategoryChart = () => {
 
   const userId = useSelector((state: RootState) => state.shared.user_id)
 
-  const [categoryChart, setCategoryChart] = useState<CustomPieChart[]>([])
+  const [categories, setCategories] = useState<CategoryPieChartValue[]>([])
+  const [total, setTotal] = useState<number>(0)
   const [isLoading, setIsLoading] = useState<boolean>(false);
-
-  const total = EXPENSE_BY_CATEGORY.reduce((sum, item) => sum + item.value, 0)
 
   useEffect(() => {
     const fetchCategoryGraph = async () => {
@@ -47,11 +36,12 @@ const ExpensesByCategoryChart = () => {
         setIsLoading(true)
 
         const response = await getCategoryChart(userId)
-        console.log(response.data);
-        setCategoryChart(response.data)
+        setCategories(response.data.categories)
+        setTotal(response.data.total_income)
       } catch (err) {
         console.log(err);
-        setCategoryChart([])
+        setCategories([])
+        setTotal(0)
       } finally {
         setIsLoading(false);
       }
@@ -74,17 +64,17 @@ const ExpensesByCategoryChart = () => {
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie
-                data={EXPENSE_BY_CATEGORY}
+                data={categories}
                 cx="50%"
                 cy="50%"
                 innerRadius={70}
                 outerRadius={120}
                 paddingAngle={3}
-                dataKey="value"
+                dataKey="amount"
                 isAnimationActive={false}
               >
-                {EXPENSE_BY_CATEGORY.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.color} strokeWidth={0} />
+                {categories.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={`var(--color-${entry.color})`} strokeWidth={0} />
                 ))}
               </Pie>
               <Tooltip
@@ -115,7 +105,7 @@ const ExpensesByCategoryChart = () => {
               </tr>
             </thead>
             <tbody>
-              {EXPENSE_BY_CATEGORY.map((item) => (
+              {categories.map((item) => (
                 <tr key={item.name} className="border-b border-secondary-50 hover:bg-secondary-50 transition-colors">
                   <td className="py-2.5 flex items-center space-x-2">
                     <span
@@ -125,10 +115,10 @@ const ExpensesByCategoryChart = () => {
                     <span className="text-secondary-700">{item.name}</span>
                   </td>
                   <td className="py-2.5 text-right font-medium text-secondary-800">
-                    {formatCOP(item.value)}
+                    {formatCOP(item.amount)}
                   </td>
                   <td className="py-2.5 text-right text-secondary-500">
-                    {((item.value / total) * 100).toFixed(1)}%
+                    {item.percentage.toFixed(1)}%
                   </td>
                 </tr>
               ))}

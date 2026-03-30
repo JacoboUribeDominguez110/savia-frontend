@@ -13,3 +13,8 @@ export interface CustomPieChart {
   data: CustomPieChartValue[],
   total: number,
 }
+
+export interface CategoryChartResponse {
+  categories: CategoryPieChartValue[],
+  total_income: number,
+}
