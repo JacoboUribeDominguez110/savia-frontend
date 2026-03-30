@@ -7,9 +7,10 @@ interface ModalProps {
   onClose: () => void
   title: string
   children: React.ReactNode
+  size?: 'md' | 'lg'
 }
 
-const Modal = ({ isOpen, onClose, title, children }: ModalProps) => {
+const Modal = ({ isOpen, onClose, title, children, size = 'md' }: ModalProps) => {
   useEffect(() => {
     if (!isOpen) return
 
@@ -40,7 +41,7 @@ const Modal = ({ isOpen, onClose, title, children }: ModalProps) => {
         onClick={onClose}
       />
 
-      <div className="relative w-full max-w-md bg-white rounded-2xl shadow-xl flex flex-col max-h-[90vh]">
+      <div className={`relative w-full ${size === 'lg' ? 'max-w-2xl' : 'max-w-md'} bg-white rounded-2xl shadow-xl flex flex-col max-h-[90vh]`}>
         <div className="flex items-center justify-between px-6 py-4 border-b border-secondary-100">
           <h2
             id="modal-title"

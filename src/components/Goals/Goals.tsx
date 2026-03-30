@@ -19,22 +19,41 @@ import {
   arrayMove,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { GripVertical, Plus, Edit2, Trash2, Target, Clock, Compass } from 'lucide-react'
+import {
+  GripVertical, Plus, Edit2, Trash2, Target, Clock, Compass,
+  LayoutGrid, Columns, TrendingUp, TrendingDown, Minus, CheckCircle2,
+} from 'lucide-react'
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ReferenceLine,
+  ResponsiveContainer,
+} from 'recharts'
 
 import Modal from '../shared/modal/Modal'
+import { copFormatter } from '../../utils/format'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 type Term = 'short' | 'medium' | 'long'
+type GoalStatus = 'completed' | 'ahead' | 'on-track' | 'behind' | 'no-data'
+type ViewMode = 'kanban' | 'cards'
 
 interface Goal {
   id: string
   title: string
   description?: string
   amount?: number
+  currentAmount?: number
+  monthlySavings?: number
+  targetDate?: string // 'YYYY-MM'
 }
 
-type Columns = Record<Term, Goal[]>
+type GoalColumns = Record<Term, Goal[]>
 
 // ─── Config ───────────────────────────────────────────────────────────────────
 
@@ -100,28 +119,419 @@ const TERM_ICONS: Record<Term, typeof Target> = {
 
 let nextId = 10
 
-const INITIAL_COLUMNS: Columns = {
+const INITIAL_COLUMNS: GoalColumns = {
   short: [
-    { id: '1', title: 'Fondo de emergencia', description: 'Ahorrar 3 meses de gastos fijos', amount: 3000000 },
-    { id: '2', title: 'Laptop nueva', description: 'Reemplazar el equipo actual', amount: 4500000 },
-    { id: '3', title: 'Curso de inglés', amount: 800000 },
+    { id: '1', title: 'Fondo de emergencia', description: 'Ahorrar 3 meses de gastos fijos', amount: 3000000, currentAmount: 1800000, monthlySavings: 300000, targetDate: '2025-07' },
+    { id: '2', title: 'Laptop nueva', description: 'Reemplazar el equipo actual', amount: 4500000, currentAmount: 2000000, monthlySavings: 500000, targetDate: '2025-09' },
+    { id: '3', title: 'Curso de inglés', amount: 800000, currentAmount: 400000, monthlySavings: 200000, targetDate: '2025-06' },
   ],
   medium: [
-    { id: '4', title: 'Viaje a Europa', description: 'Mochilero por España e Italia', amount: 15000000 },
-    { id: '5', title: 'Certificaciones AWS', description: 'Cloud Practitioner y Solutions Architect', amount: 2500000 },
+    { id: '4', title: 'Viaje a Europa', description: 'Mochilero por España e Italia', amount: 15000000, currentAmount: 5000000, monthlySavings: 600000, targetDate: '2026-12' },
+    { id: '5', title: 'Certificaciones AWS', description: 'Cloud Practitioner y Solutions Architect', amount: 2500000, currentAmount: 1200000, monthlySavings: 250000, targetDate: '2026-03' },
   ],
   long: [
-    { id: '6', title: 'Apartamento propio', description: 'Prima para apartamento en Medellín', amount: 80000000 },
-    { id: '7', title: 'Fondo de retiro', description: 'Pensión complementaria voluntaria', amount: 200000000 },
+    { id: '6', title: 'Apartamento propio', description: 'Prima para apartamento en Medellín', amount: 80000000, currentAmount: 20000000, monthlySavings: 2000000, targetDate: '2030-01' },
+    { id: '7', title: 'Fondo de retiro', description: 'Pensión complementaria voluntaria', amount: 200000000, currentAmount: 50000000, monthlySavings: 3000000, targetDate: '2040-01' },
   ],
 }
 
-// ─── Format ───────────────────────────────────────────────────────────────────
+// ─── Helpers ──────────────────────────────────────────────────────────────────
 
-const formatCOP = (value: number) =>
-  new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(value)
+const formatDate = (dateStr: string): string => {
+  const [year, month] = dateStr.split('-').map(Number)
+  return new Date(year, month - 1).toLocaleDateString('es-CO', { month: 'short', year: 'numeric' })
+}
 
-// ─── GoalCard (sortable) ──────────────────────────────────────────────────────
+const formatShort = (value: number): string => {
+  if (value >= 1_000_000) {
+    const m = value / 1_000_000
+    return `$${Number.isInteger(m) ? m : m.toFixed(1)}M`
+  }
+  if (value >= 1_000) return `$${Math.round(value / 1_000)}K`
+  return `$${value}`
+}
+
+const getProjectedDate = (goal: Goal): string | null => {
+  if (!goal.amount || !goal.monthlySavings || goal.monthlySavings <= 0) return null
+  const current = goal.currentAmount ?? 0
+  if (current >= goal.amount) return null
+  const monthsLeft = (goal.amount - current) / goal.monthlySavings
+  const projected = new Date()
+  projected.setMonth(projected.getMonth() + Math.ceil(monthsLeft))
+  const y = projected.getFullYear()
+  const m = String(projected.getMonth() + 1).padStart(2, '0')
+  return `${y}-${m}`
+}
+
+const getGoalStatus = (goal: Goal): GoalStatus => {
+  if (!goal.amount) return 'no-data'
+  const current = goal.currentAmount ?? 0
+  if (current >= goal.amount) return 'completed'
+  if (!goal.targetDate || !goal.monthlySavings) return 'no-data'
+
+  const now = new Date()
+  const [ty, tm] = goal.targetDate.split('-').map(Number)
+  const target = new Date(ty, tm - 1)
+  if (target <= now) return 'behind'
+
+  const monthsToTarget = (target.getTime() - now.getTime()) / (1000 * 60 * 60 * 24 * 30.44)
+  const monthsNeeded = (goal.amount - current) / goal.monthlySavings
+
+  if (monthsNeeded <= monthsToTarget * 0.9) return 'ahead'
+  if (monthsNeeded <= monthsToTarget * 1.1) return 'on-track'
+  return 'behind'
+}
+
+const STATUS_CONFIG: Record<GoalStatus, { label: string; icon: typeof TrendingUp; badge: string }> = {
+  completed:  { label: 'Completado', icon: CheckCircle2,  badge: 'bg-primary-100 text-primary-700' },
+  ahead:      { label: 'Adelantado', icon: TrendingUp,    badge: 'bg-primary-100 text-primary-700' },
+  'on-track': { label: 'En ritmo',   icon: Minus,         badge: 'bg-secondary-100 text-secondary-600' },
+  behind:     { label: 'Atrasado',   icon: TrendingDown,  badge: 'bg-amber-100 text-amber-700' },
+  'no-data':  { label: '',           icon: Minus,         badge: '' },
+}
+
+// ─── Chart data generator ─────────────────────────────────────────────────────
+
+type ChartPoint = {
+  month: string
+  ideal?: number
+  real?: number
+  projection?: number
+}
+
+const toFirstOfMonth = (d: Date) => {
+  const r = new Date(d)
+  r.setDate(1)
+  r.setHours(0, 0, 0, 0)
+  return r
+}
+
+const generateChartData = (goal: Goal): { data: ChartPoint[]; todayLabel: string; targetLabel: string; projectedLabel: string } => {
+  const { amount, currentAmount = 0, monthlySavings, targetDate: targetDateStr } = goal
+  if (!amount || !targetDateStr) return { data: [], todayLabel: '', targetLabel: '', projectedLabel: '' }
+
+  const today = toFirstOfMonth(new Date())
+
+  const monthsSaved = monthlySavings && monthlySavings > 0 ? currentAmount / monthlySavings : 0
+  const startDate = toFirstOfMonth(new Date(today))
+  startDate.setMonth(startDate.getMonth() - Math.round(monthsSaved))
+
+  const [ty, tm] = targetDateStr.split('-').map(Number)
+  const targetDate = new Date(ty, tm - 1, 1)
+
+  const monthsLeft =
+    monthlySavings && monthlySavings > 0 && currentAmount < amount
+      ? Math.ceil((amount - currentAmount) / monthlySavings)
+      : 0
+  const projectedDate = toFirstOfMonth(new Date(today))
+  projectedDate.setMonth(projectedDate.getMonth() + monthsLeft)
+
+  const endDate = projectedDate > targetDate ? new Date(projectedDate) : new Date(targetDate)
+  endDate.setMonth(endDate.getMonth() + 2)
+
+  const idealTotalMs = targetDate.getTime() - startDate.getTime()
+  const realTotalMs = today.getTime() - startDate.getTime()
+  const projTotalMs = projectedDate.getTime() - today.getTime()
+
+  const labelOf = (d: Date) =>
+    d.toLocaleDateString('es-CO', { month: 'short', year: '2-digit' })
+
+  const data: ChartPoint[] = []
+  const cur = new Date(startDate)
+
+  while (cur <= endDate) {
+    const t = cur.getTime()
+    const sinceStart = t - startDate.getTime()
+    const sinceToday = t - today.getTime()
+
+    const point: ChartPoint = { month: labelOf(cur) }
+
+    if (idealTotalMs > 0) {
+      const r = Math.max(0, Math.min(1, sinceStart / idealTotalMs))
+      point.ideal = Math.round(r * amount)
+    }
+
+    if (t <= today.getTime()) {
+      point.real = realTotalMs > 0
+        ? Math.round(Math.max(0, Math.min(1, sinceStart / realTotalMs)) * currentAmount)
+        : currentAmount
+    }
+
+    if (t >= today.getTime()) {
+      point.projection = projTotalMs > 0
+        ? Math.round(currentAmount + Math.max(0, Math.min(1, sinceToday / projTotalMs)) * (amount - currentAmount))
+        : amount
+    }
+
+    data.push(point)
+    cur.setMonth(cur.getMonth() + 1)
+  }
+
+  return {
+    data,
+    todayLabel: labelOf(today),
+    targetLabel: labelOf(targetDate),
+    projectedLabel: labelOf(projectedDate),
+  }
+}
+
+// ─── Projection chart ─────────────────────────────────────────────────────────
+
+type TooltipEntry = { dataKey: string; color: string; name: string; value: number }
+
+const ChartTooltip = ({ active, payload, label }: { active?: boolean; payload?: TooltipEntry[]; label?: string }) => {
+  if (!active || !payload?.length) return null
+  return (
+    <div className="bg-white border border-secondary-200 rounded-lg shadow-lg px-3 py-2.5 text-xs">
+      <p className="font-semibold text-secondary-700 mb-1.5">{label}</p>
+      {payload.map((entry) => (
+        <p key={entry.dataKey} style={{ color: entry.color }} className="leading-5">
+          {entry.name}: {copFormatter.format(entry.value ?? 0)}
+        </p>
+      ))}
+    </div>
+  )
+}
+
+const ProjectionChart = ({ goal }: { goal: Goal }) => {
+  const { data, todayLabel, targetLabel, projectedLabel } = generateChartData(goal)
+  if (!data.length) return null
+
+  const status = getGoalStatus(goal)
+  const isAhead = status === 'ahead' || status === 'completed'
+
+  return (
+    <div>
+      {/* Legend */}
+      <div className="flex items-center gap-4 text-xs text-secondary-500 mb-3">
+        <span className="flex items-center gap-1.5">
+          <svg width="20" height="2"><line x1="0" y1="1" x2="20" y2="1" stroke="#94a3b8" strokeWidth="2" strokeDasharray="4,3" /></svg>
+          Ideal
+        </span>
+        <span className="flex items-center gap-1.5">
+          <svg width="20" height="2"><line x1="0" y1="1" x2="20" y2="1" stroke="#22c55e" strokeWidth="2.5" /></svg>
+          Real
+        </span>
+        <span className="flex items-center gap-1.5">
+          <svg width="20" height="2"><line x1="0" y1="1" x2="20" y2="1" stroke="#d946ef" strokeWidth="2" strokeDasharray="4,3" /></svg>
+          Proyección
+        </span>
+      </div>
+
+      <ResponsiveContainer width="100%" height={200}>
+        <LineChart data={data} margin={{ top: 8, right: 12, left: 10, bottom: 4 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+          <XAxis
+            dataKey="month"
+            tick={{ fontSize: 10, fill: '#94a3b8' }}
+            tickLine={false}
+            axisLine={{ stroke: '#e2e8f0' }}
+            interval="preserveStartEnd"
+          />
+          <YAxis
+            tickFormatter={formatShort}
+            tick={{ fontSize: 10, fill: '#94a3b8' }}
+            tickLine={false}
+            axisLine={false}
+            width={44}
+          />
+          <Tooltip content={<ChartTooltip />} />
+
+          {/* Today reference */}
+          <ReferenceLine
+            x={todayLabel}
+            stroke="#94a3b8"
+            strokeDasharray="4 3"
+            label={{ value: 'Hoy', position: 'top', fontSize: 9, fill: '#94a3b8' }}
+          />
+          {/* Target date reference */}
+          <ReferenceLine
+            x={targetLabel}
+            stroke={isAhead ? '#22c55e' : '#f59e0b'}
+            strokeDasharray="4 3"
+            label={{ value: 'Meta', position: 'top', fontSize: 9, fill: isAhead ? '#22c55e' : '#f59e0b' }}
+          />
+          {/* Projected date reference (only if different from target) */}
+          {projectedLabel !== targetLabel && (
+            <ReferenceLine
+              x={projectedLabel}
+              stroke="#d946ef"
+              strokeDasharray="4 3"
+              label={{ value: 'Proyección', position: 'top', fontSize: 9, fill: '#d946ef' }}
+            />
+          )}
+
+          <Line
+            type="linear"
+            dataKey="ideal"
+            name="Ideal"
+            stroke="#94a3b8"
+            strokeWidth={1.5}
+            strokeDasharray="6 4"
+            dot={false}
+            connectNulls
+          />
+          <Line
+            type="linear"
+            dataKey="real"
+            name="Real"
+            stroke="#22c55e"
+            strokeWidth={2.5}
+            dot={false}
+            connectNulls
+          />
+          <Line
+            type="linear"
+            dataKey="projection"
+            name="Proyección"
+            stroke="#d946ef"
+            strokeWidth={2}
+            strokeDasharray="5 4"
+            dot={false}
+            connectNulls
+          />
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  )
+}
+
+// ─── Goal detail modal ────────────────────────────────────────────────────────
+
+const GoalDetailModal = ({
+  goal, term, onClose, onEdit,
+}: { goal: Goal; term: Term; onClose: () => void; onEdit: () => void }) => {
+  const cfg = TERM_CONFIG[term]
+  const TermIcon = TERM_ICONS[term]
+  const status = getGoalStatus(goal)
+  const projected = getProjectedDate(goal)
+  const statusCfg = STATUS_CONFIG[status]
+  const StatusIcon = statusCfg.icon
+
+  const current = goal.currentAmount ?? 0
+  const pct = goal.amount ? Math.min(Math.round((current / goal.amount) * 100), 100) : null
+  const hasChart = !!(goal.amount && goal.targetDate && goal.monthlySavings)
+
+  return (
+    <Modal isOpen onClose={onClose} title={goal.title} size="lg">
+      <div className="flex flex-col gap-5">
+        {/* Term + status badges + description */}
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex-1 min-w-0">
+            {goal.description && (
+              <p className="text-sm text-secondary-500">{goal.description}</p>
+            )}
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <span className={`flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full ${cfg.badge}`}>
+              <TermIcon size={11} />
+              {cfg.label}
+            </span>
+            {status !== 'no-data' && (
+              <span className={`flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full ${statusCfg.badge}`}>
+                <StatusIcon size={11} />
+                {statusCfg.label}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Stats row */}
+        {goal.amount && (
+          <div className="grid grid-cols-3 gap-3">
+            <div className="bg-secondary-50 rounded-xl p-3 text-center">
+              <p className="text-xs text-secondary-500 mb-1">Ahorrado</p>
+              <p className={`text-base font-bold ${cfg.text}`}>{copFormatter.format(current)}</p>
+            </div>
+            <div className="bg-secondary-50 rounded-xl p-3 text-center">
+              <p className="text-xs text-secondary-500 mb-1">Objetivo</p>
+              <p className="text-base font-bold text-secondary-900">{copFormatter.format(goal.amount)}</p>
+            </div>
+            <div className="bg-secondary-50 rounded-xl p-3 text-center">
+              <p className="text-xs text-secondary-500 mb-1">Progreso</p>
+              <p className={`text-base font-bold ${cfg.text}`}>{pct !== null ? `${pct}%` : '—'}</p>
+            </div>
+          </div>
+        )}
+
+        {/* Progress bar */}
+        {pct !== null && (
+          <div>
+            <div className="w-full bg-secondary-100 rounded-full h-2.5 overflow-hidden">
+              <div
+                className="h-2.5 rounded-full bg-gradient-to-r from-primary-400 to-accent-500 transition-all duration-500"
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+            <div className="flex justify-between mt-1.5 text-xs text-secondary-400">
+              <span>{pct}% completado</span>
+              {goal.amount && <span>{copFormatter.format(goal.amount - current)} restantes</span>}
+            </div>
+          </div>
+        )}
+
+        {/* Projection chart */}
+        {hasChart && (
+          <div className="border border-secondary-100 rounded-xl p-4">
+            <p className="text-sm font-semibold text-secondary-700 mb-3">Proyección de ahorro</p>
+            <ProjectionChart goal={goal} />
+          </div>
+        )}
+
+        {/* Dates + monthly savings */}
+        <div className="grid grid-cols-2 gap-3">
+          {goal.targetDate && (
+            <div className="bg-secondary-50 rounded-xl p-3">
+              <p className="text-xs text-secondary-500 mb-1">Fecha meta</p>
+              <p className="text-sm font-semibold text-secondary-800">{formatDate(goal.targetDate)}</p>
+            </div>
+          )}
+          {projected && (
+            <div className="bg-secondary-50 rounded-xl p-3">
+              <p className="text-xs text-secondary-500 mb-1">Proyección actual</p>
+              <p className={`text-sm font-semibold ${getGoalStatus(goal) === 'ahead' ? 'text-primary-600' : getGoalStatus(goal) === 'behind' ? 'text-amber-600' : 'text-secondary-800'}`}>
+                {formatDate(projected)}
+              </p>
+            </div>
+          )}
+          {goal.monthlySavings && (
+            <div className="bg-secondary-50 rounded-xl p-3">
+              <p className="text-xs text-secondary-500 mb-1">Aporte mensual</p>
+              <p className="text-sm font-semibold text-secondary-800">{copFormatter.format(goal.monthlySavings)}</p>
+            </div>
+          )}
+          {goal.amount && (
+            <div className="bg-secondary-50 rounded-xl p-3">
+              <p className="text-xs text-secondary-500 mb-1">Faltan</p>
+              <p className="text-sm font-semibold text-secondary-800">
+                {copFormatter.format(Math.max(0, goal.amount - current))}
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Actions */}
+        <div className="flex gap-2 pt-1 border-t border-secondary-100">
+          <button
+            onClick={onEdit}
+            className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-secondary-100 text-secondary-700 rounded-lg text-sm font-medium hover:bg-secondary-200 transition-colors"
+          >
+            <Edit2 size={14} />
+            Editar objetivo
+          </button>
+          <button
+            onClick={onClose}
+            className="flex-1 py-2.5 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700 transition-colors"
+          >
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </Modal>
+  )
+}
+
+// ─── GoalCard (sortable, kanban) ──────────────────────────────────────────────
 
 interface GoalCardProps {
   goal: Goal
@@ -133,11 +543,7 @@ interface GoalCardProps {
 const GoalCard = ({ goal, term, onEdit, onDelete }: GoalCardProps) => {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: goal.id })
   const cfg = TERM_CONFIG[term]
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-  }
+  const style = { transform: CSS.Transform.toString(transform), transition }
 
   return (
     <div
@@ -149,15 +555,12 @@ const GoalCard = ({ goal, term, onEdit, onDelete }: GoalCardProps) => {
       }`}
     >
       <div className="flex items-start gap-2.5">
-        {/* Drag handle */}
         <div
           {...listeners}
           className="mt-0.5 p-0.5 rounded text-secondary-300 hover:text-secondary-500 cursor-grab active:cursor-grabbing shrink-0 touch-none"
         >
           <GripVertical size={15} />
         </div>
-
-        {/* Content */}
         <div className="flex-1 min-w-0">
           <p className="text-sm font-semibold text-secondary-900 leading-snug">{goal.title}</p>
           {goal.description && (
@@ -165,12 +568,10 @@ const GoalCard = ({ goal, term, onEdit, onDelete }: GoalCardProps) => {
           )}
           {goal.amount !== undefined && (
             <span className={`inline-block mt-2 text-xs font-semibold px-2 py-0.5 rounded-full ${cfg.badge}`}>
-              {formatCOP(goal.amount)}
+              {copFormatter.format(goal.amount)}
             </span>
           )}
         </div>
-
-        {/* Actions */}
         <div className="flex gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
           <button
             onPointerDown={(e) => e.stopPropagation()}
@@ -182,7 +583,7 @@ const GoalCard = ({ goal, term, onEdit, onDelete }: GoalCardProps) => {
           <button
             onPointerDown={(e) => e.stopPropagation()}
             onClick={onDelete}
-            className="p-1.5 rounded-lg text-secondary-400 hover:text-error hover:bg-red-50 transition-colors"
+            className="p-1.5 rounded-lg text-secondary-400 hover:text-red-600 hover:bg-red-50 transition-colors"
           >
             <Trash2 size={13} />
           </button>
@@ -192,7 +593,7 @@ const GoalCard = ({ goal, term, onEdit, onDelete }: GoalCardProps) => {
   )
 }
 
-// ─── GoalCardOverlay (no sortable hooks, used in DragOverlay) ─────────────────
+// ─── GoalCardOverlay ──────────────────────────────────────────────────────────
 
 const GoalCardOverlay = ({ goal, term }: { goal: Goal; term: Term }) => {
   const cfg = TERM_CONFIG[term]
@@ -209,7 +610,7 @@ const GoalCardOverlay = ({ goal, term }: { goal: Goal; term: Term }) => {
           )}
           {goal.amount !== undefined && (
             <span className={`inline-block mt-2 text-xs font-semibold px-2 py-0.5 rounded-full ${cfg.badge}`}>
-              {formatCOP(goal.amount)}
+              {copFormatter.format(goal.amount)}
             </span>
           )}
         </div>
@@ -218,7 +619,122 @@ const GoalCardOverlay = ({ goal, term }: { goal: Goal; term: Term }) => {
   )
 }
 
-// ─── GoalColumn ───────────────────────────────────────────────────────────────
+// ─── GoalProgressCard (cards view) ───────────────────────────────────────────
+
+const GoalProgressCard = ({
+  goal, term, onEdit, onDelete, onClick,
+}: { goal: Goal; term: Term; onEdit: () => void; onDelete: () => void; onClick: () => void }) => {
+  const cfg = TERM_CONFIG[term]
+  const TermIcon = TERM_ICONS[term]
+  const status = getGoalStatus(goal)
+  const projected = getProjectedDate(goal)
+
+  const hasProgress = goal.amount !== undefined && goal.currentAmount !== undefined
+  const pct = hasProgress
+    ? Math.min(Math.round(((goal.currentAmount ?? 0) / goal.amount!) * 100), 100)
+    : null
+
+  const statusCfg = STATUS_CONFIG[status]
+  const StatusIcon = statusCfg.icon
+
+  return (
+    <div
+      onClick={onClick}
+      className={`group bg-white rounded-xl border ${cfg.border} shadow-sm hover:shadow-md transition-shadow flex flex-col cursor-pointer`}
+    >
+      {/* Header */}
+      <div className={`${cfg.headerBg} px-4 pt-4 pb-3 rounded-t-xl border-b ${cfg.border}`}>
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-start gap-2.5 min-w-0">
+            <div className={`p-2 rounded-lg ${cfg.iconBg} shrink-0`}>
+              <TermIcon size={15} className={cfg.iconText} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-secondary-900 leading-snug">{goal.title}</p>
+              {goal.description && (
+                <p className="text-xs text-secondary-500 mt-0.5 leading-snug">{goal.description}</p>
+              )}
+            </div>
+          </div>
+          <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+            <button
+              onClick={(e) => { e.stopPropagation(); onEdit() }}
+              className="p-1.5 rounded-lg text-secondary-400 hover:text-secondary-700 hover:bg-white/60 transition-colors"
+            >
+              <Edit2 size={13} />
+            </button>
+            <button
+              onClick={(e) => { e.stopPropagation(); onDelete() }}
+              className="p-1.5 rounded-lg text-secondary-400 hover:text-red-600 hover:bg-white/60 transition-colors"
+            >
+              <Trash2 size={13} />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Body */}
+      <div className="flex flex-col gap-3 p-4 flex-1">
+        {hasProgress ? (
+          <div>
+            <div className="flex items-end justify-between mb-1.5">
+              <p className={`text-lg font-bold ${cfg.text}`}>
+                {copFormatter.format(goal.currentAmount!)}
+              </p>
+              <p className="text-xs text-secondary-400">de {copFormatter.format(goal.amount!)}</p>
+            </div>
+            <div className="w-full bg-secondary-100 rounded-full h-2 overflow-hidden">
+              <div
+                className="h-2 rounded-full bg-gradient-to-r from-primary-400 to-accent-500 transition-all duration-500"
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+            <div className="flex justify-between mt-1.5">
+              <span className="text-xs font-medium text-secondary-600">{pct}% completado</span>
+              <span className="text-xs text-secondary-400">
+                {copFormatter.format(goal.amount! - goal.currentAmount!)} restantes
+              </span>
+            </div>
+          </div>
+        ) : goal.amount ? (
+          <div>
+            <p className="text-xs text-secondary-500 mb-1">Objetivo</p>
+            <p className={`text-lg font-bold ${cfg.text}`}>{copFormatter.format(goal.amount)}</p>
+            <p className="text-xs text-secondary-400 mt-1">Sin progreso registrado aún</p>
+          </div>
+        ) : (
+          <p className="text-xs text-secondary-400 italic">Sin monto ni progreso registrado</p>
+        )}
+
+        {/* Dates + status */}
+        {(goal.targetDate || status !== 'no-data') && (
+          <div className="flex items-end justify-between pt-2 border-t border-secondary-100 gap-2">
+            <div className="min-w-0">
+              {goal.targetDate && (
+                <p className="text-xs text-secondary-500">
+                  Meta: <span className="font-medium text-secondary-700">{formatDate(goal.targetDate)}</span>
+                </p>
+              )}
+              {projected && (
+                <p className="text-xs text-secondary-500 mt-0.5">
+                  Proyección: <span className="font-medium text-secondary-700">{formatDate(projected)}</span>
+                </p>
+              )}
+            </div>
+            {status !== 'no-data' && (
+              <span className={`shrink-0 flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${statusCfg.badge}`}>
+                <StatusIcon size={11} />
+                {statusCfg.label}
+              </span>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+// ─── GoalColumn (kanban) ──────────────────────────────────────────────────────
 
 interface GoalColumnProps {
   term: Term
@@ -227,19 +743,18 @@ interface GoalColumnProps {
   onAdd: () => void
   onEdit: (goal: Goal) => void
   onDelete: (id: string) => void
+  onDetail: (goal: Goal) => void
 }
 
-const GoalColumn = ({ term, goals, isOver, onAdd, onEdit, onDelete }: GoalColumnProps) => {
+const GoalColumn = ({ term, goals, isOver, onAdd, onEdit, onDelete, onDetail }: GoalColumnProps) => {
   const cfg = TERM_CONFIG[term]
   const goalIds = goals.map((g) => g.id)
   const total = goals.reduce((sum, g) => sum + (g.amount ?? 0), 0)
   const TermIcon = TERM_ICONS[term]
-
   const { setNodeRef } = useDroppable({ id: term })
 
   return (
     <div className={`flex flex-col bg-white rounded-xl shadow-sm border ${cfg.border} overflow-hidden`}>
-      {/* Column header */}
       <div className={`${cfg.headerBg} px-4 py-4 border-b ${cfg.border}`}>
         <div className="flex items-center gap-2.5 mb-3">
           <div className={`p-2 rounded-lg ${cfg.iconBg}`}>
@@ -249,21 +764,16 @@ const GoalColumn = ({ term, goals, isOver, onAdd, onEdit, onDelete }: GoalColumn
             <h2 className="text-sm font-semibold text-secondary-900">{cfg.label}</h2>
             <p className="text-xs text-secondary-500">{cfg.sublabel}</p>
           </div>
-          <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${cfg.badge}`}>
-            {goals.length}
-          </span>
+          <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${cfg.badge}`}>{goals.length}</span>
         </div>
         {total > 0 && (
-          <p className={`text-xl font-bold ${cfg.text}`}>{formatCOP(total)}</p>
+          <p className={`text-xl font-bold ${cfg.text}`}>{copFormatter.format(total)}</p>
         )}
       </div>
 
-      {/* Cards drop area */}
       <div
         ref={setNodeRef}
-        className={`flex-1 p-3 flex flex-col gap-2 min-h-36 transition-colors duration-150 ${
-          isOver ? 'bg-secondary-50' : ''
-        }`}
+        className={`flex-1 p-3 flex flex-col gap-2 min-h-36 transition-colors duration-150 ${isOver ? 'bg-secondary-50' : ''}`}
       >
         <SortableContext items={goalIds} strategy={verticalListSortingStrategy}>
           {goals.map((goal) => (
@@ -276,7 +786,6 @@ const GoalColumn = ({ term, goals, isOver, onAdd, onEdit, onDelete }: GoalColumn
             />
           ))}
         </SortableContext>
-
         {goals.length === 0 && (
           <div className="flex-1 flex items-center justify-center py-6 rounded-lg border-2 border-dashed border-secondary-100">
             <p className="text-xs text-secondary-400">Arrastra objetivos aquí</p>
@@ -284,7 +793,6 @@ const GoalColumn = ({ term, goals, isOver, onAdd, onEdit, onDelete }: GoalColumn
         )}
       </div>
 
-      {/* Add button */}
       <div className="px-3 pb-3">
         <button
           onClick={onAdd}
@@ -298,12 +806,12 @@ const GoalColumn = ({ term, goals, isOver, onAdd, onEdit, onDelete }: GoalColumn
   )
 }
 
-// ─── GoalForm (create / edit modal) ──────────────────────────────────────────
+// ─── GoalForm ─────────────────────────────────────────────────────────────────
 
 interface GoalFormProps {
   initialData?: Goal
   initialTerm: Term
-  onConfirm: (title: string, description: string | undefined, amount: number | undefined, term: Term) => void
+  onConfirm: (data: Omit<Goal, 'id'>, term: Term) => void
   onCancel: () => void
 }
 
@@ -311,22 +819,32 @@ const GoalForm = ({ initialData, initialTerm, onConfirm, onCancel }: GoalFormPro
   const [title, setTitle] = useState(initialData?.title ?? '')
   const [description, setDescription] = useState(initialData?.description ?? '')
   const [amount, setAmount] = useState(initialData?.amount?.toString() ?? '')
+  const [currentAmount, setCurrentAmount] = useState(initialData?.currentAmount?.toString() ?? '')
+  const [monthlySavings, setMonthlySavings] = useState(initialData?.monthlySavings?.toString() ?? '')
+  const [targetDate, setTargetDate] = useState(initialData?.targetDate ?? '')
   const [term, setTerm] = useState<Term>(initialTerm)
+
+  const parseOpt = (val: string) => {
+    const n = parseFloat(val)
+    return !isNaN(n) && n > 0 ? n : undefined
+  }
 
   const handleSubmit = () => {
     if (!title.trim()) return
-    const parsed = parseFloat(amount)
-    onConfirm(
-      title.trim(),
-      description.trim() || undefined,
-      !isNaN(parsed) && parsed > 0 ? parsed : undefined,
-      term
-    )
+    onConfirm({
+      title: title.trim(),
+      description: description.trim() || undefined,
+      amount: parseOpt(amount),
+      currentAmount: parseOpt(currentAmount),
+      monthlySavings: parseOpt(monthlySavings),
+      targetDate: targetDate || undefined,
+    }, term)
   }
+
+  const inputClass = 'w-full border border-secondary-200 rounded-lg px-3 py-2.5 text-sm text-secondary-900 outline-none focus:ring-2 focus:ring-primary-300'
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Title */}
       <div>
         <label className="block text-sm font-medium text-secondary-700 mb-1.5">Objetivo *</label>
         <input
@@ -335,11 +853,10 @@ const GoalForm = ({ initialData, initialTerm, onConfirm, onCancel }: GoalFormPro
           onChange={(e) => setTitle(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') handleSubmit() }}
           placeholder="Ej. Fondo de emergencia, Laptop nueva…"
-          className="w-full border border-secondary-200 rounded-lg px-3 py-2.5 text-sm text-secondary-900 outline-none focus:ring-2 focus:ring-primary-300"
+          className={inputClass}
         />
       </div>
 
-      {/* Description */}
       <div>
         <label className="block text-sm font-medium text-secondary-700 mb-1.5">Descripción (opcional)</label>
         <textarea
@@ -347,24 +864,10 @@ const GoalForm = ({ initialData, initialTerm, onConfirm, onCancel }: GoalFormPro
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Detalla tu objetivo…"
           rows={2}
-          className="w-full border border-secondary-200 rounded-lg px-3 py-2.5 text-sm text-secondary-900 outline-none focus:ring-2 focus:ring-primary-300 resize-none"
+          className={`${inputClass} resize-none`}
         />
       </div>
 
-      {/* Amount */}
-      <div>
-        <label className="block text-sm font-medium text-secondary-700 mb-1.5">Monto objetivo (opcional)</label>
-        <input
-          type="number"
-          min="0"
-          value={amount}
-          onChange={(e) => setAmount(e.target.value)}
-          placeholder="0"
-          className="w-full border border-secondary-200 rounded-lg px-3 py-2.5 text-sm text-secondary-900 outline-none focus:ring-2 focus:ring-primary-300"
-        />
-      </div>
-
-      {/* Term selector */}
       <div>
         <label className="block text-sm font-medium text-secondary-700 mb-2">Plazo</label>
         <div className="grid grid-cols-3 gap-2">
@@ -374,9 +877,7 @@ const GoalForm = ({ initialData, initialTerm, onConfirm, onCancel }: GoalFormPro
               type="button"
               onClick={() => setTerm(t)}
               className={`py-2 rounded-lg text-xs font-medium border transition-colors ${
-                term === t
-                  ? TERM_CONFIG[t].selectedClass
-                  : 'text-secondary-600 border-secondary-200 hover:bg-secondary-50'
+                term === t ? TERM_CONFIG[t].selectedClass : 'text-secondary-600 border-secondary-200 hover:bg-secondary-50'
               }`}
             >
               {TERM_CONFIG[t].label}
@@ -385,7 +886,30 @@ const GoalForm = ({ initialData, initialTerm, onConfirm, onCancel }: GoalFormPro
         </div>
       </div>
 
-      {/* Actions */}
+      <div className="border-t border-secondary-100 pt-3">
+        <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wide mb-3">
+          Seguimiento de progreso (opcional)
+        </p>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs font-medium text-secondary-600 mb-1.5">Monto objetivo</label>
+            <input type="number" min="0" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0" className={inputClass} />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-secondary-600 mb-1.5">Monto ahorrado</label>
+            <input type="number" min="0" value={currentAmount} onChange={(e) => setCurrentAmount(e.target.value)} placeholder="0" className={inputClass} />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-secondary-600 mb-1.5">Aporte mensual</label>
+            <input type="number" min="0" value={monthlySavings} onChange={(e) => setMonthlySavings(e.target.value)} placeholder="0" className={inputClass} />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-secondary-600 mb-1.5">Fecha objetivo</label>
+            <input type="month" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} className={inputClass} />
+          </div>
+        </div>
+      </div>
+
       <div className="flex gap-2 pt-1">
         <button
           onClick={handleSubmit}
@@ -408,12 +932,14 @@ const GoalForm = ({ initialData, initialTerm, onConfirm, onCancel }: GoalFormPro
 // ─── Main view ────────────────────────────────────────────────────────────────
 
 const Goals = () => {
-  const [columns, setColumns] = useState<Columns>(INITIAL_COLUMNS)
+  const [columns, setColumns] = useState<GoalColumns>(INITIAL_COLUMNS)
+  const [view, setView] = useState<ViewMode>('cards')
   const [activeItem, setActiveItem] = useState<{ goal: Goal; term: Term } | null>(null)
   const [overColumn, setOverColumn] = useState<Term | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [modalInitialTerm, setModalInitialTerm] = useState<Term>('short')
   const [editingGoal, setEditingGoal] = useState<{ goal: Goal; term: Term } | null>(null)
+  const [detailGoal, setDetailGoal] = useState<{ goal: Goal; term: Term } | null>(null)
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
@@ -436,21 +962,16 @@ const Goals = () => {
 
   const handleDragOver = ({ active, over }: DragOverEvent) => {
     if (!over) { setOverColumn(null); return }
-
     const activeContainer = findContainer(active.id)
     const overContainer = findContainer(over.id)
-
     setOverColumn(overContainer)
-
     if (!activeContainer || !overContainer || activeContainer === overContainer) return
-
     setColumns((prev) => {
       const activeItems = prev[activeContainer]
       const overItems = prev[overContainer]
       const activeIndex = activeItems.findIndex((i) => i.id === active.id)
       const overIndex = overItems.findIndex((i) => i.id === over.id)
       const newIndex = overIndex >= 0 ? overIndex : overItems.length
-
       return {
         ...prev,
         [activeContainer]: activeItems.filter((i) => i.id !== active.id),
@@ -467,11 +988,9 @@ const Goals = () => {
     setActiveItem(null)
     setOverColumn(null)
     if (!over || active.id === over.id) return
-
     const activeContainer = findContainer(active.id)
     const overContainer = findContainer(over.id)
     if (!activeContainer || !overContainer || activeContainer !== overContainer) return
-
     setColumns((prev) => {
       const items = prev[activeContainer]
       const from = items.findIndex((i) => i.id === active.id)
@@ -488,6 +1007,7 @@ const Goals = () => {
   }
 
   const openEdit = (goal: Goal, term: Term) => {
+    setDetailGoal(null)
     setEditingGoal({ goal, term })
     setIsModalOpen(true)
   }
@@ -497,14 +1017,9 @@ const Goals = () => {
     setEditingGoal(null)
   }
 
-  const handleFormConfirm = (
-    title: string,
-    description: string | undefined,
-    amount: number | undefined,
-    term: Term
-  ) => {
+  const handleFormConfirm = (data: Omit<Goal, 'id'>, term: Term) => {
     if (editingGoal) {
-      const updated = { ...editingGoal.goal, title, description, amount }
+      const updated = { ...editingGoal.goal, ...data }
       const oldTerm = editingGoal.term
       setColumns((prev) => {
         if (oldTerm === term) {
@@ -517,7 +1032,7 @@ const Goals = () => {
         }
       })
     } else {
-      const newGoal: Goal = { id: String(nextId++), title, description, amount }
+      const newGoal: Goal = { id: String(nextId++), ...data }
       setColumns((prev) => ({ ...prev, [term]: [...prev[term], newGoal] }))
     }
     closeModal()
@@ -528,9 +1043,11 @@ const Goals = () => {
   }
 
   const totalGoals = TERMS.reduce((sum, t) => sum + columns[t].length, 0)
-  const totalAmount = TERMS.reduce(
-    (sum, t) => sum + columns[t].reduce((s, g) => s + (g.amount ?? 0), 0),
-    0
+  const totalAmount = TERMS.reduce((sum, t) => sum + columns[t].reduce((s, g) => s + (g.amount ?? 0), 0), 0)
+  const totalSaved = TERMS.reduce((sum, t) => sum + columns[t].reduce((s, g) => s + (g.currentAmount ?? 0), 0), 0)
+
+  const allGoals: { goal: Goal; term: Term }[] = TERMS.flatMap((term) =>
+    columns[term].map((goal) => ({ goal, term }))
   )
 
   return (
@@ -540,48 +1057,108 @@ const Goals = () => {
         <div>
           <h1 className="text-2xl font-bold text-secondary-900">Objetivos</h1>
           <p className="text-sm text-secondary-500 mt-0.5">
-            {totalGoals} objetivo{totalGoals !== 1 ? 's' : ''} · {formatCOP(totalAmount)} proyectados
+            {totalGoals} objetivo{totalGoals !== 1 ? 's' : ''}
+            {totalAmount > 0 && ` · ${copFormatter.format(totalAmount)} proyectados`}
+            {totalSaved > 0 && ` · ${copFormatter.format(totalSaved)} ahorrados`}
           </p>
         </div>
-        <button
-          onClick={() => openCreate('short')}
-          className="shrink-0 flex items-center gap-2 px-4 py-2.5 bg-primary-600 text-white rounded-xl text-sm font-medium hover:bg-primary-700 transition-colors shadow-sm"
-        >
-          <Plus size={16} />
-          Nuevo objetivo
-        </button>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-0.5 bg-secondary-100 rounded-lg p-1">
+            <button
+              onClick={() => setView('cards')}
+              title="Vista de tarjetas"
+              className={`p-1.5 rounded-md transition-colors ${
+                view === 'cards' ? 'bg-white shadow-sm text-secondary-900' : 'text-secondary-400 hover:text-secondary-600'
+              }`}
+            >
+              <LayoutGrid size={16} />
+            </button>
+            <button
+              onClick={() => setView('kanban')}
+              title="Vista kanban"
+              className={`p-1.5 rounded-md transition-colors ${
+                view === 'kanban' ? 'bg-white shadow-sm text-secondary-900' : 'text-secondary-400 hover:text-secondary-600'
+              }`}
+            >
+              <Columns size={16} />
+            </button>
+          </div>
+
+          <button
+            onClick={() => openCreate('short')}
+            className="flex items-center gap-2 px-4 py-2.5 bg-primary-600 text-white rounded-xl text-sm font-medium hover:bg-primary-700 transition-colors shadow-sm"
+          >
+            <Plus size={16} />
+            Nuevo objetivo
+          </button>
+        </div>
       </div>
 
-      {/* Kanban board */}
-      <DndContext
-        sensors={sensors}
-        collisionDetection={closestCorners}
-        onDragStart={handleDragStart}
-        onDragOver={handleDragOver}
-        onDragEnd={handleDragEnd}
-      >
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {TERMS.map((term) => (
-            <GoalColumn
-              key={term}
+      {/* Cards view */}
+      {view === 'cards' && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {allGoals.map(({ goal, term }) => (
+            <GoalProgressCard
+              key={goal.id}
+              goal={goal}
               term={term}
-              goals={columns[term]}
-              isOver={overColumn === term}
-              onAdd={() => openCreate(term)}
-              onEdit={(goal) => openEdit(goal, term)}
-              onDelete={(id) => handleDelete(term, id)}
+              onClick={() => setDetailGoal({ goal, term })}
+              onEdit={() => openEdit(goal, term)}
+              onDelete={() => handleDelete(term, goal.id)}
             />
           ))}
-        </div>
-
-        <DragOverlay dropAnimation={{ duration: 150, easing: 'ease' }}>
-          {activeItem && (
-            <GoalCardOverlay goal={activeItem.goal} term={activeItem.term} />
+          {allGoals.length === 0 && (
+            <div className="col-span-3 text-center py-16 text-secondary-400 text-sm">
+              Sin objetivos. Crea uno con el botón "Nuevo objetivo".
+            </div>
           )}
-        </DragOverlay>
-      </DndContext>
+        </div>
+      )}
 
-      {/* Create / Edit modal */}
+      {/* Kanban view */}
+      {view === 'kanban' && (
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCorners}
+          onDragStart={handleDragStart}
+          onDragOver={handleDragOver}
+          onDragEnd={handleDragEnd}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {TERMS.map((term) => (
+              <GoalColumn
+                key={term}
+                term={term}
+                goals={columns[term]}
+                isOver={overColumn === term}
+                onAdd={() => openCreate(term)}
+                onEdit={(goal) => openEdit(goal, term)}
+                onDelete={(id) => handleDelete(term, id)}
+                onDetail={(goal) => setDetailGoal({ goal, term })}
+              />
+            ))}
+          </div>
+
+          <DragOverlay dropAnimation={{ duration: 150, easing: 'ease' }}>
+            {activeItem && (
+              <GoalCardOverlay goal={activeItem.goal} term={activeItem.term} />
+            )}
+          </DragOverlay>
+        </DndContext>
+      )}
+
+      {/* Detail modal */}
+      {detailGoal && (
+        <GoalDetailModal
+          goal={detailGoal.goal}
+          term={detailGoal.term}
+          onClose={() => setDetailGoal(null)}
+          onEdit={() => openEdit(detailGoal.goal, detailGoal.term)}
+        />
+      )}
+
+      {/* Edit / create modal */}
       <Modal
         isOpen={isModalOpen}
         onClose={closeModal}
