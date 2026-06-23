@@ -18,3 +18,18 @@ export interface CategoryChartResponse {
   categories: CategoryPieChartValue[],
   total_income: number,
 }
+
+export interface ScheduledExpenseItem {
+  id: number
+  name: string
+  amount: number
+  due_day: number
+  category_id: number
+  category_name: string
+  category_color: string
+}
+
+export interface ScheduledExpensesChartResponse {
+  total: number
+  expenses: ScheduledExpenseItem[]
+}

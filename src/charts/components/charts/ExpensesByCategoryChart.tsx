@@ -8,10 +8,19 @@ import {
 } from 'recharts'
 
 import { formatCOP } from '../../utils/charts.helpers'
-import { useCategoryChart } from '../../hooks/useCharts'
+import { useChartData } from '../../hooks/useCharts'
 
-const ExpensesByCategoryChart = () => {
-    const { categories, total } = useCategoryChart()
+import type { CategoryPieChartValue } from '../../../types/charts.types'
+
+interface ExpensesByCategoryChartProps {
+    chartId: string
+}
+
+const ExpensesByCategoryChart = ({ chartId }: ExpensesByCategoryChartProps) => {
+    const { data, details } = useChartData(chartId)
+
+    const categories = data as CategoryPieChartValue[]
+    const total = (details.total as number) ?? 0
 
     return (
         <div className="flex flex-col h-full">

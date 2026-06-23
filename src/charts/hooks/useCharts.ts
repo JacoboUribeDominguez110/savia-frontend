@@ -1,41 +1,42 @@
 import { useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
 
-import { getCategoryChart } from '../../services/charts.services'
-
 import type { RootState } from '../../store'
-import type { CategoryPieChartValue } from '../../types/charts.types'
+import { CHART_RESOLVER_REGISTRY } from '../utils/charts.resolver-registry'
 
-interface UseCategoryChartResult {
-    categories: CategoryPieChartValue[]
-    total: number
+interface UseChartDataResult {
+    data: unknown[]
+    details: Record<string, unknown>
     isLoading: boolean
 }
 
-export const useCategoryChart = (): UseCategoryChartResult => {
+export const useChartData = (chartId: string): UseChartDataResult => {
     const userId = useSelector((state: RootState) => state.shared.user_id)
 
-    const [categories, setCategories] = useState<CategoryPieChartValue[]>([])
-    const [total, setTotal] = useState<number>(0)
+    const [data, setData] = useState<unknown[]>([])
+    const [details, setDetails] = useState<Record<string, unknown>>({})
     const [isLoading, setIsLoading] = useState<boolean>(false)
 
     useEffect(() => {
-        const fetchCategoryGraph = async () => {
+        const resolver = CHART_RESOLVER_REGISTRY[chartId]
+        if (!resolver) return
+
+        const fetchChart = async () => {
             try {
                 setIsLoading(true)
-                const response = await getCategoryChart(userId)
-                setCategories(response.data.categories)
-                setTotal(response.data.total_income)
+                const result = await resolver(userId)
+                setData(result.data)
+                setDetails(result.details)
             } catch {
-                setCategories([])
-                setTotal(0)
+                setData([])
+                setDetails({})
             } finally {
                 setIsLoading(false)
             }
         }
 
-        fetchCategoryGraph()
-    }, [userId])
+        fetchChart()
+    }, [chartId, userId])
 
-    return { categories, total, isLoading }
+    return { data, details, isLoading }
 }
