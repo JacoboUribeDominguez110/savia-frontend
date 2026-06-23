@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { useSelector } from 'react-redux'
+import { useSelector, useDispatch } from 'react-redux'
 
 import { createTransaction } from '../api/quick_transaction.api'
 import { useToast } from '../../hooks/useToast'
 import { todayISO } from '../helpers/quick_transaction.helpers'
+import { bumpTransactionsTick } from '../../store/slices/sharedSlice'
 
 import type { RootState } from '../../store'
 
@@ -18,6 +19,8 @@ interface UseTransactionFormOptions {
 export const useTransactionForm = (type: TransactionFormType, { onSuccess }: UseTransactionFormOptions) => {
     const userId = useSelector((state: RootState) => state.shared.user_id)
     const categories = useSelector((state: RootState) => state.categories.categories)
+
+    const dispatch = useDispatch()
 
     const [form, setForm] = useState(defaultForm)
     const [showAdvanced, setShowAdvanced] = useState(false)
@@ -39,6 +42,7 @@ export const useTransactionForm = (type: TransactionFormType, { onSuccess }: Use
                 ...(form.date && { date: form.date }),
                 ...(type === 'expense' && form.category_id && { category_id: Number(form.category_id) }),
             })
+            dispatch(bumpTransactionsTick())
             showSuccess('Registrado', `${type === 'expense' ? 'Gasto' : 'Ingreso'} registrado correctamente`)
             onSuccess()
         } catch {

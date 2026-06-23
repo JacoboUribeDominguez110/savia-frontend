@@ -9,5 +9,6 @@ export interface Transaction {
     category_id: number | null
     category_name: string | null
     category_color: string | null
+    notes: string | null
     created_at: string
 }

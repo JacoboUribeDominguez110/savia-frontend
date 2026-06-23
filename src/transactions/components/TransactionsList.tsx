@@ -7,6 +7,7 @@ interface TransactionsListProps {
     transactions: Transaction[]
     isLoading: boolean
     error: string | null
+    onTransactionClick?: (transaction: Transaction) => void
 }
 
 type Filter = 'all' | TransactionType
@@ -17,7 +18,7 @@ const FILTERS: { value: Filter; label: string }[] = [
     { value: 'expense', label: 'Gastos' },
 ]
 
-const TransactionsList = ({ transactions, isLoading, error }: TransactionsListProps) => {
+const TransactionsList = ({ transactions, isLoading, error, onTransactionClick }: TransactionsListProps) => {
     const [filter, setFilter] = useState<Filter>('all')
 
     const filtered = filter === 'all'
@@ -37,7 +38,11 @@ const TransactionsList = ({ transactions, isLoading, error }: TransactionsListPr
         return (
             <ul className="divide-y divide-secondary-50">
                 {filtered.map(transaction => (
-                    <li key={transaction.id} className="flex items-center gap-4 px-5 py-3.5 hover:bg-secondary-50 transition-colors">
+                    <li
+                        key={transaction.id}
+                        onClick={() => onTransactionClick?.(transaction)}
+                        className={`flex items-center gap-4 px-5 py-3.5 hover:bg-secondary-50 transition-colors ${onTransactionClick ? 'cursor-pointer' : ''}`}
+                    >
                         <div className={`p-2 rounded-lg shrink-0 ${
                             transaction.type === 'income'
                                 ? 'bg-emerald-50 text-emerald-600'
