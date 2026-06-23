@@ -1,9 +1,9 @@
 import { useState, useMemo } from 'react'
 import { useSelector } from 'react-redux'
 
-import type { RootState } from '../store'
-import { getMonthLabel, catStatus } from './utils'
-import type { CatHealthItem, ProjectionPoint } from './types'
+import type { RootState } from '../../store'
+import { getMonthLabel, catStatus } from '../utils'
+import type { CatHealthItem, ProjectionPoint } from '../types'
 
 import StatsSummary from './StatsSummary'
 import ScenarioSimulator from './ScenarioSimulator'

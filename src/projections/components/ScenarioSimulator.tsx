@@ -1,4 +1,4 @@
-import { fmtShort } from './utils'
+import { fmtShort } from '../utils'
 
 // ─── Slider ───────────────────────────────────────────────────────────────────
 
