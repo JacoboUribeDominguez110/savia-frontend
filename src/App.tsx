@@ -13,7 +13,7 @@ import Dashboard from './components/dashboard/Dashboard'
 import RecurringExpenses from './components/RecurringExpenses/RecurringExpenses'
 import Expenses from './components/Expenses/Expenses'
 import Categories from './components/Categories/Categories'
-import Charts from './components/Charts/Charts'
+import ChartsProvider from './charts/components/ChartsProvider'
 import Pockets from './components/Pockets/Pockets'
 import Debts from './components/Debts/Debts'
 import Goals from './components/Goals/Goals'
@@ -39,7 +39,7 @@ function App() {
           <Route path="/shared" element={<RecurringExpenses />} />
           <Route path="/expenses" element={<Expenses />} />
           <Route path="/categories" element={<Categories />} />
-          <Route path="/charts" element={<Charts />} />
+          <Route path="/charts" element={<ChartsProvider />} />
           <Route path="/pockets" element={<Pockets />} />
           <Route path="/debts" element={<Debts />} />
           <Route path="/goals" element={<Goals />} />

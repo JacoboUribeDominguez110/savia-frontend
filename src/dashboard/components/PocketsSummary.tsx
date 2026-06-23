@@ -1,9 +1,9 @@
 import { useNavigate } from 'react-router-dom'
 import { Wallet, ArrowRight } from 'lucide-react'
 
-import { usePocketsSummary } from '../../hooks/pockets/usePocketsSummary'
+import { usePocketsSummary } from '../hooks/usePocketsSummary'
 
-import PocketsLoader from '../../components/shared/loaders/PocketsLoader'
+import PocketsSummaryLoader from './loaders/PocketsSummaryLoader'
 
 import { copFormatter } from '../../utils/format'
 
@@ -30,7 +30,7 @@ const PocketsSummary = () => {
             </div>
 
             <div className="flex-1 bg-white rounded-xl shadow-sm border border-secondary-200 overflow-hidden flex flex-col min-h-0">
-                {isLoading && <PocketsLoader />}
+                {isLoading && <PocketsSummaryLoader />}
 
                 {!isLoading && pockets.length === 0 && (
                     <p className="text-sm text-secondary-400 text-center py-6">Sin bolsillos registrados</p>
