@@ -259,6 +259,7 @@ const Header = () => {
               <NavItem to="/expenses" icon={Receipt} label="Gastos" />
               <NavItem to="/shared" icon={Home} label="Gastos Compartidos" />
               <NavItem to="/categories" icon={BarChart3} label="Categorías" />
+              <NavItem to="/transactions" icon={ArrowLeftRight} label="Transacciones" />
             </div>
           </div>
         </div>

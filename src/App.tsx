@@ -18,6 +18,8 @@ import Pockets from './components/Pockets/Pockets'
 import Debts from './components/Debts/Debts'
 import Goals from './components/Goals/Goals'
 import Projections from './projections/components/Projections'
+import Transactions from './transactions/components/Transactions'
+import QuickTransactionFAB from './quick_transaction/components/QuickTransactionFAB'
 
 function App() {
   const dispatch = useDispatch<AppDispatch>()
@@ -33,12 +35,15 @@ function App() {
     <div className="min-h-screen bg-gradient-to-br from-secondary-50 to-primary-50">
       <Header />
 
+      <QuickTransactionFAB />
+
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Routes>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/shared" element={<RecurringExpenses />} />
           <Route path="/expenses" element={<Expenses />} />
           <Route path="/categories" element={<Categories />} />
+          <Route path="/transactions" element={<Transactions />} />
           <Route path="/charts" element={<ChartsProvider />} />
           <Route path="/pockets" element={<Pockets />} />
           <Route path="/debts" element={<Debts />} />
