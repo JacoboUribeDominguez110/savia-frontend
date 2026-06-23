@@ -5,6 +5,7 @@ import salaryReducer from './slices/salarySlice'
 import sharedReducer from './slices/sharedSlice'
 import categoriesReducer from './slices/categoriesSlice'
 import pendingChangesReducer from './slices/pendingChangesSlice'
+import projectionsReducer from '../projections/store/projectionsSlice'
 
 export const store = configureStore({
   reducer: {
@@ -14,6 +15,7 @@ export const store = configureStore({
     shared: sharedReducer,
     categories: categoriesReducer,
     pendingChanges: pendingChangesReducer,
+    projections: projectionsReducer,
   },
 })
 

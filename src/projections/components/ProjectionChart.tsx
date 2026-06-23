@@ -34,9 +34,15 @@ interface ProjectionChartProps {
   baseFree: number
   simFree: number
   isModified: boolean
+  at6Months: number
+  at12Months: number
 }
 
-const ProjectionChart = ({ data, baseFree, simFree, isModified }: ProjectionChartProps) => (
+const ProjectionChart = ({ data, baseFree, simFree, isModified, at6Months, at12Months }: ProjectionChartProps) => {
+  const sim6  = at6Months  + (simFree - baseFree) * 6
+  const sim12 = at12Months + (simFree - baseFree) * 12
+
+  return (
   <div className="bg-white rounded-xl border border-secondary-200 shadow-sm p-6 flex flex-col gap-4">
     <div>
       <h2 className="text-base font-semibold text-secondary-900">
@@ -108,27 +114,28 @@ const ProjectionChart = ({ data, baseFree, simFree, isModified }: ProjectionChar
       <div className="bg-secondary-50 rounded-lg p-3 text-center">
         <p className="text-xs text-secondary-500 mb-0.5">Acumulado en 6 meses</p>
         <p className="text-sm font-bold text-secondary-800">
-          {copFormatter.format(Math.max(0, baseFree) * 6)}
+          {copFormatter.format(at6Months)}
         </p>
         {isModified && simFree > baseFree && (
           <p className="text-xs text-accent-600 mt-0.5">
-            {copFormatter.format(Math.max(0, simFree) * 6)} simulado
+            {copFormatter.format(Math.max(0, sim6))} simulado
           </p>
         )}
       </div>
       <div className="bg-secondary-50 rounded-lg p-3 text-center">
         <p className="text-xs text-secondary-500 mb-0.5">Acumulado en 12 meses</p>
         <p className="text-sm font-bold text-secondary-800">
-          {copFormatter.format(Math.max(0, baseFree) * 12)}
+          {copFormatter.format(at12Months)}
         </p>
         {isModified && simFree > baseFree && (
           <p className="text-xs text-accent-600 mt-0.5">
-            {copFormatter.format(Math.max(0, simFree) * 12)} simulado
+            {copFormatter.format(Math.max(0, sim12))} simulado
           </p>
         )}
       </div>
     </div>
   </div>
-)
+  )
+}
 
 export default ProjectionChart

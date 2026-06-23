@@ -1,8 +1,9 @@
-import { useState, useMemo } from 'react'
-import { useSelector } from 'react-redux'
+import { useState, useMemo, useEffect } from 'react'
+import { useSelector, useDispatch } from 'react-redux'
 
-import type { RootState } from '../../store'
-import { getMonthLabel, catStatus } from '../utils'
+import type { AppDispatch, RootState } from '../../store'
+import { fetchProjections } from '../store/projectionsSlice'
+import { catStatus } from '../utils'
 import type { CatHealthItem, ProjectionPoint } from '../types'
 
 import StatsSummary from './StatsSummary'
@@ -11,67 +12,83 @@ import ProjectionChart from './ProjectionChart'
 import GoalCalculator from './GoalCalculator'
 import CategoryHealth from './CategoryHealth'
 
+const PageHeader = ({ subtitle }: { subtitle?: string }) => (
+  <div>
+    <h1 className="text-2xl font-bold text-secondary-900">Proyecciones Financieras</h1>
+    {subtitle && <p className="text-sm text-secondary-500 mt-0.5">{subtitle}</p>}
+  </div>
+)
+
 const Projections = () => {
-  const salary            = useSelector((s: RootState) => s.salary.salary)
-  const scheduledExpenses = useSelector((s: RootState) => s.expenses.scheduledExpenses)
-  const variableExpenses  = useSelector((s: RootState) => s.expenses.variableExpenses)
-  const categories        = useSelector((s: RootState) => s.categories.categories)
+  const dispatch = useDispatch<AppDispatch>()
+  const { data, loading, error } = useSelector((s: RootState) => s.projections)
 
   const [incomeBoost, setIncomeBoost] = useState(0)
-  const [expenseCut,  setExpenseCut]  = useState(0)
+  const [expenseCut, setExpenseCut] = useState(0)
 
-  // ─── Base figures ─────────────────────────────────────────────────────────────
-  const baseIncome = Number(salary?.amount ?? 0)
+  useEffect(() => {
+    dispatch(fetchProjections())
+  }, [dispatch])
 
-  const scheduledTotal = useMemo(
-    () => scheduledExpenses.reduce((sum, e) => sum + Number(e.amount), 0),
-    [scheduledExpenses],
-  )
-  const variableTotal = useMemo(
-    () => variableExpenses.reduce((sum, e) => sum + Number(e.total), 0),
-    [variableExpenses],
-  )
+  const baseIncome = data?.summary.income ?? 0
+  const baseExpenses = data?.summary.expenses ?? 0
+  const baseFree = data?.summary.free_money ?? 0
+  const savingsRate = data?.summary.savings_rate ?? 0
 
-  const baseExpenses  = scheduledTotal + variableTotal
-  const baseFree      = baseIncome - baseExpenses
-  const savingsRate   = baseIncome > 0 ? (baseFree / baseIncome) * 100 : 0
-
-  // ─── Simulation ───────────────────────────────────────────────────────────────
-  const simIncome   = baseIncome   * (1 + incomeBoost / 100)
-  const simExpenses = baseExpenses * (1 - expenseCut  / 100)
-  const simFree     = simIncome - simExpenses
-  const isModified  = incomeBoost !== 0 || expenseCut !== 0
-
-  // ─── 12-month projection ──────────────────────────────────────────────────────
+  const simIncome = baseIncome * (1 + incomeBoost / 100)
+  const simExpenses = baseExpenses * (1 - expenseCut / 100)
+  const simFree = simIncome - simExpenses
+  const isModified = incomeBoost !== 0 || expenseCut !== 0
   const projectionData = useMemo<ProjectionPoint[]>(
-    () => Array.from({ length: 12 }, (_, i) => ({
-      month:     getMonthLabel(i + 1),
-      base:      Math.max(0, baseFree) * (i + 1),
-      simulated: Math.max(0, simFree)  * (i + 1),
+    () => (data?.savingsProjection.points ?? []).map((point, i) => ({
+      month: point.month,
+      base: point.accumulated,
+      simulated: point.accumulated + (simFree - baseFree) * (i + 1),
     })),
-    [baseFree, simFree],
+    [data, baseFree, simFree],
   )
 
-  // ─── Category health ──────────────────────────────────────────────────────────
   const catHealth = useMemo<CatHealthItem[]>(
-    () => categories
-      .map((cat) => {
-        const total = cat.expenses.reduce((sum, e) => sum + e.total, 0)
-        const pct   = baseIncome > 0 ? (total / baseIncome) * 100 : 0
-        return { id: cat.id, name: cat.name, total, pct, status: catStatus(pct) }
-      })
+    () => (data?.categoryAnalysis.items ?? [])
+      .map((item) => ({
+        id: item.id,
+        name: item.name,
+        total: item.total,
+        pct: item.percentage,
+        status: catStatus(item.percentage),
+      }))
       .sort((a, b) => b.pct - a.pct),
-    [categories, baseIncome],
+    [data],
+  )
+
+  if (error) return (
+    <div className="flex flex-col gap-6">
+      <PageHeader />
+      <div className="bg-white rounded-xl border border-secondary-200 shadow-sm p-8 text-center">
+        <p className="text-sm font-medium text-secondary-700 mb-1">No se pudo cargar la información</p>
+        <p className="text-xs text-secondary-400 mb-4">{error}</p>
+        <button
+          onClick={() => dispatch(fetchProjections())}
+          className="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700 transition-colors"
+        >
+          Reintentar
+        </button>
+      </div>
+    </div>
+  )
+
+  if (loading || !data) return (
+    <div className="flex flex-col gap-6">
+      <PageHeader subtitle="Cargando tu información..." />
+      <div className="flex items-center justify-center py-24">
+        <div className="animate-spin rounded-full h-8 w-8 border-2 border-primary-500 border-t-transparent" />
+      </div>
+    </div>
   )
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-bold text-secondary-900">Proyecciones Financieras</h1>
-        <p className="text-sm text-secondary-500 mt-0.5">
-          Simula escenarios y descubre tu capacidad real de ahorro
-        </p>
-      </div>
+      <PageHeader subtitle="Simula escenarios y descubre tu capacidad real de ahorro" />
 
       <StatsSummary
         baseIncome={baseIncome}
@@ -99,6 +116,8 @@ const Projections = () => {
           baseFree={baseFree}
           simFree={simFree}
           isModified={isModified}
+          at6Months={data.savingsProjection.at_6_months}
+          at12Months={data.savingsProjection.at_12_months}
         />
       </div>
 

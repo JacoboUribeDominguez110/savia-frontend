@@ -1,6 +1,6 @@
 import FinancialSummary from './FinancialSummary'
 import PaymentSchedule from './PaymentSchedule/PaymentSchedule'
-import PocketsSummary from './PocketsSummary'
+import PocketsSummary from '../../dashboard/components/PocketsSummary'
 
 const Dashboard = () => {
   return (
