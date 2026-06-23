@@ -17,6 +17,7 @@ import Charts from './components/Charts/Charts'
 import Pockets from './components/Pockets/Pockets'
 import Debts from './components/Debts/Debts'
 import Goals from './components/Goals/Goals'
+import Projections from './projections/Projections'
 
 function App() {
   const dispatch = useDispatch<AppDispatch>()
@@ -42,6 +43,7 @@ function App() {
           <Route path="/pockets" element={<Pockets />} />
           <Route path="/debts" element={<Debts />} />
           <Route path="/goals" element={<Goals />} />
+          <Route path="/projections" element={<Projections />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </main>

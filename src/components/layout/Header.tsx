@@ -19,6 +19,7 @@ import {
   Receipt,
   Home,
   BarChart3,
+  Calculator,
 } from 'lucide-react'
 import { useNavigate, NavLink } from 'react-router-dom'
 
@@ -58,6 +59,7 @@ const AccountDrawer = ({ isOpen, onClose }: AccountDrawerProps) => {
     { icon: Flag, label: 'Objetivos', description: 'Planifica tus metas a corto, mediano y largo plazo', onClick: () => handleNavigate('/goals') },
     { icon: ArrowLeftRight, label: 'Deudas', description: 'Controla lo que te deben y lo que debes', onClick: () => handleNavigate('/debts') },
     { icon: LineChart, label: 'Gráficas', description: 'Visualiza tus finanzas con gráficas interactivas', onClick: () => handleNavigate('/charts') },
+    { icon: Calculator, label: 'Proyecciones', description: 'Simula escenarios y calcula tu capacidad de ahorro', onClick: () => handleNavigate('/projections') },
     { icon: Settings, label: 'Configuración', description: 'Preferencias de la app', onClick: () => null },
     { icon: Shield, label: 'Privacidad y seguridad', description: 'Contraseña y acceso', onClick: () => null },
   ]

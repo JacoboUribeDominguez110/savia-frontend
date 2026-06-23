@@ -49,6 +49,23 @@ input[type="range"]::-moz-range-thumb {
   background: transparent;
 }
 
+/* Primary color slider */
+.slider-primary::-webkit-slider-track {
+  background: rgb(34 197 94 / 0.2);
+}
+
+.slider-primary::-webkit-slider-thumb {
+  background: rgb(34 197 94);
+}
+
+.slider-primary::-moz-range-track {
+  background: rgb(34 197 94 / 0.2);
+}
+
+.slider-primary::-moz-range-thumb {
+  background: rgb(34 197 94);
+}
+
 /* Accent color variations */
 .slider-accent::-webkit-slider-track {
   background: rgb(217 70 239 / 0.2);
