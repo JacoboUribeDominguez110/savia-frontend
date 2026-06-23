@@ -1,5 +1,5 @@
 import { TrendingUp, TrendingDown, Wallet, Target } from 'lucide-react'
-import { copFormatter } from '../utils/format'
+import { copFormatter } from '../../utils/format'
 
 type StatColor = 'primary' | 'accent' | 'info' | 'warning'
 

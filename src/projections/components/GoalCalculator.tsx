@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Target, AlertTriangle } from 'lucide-react'
 
-import { copFormatter } from '../utils/format'
-import { monthsLabel } from './utils'
+import { copFormatter } from '../../utils/format'
+import { monthsLabel } from '../utils'
 
 interface GoalCalculatorProps {
   baseFree: number

@@ -1,6 +1,6 @@
 import { AlertTriangle, CheckCircle2 } from 'lucide-react'
-import { copFormatter } from '../utils/format'
-import type { CatHealthItem, CatStatus } from './types'
+import { copFormatter } from '../../utils/format'
+import type { CatHealthItem, CatStatus } from '../types'
 
 const STATUS_CONFIG: Record<CatStatus, {
   Icon: typeof CheckCircle2; cls: string; bar: string

@@ -17,7 +17,7 @@ import Charts from './components/Charts/Charts'
 import Pockets from './components/Pockets/Pockets'
 import Debts from './components/Debts/Debts'
 import Goals from './components/Goals/Goals'
-import Projections from './projections/Projections'
+import Projections from './projections/components/Projections'
 
 function App() {
   const dispatch = useDispatch<AppDispatch>()
