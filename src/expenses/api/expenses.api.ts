@@ -1,11 +1,12 @@
 import webServices from '../../utils/webservices'
 
-import type { ScheduledExpense, VariableExpense } from '../../types/expenses'
+import type { ScheduledExpense, VariableExpense, CategoryExpensesGroup } from '../../types/expenses'
 import type { ApiResponse } from '../../types/api'
 
 export interface AllExpensesResponse {
     scheduledExpenses: ScheduledExpense[]
     variableExpenses: VariableExpense[]
+    expensesByCategory?: CategoryExpensesGroup[]
 }
 
 export const fetchAllExpenses = (userId: string) =>

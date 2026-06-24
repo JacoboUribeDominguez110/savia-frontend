@@ -1,12 +1,11 @@
 import { useState } from 'react'
-import { useSelector } from 'react-redux'
-import type { RootState } from '../../store'
 
 import { BarChart3, Calendar, TrendingUp } from 'lucide-react'
 
 import CategoryCard from './CategoryCard'
 import ViewToggle from './ViewToggle'
-import CategoriesLoader from '../shared/loaders/CategoriesLoader'
+import CategoriesLoader from '../../components/shared/loaders/CategoriesLoader'
+import { useCategories } from '../hooks/useCategories'
 
 import { type AllowedColor, type CategorySummary } from '../../types/categories'
 import { CATEGORY_VIEW_TYPES, type ViewType } from '../../types/view';
@@ -15,7 +14,7 @@ const Categories = () => {
 
   const [viewType, setViewType] = useState<ViewType>(CATEGORY_VIEW_TYPES.MONTHLY)
 
-  const { categories, loading } = useSelector((state: RootState) => state.categories)
+  const { categories, isLoading: loading } = useCategories()
 
   const formattedCategories: CategorySummary[] = categories.map(category => {
     const monthlyTotal = category.expenses.reduce((sum, expense) => sum + expense.total, 0)
@@ -43,8 +42,6 @@ const Categories = () => {
       return currentAmount > prevAmount ? current : prev
     })
     : null
-
-
 
   if (loading) return <CategoriesLoader />
 

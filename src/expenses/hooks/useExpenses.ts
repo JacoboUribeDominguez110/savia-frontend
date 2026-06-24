@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSelector } from 'react-redux'
 
 import { fetchAllExpenses } from '../api/expenses.api'
+import { adaptCategoryExpenses } from '../api/expenses.adapter'
 
 import type { RootState } from '../../store'
 import type { ScheduledExpense, VariableExpense } from '../../types/expenses'
@@ -45,6 +46,7 @@ export const useExpenses = () => {
     return {
         scheduledExpenses: data?.scheduledExpenses ?? [],
         variableExpenses: data?.variableExpenses ?? [],
+        expensesByCategory: adaptCategoryExpenses(data?.expensesByCategory),
         isLoading,
         error,
         setScheduledExpenses,

@@ -2,6 +2,7 @@ import { Receipt, Calendar, TrendingUp } from 'lucide-react'
 
 import ScheduledExpenses from './scheduled/ScheduledExpenses'
 import VariableExpenses from './variable/VariableExpenses'
+import CategoryBreakdown from './CategoryBreakdown'
 import { useExpenses } from '../hooks/useExpenses'
 
 const Expenses = () => {
@@ -52,6 +53,8 @@ const Expenses = () => {
           <p className="text-sm text-secondary-500">Total mensual estimado</p>
         </div>
       </div>
+
+      <CategoryBreakdown />
 
       <ScheduledExpenses
         expenses={scheduledExpenses}

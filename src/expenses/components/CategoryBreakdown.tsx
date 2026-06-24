@@ -1,0 +1,61 @@
+import { BarChart3 } from 'lucide-react'
+
+import { useExpenses } from '../hooks/useExpenses'
+
+const CategoryBreakdown = () => {
+    const { expensesByCategory } = useExpenses()
+
+    return (
+        <div className="bg-white rounded-xl shadow-sm border border-secondary-200 p-6">
+            <div className="mb-5">
+                <h3 className="text-lg font-semibold text-secondary-900">Distribución por Categoría</h3>
+                <p className="text-sm text-secondary-500 mt-0.5">Vista general del gasto mensual estimado</p>
+            </div>
+
+            {expensesByCategory.length === 0 ? (
+                <div className="text-center py-10">
+                    <BarChart3 size={40} className="mx-auto text-secondary-300 mb-3" />
+                    <p className="text-sm text-secondary-500">No hay datos de categorías disponibles</p>
+                </div>
+            ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {expensesByCategory.map((category, index) => {
+                        const Icon = category.icon
+
+                        return (
+                            <div key={`${category.id}-${index}`} className="flex flex-col gap-2 p-4 rounded-xl border border-secondary-100 hover:border-secondary-200 hover:shadow-sm transition-all duration-200">
+                                <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-2.5">
+                                        <div className={`p-2 rounded-lg ${category.bgColor}`}>
+                                            <Icon size={16} className={category.color} />
+                                        </div>
+                                        <span className="text-sm font-medium text-secondary-900">{category.name}</span>
+                                    </div>
+                                    <span className="text-xs text-secondary-400">{category.count} gasto{category.count !== 1 ? 's' : ''}</span>
+                                </div>
+
+                                <div className="flex items-center justify-between text-sm">
+                                    <span className="font-semibold text-secondary-800">
+                                        ${category.total.toLocaleString('es-CO')}
+                                    </span>
+                                    <span className={`text-xs font-medium ${category.color}`}>
+                                        {category.percentage.toFixed(1)}%
+                                    </span>
+                                </div>
+
+                                <div className="w-full h-1.5 bg-secondary-100 rounded-full overflow-hidden">
+                                    <div
+                                        className={`h-full rounded-full transition-all duration-500 ${category.barColor}`}
+                                        style={{ width: `${category.percentage}%` }}
+                                    />
+                                </div>
+                            </div>
+                        )
+                    })}
+                </div>
+            )}
+        </div>
+    )
+}
+
+export default CategoryBreakdown
