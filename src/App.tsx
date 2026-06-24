@@ -4,13 +4,12 @@ import { Routes, Route, Navigate } from 'react-router-dom'
 
 import type { AppDispatch } from './store'
 import { fetchRecurringExpenses } from './store/slices/recurringExpensesSlice'
-import { fetchExpenses } from './store/slices/expensesSlice'
 import { fetchSalary } from './store/slices/salarySlice'
 
 import Header from './components/layout/Header'
 import Dashboard from './dashboard/components/Dashboard'
 import RecurringExpenses from './components/RecurringExpenses/RecurringExpenses'
-import Expenses from './components/Expenses/Expenses'
+import Expenses from './expenses/components/Expenses'
 import Categories from './components/Categories/Categories'
 import ChartsProvider from './charts/components/ChartsProvider'
 import Pockets from './components/Pockets/Pockets'
@@ -25,7 +24,6 @@ function App() {
 
   useEffect(() => {
     dispatch(fetchRecurringExpenses())
-    dispatch(fetchExpenses())
     dispatch(fetchSalary())
   }, [dispatch])
 

@@ -1,12 +1,10 @@
-import { useSelector } from 'react-redux'
-import type { RootState } from '../../../store'
-
 import SectionCard from './SectionCard'
+import { useExpenses } from '../../../expenses/hooks/useExpenses'
 
 import type { PaymentItem, ColorKey } from './PaymentCard'
 
 const PaymentSchedule = () => {
-  const { scheduledExpenses, variableExpenses } = useSelector((state: RootState) => state.expenses)
+  const { scheduledExpenses, variableExpenses } = useExpenses()
 
   const processPayments = (): { firstHalf: PaymentItem[], secondHalf: PaymentItem[] } => {
     const firstHalf: PaymentItem[] = []

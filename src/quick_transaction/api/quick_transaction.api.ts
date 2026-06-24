@@ -6,7 +6,7 @@ interface CreateTransactionPayload {
     name: string
     value: number
     date?: string
-    category_id?: number
+    budget_id?: number
 }
 
 export const createTransaction = (data: CreateTransactionPayload) =>

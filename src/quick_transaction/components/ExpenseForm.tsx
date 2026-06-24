@@ -3,14 +3,12 @@ import { ChevronDown } from 'lucide-react'
 
 import { useTransactionForm } from '../hooks/useTransactionForm'
 
-import type { Category } from '../../types/categories'
-
 interface ExpenseFormProps {
     onSuccess: () => void
 }
 
 const ExpenseForm = ({ onSuccess }: ExpenseFormProps) => {
-    const { form, setForm, showAdvanced, toggleAdvanced, isLoading, isValid, handleSubmit, categories } =
+    const { form, setForm, showAdvanced, toggleAdvanced, isLoading, isValid, handleSubmit, budgets } =
         useTransactionForm('expense', { onSuccess })
 
     const amountRef = useRef<HTMLInputElement>(null)
@@ -65,15 +63,17 @@ const ExpenseForm = ({ onSuccess }: ExpenseFormProps) => {
             {showAdvanced && (
                 <div className="space-y-4 pt-1">
                     <div>
-                        <label className="block text-sm font-medium text-secondary-700 mb-1.5">Categoría</label>
+                        <label className="block text-sm font-medium text-secondary-700 mb-1.5">Presupuesto</label>
                         <select
-                            value={form.category_id}
-                            onChange={e => setForm(f => ({ ...f, category_id: e.target.value }))}
+                            value={form.budget_id}
+                            onChange={e => setForm(f => ({ ...f, budget_id: e.target.value }))}
                             className="w-full px-4 py-2.5 border border-secondary-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm bg-white text-secondary-700"
                         >
-                            <option value="">Sin categoría</option>
-                            {categories.map((cat: Category) => (
-                                <option key={cat.id} value={cat.id}>{cat.name}</option>
+                            <option value="">Sin presupuesto</option>
+                            {budgets.map(budget => (
+                                <option key={`${budget.type}-${budget.id}`} value={budget.id}>
+                                    {budget.name} ({budget.type})
+                                </option>
                             ))}
                         </select>
                     </div>

@@ -1,9 +1,9 @@
 import { Plus, Edit2, Trash2, Save, X, TrendingUp } from 'lucide-react'
 
-import { useVariableExpenses } from '../hooks/useVariableExpenses'
-import { decimalFormatter } from '../../utils/format'
+import { useVariableExpenses } from '../../hooks/useVariableExpenses'
+import { decimalFormatter } from '../../../utils/format'
 
-import type { VariableExpense } from '../../types/expenses'
+import type { VariableExpense } from '../../../types/expenses'
 
 interface VariableExpensesProps {
     expenses: VariableExpense[]

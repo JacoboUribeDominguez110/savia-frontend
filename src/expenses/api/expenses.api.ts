@@ -1,6 +1,17 @@
 import webServices from '../../utils/webservices'
 
-import type { ScheduledExpense } from '../../types/expenses'
+import type { ScheduledExpense, VariableExpense } from '../../types/expenses'
+import type { ApiResponse } from '../../types/api'
+
+export interface AllExpensesResponse {
+    scheduledExpenses: ScheduledExpense[]
+    variableExpenses: VariableExpense[]
+}
+
+export const fetchAllExpenses = (userId: string) =>
+    webServices.GetData<ApiResponse<AllExpensesResponse>>({
+        endpoint: `/api/expenses/${userId}`,
+    })
 
 interface ScheduledExpenseResponse {
     success: boolean

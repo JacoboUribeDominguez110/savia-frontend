@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux'
 
 import { addScheduledExpenseCategory, updateScheduledExpenseCategory } from '../../store/slices/categoriesSlice'
 import { useToast } from '../../hooks/useToast'
-import { useCategories } from '../../shared/hooks/useCategories'
+import { useCategories } from '../../categories/hooks/useCategories'
 import {
     createScheduledExpense as apiCreate,
     updateScheduledExpense as apiUpdate,

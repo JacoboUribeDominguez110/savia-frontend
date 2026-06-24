@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useSelector } from 'react-redux'
 
-import { fetchCategories } from '../api/shared.api'
+import { fetchCategories } from '../api/categories.api'
 
 import type { RootState } from '../../store'
 

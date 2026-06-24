@@ -40,7 +40,7 @@ const MonthlySpendingCard = ({ data, isLoading }: MonthlySpendingCardProps) => {
     const isFlat = pctChange === 0
 
     const chartData = categories.map(c => ({
-        name: c.name.length > 10 ? c.name.slice(0, 10) + '…' : c.name,
+        name: c.name?.length > 10 ? c.name.slice(0, 10) + '…' : c.name,
         amount: c.amount,
         color: c.color,
     }))
@@ -49,13 +49,12 @@ const MonthlySpendingCard = ({ data, isLoading }: MonthlySpendingCardProps) => {
         <div className="bg-white rounded-xl border border-secondary-200 shadow-sm p-6">
             <div className="flex items-start justify-between mb-1">
                 <p className="text-sm font-medium text-secondary-500 uppercase tracking-wide">Gasto del mes</p>
-                <span className={`flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full ${
-                    isFlat
+                <span className={`flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full ${isFlat
                         ? 'bg-secondary-100 text-secondary-500'
                         : isUp
                             ? 'bg-red-50 text-red-600'
                             : 'bg-emerald-50 text-emerald-600'
-                }`}>
+                    }`}>
                     {isFlat
                         ? <Minus size={11} />
                         : isUp

@@ -1,9 +1,7 @@
-import { useSelector } from 'react-redux'
 import { TrendingUp, TrendingDown } from 'lucide-react'
 
 import { formatCurrency } from '../utils/dashboard.helpers'
-
-import type { RootState } from '../../store'
+import { useExpenses } from '../../expenses/hooks/useExpenses'
 
 interface FinancialHeroProps {
     balance: number | null
@@ -12,7 +10,7 @@ interface FinancialHeroProps {
 }
 
 const FinancialHero = ({ balance, salary, isLoading }: FinancialHeroProps) => {
-    const { scheduledExpenses, variableExpenses } = useSelector((state: RootState) => state.expenses)
+    const { scheduledExpenses, variableExpenses } = useExpenses()
 
     const biweeklySalary = salary ? salary / 2 : 0
 

@@ -5,13 +5,13 @@ import { createTransaction } from '../api/quick_transaction.api'
 import { useToast } from '../../hooks/useToast'
 import { todayISO } from '../helpers/quick_transaction.helpers'
 import { bumpTransactionsTick } from '../../store/slices/sharedSlice'
-import { useCategories } from '../../shared/hooks/useCategories'
+import { useExpenses } from '../../expenses/hooks/useExpenses'
 
 import type { RootState } from '../../store'
 
 type TransactionFormType = 'expense' | 'income'
 
-const defaultForm = () => ({ name: '', amount: '', category_id: '', date: todayISO() })
+const defaultForm = () => ({ name: '', amount: '', budget_id: '', date: todayISO() })
 
 interface UseTransactionFormOptions {
     onSuccess: () => void
@@ -19,7 +19,7 @@ interface UseTransactionFormOptions {
 
 export const useTransactionForm = (type: TransactionFormType, { onSuccess }: UseTransactionFormOptions) => {
     const userId = useSelector((state: RootState) => state.shared.user_id)
-    const { categories } = useCategories()
+    const { scheduledExpenses, variableExpenses } = useExpenses()
 
     const dispatch = useDispatch()
 
@@ -28,6 +28,11 @@ export const useTransactionForm = (type: TransactionFormType, { onSuccess }: Use
     const [isLoading, setIsLoading] = useState(false)
 
     const { showSuccess, showError } = useToast()
+
+    const budgets = [
+        ...scheduledExpenses.map(e => ({ id: e.id, name: e.name, type: 'Programado' as const })),
+        ...variableExpenses.map(e => ({ id: e.id, name: e.name, type: 'Variable' as const })),
+    ]
 
     const isValid = form.amount.trim() !== '' && form.name.trim() !== ''
 
@@ -41,7 +46,7 @@ export const useTransactionForm = (type: TransactionFormType, { onSuccess }: Use
                 name: form.name,
                 value: Number(form.amount),
                 ...(form.date && { date: form.date }),
-                ...(type === 'expense' && form.category_id && { category_id: Number(form.category_id) }),
+                ...(type === 'expense' && form.budget_id && { budget_id: Number(form.budget_id) }),
             })
             dispatch(bumpTransactionsTick())
             showSuccess('Registrado', `${type === 'expense' ? 'Gasto' : 'Ingreso'} registrado correctamente`)
@@ -55,5 +60,5 @@ export const useTransactionForm = (type: TransactionFormType, { onSuccess }: Use
 
     const toggleAdvanced = () => setShowAdvanced(v => !v)
 
-    return { form, setForm, showAdvanced, toggleAdvanced, isLoading, isValid, handleSubmit, categories }
+    return { form, setForm, showAdvanced, toggleAdvanced, isLoading, isValid, handleSubmit, budgets }
 }

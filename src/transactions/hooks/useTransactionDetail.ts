@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 import { updateTransaction, deleteTransaction } from '../api/transactions.api'
 import { useToast } from '../../hooks/useToast'
-import { useCategories } from '../../shared/hooks/useCategories'
+import { useCategories } from '../../categories/hooks/useCategories'
 
 import type { Transaction } from '../types/transactions.types'
 

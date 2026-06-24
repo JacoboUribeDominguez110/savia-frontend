@@ -3,12 +3,13 @@ import { DollarSign, Wallet, TrendingDown, TrendingUp } from 'lucide-react'
 
 import FinancialSummaryLoader from './loaders/FinancialSummaryLoader'
 import { formatCurrency } from '../utils/dashboard.helpers'
+import { useExpenses } from '../../expenses/hooks/useExpenses'
 
 import type { RootState } from '../../store'
 
 const FinancialSummary = () => {
     const { salary, loading, error } = useSelector((state: RootState) => state.salary)
-    const { scheduledExpenses, variableExpenses } = useSelector((state: RootState) => state.expenses)
+    const { scheduledExpenses, variableExpenses } = useExpenses()
 
     if (error) {
         console.error('Error fetching salary:', error)

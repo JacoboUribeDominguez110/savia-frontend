@@ -6,7 +6,7 @@ import { getCreateVariableExpenseErrors } from '../../utils/form/variable-valida
 import { useSelector } from 'react-redux'
 
 import { createVariableExpense as apiCreate, updateVariableExpense as apiUpdate, deleteVariableExpense as apiDelete } from '../api/expenses.api'
-import { useCategories } from '../../shared/hooks/useCategories'
+import { useCategories } from '../../categories/hooks/useCategories'
 
 import type { RootState } from '../../store'
 import type { VariableExpense } from '../../types/expenses'
