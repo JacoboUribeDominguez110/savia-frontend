@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { TrendingUp, TrendingDown } from 'lucide-react'
+import { TrendingUp, TrendingDown, Search, ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { copFormatter } from '../../utils/format'
+import { useTransactionsList, PER_PAGE_OPTIONS } from '../hooks/useTransactionsList'
 import type { Transaction, TransactionType } from '../types/transactions.types'
 
 interface TransactionsListProps {
@@ -19,13 +19,16 @@ const FILTERS: { value: Filter; label: string }[] = [
 ]
 
 const TransactionsList = ({ transactions, isLoading, error, onTransactionClick }: TransactionsListProps) => {
-    const [filter, setFilter] = useState<Filter>('all')
+    const {
+        filter, setFilter,
+        search, setSearch,
+        page, setPage,
+        perPage, setPerPage,
+        filtered, paginated,
+        totalPages, start, rangeEnd,
+    } = useTransactionsList(transactions)
 
-    const filtered = filter === 'all'
-        ? transactions
-        : transactions.filter(t => t.type === filter)
-
-    const renderContent = () => {
+    const renderList = () => {
         if (isLoading) return (
             <div className="py-16 text-center text-secondary-400 text-sm">Cargando movimientos...</div>
         )
@@ -33,21 +36,22 @@ const TransactionsList = ({ transactions, isLoading, error, onTransactionClick }
             <div className="py-16 text-center text-red-400 text-sm">{error}</div>
         )
         if (filtered.length === 0) return (
-            <div className="py-16 text-center text-secondary-400 text-sm">No hay movimientos para mostrar</div>
+            <div className="py-16 text-center text-secondary-400 text-sm">
+                {search ? `Sin resultados para "${search}"` : 'No hay movimientos para mostrar'}
+            </div>
         )
         return (
             <ul className="divide-y divide-secondary-50">
-                {filtered.map(transaction => (
+                {paginated.map(transaction => (
                     <li
                         key={transaction.id}
                         onClick={() => onTransactionClick?.(transaction)}
                         className={`flex items-center gap-4 px-5 py-3.5 hover:bg-secondary-50 transition-colors ${onTransactionClick ? 'cursor-pointer' : ''}`}
                     >
-                        <div className={`p-2 rounded-lg shrink-0 ${
-                            transaction.type === 'income'
+                        <div className={`p-2 rounded-lg shrink-0 ${transaction.type === 'income'
                                 ? 'bg-emerald-50 text-emerald-600'
                                 : 'bg-red-50 text-red-500'
-                        }`}>
+                            }`}>
                             {transaction.type === 'income'
                                 ? <TrendingUp size={15} />
                                 : <TrendingDown size={15} />
@@ -84,9 +88,8 @@ const TransactionsList = ({ transactions, isLoading, error, onTransactionClick }
                             />
                         )}
 
-                        <p className={`text-sm font-semibold shrink-0 ${
-                            transaction.type === 'income' ? 'text-emerald-600' : 'text-secondary-800'
-                        }`}>
+                        <p className={`text-sm font-semibold shrink-0 ${transaction.type === 'income' ? 'text-emerald-600' : 'text-secondary-800'
+                            }`}>
                             {transaction.type === 'income' ? '+' : '-'}{copFormatter.format(transaction.value)}
                         </p>
                     </li>
@@ -96,7 +99,8 @@ const TransactionsList = ({ transactions, isLoading, error, onTransactionClick }
     }
 
     return (
-        <div className="bg-white rounded-xl border border-secondary-200 shadow-sm">
+        <div className="bg-white rounded-xl border border-secondary-200 shadow-sm mt-4">
+            {/* Header */}
             <div className="flex items-center justify-between px-5 py-4 border-b border-secondary-100">
                 <h2 className="text-base font-semibold text-secondary-900">Movimientos</h2>
                 <div className="flex gap-1 bg-secondary-100 p-0.5 rounded-lg">
@@ -104,11 +108,10 @@ const TransactionsList = ({ transactions, isLoading, error, onTransactionClick }
                         <button
                             key={f.value}
                             onClick={() => setFilter(f.value)}
-                            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${
-                                filter === f.value
+                            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${filter === f.value
                                     ? 'bg-white text-secondary-900 shadow-sm'
                                     : 'text-secondary-500 hover:text-secondary-700'
-                            }`}
+                                }`}
                         >
                             {f.label}
                         </button>
@@ -116,7 +119,67 @@ const TransactionsList = ({ transactions, isLoading, error, onTransactionClick }
                 </div>
             </div>
 
-            {renderContent()}
+            <div className="relative border-b border-secondary-100">
+                <Search size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-secondary-300 pointer-events-none" />
+                <input
+                    type="text"
+                    value={search}
+                    onChange={e => setSearch(e.target.value)}
+                    placeholder="Buscar movimiento..."
+                    className="w-full pl-10 pr-10 py-2.5 text-sm bg-transparent text-secondary-700 placeholder:text-secondary-300 focus:outline-none"
+                />
+                {search && (
+                    <button
+                        onClick={() => setSearch('')}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-secondary-300 hover:text-secondary-500 transition-colors"
+                    >
+                        <X size={13} />
+                    </button>
+                )}
+            </div>
+
+            {renderList()}
+
+            {!isLoading && !error && filtered.length > 0 && (
+                <div className="flex items-center justify-between px-5 py-3 border-t border-secondary-100">
+                    <span className="text-xs text-secondary-400">
+                        {start + 1}–{rangeEnd} de {filtered.length}
+                    </span>
+
+                    <div className="flex items-center gap-1">
+                        <button
+                            onClick={() => setPage(p => p - 1)}
+                            disabled={page === 1}
+                            className="p-1.5 rounded-lg text-secondary-400 hover:text-secondary-700 hover:bg-secondary-100 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                        >
+                            <ChevronLeft size={14} />
+                        </button>
+                        <span className="text-xs text-secondary-600 min-w-[4rem] text-center">
+                            {page} / {totalPages}
+                        </span>
+                        <button
+                            onClick={() => setPage(p => p + 1)}
+                            disabled={page === totalPages}
+                            className="p-1.5 rounded-lg text-secondary-400 hover:text-secondary-700 hover:bg-secondary-100 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                        >
+                            <ChevronRight size={14} />
+                        </button>
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                        <span className="text-xs text-secondary-400">Filas:</span>
+                        <select
+                            value={perPage}
+                            onChange={e => { setPerPage(Number(e.target.value)); setPage(1) }}
+                            className="text-xs border border-secondary-200 rounded-lg px-2 py-1 bg-white text-secondary-600 focus:outline-none focus:ring-1 focus:ring-primary-500 cursor-pointer"
+                        >
+                            {PER_PAGE_OPTIONS.map(n => (
+                                <option key={n} value={n}>{n}</option>
+                            ))}
+                        </select>
+                    </div>
+                </div>
+            )}
         </div>
     )
 }
