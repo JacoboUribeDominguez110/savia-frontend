@@ -1,7 +1,6 @@
 interface NewExpense {
   name: string,
   unit_value: string,
-  personas: string,
   quantity: string
 }
 
@@ -17,7 +16,7 @@ export const getCreateVariableExpenseErrors = (newExpense: NewExpense) => {
   }
 
   if (!newExpense.quantity || isNaN(Number(newExpense.quantity)) || Number(newExpense.quantity) <= 0) {
-    newErrors.quantity = 'La cantidad de personas debe ser un número mayor a 0'
+    newErrors.quantity = 'La cantidad debe ser un número mayor a 0'
   }
 
   return newErrors

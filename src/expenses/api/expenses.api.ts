@@ -50,3 +50,33 @@ export const deleteScheduledExpense = (id: number) =>
         endpoint: `/api/expenses/scheduled/${id}`,
         method: 'DELETE',
     })
+
+export interface CreateVariableExpensePayload {
+    name: string
+    unit_value: number
+    category_id: number
+    user_id: string
+    quantity?: number
+    expense_date?: string
+    description?: string
+}
+
+export const createVariableExpense = (data: CreateVariableExpensePayload) =>
+    webServices.SetData<{ success: boolean; data: { id: number }; message: string }>({
+        endpoint: '/api/expenses/variable',
+        method: 'POST',
+        data,
+    })
+
+export const updateVariableExpense = (id: number, data: { name: string; unit_value: number; quantity: number; category_id?: number }) =>
+    webServices.SetData<DeleteResponse>({
+        endpoint: `/api/expenses/variable/${id}`,
+        method: 'PATCH',
+        data,
+    })
+
+export const deleteVariableExpense = (id: number) =>
+    webServices.SetData<DeleteResponse>({
+        endpoint: `/api/expenses/variable/${id}`,
+        method: 'DELETE',
+    })

@@ -1,8 +1,8 @@
 import { Edit2, Trash2 } from 'lucide-react'
 
-import { decimalFormatter } from '../../utils/format'
+import { decimalFormatter } from '../../../utils/format'
 
-import type { ScheduledExpense } from '../../types/expenses'
+import type { ScheduledExpense } from '../../../types/expenses'
 
 interface ScheduledExpenseViewRowProps {
     expense: ScheduledExpense

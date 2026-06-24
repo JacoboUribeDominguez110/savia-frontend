@@ -1,10 +1,10 @@
 import { Plus, Calendar } from 'lucide-react'
 
-import { useScheduledExpenses } from '../hooks/useScheduledExpenses'
+import { useScheduledExpenses } from '../../hooks/useScheduledExpenses'
 import ScheduledExpenseFormRow from './ScheduledExpenseFormRow'
 import ScheduledExpenseViewRow from './ScheduledExpenseViewRow'
 
-import type { ScheduledExpense } from '../../types/expenses'
+import type { ScheduledExpense } from '../../../types/expenses'
 
 interface ScheduledExpensesProps {
     expenses: ScheduledExpense[]

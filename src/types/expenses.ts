@@ -28,6 +28,8 @@ export interface VariableExpense {
   personas: string
   participants: any[]
   category_color: string
+  category_id?: number | null
+  category_name?: string | null
 }
 
 export type ExpenseFormData = Omit<ScheduledExpense, 'id'> | Omit<VariableExpense, 'id' | 'quantity' | 'total'>

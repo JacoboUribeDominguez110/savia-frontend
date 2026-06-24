@@ -1,6 +1,6 @@
 import { Save, X } from 'lucide-react'
 
-import type { Category } from '../../types/categories'
+import type { Category } from '../../../types/categories'
 
 interface FormData {
     name: string

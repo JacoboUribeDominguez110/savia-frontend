@@ -1,8 +1,8 @@
 import { Receipt, Calendar, TrendingUp } from 'lucide-react'
 import { useSelector, useDispatch } from 'react-redux'
 
-import ScheduledExpenses from '../../expenses/components/ScheduledExpenses'
-import VariableExpenses from './VariableExpenses'
+import ScheduledExpenses from '../../expenses/components/scheduled/ScheduledExpenses'
+import VariableExpenses from '../../expenses/components/VariableExpenses'
 import { setScheduledExpenses, setVariableExpenses } from '../../store/slices/expensesSlice'
 
 import type { RootState, AppDispatch } from '../../store'
@@ -62,10 +62,12 @@ const Expenses = () => {
         setExpenses={(expenses) => dispatch(setScheduledExpenses(expenses))}
       />
 
-      <VariableExpenses 
+      <VariableExpenses
         expenses={variableExpenses}
-        // setExpenses={(expenses) => dispatch(setVariableExpenses(expenses))}
-        setExpenses={(expenses) => null}
+        setExpenses={(action) => {
+          const next = typeof action === 'function' ? action(variableExpenses) : action
+          dispatch(setVariableExpenses(next))
+        }}
       />
     </div>
   )
