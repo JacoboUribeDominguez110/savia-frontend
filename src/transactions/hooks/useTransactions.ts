@@ -5,7 +5,7 @@ import { getTransactions } from '../api/transactions.api'
 import { bumpTransactionsTick } from '../../store/slices/sharedSlice'
 
 import type { RootState } from '../../store'
-import type { Transaction } from '../types/transactions.types'
+import type { Transaction, TransactionPeriod } from '../types/transactions.types'
 
 interface UseTransactionsResult {
     transactions: Transaction[]
@@ -14,7 +14,7 @@ interface UseTransactionsResult {
     refetch: () => void
 }
 
-export const useTransactions = (): UseTransactionsResult => {
+export const useTransactions = (period?: TransactionPeriod): UseTransactionsResult => {
     const userId = useSelector((state: RootState) => state.shared.user_id)
     const tick = useSelector((state: RootState) => state.shared.transactionsTick)
     const dispatch = useDispatch()
@@ -28,7 +28,7 @@ export const useTransactions = (): UseTransactionsResult => {
             try {
                 setIsLoading(true)
                 setError(null)
-                const response = await getTransactions(userId)
+                const response = await getTransactions(userId, period)
                 setTransactions(response.data)
             } catch {
                 setError('No se pudieron cargar las transacciones')
@@ -38,7 +38,7 @@ export const useTransactions = (): UseTransactionsResult => {
         }
 
         fetch()
-    }, [userId, tick])
+    }, [userId, tick, period])
 
     const refetch = () => dispatch(bumpTransactionsTick())
 

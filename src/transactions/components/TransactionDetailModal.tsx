@@ -5,7 +5,6 @@ import Modal from '../../components/shared/modal/Modal'
 import { useTransactionDetail } from '../hooks/useTransactionDetail'
 
 import type { Transaction } from '../types/transactions.types'
-import type { Category } from '../../types/categories'
 
 interface TransactionDetailModalProps {
     transaction: Transaction | null
@@ -32,7 +31,7 @@ interface FormProps {
 }
 
 const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) => {
-    const { form, setForm, isLoading, isDeleting, isValid, handleSubmit, handleDelete, categories } =
+    const { form, setForm, isLoading, isDeleting, isValid, handleSubmit, handleDelete, budgets } =
         useTransactionDetail(transaction, {
             onSuccess: () => { onSuccess(); onClose() },
         })
@@ -80,15 +79,17 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
 
                 {transaction.type === 'expense' && (
                     <div>
-                        <label className="block text-sm font-medium text-secondary-700 mb-1.5">Categoría</label>
+                        <label className="block text-sm font-medium text-secondary-700 mb-1.5">Presupuesto</label>
                         <select
-                            value={form.category_id}
-                            onChange={e => setForm(f => ({ ...f, category_id: e.target.value }))}
+                            value={form.budget_id}
+                            onChange={e => setForm(f => ({ ...f, budget_id: e.target.value }))}
                             className="w-full px-4 py-2.5 border border-secondary-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm bg-white text-secondary-700"
                         >
-                            <option value="">Sin categoría</option>
-                            {categories.map((cat: Category) => (
-                                <option key={cat.id} value={cat.id}>{cat.name}</option>
+                            <option value="">Sin presupuesto</option>
+                            {budgets.map(budget => (
+                                <option key={`${budget.type}-${budget.id}`} value={budget.id}>
+                                    {budget.name} ({budget.type})
+                                </option>
                             ))}
                         </select>
                     </div>

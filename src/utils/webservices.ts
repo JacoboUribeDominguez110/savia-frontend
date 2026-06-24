@@ -48,8 +48,13 @@ class WebServices {
     return response.text() as T;
   }
 
-  async GetData<T = any>({ endpoint, options = {} }: GetDataParams): Promise<T> {
-    const url = this.buildURL(endpoint);
+  async GetData<T = any>({ endpoint, params, options = {} }: GetDataParams): Promise<T> {
+    const query = params && Object.keys(params).length
+      ? '?' + new URLSearchParams(
+          Object.fromEntries(Object.entries(params).filter(([, v]) => v != null).map(([k, v]) => [k, String(v)]))
+        ).toString()
+      : ''
+    const url = this.buildURL(endpoint + query);
     const headers = { ...this.defaultHeaders, ...options.headers };
     const timeout = options.timeout || this.defaultTimeout;
 

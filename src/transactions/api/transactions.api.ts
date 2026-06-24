@@ -1,17 +1,19 @@
 import webServices from '../../utils/webservices'
 import type { ApiResponse } from '../../types/api'
-import type { Transaction } from '../types/transactions.types'
+import type { Transaction, TransactionPeriod } from '../types/transactions.types'
+import type { SpendingAnalysisResponse } from '../types/spending-analysis.types'
 
-export const getTransactions = (userId: string) =>
+export const getTransactions = (userId: string, period?: TransactionPeriod) =>
     webServices.GetData<ApiResponse<Transaction[]>>({
         endpoint: `/api/transactions/${userId}`,
+        params: period && period !== 'all_time' ? { period } : undefined,
     })
 
 export interface UpdateTransactionPayload {
     name?: string
     value?: number
     date?: string
-    category_id?: number | null
+    budget_id?: number | null
     notes?: string | null
 }
 
@@ -26,4 +28,9 @@ export const deleteTransaction = (id: string) =>
     webServices.SetData({
         endpoint: `/api/transactions/${id}`,
         method: 'DELETE',
+    })
+
+export const fetchSpendingAnalysis = (userId: string) =>
+    webServices.GetData<ApiResponse<SpendingAnalysisResponse>>({
+        endpoint: `/api/transactions/spending-analysis/${userId}`,
     })

@@ -56,9 +56,18 @@ const TransactionsList = ({ transactions, isLoading, error, onTransactionClick }
 
                         <div className="flex-1 min-w-0">
                             <p className="text-sm font-medium text-secondary-800 truncate">{transaction.name}</p>
-                            <div className="flex items-center gap-2 mt-0.5">
+                            <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                                {transaction.budget_name && (
+                                    <span className="text-xs text-secondary-600 font-medium">{transaction.budget_name}</span>
+                                )}
+                                {transaction.budget_name && transaction.category_name && (
+                                    <span className="text-xs text-secondary-300">·</span>
+                                )}
                                 {transaction.category_name && (
                                     <span className="text-xs text-secondary-400">{transaction.category_name}</span>
+                                )}
+                                {(transaction.budget_name || transaction.category_name) && transaction.date && (
+                                    <span className="text-xs text-secondary-300">·</span>
                                 )}
                                 {transaction.date && (
                                     <span className="text-xs text-secondary-400">

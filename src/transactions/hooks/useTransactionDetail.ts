@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 import { updateTransaction, deleteTransaction } from '../api/transactions.api'
 import { useToast } from '../../hooks/useToast'
-import { useCategories } from '../../categories/hooks/useCategories'
+import { useExpenses } from '../../expenses/hooks/useExpenses'
 
 import type { Transaction } from '../types/transactions.types'
 
@@ -11,13 +11,18 @@ interface UseTransactionDetailOptions {
 }
 
 export const useTransactionDetail = (transaction: Transaction, { onSuccess }: UseTransactionDetailOptions) => {
-    const { categories } = useCategories()
+    const { scheduledExpenses, variableExpenses } = useExpenses()
+
+    const budgets = [
+        ...scheduledExpenses.map(e => ({ id: e.id, name: e.name, type: 'Programado' as const })),
+        ...variableExpenses.map(e => ({ id: e.id, name: e.name, type: 'Variable' as const })),
+    ]
 
     const [form, setForm] = useState({
         name: transaction.name,
         value: String(transaction.value),
         date: transaction.date,
-        category_id: transaction.category_id ? String(transaction.category_id) : '',
+        budget_id: transaction.budget_id ? String(transaction.budget_id) : '',
         notes: transaction.notes ?? '',
     })
     const [isLoading, setIsLoading] = useState(false)
@@ -36,7 +41,7 @@ export const useTransactionDetail = (transaction: Transaction, { onSuccess }: Us
                 value: Number(form.value),
                 date: form.date || undefined,
                 ...(transaction.type === 'expense' && {
-                    category_id: form.category_id ? Number(form.category_id) : null,
+                    budget_id: form.budget_id ? Number(form.budget_id) : null,
                 }),
                 notes: form.notes.trim() || null,
             })
@@ -62,5 +67,5 @@ export const useTransactionDetail = (transaction: Transaction, { onSuccess }: Us
         }
     }
 
-    return { form, setForm, isLoading, isDeleting, isValid, handleSubmit, handleDelete, categories }
+    return { form, setForm, isLoading, isDeleting, isValid, handleSubmit, handleDelete, budgets }
 }
