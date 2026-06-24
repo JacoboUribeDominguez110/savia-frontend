@@ -24,7 +24,7 @@ export const fetchSalary = createAsyncThunk<Salary, void, { state: RootState }>(
       const userId = state.shared.user_id
 
       const response = await webServices.GetData<ApiResponse<Salary>>({
-        endpoint: `/api/salaries/${userId}`
+        endpoint: `/api/users/${userId}/salary`
       })
 
       if (!response.success) {

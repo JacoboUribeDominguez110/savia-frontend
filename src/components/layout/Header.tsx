@@ -256,8 +256,8 @@ const Header = () => {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex">
               <NavItem to="/dashboard" icon={TrendingUp} label="Dashboard" />
-              <NavItem to="/expenses" icon={Receipt} label="Gastos" />
-              <NavItem to="/shared" icon={Home} label="Gastos Compartidos" />
+              <NavItem to="/expenses" icon={Receipt} label="Presupuesto" />
+              <NavItem to="/shared" icon={Home} label="Presupuesto Compartidos" />
               <NavItem to="/categories" icon={BarChart3} label="Categorías" />
               <NavItem to="/transactions" icon={ArrowLeftRight} label="Transacciones" />
             </div>

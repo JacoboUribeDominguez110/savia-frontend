@@ -1,3 +1,8 @@
+export interface DashboardData {
+    balance: number
+    salary: number
+}
+
 export interface SummaryPocketExpense {
     name: string
     value: number

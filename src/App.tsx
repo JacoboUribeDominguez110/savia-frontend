@@ -9,7 +9,7 @@ import { fetchSalary } from './store/slices/salarySlice'
 import { fetchCategories } from './store/slices/categoriesSlice'
 
 import Header from './components/layout/Header'
-import Dashboard from './components/dashboard/Dashboard'
+import Dashboard from './dashboard/components/Dashboard'
 import RecurringExpenses from './components/RecurringExpenses/RecurringExpenses'
 import Expenses from './components/Expenses/Expenses'
 import Categories from './components/Categories/Categories'
