@@ -19,7 +19,7 @@ const FinancialHero = ({ balance, salary, isLoading }: FinancialHeroProps) => {
     const biweeklyExpenses = (() => {
         let total = 0
         scheduledExpenses.forEach(e => { total += parseFloat(e.amount) / 2 })
-        variableExpenses.forEach(e => { total += (parseFloat(e.unit_value) * (e.participants.length || 1)) / 2 })
+        variableExpenses.forEach(e => { total += parseFloat(e.unit_value) / 2 })
         return total
     })()
 

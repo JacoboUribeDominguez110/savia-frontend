@@ -38,7 +38,7 @@ const PaymentSchedule = () => {
       const paymentItem: PaymentItem = {
         id: expense.id,
         name: expense.name,
-        amount: parseFloat((((parseFloat(expense.unit_value) * (expense.participants.length || 1)) / paymentCounter)).toFixed(2).toString()),
+        amount: parseFloat((((parseFloat(expense.unit_value)) / paymentCounter)).toFixed(2).toString()),
         dueDate: expense.expense_date ? new Date(expense.expense_date).getDate() : null,
         type: !expense.expense_date ? 'recurring' : 'variable',
         isCurrentMonth: true,
