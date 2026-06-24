@@ -72,7 +72,6 @@ const PaymentCard = ({ payment }: PaymentCardProps) => {
         ? 'bg-amber-50 border-amber-200'
         : 'bg-white border-secondary-200'
     }`}>
-      {/* Date badge */}
       <div className={`shrink-0 w-11 h-11 rounded-lg flex flex-col items-center justify-center ${
         isNonRecurring ? 'bg-amber-100' : 'bg-secondary-100'
       }`}>
@@ -88,12 +87,10 @@ const PaymentCard = ({ payment }: PaymentCardProps) => {
         )}
       </div>
 
-      {/* Category icon */}
       <div className={`shrink-0 p-2 rounded-full ${isNonRecurring ? 'bg-amber-100 text-amber-600' : colors.icon}`}>
         {isNonRecurring ? <AlertTriangle size={14} /> : <IconComponent size={14} />}
       </div>
 
-      {/* Info */}
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium text-secondary-900 truncate">{payment.name}</p>
         <p className={`text-xs truncate ${isNonRecurring ? 'text-amber-600' : colors.text}`}>
@@ -101,7 +98,6 @@ const PaymentCard = ({ payment }: PaymentCardProps) => {
         </p>
       </div>
 
-      {/* Amount + type */}
       <div className="shrink-0 text-right">
         <p className="text-sm font-semibold text-secondary-900">{copFormatter.format(payment.amount)}</p>
         <span className={`text-xs font-medium px-1.5 py-0.5 rounded-full ${TYPE_BADGE[payment.type]}`}>

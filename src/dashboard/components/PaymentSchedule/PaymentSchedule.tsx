@@ -32,7 +32,7 @@ const PaymentSchedule = () => {
       }
     })
 
-    const paymentCounter = 2;
+    const paymentCounter = 2
 
     variableExpenses.forEach(expense => {
       const paymentItem: PaymentItem = {

@@ -1,7 +1,7 @@
 import { Receipt, Calendar, TrendingUp } from 'lucide-react'
 import { useSelector, useDispatch } from 'react-redux'
 
-import ScheduledExpenses from './ScheduledExpenses'
+import ScheduledExpenses from '../../expenses/components/ScheduledExpenses'
 import VariableExpenses from './VariableExpenses'
 import { setScheduledExpenses, setVariableExpenses } from '../../store/slices/expensesSlice'
 

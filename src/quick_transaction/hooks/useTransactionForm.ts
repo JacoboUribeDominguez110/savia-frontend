@@ -5,6 +5,7 @@ import { createTransaction } from '../api/quick_transaction.api'
 import { useToast } from '../../hooks/useToast'
 import { todayISO } from '../helpers/quick_transaction.helpers'
 import { bumpTransactionsTick } from '../../store/slices/sharedSlice'
+import { useCategories } from '../../shared/hooks/useCategories'
 
 import type { RootState } from '../../store'
 
@@ -18,7 +19,7 @@ interface UseTransactionFormOptions {
 
 export const useTransactionForm = (type: TransactionFormType, { onSuccess }: UseTransactionFormOptions) => {
     const userId = useSelector((state: RootState) => state.shared.user_id)
-    const categories = useSelector((state: RootState) => state.categories.categories)
+    const { categories } = useCategories()
 
     const dispatch = useDispatch()
 

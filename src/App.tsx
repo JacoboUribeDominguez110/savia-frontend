@@ -6,7 +6,6 @@ import type { AppDispatch } from './store'
 import { fetchRecurringExpenses } from './store/slices/recurringExpensesSlice'
 import { fetchExpenses } from './store/slices/expensesSlice'
 import { fetchSalary } from './store/slices/salarySlice'
-import { fetchCategories } from './store/slices/categoriesSlice'
 
 import Header from './components/layout/Header'
 import Dashboard from './dashboard/components/Dashboard'
@@ -28,7 +27,6 @@ function App() {
     dispatch(fetchRecurringExpenses())
     dispatch(fetchExpenses())
     dispatch(fetchSalary())
-    dispatch(fetchCategories())
   }, [dispatch])
 
   return (

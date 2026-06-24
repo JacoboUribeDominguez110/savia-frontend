@@ -1,0 +1,192 @@
+import { useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
+
+import { addScheduledExpenseCategory, updateScheduledExpenseCategory } from '../../store/slices/categoriesSlice'
+import { useToast } from '../../hooks/useToast'
+import { useCategories } from '../../shared/hooks/useCategories'
+import {
+    createScheduledExpense as apiCreate,
+    updateScheduledExpense as apiUpdate,
+    deleteScheduledExpense as apiDelete,
+} from '../api/expenses.api'
+
+import type { RootState } from '../../store'
+import type { ScheduledExpense } from '../../types/expenses'
+
+interface UseScheduledExpensesOptions {
+    expenses: ScheduledExpense[]
+    setExpenses: (expenses: ScheduledExpense[]) => void
+}
+
+export const useScheduledExpenses = ({ expenses, setExpenses }: UseScheduledExpensesOptions) => {
+    const dispatch = useDispatch()
+    const userId = useSelector((state: RootState) => state.shared.user_id)
+    const { showSuccess, showError } = useToast()
+    const { categories } = useCategories()
+
+    const [isAddingNew, setIsAddingNew] = useState(false)
+    const [editingId, setEditingId] = useState<string | number | null>(null)
+    const [formData, setFormData] = useState({ name: '', amount: '', due_day: '1' as '1' | '15', category_id: '', percentage: '100' })
+    const [errors, setErrors] = useState<Record<string, string>>({})
+    const [isLoading, setIsLoading] = useState(false)
+    const [apiError, setApiError] = useState<string | null>(null)
+
+    const resetForm = () => {
+        setFormData({ name: '', amount: '', due_day: '1', category_id: '', percentage: '100' })
+        setErrors({})
+    }
+
+    const validateForm = () => {
+        const newErrors: Record<string, string> = {}
+        if (!formData.name.trim()) newErrors.name = 'El nombre es requerido'
+        if (!formData.amount || isNaN(Number(formData.amount)) || Number(formData.amount) <= 0)
+            newErrors.amount = 'El valor debe ser un número mayor a 0'
+        setErrors(newErrors)
+        return Object.keys(newErrors).length === 0
+    }
+
+    const updateScheduledExpense = async (id: string | number) => {
+        try {
+            setIsLoading(true)
+            setApiError(null)
+            const response = await apiUpdate(id, {
+                name: formData.name.trim(),
+                amount: Number(formData.amount),
+                due_day: formData.due_day === '1' ? 1 : 15,
+                percentage: Number(formData.percentage),
+                user_id: userId,
+                ...(formData.category_id && { category_id: Number(formData.category_id) }),
+            })
+            if (response.success) {
+                const oldExpense = expenses.find(e => e.id === id)
+                if (!oldExpense) throw new Error('Updated expense not found')
+                const newExpense: typeof oldExpense = {
+                    ...oldExpense,
+                    name: formData.name.trim(),
+                    amount: formData.amount,
+                    due_day: formData.due_day === '1' ? 1 : 15,
+                    percentage: Number(formData.percentage),
+                    ...(formData.category_id && { category_id: Number(formData.category_id) }),
+                }
+                setExpenses(expenses.map(e => e.id === id ? newExpense : e))
+                dispatch(updateScheduledExpenseCategory(newExpense))
+                setEditingId(null)
+                resetForm()
+            } else {
+                setApiError('Error al actualizar el gasto programado')
+            }
+        } catch (error) {
+            setApiError(error instanceof Error ? error.message : 'Error desconocido al actualizar')
+        } finally {
+            setIsLoading(false)
+        }
+    }
+
+    const createScheduledExpense = async (newExpense: ScheduledExpense) => {
+        try {
+            setIsLoading(true)
+            setApiError(null)
+            const response = await apiCreate({
+                name: newExpense.name,
+                amount: Number(newExpense.amount),
+                due_day: newExpense.due_day.toString() === '1' ? 1 : 15,
+                percentage: Number(formData.percentage),
+                user_id: '1bc12aed-a38b-468a-8fd7-a4247a087b20',
+                ...(formData.category_id && { category_id: Number(formData.category_id) }),
+            })
+            if (response.success) {
+                const updatedExpense = {
+                    ...newExpense,
+                    id: response.data.id,
+                    user_id: response.data.user_id,
+                    category_id: response.data.category_id,
+                    category_color: response.data.category_color,
+                    is_active: response.data.is_active,
+                    created_at: response.data.created_at,
+                    updated_at: response.data.updated_at,
+                }
+                setExpenses([...expenses, updatedExpense])
+                dispatch(addScheduledExpenseCategory(updatedExpense))
+                setIsAddingNew(false)
+                resetForm()
+            } else {
+                setApiError('Error al crear el gasto programado')
+            }
+        } catch (error) {
+            setApiError(error instanceof Error ? error.message : 'Error desconocido al crear')
+        } finally {
+            setIsLoading(false)
+        }
+    }
+
+    const handleSubmit = async () => {
+        if (!validateForm()) return
+        if (editingId) {
+            await updateScheduledExpense(editingId)
+        } else {
+            await createScheduledExpense({
+                id: Date.now(),
+                name: formData.name.trim(),
+                amount: formData.amount,
+                due_day: formData.due_day === '1' ? 1 : 15,
+                category_color: '',
+                expense_type_id: 1,
+                expense_type_name: 'Programado',
+                percentage: 100,
+                is_active: true,
+                created_at: new Date().toISOString(),
+                updated_at: new Date().toISOString(),
+            })
+        }
+    }
+
+    const handleEdit = (expense: ScheduledExpense) => {
+        setEditingId(expense.id)
+        setFormData({ name: expense.name, amount: expense.amount, due_day: expense.due_day.toString() as '1' | '15', category_id: expense.expense_type_id != null ? String(expense.expense_type_id) : '', percentage: String(expense.percentage) })
+        setIsAddingNew(false)
+    }
+
+    const handleCancel = () => {
+        setEditingId(null)
+        setIsAddingNew(false)
+        resetForm()
+    }
+
+    const handleDelete = async (id: number) => {
+        try {
+            setIsLoading(true)
+            await apiDelete(id)
+            setExpenses(expenses.filter(e => e.id !== id))
+            showSuccess('Eliminado', 'Gasto eliminado exitosamente')
+        } catch {
+            showError('Error', 'Ocurrió un error inesperado al eliminar el gasto')
+        } finally {
+            setIsLoading(false)
+        }
+    }
+
+    const handleAddNew = () => {
+        setIsAddingNew(true)
+        setEditingId(null)
+        resetForm()
+    }
+
+    const sortedExpenses = [...expenses].sort((a, b) => a.name.localeCompare(b.name, 'es'))
+
+    return {
+        isAddingNew,
+        editingId,
+        formData,
+        setFormData,
+        errors,
+        isLoading,
+        apiError,
+        sortedExpenses,
+        categories,
+        handleSubmit,
+        handleEdit,
+        handleCancel,
+        handleDelete,
+        handleAddNew,
+    }
+}

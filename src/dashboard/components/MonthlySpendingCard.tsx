@@ -1,0 +1,110 @@
+import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip } from 'recharts'
+import { TrendingUp, TrendingDown, Minus } from 'lucide-react'
+
+import { formatCurrency } from '../utils/dashboard.helpers'
+
+import type { MonthlySpendingData } from '../types/dashboard.types'
+
+
+interface MonthlySpendingCardProps {
+    data: MonthlySpendingData | null
+    isLoading: boolean
+}
+
+const MonthlySpendingCard = ({ data, isLoading }: MonthlySpendingCardProps) => {
+    if (isLoading) {
+        return (
+            <div className="bg-white rounded-xl border border-secondary-200 shadow-sm p-6 space-y-4">
+                <div className="h-4 w-32 bg-secondary-100 rounded animate-pulse" />
+                <div className="h-8 w-48 bg-secondary-100 rounded animate-pulse" />
+                <div className="h-32 bg-secondary-100 rounded animate-pulse" />
+            </div>
+        )
+    }
+
+    if (!data) {
+        return (
+            <div className="bg-white rounded-xl border border-secondary-200 shadow-sm p-6">
+                <p className="text-sm font-medium text-secondary-500 uppercase tracking-wide mb-3">Gasto del mes</p>
+                <p className="text-sm text-secondary-400 text-center py-8">Sin datos disponibles</p>
+            </div>
+        )
+    }
+
+    const { total, previous_total, top_category, categories } = data
+
+    const pctChange = previous_total > 0
+        ? ((total - previous_total) / previous_total) * 100
+        : 0
+    const isUp = pctChange > 0
+    const isFlat = pctChange === 0
+
+    const chartData = categories.map(c => ({
+        name: c.name.length > 10 ? c.name.slice(0, 10) + '…' : c.name,
+        amount: c.amount,
+        color: c.color,
+    }))
+
+    return (
+        <div className="bg-white rounded-xl border border-secondary-200 shadow-sm p-6">
+            <div className="flex items-start justify-between mb-1">
+                <p className="text-sm font-medium text-secondary-500 uppercase tracking-wide">Gasto del mes</p>
+                <span className={`flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full ${
+                    isFlat
+                        ? 'bg-secondary-100 text-secondary-500'
+                        : isUp
+                            ? 'bg-red-50 text-red-600'
+                            : 'bg-emerald-50 text-emerald-600'
+                }`}>
+                    {isFlat
+                        ? <Minus size={11} />
+                        : isUp
+                            ? <TrendingUp size={11} />
+                            : <TrendingDown size={11} />
+                    }
+                    {isFlat ? 'Sin cambio' : `${Math.abs(pctChange).toFixed(0)}% vs mes anterior`}
+                </span>
+            </div>
+
+            <p className="text-3xl font-bold text-secondary-900 mb-1">{formatCurrency(total)}</p>
+
+            {top_category && (
+                <p className="text-xs text-secondary-400 mb-5">
+                    Mayor gasto en <span className="font-medium text-secondary-600">{top_category}</span>
+                </p>
+            )}
+
+            <div className="h-36">
+                <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={chartData} barSize={20} margin={{ top: 4, right: 0, left: 0, bottom: 0 }}>
+                        <XAxis
+                            dataKey="name"
+                            tick={{ fontSize: 10, fill: '#94a3b8' }}
+                            axisLine={false}
+                            tickLine={false}
+                            dy={6}
+                        />
+                        <YAxis hide />
+                        <Tooltip
+                            cursor={{ fill: '#f1f5f9' }}
+                            formatter={(value) => [formatCurrency(Number(value)), 'Gasto']}
+                            contentStyle={{
+                                fontSize: 12,
+                                borderRadius: 8,
+                                border: '1px solid #e2e8f0',
+                                boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+                            }}
+                        />
+                        <Bar
+                            dataKey="amount"
+                            radius={[4, 4, 0, 0]}
+                            fill="#22c55e"
+                        />
+                    </BarChart>
+                </ResponsiveContainer>
+            </div>
+        </div>
+    )
+}
+
+export default MonthlySpendingCard

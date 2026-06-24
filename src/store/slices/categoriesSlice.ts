@@ -28,7 +28,7 @@ export const fetchCategories = createAsyncThunk<Category[], void, { state: RootS
       const userId = state.shared.user_id
 
       const response = await webServices.GetData<ApiResponse<Category[]>>({
-        endpoint: `/api/categories/${userId}`
+        endpoint: `/api/categories/user/${userId}`
       })
 
       if (!response.success) {

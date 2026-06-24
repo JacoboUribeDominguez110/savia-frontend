@@ -1,10 +1,9 @@
 import { useState } from 'react'
-import { useSelector } from 'react-redux'
 
 import { updateTransaction, deleteTransaction } from '../api/transactions.api'
 import { useToast } from '../../hooks/useToast'
+import { useCategories } from '../../shared/hooks/useCategories'
 
-import type { RootState } from '../../store'
 import type { Transaction } from '../types/transactions.types'
 
 interface UseTransactionDetailOptions {
@@ -12,7 +11,7 @@ interface UseTransactionDetailOptions {
 }
 
 export const useTransactionDetail = (transaction: Transaction, { onSuccess }: UseTransactionDetailOptions) => {
-    const categories = useSelector((state: RootState) => state.categories.categories)
+    const { categories } = useCategories()
 
     const [form, setForm] = useState({
         name: transaction.name,
