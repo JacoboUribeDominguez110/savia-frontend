@@ -30,7 +30,8 @@ export const deleteTransaction = (id: string) =>
         method: 'DELETE',
     })
 
-export const fetchSpendingAnalysis = (userId: string) =>
+export const fetchSpendingAnalysis = (userId: string, period?: TransactionPeriod) =>
     webServices.GetData<ApiResponse<SpendingAnalysisResponse>>({
         endpoint: `/api/transactions/spending-analysis/${userId}`,
+        params: period && period !== 'all_time' ? { period } : undefined,
     })
