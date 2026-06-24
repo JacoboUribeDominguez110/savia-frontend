@@ -18,7 +18,6 @@ import {
   LineChart,
   Receipt,
   Home,
-  BarChart3,
   Calculator,
 } from 'lucide-react'
 import { useNavigate, NavLink } from 'react-router-dom'
@@ -258,7 +257,6 @@ const Header = () => {
               <NavItem to="/dashboard" icon={TrendingUp} label="Dashboard" />
               <NavItem to="/expenses" icon={Receipt} label="Presupuesto" />
               <NavItem to="/shared" icon={Home} label="Presupuesto Compartidos" />
-              <NavItem to="/categories" icon={BarChart3} label="Categorías" />
               <NavItem to="/transactions" icon={ArrowLeftRight} label="Transacciones" />
             </div>
           </div>

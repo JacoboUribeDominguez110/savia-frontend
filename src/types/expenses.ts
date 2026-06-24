@@ -34,11 +34,17 @@ export interface VariableExpense {
 
 export type ExpenseFormData = Omit<ScheduledExpense, 'id'> | Omit<VariableExpense, 'id' | 'quantity' | 'total'>
 
+export interface CategoryExpenseItem {
+  name: string
+  type: 'scheduled' | 'variable'
+  value: number
+}
+
 export interface CategoryExpensesGroup {
   id: number
   name: string
   color: string
-  count: number
   total: number
   percentage: number
+  expenses: CategoryExpenseItem[]
 }

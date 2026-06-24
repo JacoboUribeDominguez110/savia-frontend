@@ -27,8 +27,8 @@ const VariableExpenses = ({ expenses, setExpenses }: VariableExpensesProps) => {
                         <TrendingUp size={20} className="text-accent-600" />
                     </div>
                     <div>
-                        <h3 className="text-lg font-semibold text-secondary-900">Gastos Variables</h3>
-                        <p className="text-sm text-secondary-600">Gastos que varían según cantidad</p>
+                        <h3 className="text-lg font-semibold text-secondary-900">Presupuestos Variables</h3>
+                        <p className="text-sm text-secondary-600">Presupuestos que varían según cantidad</p>
                     </div>
                 </div>
                 <button
@@ -189,8 +189,8 @@ const VariableExpenses = ({ expenses, setExpenses }: VariableExpensesProps) => {
             {expenses.length === 0 && !isAddingNew && (
                 <div className="text-center py-12">
                     <TrendingUp size={48} className="mx-auto text-secondary-300 mb-4" />
-                    <h4 className="text-lg font-medium text-secondary-900 mb-2">No hay gastos variables</h4>
-                    <p className="text-secondary-600 mb-4">Agrega tu primer gasto variable para empezar</p>
+                    <h4 className="text-lg font-medium text-secondary-900 mb-2">No hay presupuestos variables</h4>
+                    <p className="text-secondary-600 mb-4">Agrega tu primer presupuesto variable para empezar</p>
                 </div>
             )}
         </div>

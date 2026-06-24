@@ -28,8 +28,8 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
                         <Calendar size={20} className="text-info" />
                     </div>
                     <div>
-                        <h3 className="text-lg font-semibold text-secondary-900">Gastos Programados</h3>
-                        <p className="text-sm text-secondary-600">Gastos fijos con fechas de vencimiento</p>
+                        <h3 className="text-lg font-semibold text-secondary-900">Presupuestos Programados</h3>
+                        <p className="text-sm text-secondary-600">Presupuestos fijos con fechas de vencimiento</p>
                     </div>
                 </div>
                 <button
@@ -85,8 +85,8 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
             {expenses.length === 0 && !isAddingNew && (
                 <div className="text-center py-12">
                     <Calendar size={48} className="mx-auto text-secondary-300 mb-4" />
-                    <h4 className="text-lg font-medium text-secondary-900 mb-2">No hay gastos programados</h4>
-                    <p className="text-secondary-600 mb-4">Agrega tu primer gasto programado para empezar</p>
+                    <h4 className="text-lg font-medium text-secondary-900 mb-2">No hay presupuestos programados</h4>
+                    <p className="text-secondary-600 mb-4">Agrega tu primer presupuesto programado para empezar</p>
                 </div>
             )}
         </div>

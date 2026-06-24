@@ -1,7 +1,6 @@
 import { useState } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
+import { useSelector } from 'react-redux'
 
-import { addScheduledExpenseCategory, updateScheduledExpenseCategory } from '../../store/slices/categoriesSlice'
 import { useToast } from '../../hooks/useToast'
 import { useCategories } from '../../categories/hooks/useCategories'
 import {
@@ -19,7 +18,6 @@ interface UseScheduledExpensesOptions {
 }
 
 export const useScheduledExpenses = ({ expenses, setExpenses }: UseScheduledExpensesOptions) => {
-    const dispatch = useDispatch()
     const userId = useSelector((state: RootState) => state.shared.user_id)
     const { showSuccess, showError } = useToast()
     const { categories } = useCategories()
@@ -69,7 +67,6 @@ export const useScheduledExpenses = ({ expenses, setExpenses }: UseScheduledExpe
                     ...(formData.category_id && { category_id: Number(formData.category_id) }),
                 }
                 setExpenses(expenses.map(e => e.id === id ? newExpense : e))
-                dispatch(updateScheduledExpenseCategory(newExpense))
                 setEditingId(null)
                 resetForm()
             } else {
@@ -106,7 +103,6 @@ export const useScheduledExpenses = ({ expenses, setExpenses }: UseScheduledExpe
                     updated_at: response.data.updated_at,
                 }
                 setExpenses([...expenses, updatedExpense])
-                dispatch(addScheduledExpenseCategory(updatedExpense))
                 setIsAddingNew(false)
                 resetForm()
             } else {

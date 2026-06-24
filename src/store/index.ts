@@ -3,7 +3,6 @@ import recurringExpensesReducer from './slices/recurringExpensesSlice'
 import expensesReducer from './slices/expensesSlice'
 import salaryReducer from './slices/salarySlice'
 import sharedReducer from './slices/sharedSlice'
-import categoriesReducer from './slices/categoriesSlice'
 import pendingChangesReducer from './slices/pendingChangesSlice'
 import projectionsReducer from '../projections/store/projectionsSlice'
 
@@ -13,7 +12,6 @@ export const store = configureStore({
     expenses: expensesReducer,
     salary: salaryReducer,
     shared: sharedReducer,
-    categories: categoriesReducer,
     pendingChanges: pendingChangesReducer,
     projections: projectionsReducer,
   },

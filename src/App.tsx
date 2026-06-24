@@ -10,7 +10,6 @@ import Header from './components/layout/Header'
 import Dashboard from './dashboard/components/Dashboard'
 import RecurringExpenses from './components/RecurringExpenses/RecurringExpenses'
 import Expenses from './expenses/components/Expenses'
-import Categories from './categories/components/Categories'
 import ChartsProvider from './charts/components/ChartsProvider'
 import Pockets from './components/Pockets/Pockets'
 import Debts from './components/Debts/Debts'
@@ -38,7 +37,6 @@ function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/shared" element={<RecurringExpenses />} />
           <Route path="/expenses" element={<Expenses />} />
-          <Route path="/categories" element={<Categories />} />
           <Route path="/transactions" element={<Transactions />} />
           <Route path="/charts" element={<ChartsProvider />} />
           <Route path="/pockets" element={<Pockets />} />

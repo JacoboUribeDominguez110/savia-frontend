@@ -1,13 +1,13 @@
 import { Home, Car, Coffee, Zap, ShoppingBag, HeartPulse, type LucideIcon } from 'lucide-react'
 
-import type { CategoryExpensesGroup } from '../../types/expenses'
+import type { CategoryExpensesGroup, CategoryExpenseItem } from '../../types/expenses'
 
 export interface CategoryDisplayItem {
     id: number
     name: string
     total: number
     percentage: number
-    count: number
+    expenses: CategoryExpenseItem[]
     icon: LucideIcon
     color: string
     bgColor: string
@@ -26,6 +26,16 @@ const KNOWN_COLORS: Record<string, { color: string; bgColor: string; barColor: s
 const FALLBACK_ICONS: LucideIcon[] = [Home, Car, Coffee, Zap, ShoppingBag, HeartPulse]
 const DEFAULT_STYLE = KNOWN_COLORS.blue
 
+const isValidExpenseItem = (item: unknown): item is CategoryExpenseItem => {
+    if (!item || typeof item !== 'object') return false
+    const e = item as Record<string, unknown>
+    return (
+        typeof e.name === 'string' && e.name.trim() !== '' &&
+        (e.type === 'scheduled' || e.type === 'variable') &&
+        typeof e.value === 'number'
+    )
+}
+
 const isValidGroup = (item: unknown): item is CategoryExpensesGroup => {
     if (!item || typeof item !== 'object') return false
     const g = item as Record<string, unknown>
@@ -33,14 +43,12 @@ const isValidGroup = (item: unknown): item is CategoryExpensesGroup => {
         typeof g.id === 'number' &&
         typeof g.name === 'string' && g.name.trim() !== '' &&
         typeof g.total === 'number' &&
-        typeof g.count === 'number' &&
-        typeof g.percentage === 'number'
+        typeof g.percentage === 'number' &&
+        Array.isArray(g.expenses)
     )
 }
 
-export const adaptCategoryExpenses = (
-    raw: unknown,
-): CategoryDisplayItem[] => {
+export const adaptCategoryExpenses = (raw: unknown): CategoryDisplayItem[] => {
     if (!Array.isArray(raw)) return []
 
     return raw
@@ -56,7 +64,7 @@ export const adaptCategoryExpenses = (
                 name: group.name,
                 total: group.total,
                 percentage: group.percentage,
-                count: group.count,
+                expenses: group.expenses.filter(isValidExpenseItem),
                 icon: style.icon,
                 color: style.color,
                 bgColor: style.bgColor,
