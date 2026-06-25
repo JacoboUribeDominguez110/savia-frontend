@@ -12,7 +12,7 @@ export const useTransactionsList = (transactions: Transaction[]) => {
     const [page, setPage] = useState(1)
     const [perPage, setPerPage] = useState(10)
 
-    useEffect(() => { setPage(1) }, [filter, search, transactions])
+    useEffect(() => { setPage(1) }, [filter, search])
 
     const filtered = useMemo(() => {
         let result = filter === 'all' ? transactions : transactions.filter(t => t.type === filter)

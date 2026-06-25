@@ -21,7 +21,7 @@ export const useTransactionDetail = (transaction: Transaction, { onSuccess }: Us
     const [form, setForm] = useState({
         name: transaction.name,
         value: String(transaction.value),
-        date: transaction.date,
+        date: transaction.date.slice(0, 10),
         budget_id: transaction.budget_id ? String(transaction.budget_id) : '',
         notes: transaction.notes ?? '',
     })
