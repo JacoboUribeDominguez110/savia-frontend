@@ -35,3 +35,16 @@ export const fetchSpendingAnalysis = (userId: string, period?: TransactionPeriod
         endpoint: `/api/transactions/spending-analysis/${userId}`,
         params: period && period !== 'all_time' ? { period } : undefined,
     })
+
+export interface BulkImportResult {
+    inserted: number
+}
+
+export const bulkImportTransactions = (userId: string, file: File) => {
+    const formData = new FormData()
+    formData.append('file', file)
+    return webServices.SetData<ApiResponse<BulkImportResult>>({
+        endpoint: `/api/transactions/bulk-import/${userId}`,
+        data: formData,
+    })
+}

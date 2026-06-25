@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
-import { LayoutList, BarChart2, Calendar } from 'lucide-react'
+import { LayoutList, BarChart2, Calendar, Upload } from 'lucide-react'
 
 import TransactionsSummary from './TransactionsSummary'
 import TransactionsList from './TransactionsList'
 import TransactionDetailModal from './TransactionDetailModal'
+import BulkImportModal from './BulkImportModal'
 import SpendingAnalysis from './spending_analysis/SpendingAnalysis'
 
 import { useTransactions } from '../hooks/useTransactions'
@@ -22,6 +23,7 @@ const Transactions = () => {
     const [activeTab, setActiveTab] = useState<Tab>('transactions')
     const [period, setPeriod] = useState<TransactionPeriod>('this_month')
     const [selected, setSelected] = useState<Transaction | null>(null)
+    const [showImport, setShowImport] = useState(false)
 
     const { transactions, isLoading, error, refetch } = useTransactions(period)
 
@@ -32,9 +34,19 @@ const Transactions = () => {
 
     return (
         <div>
-            <div className="mb-6">
-                <h1 className="text-2xl font-bold text-secondary-900">Transacciones</h1>
-                <p className="text-sm text-secondary-500 mt-1">Resumen de ingresos, gastos y flujo de dinero</p>
+            <div className="flex items-start justify-between mb-6">
+                <div>
+                    <h1 className="text-2xl font-bold text-secondary-900">Transacciones</h1>
+                    <p className="text-sm text-secondary-500 mt-1">Resumen de ingresos, gastos y flujo de dinero</p>
+                </div>
+                <button
+                    type="button"
+                    onClick={() => setShowImport(true)}
+                    className="flex items-center gap-2 px-4 py-2 bg-primary-500 text-white text-sm font-medium rounded-xl hover:bg-primary-600 active:bg-primary-700 transition-colors"
+                >
+                    <Upload size={15} />
+                    Importar
+                </button>
             </div>
 
             <div className="flex items-center justify-between mb-6">
@@ -93,6 +105,13 @@ const Transactions = () => {
                 onClose={() => setSelected(null)}
                 onSuccess={refetch}
             />
+
+            {showImport && (
+                <BulkImportModal
+                    onClose={() => setShowImport(false)}
+                    onSuccess={refetch}
+                />
+            )}
         </div>
     )
 }

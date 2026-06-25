@@ -93,10 +93,15 @@ class WebServices {
     const timeoutId = setTimeout(() => controller.abort(), timeout);
 
     try {
-      const response = await fetch(url, {
+      const isFormData = data instanceof FormData
+    if (isFormData) {
+      delete headers['Content-Type']
+    }
+
+    const response = await fetch(url, {
         method,
         headers,
-        body: data ? JSON.stringify(data) : undefined,
+        body: data instanceof FormData ? data : data ? JSON.stringify(data) : undefined,
         signal: controller.signal,
       });
 
