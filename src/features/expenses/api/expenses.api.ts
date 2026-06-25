@@ -1,0 +1,94 @@
+import webServices from '../../../utils/webservices'
+
+import type { ScheduledExpense, VariableExpense, CategoryExpensesGroup } from '../../../types/expenses'
+import type { ApiResponse } from '../../../types/api'
+
+export interface AllExpensesResponse {
+    scheduledExpenses: ScheduledExpense[]
+    variableExpenses: VariableExpense[]
+    expensesByCategory?: CategoryExpensesGroup[]
+}
+
+export const fetchAllExpenses = (userId: string) =>
+    webServices.GetData<ApiResponse<AllExpensesResponse>>({
+        endpoint: `/api/expenses/${userId}`,
+    })
+
+interface ScheduledExpenseResponse {
+    success: boolean
+    data: ScheduledExpense
+    message: string
+}
+
+interface DeleteResponse {
+    success: boolean
+    message: string
+}
+
+export interface CreateScheduledExpensePayload {
+    name: string
+    amount: number
+    due_day: 1 | 15
+    percentage: number
+    user_id: string
+    category_id?: number
+}
+
+export interface UpdateScheduledExpensePayload {
+    name: string
+    amount: number
+    due_day: 1 | 15
+    percentage: number
+    user_id: string
+    category_id?: number
+}
+
+export const createScheduledExpense = (data: CreateScheduledExpensePayload) =>
+    webServices.SetData<ScheduledExpenseResponse>({
+        endpoint: '/api/expenses/scheduled',
+        method: 'POST',
+        data,
+    })
+
+export const updateScheduledExpense = (id: string | number, data: UpdateScheduledExpensePayload) =>
+    webServices.SetData<ScheduledExpenseResponse>({
+        endpoint: `/api/expenses/scheduled/${id}`,
+        method: 'PATCH',
+        data,
+    })
+
+export const deleteScheduledExpense = (id: number) =>
+    webServices.SetData<DeleteResponse>({
+        endpoint: `/api/expenses/scheduled/${id}`,
+        method: 'DELETE',
+    })
+
+export interface CreateVariableExpensePayload {
+    name: string
+    unit_value: number
+    category_id: number
+    user_id: string
+    quantity?: number
+    expense_date?: string
+    description?: string
+}
+
+export const createVariableExpense = (data: CreateVariableExpensePayload) =>
+    webServices.SetData<{ success: boolean; data: { id: number }; message: string }>({
+        endpoint: '/api/expenses/variable',
+        method: 'POST',
+        data,
+    })
+
+export const updateVariableExpense = (id: number, data: { name: string; unit_value: number; quantity: number; category_id?: number }) =>
+    webServices.SetData<DeleteResponse>({
+        endpoint: `/api/expenses/variable/${id}`,
+        method: 'PATCH',
+        data,
+    })
+
+export const deleteVariableExpense = (id: number) =>
+    webServices.SetData<DeleteResponse>({
+        endpoint: `/api/expenses/variable/${id}`,
+        method: 'DELETE',
+    })

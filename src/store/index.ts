@@ -4,7 +4,7 @@ import expensesReducer from './slices/expensesSlice'
 import salaryReducer from './slices/salarySlice'
 import sharedReducer from './slices/sharedSlice'
 import pendingChangesReducer from './slices/pendingChangesSlice'
-import projectionsReducer from '../projections/store/projectionsSlice'
+import projectionsReducer from '../features/projections/store/projectionsSlice'
 
 export const store = configureStore({
   reducer: {

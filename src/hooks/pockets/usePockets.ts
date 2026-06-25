@@ -4,7 +4,7 @@ import { useSelector } from 'react-redux'
 import type { RootState } from '../../store'
 import type { Pocket, PocketColor } from '../../data/pockets'
 import { renamePocket } from '../../services/pockets.services'
-import { getPockets } from '../../dashboard/api/dashboard.api'
+import { getPockets } from '../../features/dashboard/api/dashboard.api'
 
 const CYCLE_COLORS: PocketColor[] = ['primary', 'accent', 'info', 'success']
 

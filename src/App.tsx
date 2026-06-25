@@ -7,16 +7,16 @@ import { fetchRecurringExpenses } from './store/slices/recurringExpensesSlice'
 import { fetchSalary } from './store/slices/salarySlice'
 
 import Header from './components/layout/Header'
-import Dashboard from './dashboard/components/Dashboard'
+import Dashboard from './features/dashboard/components/Dashboard'
 import RecurringExpenses from './components/RecurringExpenses/RecurringExpenses'
-import Expenses from './expenses/components/Expenses'
-import ChartsProvider from './charts/components/ChartsProvider'
+import Expenses from './features/expenses/components/Expenses'
+import ChartsProvider from './features/charts/components/ChartsProvider'
 import Pockets from './components/Pockets/Pockets'
 import Debts from './components/Debts/Debts'
 import Goals from './components/Goals/Goals'
-import Projections from './projections/components/Projections'
-import Transactions from './transactions/components/Transactions'
-import QuickTransactionFAB from './quick_transaction/components/QuickTransactionFAB'
+import Projections from './features/projections/components/Projections'
+import Transactions from './features/transactions/components/Transactions'
+import QuickTransactionFAB from './features/quick_transaction/components/QuickTransactionFAB'
 
 function App() {
   const dispatch = useDispatch<AppDispatch>()
