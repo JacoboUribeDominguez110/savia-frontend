@@ -21,6 +21,8 @@ class WebServices {
   private defaultHeaders: Record<string, string>;
   private defaultTimeout: number;
 
+  private unauthorizedHandler: (() => void) | null = null;
+
   constructor(baseURL: string = '', defaultHeaders: Record<string, string> = {}) {
     this.baseURL = baseURL;
     this.defaultHeaders = {
@@ -30,11 +32,18 @@ class WebServices {
     this.defaultTimeout = 10000;
   }
 
+  setUnauthorizedHandler(handler: () => void): void {
+    this.unauthorizedHandler = handler;
+  }
+
   private buildURL(endpoint: string): string {
     return `${this.baseURL}${endpoint}`;
   }
 
   private async handleResponse<T>(response: Response): Promise<T> {
+    if (response.status === 401 && this.defaultHeaders['Authorization'] && this.unauthorizedHandler) {
+      this.unauthorizedHandler();
+    }
     if (!response.ok) {
       const errorText = await response.text();
       throw new Error(`HTTP ${response.status}: ${errorText}`);
@@ -126,6 +135,10 @@ class WebServices {
 
   setAuthToken(token: string): void {
     this.setDefaultHeaders({ Authorization: `Bearer ${token}` });
+  }
+
+  clearAuthToken(): void {
+    delete this.defaultHeaders['Authorization'];
   }
 }
 

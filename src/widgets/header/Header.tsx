@@ -21,6 +21,7 @@ import {
   Calculator,
 } from 'lucide-react'
 import { useNavigate, NavLink } from 'react-router-dom'
+import { useLogout } from '../../features/auth/hooks/useLogout'
 
 const formatCOP = (value: number) =>
   new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(value)
@@ -35,8 +36,6 @@ const ACCOUNT = {
   savings: 2190000,
 }
 
-
-
 interface AccountDrawerProps {
   isOpen: boolean
   onClose: () => void
@@ -45,6 +44,7 @@ interface AccountDrawerProps {
 const AccountDrawer = ({ isOpen, onClose }: AccountDrawerProps) => {
 
   const navigate = useNavigate();
+  const logout = useLogout()
 
   const handleNavigate = (route: string) => {
     navigate(route)
@@ -187,7 +187,7 @@ const AccountDrawer = ({ isOpen, onClose }: AccountDrawerProps) => {
           </div>
         </div>
         <div className="px-5 py-4 border-t border-secondary-100">
-          <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-secondary-600 hover:bg-secondary-50 transition-colors group">
+          <button onClick={logout} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-secondary-600 hover:bg-secondary-50 transition-colors group">
             <div className="p-2 rounded-lg bg-secondary-100 group-hover:bg-secondary-200 transition-colors">
               <LogOut size={15} className="text-secondary-500" />
             </div>

@@ -11,6 +11,11 @@ import './styles/index.css'
 import App from './App.tsx'
 import { store } from './store'
 import { ToastProvider } from './hooks/useToast'
+import { tokenStorage } from './features/auth/utils/token.storage'
+import webServices from './utils/webservices'
+
+const token = tokenStorage.get()
+if (token) webServices.setAuthToken(token)
 
 const queryClient = new QueryClient()
 
