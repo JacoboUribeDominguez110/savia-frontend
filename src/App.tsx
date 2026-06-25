@@ -6,7 +6,7 @@ import type { AppDispatch } from './store'
 import { fetchRecurringExpenses } from './store/slices/recurringExpensesSlice'
 import { fetchSalary } from './store/slices/salarySlice'
 
-import Header from './widgets/header/Header'
+import Header from './widgets/header/components/Header'
 import Dashboard from './features/dashboard/components/Dashboard'
 import RecurringExpenses from './components/RecurringExpenses/RecurringExpenses'
 import Expenses from './features/expenses/components/Expenses'
