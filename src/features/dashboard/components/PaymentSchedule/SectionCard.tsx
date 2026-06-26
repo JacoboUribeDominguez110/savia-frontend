@@ -33,7 +33,7 @@ const SectionCard = ({ title, payments, period }: SectionCardProps) => {
           </div>
         </div>
         <div className="text-right">
-          <p className="text-xs text-secondary-500">Total período</p>
+          <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wide">Total</p>
           <p className="text-xl font-bold text-accent-600">{copFormatter.format(total)}</p>
         </div>
       </div>

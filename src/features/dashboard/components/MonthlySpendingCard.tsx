@@ -25,7 +25,7 @@ const MonthlySpendingCard = ({ data, isLoading }: MonthlySpendingCardProps) => {
     if (!data) {
         return (
             <div className="bg-white rounded-xl border border-secondary-200 shadow-sm p-6">
-                <p className="text-sm font-medium text-secondary-500 uppercase tracking-wide mb-3">Gasto del mes</p>
+                <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wide mb-3">Gasto del mes</p>
                 <p className="text-sm text-secondary-400 text-center py-8">Sin datos disponibles</p>
             </div>
         )
@@ -48,7 +48,7 @@ const MonthlySpendingCard = ({ data, isLoading }: MonthlySpendingCardProps) => {
     return (
         <div className="bg-white rounded-xl border border-secondary-200 shadow-sm p-6">
             <div className="flex items-start justify-between mb-1">
-                <p className="text-sm font-medium text-secondary-500 uppercase tracking-wide">Gasto del mes</p>
+                <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wide">Gasto del mes</p>
                 <span className={`flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full ${isFlat
                         ? 'bg-secondary-100 text-secondary-500'
                         : isUp

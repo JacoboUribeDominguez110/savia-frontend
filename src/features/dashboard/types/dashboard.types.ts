@@ -1,6 +1,8 @@
-export interface DashboardData {
-    balance: number
-    salary: number
+export interface FinancialTrendPoint {
+    month: number
+    month_name: string
+    income: number
+    expenses: number
 }
 
 export interface MonthlySpendingCategory {
@@ -14,6 +16,13 @@ export interface MonthlySpendingData {
     previous_total: number
     top_category: string
     categories: MonthlySpendingCategory[]
+}
+
+export interface DashboardData {
+    balance: number
+    salary: number
+    financial_trend: FinancialTrendPoint[]
+    monthly_expenses: MonthlySpendingData
 }
 
 export interface SummaryPocketExpense {

@@ -57,13 +57,8 @@ const PaymentSchedule = () => {
   const { firstHalf, secondHalf } = processPayments()
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold text-secondary-900 mb-2">Calendario de Pagos</h2>
-        <p className="text-secondary-600">
-          Pagos organizados por períodos del mes con indicadores de vencimiento
-        </p>
-      </div>
+    <div className="space-y-3">
+      <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wide">Calendario de Pagos</p>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <SectionCard
