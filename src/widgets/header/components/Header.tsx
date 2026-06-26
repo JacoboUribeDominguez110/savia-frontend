@@ -3,8 +3,9 @@ import type { LucideIcon } from 'lucide-react'
 import { DollarSign, TrendingUp, ArrowLeftRight, Receipt, Home } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 
+import { useQuery } from '@tanstack/react-query'
 import { AccountDrawer, UserAvatar } from '../../account'
-import { useUsersFacade } from '../../../features/users'
+import { getDrawerUserInfo } from '../../account/api/account.api'
 
 const NavItem = ({ to, icon: Icon, label }: { to: string; icon: LucideIcon; label: string }) => (
     <NavLink to={to} className="relative flex items-center gap-2 px-5 py-3 text-sm font-medium transition-colors duration-200 group">
@@ -27,7 +28,12 @@ const NavItem = ({ to, icon: Icon, label }: { to: string; icon: LucideIcon; labe
 
 const Header = () => {
     const [isDrawerOpen, setIsDrawerOpen] = useState(false)
-    const { profile } = useUsersFacade()
+    const { data } = useQuery({
+        queryKey: ['user-profile'],
+        queryFn: () => getDrawerUserInfo().then(res => res.data),
+        staleTime: 5 * 60 * 1000,
+    })
+    const profile = data?.user ?? null
 
     return (
         <>

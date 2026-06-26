@@ -16,6 +16,8 @@ import Debts from './components/Debts/Debts'
 import Goals from './components/Goals/Goals'
 import Projections from './features/projections/components/Projections'
 import Transactions from './features/transactions/components/Transactions'
+import Families from './features/families/components/list/Families'
+import FamilyDetail from './features/families/components/detail/FamilyDetail'
 import QuickTransactionFAB from './features/quick_transaction/components/QuickTransactionFAB'
 import Login from './features/auth/components/Login'
 import ProtectedRoute from './features/auth/components/ProtectedRoute'
@@ -49,6 +51,8 @@ function App() {
               <Routes>
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/shared" element={<RecurringExpenses />} />
+                <Route path="/families" element={<Families />} />
+                <Route path="/families/:id" element={<FamilyDetail />} />
                 <Route path="/expenses" element={<Expenses />} />
                 <Route path="/transactions" element={<Transactions />} />
                 <Route path="/charts" element={<ChartsProvider />} />

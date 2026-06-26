@@ -1,5 +1,5 @@
 import { createPortal } from 'react-dom'
-import { X, TrendingUp, TrendingDown, ChevronRight, LogOut } from 'lucide-react'
+import { X, TrendingUp, TrendingDown, ChevronRight, LogOut, Users, Plus, Crown } from 'lucide-react'
 
 import { useAccountDrawer } from '../hooks/useAccountDrawer'
 import { ACCOUNT } from '../data/account.data'
@@ -8,11 +8,10 @@ import type { AccountDrawerProps } from '../types/account.types'
 import UserAvatar from './UserAvatar'
 
 const AccountDrawer = ({ isOpen, onClose }: AccountDrawerProps) => {
-    const { profile, logout, menuItems } = useAccountDrawer({ isOpen, onClose })
+    const { user, financialSummary, families, logout, menuItems, goToCreateFamily, navigate } = useAccountDrawer({ isOpen, onClose })
 
-    const displayName = profile?.full_name ?? ACCOUNT.name
-    const displayEmail = profile?.email ?? ACCOUNT.email
-    const summary = profile?.financial_summary
+    const displayName = user?.full_name ?? ACCOUNT.name
+    const displayEmail = user?.email ?? ACCOUNT.email
 
     return createPortal(
         <>
@@ -40,15 +39,59 @@ const AccountDrawer = ({ isOpen, onClose }: AccountDrawerProps) => {
                         <div className="min-w-0">
                             <p className="text-white font-semibold text-base leading-tight">{displayName}</p>
                             <p className="text-secondary-400 text-xs mt-0.5 truncate">{displayEmail}</p>
-                            <span className="inline-block mt-1.5 text-xs font-medium px-2 py-0.5 rounded-full bg-gradient-to-r from-primary-500 to-accent-500 text-white">
-                                {ACCOUNT.plan}
-                            </span>
                         </div>
                     </div>
                 </div>
 
                 <div className="flex-1 overflow-y-auto">
-                    {summary && (
+                    <div className="px-5 py-4 border-b border-secondary-100">
+                        <div className="flex items-center justify-between mb-3">
+                            <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wide">Familia</p>
+                            <button onClick={goToCreateFamily} className="flex items-center gap-1 text-xs font-medium text-primary-600 hover:text-primary-700 transition-colors px-2 py-1 rounded-lg hover:bg-primary-50">
+                                <Plus size={12} />
+                                Crear familia
+                            </button>
+                        </div>
+                        {families.length > 0 ? (
+                            <div className="space-y-1">
+                                {families.slice(0, 3).map(f => (
+                                    <button
+                                        key={f.id}
+                                        onClick={() => { navigate(`/families/${f.id}`); onClose() }}
+                                        className="w-full flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-secondary-50 transition-colors group text-left"
+                                    >
+                                        <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-primary-400 to-accent-500 flex items-center justify-center shrink-0">
+                                            <Users size={13} className="text-white" />
+                                        </div>
+                                        <div className="flex-1 min-w-0">
+                                            <p className="text-xs font-medium text-secondary-900 truncate">{f.name}</p>
+                                            <p className="text-[10px] text-secondary-400">{f.member_count} miembros</p>
+                                        </div>
+                                        {f.role === 'admin' && <Crown size={11} className="text-accent-400 shrink-0" />}
+                                        <ChevronRight size={13} className="text-secondary-300 group-hover:text-secondary-500 shrink-0 transition-colors" />
+                                    </button>
+                                ))}
+                                <button
+                                    onClick={() => { navigate('/families'); onClose() }}
+                                    className="w-full text-xs text-primary-600 hover:text-primary-700 font-medium py-1.5 hover:bg-primary-50 rounded-xl transition-colors"
+                                >
+                                    Ver más familias
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="flex flex-col items-center gap-2 py-3 text-center">
+                                <div className="p-2.5 rounded-full bg-secondary-100">
+                                    <Users size={18} className="text-secondary-400" />
+                                </div>
+                                <p className="text-xs text-secondary-500 leading-snug">
+                                    No perteneces a ninguna familia aún.<br />
+                                    <span onClick={goToCreateFamily} className="text-primary-600 font-medium cursor-pointer hover:underline">Crea una</span> o pide que te inviten.
+                                </p>
+                            </div>
+                        )}
+                    </div>
+
+                    {financialSummary && (
                         <div className="px-5 py-4 border-b border-secondary-100">
                             <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wide mb-3">
                                 Resumen del mes
@@ -61,7 +104,7 @@ const AccountDrawer = ({ isOpen, onClose }: AccountDrawerProps) => {
                                         </div>
                                         <span className="text-sm text-secondary-600">Ingresos</span>
                                     </div>
-                                    <span className="text-sm font-semibold text-primary-600">{copFormatter.format(summary.income)}</span>
+                                    <span className="text-sm font-semibold text-primary-600">{copFormatter.format(financialSummary.income)}</span>
                                 </div>
 
                                 <div className="flex items-center justify-between">
@@ -71,22 +114,22 @@ const AccountDrawer = ({ isOpen, onClose }: AccountDrawerProps) => {
                                         </div>
                                         <span className="text-sm text-secondary-600">Gastos</span>
                                     </div>
-                                    <span className="text-sm font-semibold text-accent-600">{copFormatter.format(summary.expenses)}</span>
+                                    <span className="text-sm font-semibold text-accent-600">{copFormatter.format(financialSummary.expenses)}</span>
                                 </div>
 
                                 <div className="pt-1">
                                     <div className="flex items-center justify-between mb-1.5">
                                         <span className="text-xs text-secondary-500">Tasa de ahorro</span>
-                                        <span className="text-xs font-semibold text-primary-600">{Math.round(summary.savings_rate)}%</span>
+                                        <span className="text-xs font-semibold text-primary-600">{Math.round(financialSummary.savings_rate)}%</span>
                                     </div>
                                     <div className="w-full bg-secondary-100 rounded-full h-1.5">
                                         <div
                                             className="bg-primary-500 h-1.5 rounded-full transition-all duration-500"
-                                            style={{ width: `${Math.min(summary.savings_rate, 100)}%` }}
+                                            style={{ width: `${Math.min(financialSummary.savings_rate, 100)}%` }}
                                         />
                                     </div>
                                     <p className="text-xs text-secondary-500 mt-1">
-                                        {copFormatter.format(summary.available)} disponibles
+                                        {copFormatter.format(financialSummary.available)} disponibles
                                     </p>
                                 </div>
                             </div>

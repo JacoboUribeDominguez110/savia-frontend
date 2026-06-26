@@ -1,15 +1,22 @@
 import { useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
 
 import { useLogout } from '../../../features/auth/hooks/useLogout'
-import { useUsersFacade } from '../../../features/users'
+import { getDrawerUserInfo } from '../api/account.api'
 import { MENU_ITEMS_CONFIG } from '../data/account.data'
 import type { AccountDrawerProps, MenuItem } from '../types/account.types'
 
 export const useAccountDrawer = ({ isOpen, onClose }: AccountDrawerProps) => {
     const navigate = useNavigate()
+    const { pathname } = useLocation()
     const logout = useLogout()
-    const { profile } = useUsersFacade()
+
+    const { data } = useQuery({
+        queryKey: ['user-profile'],
+        queryFn: () => getDrawerUserInfo().then(res => res.data),
+        staleTime: 5 * 60 * 1000,
+    })
 
     useEffect(() => {
         if (!isOpen) return
@@ -28,5 +35,22 @@ export const useAccountDrawer = ({ isOpen, onClose }: AccountDrawerProps) => {
         onClick: item.route ? () => { navigate(item.route!); onClose() } : () => {},
     }))
 
-    return { profile, logout, menuItems }
+    const goToCreateFamily = () => {
+        onClose()
+        if (pathname.startsWith('/families')) {
+            window.dispatchEvent(new CustomEvent('families:open-create'))
+        } else {
+            navigate('/families?create=true')
+        }
+    }
+
+    return {
+        user: data?.user ?? null,
+        financialSummary: data?.financial_summary ?? null,
+        families: data?.families ?? [],
+        logout,
+        menuItems,
+        goToCreateFamily,
+        navigate,
+    }
 }

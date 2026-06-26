@@ -1,6 +1,7 @@
+import { useQuery } from '@tanstack/react-query'
 import { User } from 'lucide-react'
 
-import { useUsersFacade } from '../../../features/users'
+import { getDrawerUserInfo } from '../api/account.api'
 
 interface UserAvatarProps {
     size?: 'sm' | 'lg'
@@ -16,22 +17,27 @@ const getInitials = (name: string) =>
     name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()
 
 const UserAvatar = ({ size = 'sm', showIndicator = false }: UserAvatarProps) => {
-    const { profile, isLoading } = useUsersFacade()
+    const { data, isLoading } = useQuery({
+        queryKey: ['user-profile'],
+        queryFn: () => getDrawerUserInfo().then(res => res.data),
+        staleTime: 5 * 60 * 1000,
+    })
+    const user = data?.user ?? null
     const { wrapper, text, icon } = SIZE[size]
 
     return (
         <div className={`${wrapper} rounded-full bg-gradient-to-br from-primary-400 to-accent-500 flex items-center justify-center relative shrink-0 ring-2 ring-white/10 overflow-hidden`}>
-            {profile?.profile_picture_url ? (
+            {user?.profile_picture_url ? (
                 <img
-                    src={profile.profile_picture_url}
-                    alt={profile.full_name}
+                    src={user.profile_picture_url}
+                    alt={user.full_name}
                     className="w-full h-full object-cover"
                 />
             ) : isLoading ? (
                 <User size={icon} className="text-white/60" />
             ) : (
                 <span className={`text-white font-bold ${text}`}>
-                    {profile?.full_name ? getInitials(profile.full_name) : '?'}
+                    {user?.full_name ? getInitials(user.full_name) : '?'}
                 </span>
             )}
 
