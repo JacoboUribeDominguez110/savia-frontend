@@ -11,7 +11,7 @@ import type { RootState } from '../../../store'
 
 type TransactionFormType = 'expense' | 'income'
 
-const defaultForm = () => ({ name: '', amount: '', budget_id: '', date: todayISO() })
+const defaultForm = () => ({ name: '', amount: '', budget_id: '', date: todayISO(), real_date: '' })
 
 interface UseTransactionFormOptions {
     onSuccess: () => void
@@ -46,6 +46,7 @@ export const useTransactionForm = (type: TransactionFormType, { onSuccess }: Use
                 name: form.name,
                 value: Number(form.amount),
                 ...(form.date && { date: form.date }),
+                ...(type === 'income' && form.real_date && { real_date: form.real_date }),
                 ...(type === 'expense' && form.budget_id && { budget_id: Number(form.budget_id) }),
             })
             dispatch(bumpTransactionsTick())

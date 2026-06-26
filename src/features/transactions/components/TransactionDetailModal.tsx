@@ -68,7 +68,7 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
                 </div>
 
                 <div>
-                    <label className="block text-sm font-medium text-secondary-700 mb-1.5">Fecha</label>
+                    <label className="block text-sm font-medium text-secondary-700 mb-1.5">Fecha de registro</label>
                     <input
                         type="date"
                         value={form.date}
@@ -76,6 +76,18 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
                         className="w-full px-4 py-2.5 border border-secondary-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm text-secondary-700"
                     />
                 </div>
+
+                {transaction.type === 'income' && (
+                    <div>
+                        <label className="block text-sm font-medium text-secondary-700 mb-1.5">Fecha real del movimiento</label>
+                        <input
+                            type="date"
+                            value={form.real_date}
+                            onChange={e => setForm(f => ({ ...f, real_date: e.target.value }))}
+                            className="w-full px-4 py-2.5 border border-secondary-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm text-secondary-700"
+                        />
+                    </div>
+                )}
 
                 {transaction.type === 'expense' && (
                     <div>

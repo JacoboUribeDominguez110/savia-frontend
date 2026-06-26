@@ -22,6 +22,7 @@ export const useTransactionDetail = (transaction: Transaction, { onSuccess }: Us
         name: transaction.name,
         value: String(transaction.value),
         date: transaction.date.slice(0, 10),
+        real_date: transaction.real_date ? transaction.real_date.slice(0, 10) : '',
         budget_id: transaction.budget_id ? String(transaction.budget_id) : '',
         notes: transaction.notes ?? '',
     })
@@ -40,6 +41,7 @@ export const useTransactionDetail = (transaction: Transaction, { onSuccess }: Us
                 name: form.name,
                 value: Number(form.value),
                 date: form.date || undefined,
+                ...(transaction.type === 'income' && { real_date: form.real_date || null }),
                 ...(transaction.type === 'expense' && {
                     budget_id: form.budget_id ? Number(form.budget_id) : null,
                 }),
