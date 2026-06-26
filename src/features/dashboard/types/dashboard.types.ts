@@ -18,8 +18,29 @@ export interface MonthlySpendingData {
     categories: MonthlySpendingCategory[]
 }
 
+export interface FinancialHeroData {
+    balance: number
+    expensesTotal: number,
+    incomesTotal: number
+}
+
+export interface FinancialSummaryData {
+    salary: number,
+    totalBalance: number
+}
+
+export interface MonthlySpendingCardData {
+    total: number
+    previousTotal: number
+    topCategory: string
+    categories: MonthlySpendingCategory[]
+}
+
+export type FinancialTrendChartData = FinancialTrendPoint[]
+
 export interface DashboardData {
     balance: number
+    total_balance: number
     salary: number
     financial_trend: FinancialTrendPoint[]
     monthly_expenses: MonthlySpendingData

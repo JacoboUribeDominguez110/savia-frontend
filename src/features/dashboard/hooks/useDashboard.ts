@@ -2,15 +2,26 @@ import { useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
 
 import { getDashboard } from '../api/dashboard.api'
+import {
+    adaptFinancialHero,
+    adaptFinancialSummary,
+    adaptMonthlySpendingCard,
+    adaptFinancialTrendChart,
+} from '../api/dashboard.adapter'
 
 import type { RootState } from '../../../store'
-import type { MonthlySpendingData, FinancialTrendPoint } from '../types/dashboard.types'
+import type {
+    FinancialHeroData,
+    FinancialSummaryData,
+    MonthlySpendingCardData,
+    FinancialTrendChartData,
+} from '../types/dashboard.types'
 
 interface UseDashboardResult {
-    balance: number | null
-    salary: number | null
-    monthlySpending: MonthlySpendingData | null
-    financialTrend: FinancialTrendPoint[]
+    financialHero: FinancialHeroData | null
+    financialSummary: FinancialSummaryData | null
+    monthlySpending: MonthlySpendingCardData | null
+    financialTrend: FinancialTrendChartData
     isLoading: boolean
     error: string | null
 }
@@ -18,10 +29,10 @@ interface UseDashboardResult {
 export const useDashboard = (): UseDashboardResult => {
     const userId = useSelector((state: RootState) => state.shared.user_id)
 
-    const [balance, setBalance] = useState<number | null>(null)
-    const [salary, setSalary] = useState<number | null>(null)
-    const [monthlySpending, setMonthlySpending] = useState<MonthlySpendingData | null>(null)
-    const [financialTrend, setFinancialTrend] = useState<FinancialTrendPoint[]>([])
+    const [financialHero, setFinancialHero] = useState<FinancialHeroData | null>(null)
+    const [financialSummary, setFinancialSummary] = useState<FinancialSummaryData | null>(null)
+    const [monthlySpending, setMonthlySpending] = useState<MonthlySpendingCardData | null>(null)
+    const [financialTrend, setFinancialTrend] = useState<FinancialTrendChartData>([])
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
 
@@ -30,11 +41,11 @@ export const useDashboard = (): UseDashboardResult => {
             try {
                 setIsLoading(true)
                 setError(null)
-                const { data } = await getDashboard(userId)
-                setBalance(data.balance)
-                setSalary(data.salary)
-                setFinancialTrend(data.financial_trend ?? [])
-                setMonthlySpending(data.monthly_expenses ?? null)
+                const { data: raw } = await getDashboard(userId)
+                setFinancialHero(adaptFinancialHero(raw))
+                setFinancialSummary(adaptFinancialSummary(raw))
+                setMonthlySpending(adaptMonthlySpendingCard(raw))
+                setFinancialTrend(adaptFinancialTrendChart(raw))
             } catch {
                 setError('No se pudo cargar el dashboard')
             } finally {
@@ -45,5 +56,5 @@ export const useDashboard = (): UseDashboardResult => {
         fetch()
     }, [userId])
 
-    return { balance, salary, monthlySpending, financialTrend, isLoading, error }
+    return { financialHero, financialSummary, monthlySpending, financialTrend, isLoading, error }
 }

@@ -3,11 +3,10 @@ import { TrendingUp, TrendingDown, Minus } from 'lucide-react'
 
 import { formatCurrency } from '../utils/dashboard.helpers'
 
-import type { MonthlySpendingData } from '../types/dashboard.types'
-
+import type { MonthlySpendingCardData } from '../types/dashboard.types'
 
 interface MonthlySpendingCardProps {
-    data: MonthlySpendingData | null
+    data: MonthlySpendingCardData | null
     isLoading: boolean
 }
 
@@ -31,10 +30,10 @@ const MonthlySpendingCard = ({ data, isLoading }: MonthlySpendingCardProps) => {
         )
     }
 
-    const { total, previous_total, top_category, categories } = data
+    const { total, previousTotal, topCategory, categories } = data
 
-    const pctChange = previous_total > 0
-        ? ((total - previous_total) / previous_total) * 100
+    const pctChange = previousTotal > 0
+        ? ((total - previousTotal) / previousTotal) * 100
         : 0
     const isUp = pctChange > 0
     const isFlat = pctChange === 0
@@ -67,9 +66,9 @@ const MonthlySpendingCard = ({ data, isLoading }: MonthlySpendingCardProps) => {
 
             <p className="text-3xl font-bold text-secondary-900 mb-1">{formatCurrency(total)}</p>
 
-            {top_category && (
+            {topCategory && (
                 <p className="text-xs text-secondary-400 mb-5">
-                    Mayor gasto en <span className="font-medium text-secondary-600">{top_category}</span>
+                    Mayor gasto en <span className="font-medium text-secondary-600">{topCategory}</span>
                 </p>
             )}
 

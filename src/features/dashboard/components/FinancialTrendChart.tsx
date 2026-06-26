@@ -1,13 +1,13 @@
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, CartesianGrid } from 'recharts'
 
 import { formatCurrency } from '../utils/dashboard.helpers'
-import type { FinancialTrendPoint } from '../types/dashboard.types'
+import type { FinancialTrendChartData } from '../types/dashboard.types'
 
 const monthAbbr = (month: number) =>
     new Intl.DateTimeFormat('es-ES', { month: 'short' }).format(new Date(2000, month - 1))
 
 interface FinancialTrendChartProps {
-    data: FinancialTrendPoint[]
+    data: FinancialTrendChartData
     isLoading: boolean
 }
 

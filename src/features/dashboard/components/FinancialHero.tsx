@@ -1,28 +1,18 @@
 import { TrendingUp, TrendingDown } from 'lucide-react'
 
 import { formatCurrency } from '../utils/dashboard.helpers'
-import { useExpenses } from '../../expenses/hooks/useExpenses'
+import type { FinancialHeroData } from '../types/dashboard.types'
 
 interface FinancialHeroProps {
-    balance: number | null
-    salary: number | null
+    data: FinancialHeroData | null
     isLoading: boolean
 }
 
-const FinancialHero = ({ balance, salary, isLoading }: FinancialHeroProps) => {
-    const { scheduledExpenses, variableExpenses } = useExpenses()
+const FinancialHero = ({ data, isLoading }: FinancialHeroProps) => {
 
-    const biweeklySalary = salary ? salary / 2 : 0
-
-    const biweeklyExpenses = (() => {
-        let total = 0
-        scheduledExpenses.forEach(e => { total += parseFloat(e.amount) / 2 })
-        variableExpenses.forEach(e => { total += parseFloat(e.unit_value) / 2 })
-        return total
-    })()
-
-    const remaining = balance ?? 0
-    const usedPercent = biweeklySalary > 0 ? Math.min(((biweeklySalary - remaining) / biweeklySalary) * 100, 100) : 0
+    const remaining = data?.balance ?? 0
+    const income = data?.incomesTotal ?? 0
+    const usedPercent = income > 0 ? Math.min(((income - remaining) / income) * 100, 100) : 0
     const isPositive = remaining >= 0
 
     if (isLoading) {
@@ -54,7 +44,7 @@ const FinancialHero = ({ balance, salary, isLoading }: FinancialHeroProps) => {
 
                 <div className="mb-2">
                     <div className="flex justify-between text-xs text-white/60 mb-1.5">
-                        <span>{usedPercent.toFixed(0)}% del salario quincenal utilizado</span>
+                        <span>{usedPercent.toFixed(0)}% de los ingresos utilizado</span>
                         <span>{(100 - usedPercent).toFixed(0)}% disponible</span>
                     </div>
                     <div className="h-2 bg-white/20 rounded-full overflow-hidden">
@@ -68,12 +58,14 @@ const FinancialHero = ({ balance, salary, isLoading }: FinancialHeroProps) => {
 
                 <div className="flex justify-between mt-4 pt-4 border-t border-white/15">
                     <div>
-                        <p className="text-xs text-white/60">Salario quincenal</p>
-                        <p className="text-sm font-semibold">{formatCurrency(biweeklySalary)}</p>
+                        <p className="text-xs text-white/60">Gastos del mes</p>
+                        <p className="text-sm font-semibold">
+                            {data ? formatCurrency(data.expensesTotal) : '—'}
+                        </p>
                     </div>
                     <div className="text-right">
-                        <p className="text-xs text-white/60">Gastos estimados</p>
-                        <p className="text-sm font-semibold">{formatCurrency(biweeklyExpenses)}</p>
+                        <p className="text-xs text-white/60">Ingresos del mes</p>
+                        <p className="text-sm font-semibold">{formatCurrency(income)}</p>
                     </div>
                 </div>
             </div>

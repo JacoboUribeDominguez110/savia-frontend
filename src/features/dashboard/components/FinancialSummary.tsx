@@ -1,39 +1,32 @@
-import { useSelector } from 'react-redux'
 import { DollarSign, Wallet, TrendingDown, TrendingUp } from 'lucide-react'
 
 import FinancialSummaryLoader from './loaders/FinancialSummaryLoader'
 import { formatCurrency } from '../utils/dashboard.helpers'
 import { useExpenses } from '../../expenses/hooks/useExpenses'
 
-import type { RootState } from '../../../store'
+import type { FinancialSummaryData } from '../types/dashboard.types'
 
-const FinancialSummary = () => {
-    const { salary, loading, error } = useSelector((state: RootState) => state.salary)
+interface FinancialSummaryProps {
+    data: FinancialSummaryData | null
+    isLoading: boolean
+}
+
+const FinancialSummary = ({ data, isLoading }: FinancialSummaryProps) => {
     const { scheduledExpenses, variableExpenses } = useExpenses()
 
-    if (error) {
-        console.error('Error fetching salary:', error)
-    }
-
-    const monthlySalary = salary ? parseFloat(salary.amount) : 0
+    const monthlySalary = data?.salary ?? 0
     const biweeklySalary = monthlySalary / 2
 
-    const calculateBiweeklyTotal = () => {
+    const biweeklyTotal = (() => {
         let total = 0
-        scheduledExpenses.forEach(expense => {
-            total += parseFloat(expense.amount) / 2
-        })
-        variableExpenses.forEach(expense => {
-            total += parseFloat(expense.unit_value) / 2
-        })
+        scheduledExpenses.forEach(e => { total += parseFloat(e.amount) / 2 })
+        variableExpenses.forEach(e => { total += parseFloat(e.unit_value) / 2 })
         return total
-    }
+    })()
 
-    const biweeklyTotal = calculateBiweeklyTotal()
     const remaining = biweeklySalary - biweeklyTotal
 
-
-    if (loading) {
+    if (isLoading) {
         return (
             <div className="space-y-3">
                 <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wide">Resumen Financiero</p>
@@ -59,12 +52,12 @@ const FinancialSummary = () => {
 
                 <div className="bg-white rounded-xl shadow-sm border border-secondary-200 p-5 hover:shadow-md transition-shadow duration-200">
                     <div className="flex items-center justify-between mb-3">
-                        <h3 className="text-xs font-semibold text-secondary-500 uppercase tracking-wide">Salario Quincenal</h3>
+                        <h3 className="text-xs font-semibold text-secondary-500 uppercase tracking-wide">Total ahorros acumulados</h3>
                         <div className="bg-gradient-to-br from-primary-400 to-accent-500 p-1.5 rounded-lg">
                             <Wallet size={13} className="text-white" />
                         </div>
                     </div>
-                    <p className="text-xl font-bold text-primary-600">{formatCurrency(biweeklySalary)}</p>
+                    <p className="text-xl font-bold text-primary-600">{formatCurrency(data?.totalBalance ?? 0)}</p>
                 </div>
 
                 <div className="bg-white rounded-xl shadow-sm border border-secondary-200 p-5 hover:shadow-md transition-shadow duration-200">
