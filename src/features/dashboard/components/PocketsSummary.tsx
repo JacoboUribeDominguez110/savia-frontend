@@ -14,19 +14,19 @@ const PocketsSummary = () => {
     const { pockets, isLoading } = usePocketsSummary()
 
     return (
-        <div className="flex-1 bg-white rounded-xl shadow-sm border border-secondary-200 overflow-hidden flex flex-col min-h-0 h-full">
-            <div className="flex items-center justify-between px-4 py-4 border-b border-secondary-100">
-                <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wide">Bolsillos</p>
+        <div className="flex-1 bg-secondary-900 rounded-xl shadow-sm overflow-hidden flex flex-col min-h-0 h-full">
+            <div className="flex items-center justify-between px-4 py-4 border-b border-white/10">
+                <p className="text-xs font-semibold text-white/40 uppercase tracking-wide">Bolsillos</p>
                 <button
                     onClick={() => navigate('/pockets')}
-                    className="flex items-center gap-1.5 text-sm font-medium text-primary-600 hover:text-primary-700 transition-colors"
+                    className="flex items-center gap-1.5 text-sm font-medium text-primary-400 hover:text-primary-300 transition-colors"
                 >
                     Ver todos
                     <ArrowRight size={15} />
                 </button>
             </div>
 
-            <div className="flex-1 flex flex-col min-h-0">
+            <div className="flex-1 flex flex-col min-h-0 bg-white rounded-b-xl">
                 {isLoading && <PocketsSummaryLoader />}
 
                 {!isLoading && pockets.length === 0 && (

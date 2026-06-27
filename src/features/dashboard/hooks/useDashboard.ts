@@ -7,6 +7,7 @@ import {
     adaptFinancialSummary,
     adaptMonthlySpendingCard,
     adaptFinancialTrendChart,
+    adaptUnnecessaryInsight,
 } from '../api/dashboard.adapter'
 
 import type { RootState } from '../../../store'
@@ -15,6 +16,7 @@ import type {
     FinancialSummaryData,
     MonthlySpendingCardData,
     FinancialTrendChartData,
+    UnnecessaryInsightData,
 } from '../types/dashboard.types'
 
 interface UseDashboardResult {
@@ -22,6 +24,7 @@ interface UseDashboardResult {
     financialSummary: FinancialSummaryData | null
     monthlySpending: MonthlySpendingCardData | null
     financialTrend: FinancialTrendChartData
+    unnecessaryInsight: UnnecessaryInsightData | null
     isLoading: boolean
     error: string | null
 }
@@ -33,6 +36,7 @@ export const useDashboard = (): UseDashboardResult => {
     const [financialSummary, setFinancialSummary] = useState<FinancialSummaryData | null>(null)
     const [monthlySpending, setMonthlySpending] = useState<MonthlySpendingCardData | null>(null)
     const [financialTrend, setFinancialTrend] = useState<FinancialTrendChartData>([])
+    const [unnecessaryInsight, setUnnecessaryInsight] = useState<UnnecessaryInsightData | null>(null)
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
 
@@ -46,6 +50,7 @@ export const useDashboard = (): UseDashboardResult => {
                 setFinancialSummary(adaptFinancialSummary(raw))
                 setMonthlySpending(adaptMonthlySpendingCard(raw))
                 setFinancialTrend(adaptFinancialTrendChart(raw))
+                setUnnecessaryInsight(adaptUnnecessaryInsight(raw))
             } catch {
                 setError('No se pudo cargar el dashboard')
             } finally {
@@ -56,5 +61,5 @@ export const useDashboard = (): UseDashboardResult => {
         fetch()
     }, [userId])
 
-    return { financialHero, financialSummary, monthlySpending, financialTrend, isLoading, error }
+    return { financialHero, financialSummary, monthlySpending, financialTrend, unnecessaryInsight, isLoading, error }
 }

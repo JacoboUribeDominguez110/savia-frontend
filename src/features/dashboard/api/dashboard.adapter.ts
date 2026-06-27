@@ -5,6 +5,8 @@ import type {
     MonthlySpendingCategory,
     FinancialTrendChartData,
     FinancialTrendPoint,
+    RawApiInsight,
+    UnnecessaryInsightData,
 } from '../types/dashboard.types'
 
 // Raw shapes from the API — mirrors the current contract exactly.
@@ -36,6 +38,7 @@ export interface RawDashboardData {
     salary: number
     financial_trend: RawTrendPoint[]
     monthly_expenses: RawMonthlyExpenses
+    insights?: RawApiInsight[]
 }
 
 // Private helpers
@@ -75,3 +78,16 @@ export const adaptMonthlySpendingCard = (raw: RawDashboardData): MonthlySpending
 
 export const adaptFinancialTrendChart = (raw: RawDashboardData): FinancialTrendChartData =>
     raw.financial_trend?.map(adaptTrendPoint) ?? []
+
+export const adaptUnnecessaryInsight = (raw: RawDashboardData): UnnecessaryInsightData | null => {
+    const insight = raw.insights?.find(i => i.type === 'unnecessary_expenses')
+    if (!insight) return null
+    const { found, expense } = insight.data
+    if (!found || !expense) return { found: false, title: '', description: '', totalSpent: 0 }
+    return {
+        found: true,
+        title: insight.title,
+        description: insight.description,
+        totalSpent: expense.total_spent,
+    }
+}

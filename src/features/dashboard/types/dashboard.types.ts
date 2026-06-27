@@ -58,3 +58,44 @@ export interface PocketSummary {
     total_value: string
     expenses: SummaryPocketExpense[]
 }
+
+// Insights
+
+export interface UnnecessaryExpenseItem {
+    name: string
+    value: number
+    date: string
+    category_name: string | null
+    category_color: string | null
+}
+
+export interface RecurringExpenseGroup {
+    name: string
+    average_value: number
+    frequency_days: number
+    occurrences: number
+    total_spent: number
+    category_name: string | null
+    category_color: string | null
+    transactions: UnnecessaryExpenseItem[]
+}
+
+export interface UnnecessaryExpensesData {
+    found: boolean
+    expense: RecurringExpenseGroup | null
+    percentage_of_income: number
+}
+
+export interface RawApiInsight {
+    type: string
+    title: string
+    description: string
+    data: UnnecessaryExpensesData
+}
+
+export interface UnnecessaryInsightData {
+    found: boolean
+    title: string
+    description: string
+    totalSpent: number
+}

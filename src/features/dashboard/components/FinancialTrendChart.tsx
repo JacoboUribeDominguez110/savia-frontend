@@ -15,16 +15,16 @@ const CustomTooltip = ({ active, payload, label }: { active?: boolean; payload?:
     if (!active || !payload?.length) return null
 
     return (
-        <div className="bg-white border border-secondary-200 rounded-xl shadow-md p-3 text-xs">
-            <p className="font-semibold text-secondary-700 mb-2">{label}</p>
+        <div className="bg-secondary-900 border border-secondary-700 rounded-xl shadow-lg p-3 text-xs">
+            <p className="font-semibold text-white/70 mb-2">{label}</p>
             {payload.map((entry) => (
                 <p key={entry.name} className="flex items-center gap-2 mb-1">
                     <span
                         className="inline-block w-2 h-2 rounded-full"
                         style={{ backgroundColor: entry.name === 'income' ? '#22c55e' : '#d946ef' }}
                     />
-                    <span className="text-secondary-500">{entry.name === 'income' ? 'Ingresos' : 'Gastos'}:</span>
-                    <span className="font-medium text-secondary-800">{formatCurrency(entry.value)}</span>
+                    <span className="text-white/50">{entry.name === 'income' ? 'Ingresos' : 'Gastos'}:</span>
+                    <span className="font-medium text-white">{formatCurrency(entry.value)}</span>
                 </p>
             ))}
         </div>
@@ -34,9 +34,9 @@ const CustomTooltip = ({ active, payload, label }: { active?: boolean; payload?:
 const FinancialTrendChart = ({ data, isLoading }: FinancialTrendChartProps) => {
     if (isLoading) {
         return (
-            <div className="bg-white rounded-xl border border-secondary-200 shadow-sm p-6 space-y-4">
-                <div className="h-3 w-36 bg-secondary-100 rounded animate-pulse" />
-                <div className="h-52 bg-secondary-100 rounded animate-pulse" />
+            <div className="bg-secondary-900 rounded-xl shadow-sm p-6 space-y-4">
+                <div className="h-3 w-36 bg-secondary-700 rounded animate-pulse" />
+                <div className="h-52 bg-secondary-800 rounded animate-pulse" />
             </div>
         )
     }
@@ -55,26 +55,26 @@ const FinancialTrendChart = ({ data, isLoading }: FinancialTrendChartProps) => {
         ? (((last.income - last.expenses) / last.income) * 100).toFixed(0)
         : '0'
     const trendUp = prev && last.expenses > prev.expenses
-    const trendColor = trendUp ? 'text-accent-600' : 'text-primary-600'
+    const trendColor = trendUp ? 'text-accent-400' : 'text-primary-400'
     const trendLabel = trendUp ? 'aumentando' : 'mejorando'
 
     return (
-        <div className="bg-white rounded-xl border border-secondary-200 shadow-sm p-6">
+        <div className="bg-secondary-900 rounded-xl shadow-sm p-6">
             <div className="flex items-start justify-between mb-1">
                 <div>
-                    <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wide">Tendencia Financiera</p>
-                    <p className="text-xs text-secondary-400 mt-0.5">
+                    <p className="text-xs font-semibold text-white/40 uppercase tracking-wide">Tendencia Financiera</p>
+                    <p className="text-xs text-white/40 mt-0.5">
                         Gastos <span className={`font-medium ${trendColor}`}>{trendLabel}</span> este mes · Tasa de ahorro{' '}
-                        <span className="font-medium text-secondary-600">{savingsRate}%</span>
+                        <span className="font-medium text-white/60">{savingsRate}%</span>
                     </p>
                 </div>
-                <div className="flex items-center gap-4 text-xs text-secondary-500">
+                <div className="flex items-center gap-4 text-xs text-white/40">
                     <span className="flex items-center gap-1.5">
-                        <span className="inline-block w-3 h-0.5 bg-primary-500 rounded" />
+                        <span className="inline-block w-3 h-0.5 bg-primary-400 rounded" />
                         Ingresos
                     </span>
                     <span className="flex items-center gap-1.5">
-                        <span className="inline-block w-3 h-0.5 bg-accent-500 rounded" />
+                        <span className="inline-block w-3 h-0.5 bg-accent-400 rounded" />
                         Gastos
                     </span>
                 </div>
@@ -83,37 +83,37 @@ const FinancialTrendChart = ({ data, isLoading }: FinancialTrendChartProps) => {
             <div className="h-52 mt-5">
                 <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={chartData} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
                         <XAxis
                             dataKey="label"
-                            tick={{ fontSize: 11, fill: '#94a3b8' }}
+                            tick={{ fontSize: 11, fill: 'rgba(255,255,255,0.35)' }}
                             axisLine={false}
                             tickLine={false}
                             dy={6}
                         />
                         <YAxis
-                            tick={{ fontSize: 10, fill: '#94a3b8' }}
+                            tick={{ fontSize: 10, fill: 'rgba(255,255,255,0.35)' }}
                             axisLine={false}
                             tickLine={false}
                             tickFormatter={(v) => `$${(v / 1_000_000).toFixed(1)}M`}
                             width={48}
                         />
-                        <Tooltip content={<CustomTooltip />} />
+                        <Tooltip content={<CustomTooltip />} cursor={{ stroke: 'rgba(255,255,255,0.1)', strokeWidth: 1 }} />
                         <Line
                             type="monotone"
                             dataKey="income"
-                            stroke="#22c55e"
+                            stroke="#4ade80"
                             strokeWidth={2.5}
-                            dot={{ r: 4, fill: '#22c55e', strokeWidth: 0 }}
-                            activeDot={{ r: 6, fill: '#22c55e', strokeWidth: 2, stroke: '#fff' }}
+                            dot={{ r: 4, fill: '#4ade80', strokeWidth: 0 }}
+                            activeDot={{ r: 6, fill: '#4ade80', strokeWidth: 2, stroke: '#1e293b' }}
                         />
                         <Line
                             type="monotone"
                             dataKey="expenses"
-                            stroke="#d946ef"
+                            stroke="#e879f9"
                             strokeWidth={2.5}
-                            dot={{ r: 4, fill: '#d946ef', strokeWidth: 0 }}
-                            activeDot={{ r: 6, fill: '#d946ef', strokeWidth: 2, stroke: '#fff' }}
+                            dot={{ r: 4, fill: '#e879f9', strokeWidth: 0 }}
+                            activeDot={{ r: 6, fill: '#e879f9', strokeWidth: 2, stroke: '#1e293b' }}
                         />
                     </LineChart>
                 </ResponsiveContainer>
