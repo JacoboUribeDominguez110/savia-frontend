@@ -86,16 +86,58 @@ export interface UnnecessaryExpensesData {
     percentage_of_income: number
 }
 
+export interface HighestSpendingBudgetData {
+    found: boolean
+    budget_name: string | null
+    total_spent: number
+    average_budget_spent: number
+    percentage_above_average: number
+    previous_month_spent: number
+    difference_vs_previous: number
+}
+
 export interface RawApiInsight {
     type: string
     title: string
     description: string
-    data: UnnecessaryExpensesData
+    data: unknown
 }
 
 export interface UnnecessaryInsightData {
     found: boolean
     title: string
-    description: string
     totalSpent: number
+    expenseName: string
+    frequencyDays: number
+    percentageOfIncome: number
+}
+
+export interface HighestSpendingInsightData {
+    found: boolean
+    title: string
+    budgetName: string
+    totalSpent: number
+    percentageAboveAverage: number
+    differenceVsPrevious: number
+}
+
+export interface BudgetAtRiskData {
+    found: boolean
+    name: string | null
+    budget: number
+    spent: number
+    remaining: number
+    percentage_used: number
+    is_overspent: boolean
+}
+
+export interface BudgetAtRiskInsightData {
+    found: boolean
+    title: string
+    name: string
+    budget: number
+    spent: number
+    remaining: number
+    percentageUsed: number
+    isOverspent: boolean
 }

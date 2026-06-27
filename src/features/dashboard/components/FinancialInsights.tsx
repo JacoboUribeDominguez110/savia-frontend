@@ -1,6 +1,7 @@
+import type { ReactNode } from 'react'
 import { TrendingUp, AlertTriangle, Target, Lightbulb, CreditCard, ShieldAlert } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import type { UnnecessaryInsightData } from '../types/dashboard.types'
+import type { UnnecessaryInsightData, HighestSpendingInsightData, BudgetAtRiskInsightData } from '../types/dashboard.types'
 
 type InsightType = 'warning' | 'caution' | 'info' | 'positive'
 
@@ -10,27 +11,11 @@ interface Insight {
     icon: LucideIcon
     tag: string
     title: string
-    detail: string
+    detail: ReactNode
     value?: string
 }
 
 const HARDCODED_INSIGHTS: Insight[] = [
-    {
-        id: 'increase',
-        type: 'caution',
-        icon: TrendingUp,
-        tag: 'Incremento',
-        title: 'Alimentación +23%',
-        detail: '$180,000 más que el mes anterior',
-    },
-    {
-        id: 'budget_risk',
-        type: 'caution',
-        icon: ShieldAlert,
-        tag: 'En riesgo',
-        title: 'Transporte al 87%',
-        detail: 'Solo quedan $45,000 del presupuesto',
-    },
     {
         id: 'savings',
         type: 'positive',
@@ -118,9 +103,25 @@ const buildUnnecessaryInsight = (data: UnnecessaryInsightData): Insight => ({
     icon: AlertTriangle,
     tag: 'Gasto innecesario',
     title: data.title,
-    detail: data.description,
-    value: data.totalSpent > 0
+    detail: data.found
+        ? <><b>{data.expenseName}</b> es un gasto recurrente cada {data.frequencyDays} días. Representa el {data.percentageOfIncome}% de tus ingresos.</>
+        : '¡Buen trabajo! No detectamos gastos recurrentes no esenciales en los últimos 6 meses.',
+    value: data.found && data.totalSpent > 0
         ? `$${data.totalSpent.toLocaleString('es-CO')} evitables`
+        : undefined,
+})
+
+const buildHighestSpendingInsight = (data: HighestSpendingInsightData): Insight => ({
+    id: 'increase',
+    type: 'caution',
+    icon: TrendingUp,
+    tag: 'Incremento',
+    title: data.title,
+    detail: data.found
+        ? <><b>{data.budgetName}</b> subió un {data.percentageAboveAverage}% sobre el promedio.</>
+        : 'Ningún presupuesto presenta un incremento significativo este mes.',
+    value: data.found && data.differenceVsPrevious > 0
+        ? `+$${data.differenceVsPrevious.toLocaleString('es-CO')} vs mes ant.`
         : undefined,
 })
 
@@ -134,17 +135,62 @@ const FALLBACK_UNNECESSARY: Insight = {
     value: '+$15,900 evitables',
 }
 
-interface FinancialInsightsProps {
-    unnecessaryInsight: UnnecessaryInsightData | null
+const buildBudgetAtRiskInsight = (data: BudgetAtRiskInsightData): Insight => ({
+    id: 'budget_risk',
+    type: 'caution',
+    icon: ShieldAlert,
+    tag: 'En riesgo',
+    title: data.title,
+    detail: data.found
+        ? data.isOverspent
+            ? <><b>{data.name}</b> superó el presupuesto. Gastaste ${data.spent.toLocaleString('es-CO')} de ${data.budget.toLocaleString('es-CO')}.</>
+            : <><b>{data.name}</b> está al {data.percentageUsed}% del presupuesto. Solo quedan ${data.remaining.toLocaleString('es-CO')}.</>
+        : 'Todos los presupuestos están bajo control este mes.',
+    value: data.found
+        ? data.isOverspent
+            ? `-$${Math.abs(data.remaining).toLocaleString('es-CO')} sobre el límite`
+            : `$${data.remaining.toLocaleString('es-CO')} restantes`
+        : undefined,
+})
+
+const FALLBACK_HIGHEST_SPENDING: Insight = {
+    id: 'increase',
+    type: 'caution',
+    icon: TrendingUp,
+    tag: 'Incremento',
+    title: 'Alimentación +23%',
+    detail: '$180,000 más que el mes anterior',
 }
 
-const FinancialInsights = ({ unnecessaryInsight }: FinancialInsightsProps) => {
-    const firstInsight =
-        unnecessaryInsight?.found
-            ? buildUnnecessaryInsight(unnecessaryInsight)
-            : FALLBACK_UNNECESSARY
+const FALLBACK_BUDGET_AT_RISK: Insight = {
+    id: 'budget_risk',
+    type: 'caution',
+    icon: ShieldAlert,
+    tag: 'En riesgo',
+    title: 'Transporte al 87%',
+    detail: 'Solo quedan $45,000 del presupuesto',
+}
 
-    const insights = [firstInsight, ...HARDCODED_INSIGHTS]
+interface FinancialInsightsProps {
+    unnecessaryInsight: UnnecessaryInsightData | null
+    highestSpendingInsight: HighestSpendingInsightData | null
+    budgetAtRiskInsight: BudgetAtRiskInsightData | null
+}
+
+const FinancialInsights = ({ unnecessaryInsight, highestSpendingInsight, budgetAtRiskInsight }: FinancialInsightsProps) => {
+    const unnecessaryCard = unnecessaryInsight
+        ? buildUnnecessaryInsight(unnecessaryInsight)
+        : FALLBACK_UNNECESSARY
+
+    const highestSpendingCard = highestSpendingInsight
+        ? buildHighestSpendingInsight(highestSpendingInsight)
+        : FALLBACK_HIGHEST_SPENDING
+
+    const budgetAtRiskCard = budgetAtRiskInsight
+        ? buildBudgetAtRiskInsight(budgetAtRiskInsight)
+        : FALLBACK_BUDGET_AT_RISK
+
+    const insights = [unnecessaryCard, highestSpendingCard, budgetAtRiskCard, ...HARDCODED_INSIGHTS]
 
     return (
         <div className="space-y-3">

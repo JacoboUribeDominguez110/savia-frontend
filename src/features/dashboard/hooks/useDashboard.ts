@@ -8,6 +8,8 @@ import {
     adaptMonthlySpendingCard,
     adaptFinancialTrendChart,
     adaptUnnecessaryInsight,
+    adaptHighestSpendingInsight,
+    adaptBudgetAtRiskInsight,
 } from '../api/dashboard.adapter'
 
 import type { RootState } from '../../../store'
@@ -17,6 +19,8 @@ import type {
     MonthlySpendingCardData,
     FinancialTrendChartData,
     UnnecessaryInsightData,
+    HighestSpendingInsightData,
+    BudgetAtRiskInsightData,
 } from '../types/dashboard.types'
 
 interface UseDashboardResult {
@@ -25,6 +29,8 @@ interface UseDashboardResult {
     monthlySpending: MonthlySpendingCardData | null
     financialTrend: FinancialTrendChartData
     unnecessaryInsight: UnnecessaryInsightData | null
+    highestSpendingInsight: HighestSpendingInsightData | null
+    budgetAtRiskInsight: BudgetAtRiskInsightData | null
     isLoading: boolean
     error: string | null
 }
@@ -37,6 +43,8 @@ export const useDashboard = (): UseDashboardResult => {
     const [monthlySpending, setMonthlySpending] = useState<MonthlySpendingCardData | null>(null)
     const [financialTrend, setFinancialTrend] = useState<FinancialTrendChartData>([])
     const [unnecessaryInsight, setUnnecessaryInsight] = useState<UnnecessaryInsightData | null>(null)
+    const [highestSpendingInsight, setHighestSpendingInsight] = useState<HighestSpendingInsightData | null>(null)
+    const [budgetAtRiskInsight, setBudgetAtRiskInsight] = useState<BudgetAtRiskInsightData | null>(null)
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
 
@@ -51,6 +59,8 @@ export const useDashboard = (): UseDashboardResult => {
                 setMonthlySpending(adaptMonthlySpendingCard(raw))
                 setFinancialTrend(adaptFinancialTrendChart(raw))
                 setUnnecessaryInsight(adaptUnnecessaryInsight(raw))
+                setHighestSpendingInsight(adaptHighestSpendingInsight(raw))
+                setBudgetAtRiskInsight(adaptBudgetAtRiskInsight(raw))
             } catch {
                 setError('No se pudo cargar el dashboard')
             } finally {
@@ -61,5 +71,5 @@ export const useDashboard = (): UseDashboardResult => {
         fetch()
     }, [userId])
 
-    return { financialHero, financialSummary, monthlySpending, financialTrend, unnecessaryInsight, isLoading, error }
+    return { financialHero, financialSummary, monthlySpending, financialTrend, unnecessaryInsight, highestSpendingInsight, budgetAtRiskInsight, isLoading, error }
 }

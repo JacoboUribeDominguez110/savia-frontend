@@ -6,7 +6,12 @@ import type {
     FinancialTrendChartData,
     FinancialTrendPoint,
     RawApiInsight,
+    UnnecessaryExpensesData,
     UnnecessaryInsightData,
+    HighestSpendingBudgetData,
+    HighestSpendingInsightData,
+    BudgetAtRiskData,
+    BudgetAtRiskInsightData,
 } from '../types/dashboard.types'
 
 // Raw shapes from the API — mirrors the current contract exactly.
@@ -82,12 +87,69 @@ export const adaptFinancialTrendChart = (raw: RawDashboardData): FinancialTrendC
 export const adaptUnnecessaryInsight = (raw: RawDashboardData): UnnecessaryInsightData | null => {
     const insight = raw.insights?.find(i => i.type === 'unnecessary_expenses')
     if (!insight) return null
-    const { found, expense } = insight.data
-    if (!found || !expense) return { found: false, title: '', description: '', totalSpent: 0 }
+    const { found, expense, percentage_of_income } = insight.data as UnnecessaryExpensesData
+    if (!found || !expense) return {
+        found: false,
+        title: insight.title,
+        totalSpent: 0,
+        expenseName: '',
+        frequencyDays: 0,
+        percentageOfIncome: percentage_of_income,
+    }
     return {
         found: true,
         title: insight.title,
-        description: insight.description,
         totalSpent: expense.total_spent,
+        expenseName: expense.name,
+        frequencyDays: expense.frequency_days,
+        percentageOfIncome: percentage_of_income,
+    }
+}
+
+export const adaptHighestSpendingInsight = (raw: RawDashboardData): HighestSpendingInsightData | null => {
+    const insight = raw.insights?.find(i => i.type === 'top_budget_spending')
+    if (!insight) return null
+    const data = insight.data as HighestSpendingBudgetData
+    if (!data.found || !data.budget_name) return {
+        found: false,
+        title: insight.title,
+        budgetName: '',
+        totalSpent: 0,
+        percentageAboveAverage: 0,
+        differenceVsPrevious: 0,
+    }
+    return {
+        found: true,
+        title: insight.title,
+        budgetName: data.budget_name,
+        totalSpent: data.total_spent,
+        percentageAboveAverage: data.percentage_above_average,
+        differenceVsPrevious: data.difference_vs_previous,
+    }
+}
+
+export const adaptBudgetAtRiskInsight = (raw: RawDashboardData): BudgetAtRiskInsightData | null => {
+    const insight = raw.insights?.find(i => i.type === 'budget_at_risk')
+    if (!insight) return null
+    const data = insight.data as BudgetAtRiskData
+    if (!data.found || !data.name) return {
+        found: false,
+        title: insight.title,
+        name: '',
+        budget: 0,
+        spent: 0,
+        remaining: 0,
+        percentageUsed: 0,
+        isOverspent: false,
+    }
+    return {
+        found: true,
+        title: insight.title,
+        name: data.name,
+        budget: data.budget,
+        spent: data.spent,
+        remaining: data.remaining,
+        percentageUsed: data.percentage_used,
+        isOverspent: data.is_overspent,
     }
 }
