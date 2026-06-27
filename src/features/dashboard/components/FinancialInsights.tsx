@@ -190,7 +190,8 @@ const FinancialInsights = ({ unnecessaryInsight, highestSpendingInsight, budgetA
         ? buildBudgetAtRiskInsight(budgetAtRiskInsight)
         : FALLBACK_BUDGET_AT_RISK
 
-    const insights = [unnecessaryCard, highestSpendingCard, budgetAtRiskCard, ...HARDCODED_INSIGHTS]
+    // const insights = [unnecessaryCard, highestSpendingCard, budgetAtRiskCard, ...HARDCODED_INSIGHTS]
+    const insights = [unnecessaryCard, highestSpendingCard, budgetAtRiskCard]
 
     return (
         <div className="space-y-3">
