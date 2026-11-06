@@ -142,7 +142,7 @@ class WebServices {
   }
 }
 
-const webServices = new WebServices('http://localhost:3000');
+const webServices = new WebServices('http://localhost:3001');
 
 export default webServices;
 export { WebServices };

@@ -1,0 +1,98 @@
+import { useState } from 'react'
+import { ChevronDown, ChevronUp, Pencil, Trash2 } from 'lucide-react'
+import type { Debt } from '../types/debts.types'
+import { formatCOP, formatDate, CATEGORY_LABELS, CATEGORY_COLORS, FREQUENCY_LABELS } from '../helpers/debts.helpers'
+
+interface DebtCardProps {
+    debt: Debt
+    onEdit: (debt: Debt) => void
+    onDelete: (id: string) => void
+}
+
+const DebtCard = ({ debt, onEdit, onDelete }: DebtCardProps) => {
+    const [expanded, setExpanded] = useState(false)
+    const paid = debt.original_value - debt.current_value
+    const percentPaid = Math.max(0, Math.min(100, (paid / debt.original_value) * 100))
+
+    return (
+        <div className="bg-white rounded-xl border border-secondary-100 shadow-sm overflow-hidden">
+            <button
+                onClick={() => setExpanded(e => !e)}
+                className="w-full px-5 py-4 flex items-center gap-4 text-left hover:bg-secondary-50 transition-colors"
+            >
+                <div className="w-2 h-2 rounded-full bg-red-400 shrink-0 mt-0.5" />
+
+                <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-sm font-semibold text-secondary-900">{debt.name}</span>
+                        <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${CATEGORY_COLORS[debt.category]}`}>
+                            {CATEGORY_LABELS[debt.category]}
+                        </span>
+                    </div>
+                    <p className="text-xs text-secondary-400 mt-0.5 truncate">{debt.creditor_name} · {debt.interest_rate}% EA</p>
+                </div>
+
+                <div className="text-right shrink-0">
+                    <p className="text-sm font-bold text-secondary-900">{formatCOP(debt.current_value)}</p>
+                    <p className="text-xs text-secondary-400">{formatCOP(debt.monthly_payment)}/mes</p>
+                </div>
+
+                <div className="text-secondary-300 shrink-0">
+                    {expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                </div>
+            </button>
+
+            {expanded && (
+                <div className="px-5 pb-5 border-t border-secondary-100">
+                    <div className="grid grid-cols-2 gap-x-6 gap-y-4 mt-4">
+                        {[
+                            ['Valor original', formatCOP(debt.original_value)],
+                            ['Valor actual', formatCOP(debt.current_value)],
+                            ['Tasa de interés', `${debt.interest_rate}% EA`],
+                            ['Frecuencia', FREQUENCY_LABELS[debt.payment_frequency]],
+                            ['Fecha inicio', formatDate(debt.start_date)],
+                            ['Fecha fin', formatDate(debt.end_date)],
+                            ['Día de pago', `Día ${debt.due_date} de cada mes`],
+                            ['Categoría', CATEGORY_LABELS[debt.category]],
+                        ].map(([label, val]) => (
+                            <div key={label}>
+                                <p className="text-xs text-secondary-400 mb-0.5">{label}</p>
+                                <p className="text-sm font-medium text-secondary-800">{val}</p>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="mt-4">
+                        <div className="flex justify-between text-xs text-secondary-400 mb-1.5">
+                            <span>Pagado</span>
+                            <span>{percentPaid.toFixed(0)}% · {formatCOP(paid)}</span>
+                        </div>
+                        <div className="h-2 bg-secondary-100 rounded-full overflow-hidden">
+                            <div
+                                className="h-full bg-primary-500 rounded-full transition-all"
+                                style={{ width: `${percentPaid}%` }}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="flex gap-2 mt-4">
+                        <button
+                            onClick={() => onEdit(debt)}
+                            className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-sm font-medium text-secondary-600 border border-secondary-200 hover:bg-secondary-50 transition-colors"
+                        >
+                            <Pencil size={13} /> Editar
+                        </button>
+                        <button
+                            onClick={() => onDelete(debt.id)}
+                            className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-sm font-medium text-red-500 border border-red-100 hover:bg-red-50 transition-colors"
+                        >
+                            <Trash2 size={13} /> Eliminar
+                        </button>
+                    </div>
+                </div>
+            )}
+        </div>
+    )
+}
+
+export default DebtCard

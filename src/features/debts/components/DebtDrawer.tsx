@@ -1,0 +1,355 @@
+import { useState, useEffect, useMemo } from 'react'
+import { X } from 'lucide-react'
+
+import type { Debt, OwedItem, DrawerMode, DebtCategory, PaymentFrequency, OwedStatus } from '../types/debts.types'
+import { calculateLoan, CATEGORY_LABELS, FREQUENCY_LABELS, formatCOP } from '../helpers/debts.helpers'
+
+// ─── Field helpers ─────────────────────────────────────────────────────────────
+
+const Label = ({ children }: { children: React.ReactNode }) => (
+    <label className="block text-xs font-medium text-secondary-600 mb-1">{children}</label>
+)
+
+const Input = (props: React.InputHTMLAttributes<HTMLInputElement>) => (
+    <input
+        {...props}
+        className="w-full text-sm border border-secondary-200 rounded-lg px-3 py-2 text-secondary-900 outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400 transition-all"
+    />
+)
+
+const Select = (props: React.SelectHTMLAttributes<HTMLSelectElement>) => (
+    <select
+        {...props}
+        className="w-full text-sm border border-secondary-200 rounded-lg px-3 py-2 text-secondary-900 outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400 transition-all bg-white"
+    />
+)
+
+// ─── Form state types ──────────────────────────────────────────────────────────
+
+interface DebtForm {
+    name: string; creditor_name: string; original_value: string; current_value: string
+    interest_rate: string; payment_frequency: PaymentFrequency; start_date: string
+    end_date: string; due_date: string; category: DebtCategory; monthly_payment: string
+}
+
+interface OwedForm {
+    name: string; amount: string; last_payment_date: string
+    expected_payment_date: string; notes: string; status: OwedStatus
+}
+
+interface CalcForm { principal: string; ea: string; months: string }
+
+const emptyDebt: DebtForm = {
+    name: '', creditor_name: '', original_value: '', current_value: '', interest_rate: '',
+    payment_frequency: 'monthly', start_date: '', end_date: '', due_date: '', category: 'personal', monthly_payment: '',
+}
+
+const emptyOwed: OwedForm = {
+    name: '', amount: '', last_payment_date: '', expected_payment_date: '', notes: '', status: 'pending',
+}
+
+// ─── Drawer ────────────────────────────────────────────────────────────────────
+
+interface DebtDrawerProps {
+    drawer: DrawerMode
+    onClose: () => void
+    onSaveDebt: (debt: Omit<Debt, 'id'>) => void
+    onSaveOwed: (item: Omit<OwedItem, 'id'>) => void
+}
+
+const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps) => {
+    const [debtTab, setDebtTab] = useState<'manual' | 'calculator'>('manual')
+    const [debtForm, setDebtForm] = useState<DebtForm>(emptyDebt)
+    const [owedForm, setOwedForm] = useState<OwedForm>(emptyOwed)
+    const [calcForm, setCalcForm] = useState<CalcForm>({ principal: '', ea: '', months: '' })
+
+    useEffect(() => {
+        if (!drawer.open) return
+        setDebtTab('manual')
+        if (drawer.type === 'debt' && drawer.mode === 'edit') {
+            const d = drawer.debt
+            setDebtForm({
+                name: d.name, creditor_name: d.creditor_name,
+                original_value: String(d.original_value), current_value: String(d.current_value),
+                interest_rate: String(d.interest_rate), payment_frequency: d.payment_frequency,
+                start_date: d.start_date, end_date: d.end_date,
+                due_date: String(d.due_date), category: d.category, monthly_payment: String(d.monthly_payment),
+            })
+        } else if (drawer.type === 'owed' && drawer.mode === 'edit') {
+            const o = drawer.item
+            setOwedForm({
+                name: o.name, amount: String(o.amount),
+                last_payment_date: o.last_payment_date ?? '',
+                expected_payment_date: o.expected_payment_date ?? '',
+                notes: o.notes, status: o.status,
+            })
+        } else {
+            setDebtForm(emptyDebt)
+            setOwedForm(emptyOwed)
+            setCalcForm({ principal: '', ea: '', months: '' })
+        }
+    }, [drawer])
+
+    const estimate = useMemo(() => {
+        const p = parseFloat(calcForm.principal)
+        const ea = parseFloat(calcForm.ea)
+        const m = parseInt(calcForm.months)
+        if (!p || !ea || !m || m <= 0) return null
+        return calculateLoan(p, ea, m)
+    }, [calcForm])
+
+    const handleUseEstimate = () => {
+        if (!estimate) return
+        const months = parseInt(calcForm.months)
+        const end = new Date()
+        end.setMonth(end.getMonth() + months)
+        setDebtForm(prev => ({
+            ...prev,
+            original_value: calcForm.principal,
+            current_value: calcForm.principal,
+            interest_rate: calcForm.ea,
+            end_date: end.toISOString().split('T')[0],
+            monthly_payment: String(Math.round(estimate.monthlyPayment)),
+        }))
+        setDebtTab('manual')
+    }
+
+    const handleSubmitDebt = () => {
+        if (!debtForm.name || !debtForm.creditor_name || !debtForm.original_value) return
+        onSaveDebt({
+            name: debtForm.name, creditor_name: debtForm.creditor_name,
+            original_value: parseFloat(debtForm.original_value) || 0,
+            current_value: parseFloat(debtForm.current_value) || parseFloat(debtForm.original_value) || 0,
+            interest_rate: parseFloat(debtForm.interest_rate) || 0,
+            payment_frequency: debtForm.payment_frequency,
+            start_date: debtForm.start_date, end_date: debtForm.end_date,
+            due_date: parseInt(debtForm.due_date) || 1,
+            category: debtForm.category,
+            monthly_payment: parseFloat(debtForm.monthly_payment) || 0,
+        })
+    }
+
+    const handleSubmitOwed = () => {
+        if (!owedForm.name || !owedForm.amount) return
+        onSaveOwed({
+            name: owedForm.name, amount: parseFloat(owedForm.amount) || 0,
+            last_payment_date: owedForm.last_payment_date || null,
+            expected_payment_date: owedForm.expected_payment_date || null,
+            notes: owedForm.notes, status: owedForm.status,
+        })
+    }
+
+    const isDebt = drawer.open && drawer.type === 'debt'
+    const isOwed = drawer.open && drawer.type === 'owed'
+    const title = !drawer.open ? '' : drawer.mode === 'add'
+        ? (isDebt ? 'Nueva deuda' : 'Nueva persona')
+        : (isDebt ? 'Editar deuda' : 'Editar cobro')
+
+    const df = (k: keyof DebtForm) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+        setDebtForm(prev => ({ ...prev, [k]: e.target.value }))
+    const of = (k: keyof OwedForm) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
+        setOwedForm(prev => ({ ...prev, [k]: e.target.value }))
+    const cf = (k: keyof CalcForm) => (e: React.ChangeEvent<HTMLInputElement>) =>
+        setCalcForm(prev => ({ ...prev, [k]: e.target.value }))
+
+    return (
+        <div className={`fixed inset-0 z-50 transition-all duration-300 ${drawer.open ? 'visible' : 'invisible'}`}>
+            <div
+                className={`absolute inset-0 bg-black/40 transition-opacity duration-300 ${drawer.open ? 'opacity-100' : 'opacity-0'}`}
+                onClick={onClose}
+            />
+            <div className={`absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col transition-transform duration-300 ${drawer.open ? 'translate-x-0' : 'translate-x-full'}`}>
+
+                {/* Header */}
+                <div className="flex items-center justify-between px-6 py-4 border-b border-secondary-100 shrink-0">
+                    <h2 className="text-base font-semibold text-secondary-900">{title}</h2>
+                    <button onClick={onClose} className="p-1.5 rounded-lg text-secondary-400 hover:bg-secondary-100 transition-colors">
+                        <X size={18} />
+                    </button>
+                </div>
+
+                {/* Tab bar for debts */}
+                {isDebt && (
+                    <div className="flex border-b border-secondary-100 shrink-0">
+                        {(['manual', 'calculator'] as const).map(tab => (
+                            <button
+                                key={tab}
+                                onClick={() => setDebtTab(tab)}
+                                className={`flex-1 py-3 text-sm font-medium transition-colors ${
+                                    debtTab === tab
+                                        ? 'text-primary-600 border-b-2 border-primary-500'
+                                        : 'text-secondary-500 hover:text-secondary-700'
+                                }`}
+                            >
+                                {tab === 'manual' ? 'Manual' : 'Calculadora'}
+                            </button>
+                        ))}
+                    </div>
+                )}
+
+                {/* Body */}
+                <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+
+                    {/* ── Debt manual form ── */}
+                    {isDebt && debtTab === 'manual' && (
+                        <>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="col-span-2">
+                                    <Label>Nombre de la deuda *</Label>
+                                    <Input placeholder="ej. Crédito hipotecario" value={debtForm.name} onChange={df('name')} />
+                                </div>
+                                <div className="col-span-2">
+                                    <Label>Acreedor *</Label>
+                                    <Input placeholder="ej. Banco Davivienda" value={debtForm.creditor_name} onChange={df('creditor_name')} />
+                                </div>
+                                <div>
+                                    <Label>Valor original *</Label>
+                                    <Input type="number" min="0" placeholder="0" value={debtForm.original_value} onChange={df('original_value')} />
+                                </div>
+                                <div>
+                                    <Label>Valor actual</Label>
+                                    <Input type="number" min="0" placeholder="0" value={debtForm.current_value} onChange={df('current_value')} />
+                                </div>
+                                <div>
+                                    <Label>Tasa de interés (% EA)</Label>
+                                    <Input type="number" min="0" step="0.1" placeholder="0.0" value={debtForm.interest_rate} onChange={df('interest_rate')} />
+                                </div>
+                                <div>
+                                    <Label>Cuota mensual</Label>
+                                    <Input type="number" min="0" placeholder="0" value={debtForm.monthly_payment} onChange={df('monthly_payment')} />
+                                </div>
+                                <div>
+                                    <Label>Frecuencia de pago</Label>
+                                    <Select value={debtForm.payment_frequency} onChange={df('payment_frequency')}>
+                                        {(Object.entries(FREQUENCY_LABELS) as [PaymentFrequency, string][]).map(([k, v]) => (
+                                            <option key={k} value={k}>{v}</option>
+                                        ))}
+                                    </Select>
+                                </div>
+                                <div>
+                                    <Label>Día de pago del mes</Label>
+                                    <Input type="number" min="1" max="31" placeholder="5" value={debtForm.due_date} onChange={df('due_date')} />
+                                </div>
+                                <div>
+                                    <Label>Fecha inicio</Label>
+                                    <Input type="date" value={debtForm.start_date} onChange={df('start_date')} />
+                                </div>
+                                <div>
+                                    <Label>Fecha fin</Label>
+                                    <Input type="date" value={debtForm.end_date} onChange={df('end_date')} />
+                                </div>
+                                <div className="col-span-2">
+                                    <Label>Categoría</Label>
+                                    <Select value={debtForm.category} onChange={df('category')}>
+                                        {(Object.entries(CATEGORY_LABELS) as [DebtCategory, string][]).map(([k, v]) => (
+                                            <option key={k} value={k}>{v}</option>
+                                        ))}
+                                    </Select>
+                                </div>
+                            </div>
+                        </>
+                    )}
+
+                    {/* ── Debt calculator ── */}
+                    {isDebt && debtTab === 'calculator' && (
+                        <>
+                            <p className="text-xs text-secondary-500">Calcula la cuota mensual dado un préstamo.</p>
+                            <div className="space-y-4">
+                                <div>
+                                    <Label>Monto del préstamo</Label>
+                                    <Input type="number" min="0" placeholder="0" value={calcForm.principal} onChange={cf('principal')} />
+                                </div>
+                                <div>
+                                    <Label>Tasa de interés (% EA)</Label>
+                                    <Input type="number" min="0" step="0.1" placeholder="0.0" value={calcForm.ea} onChange={cf('ea')} />
+                                </div>
+                                <div>
+                                    <Label>Plazo (meses)</Label>
+                                    <Input type="number" min="1" placeholder="12" value={calcForm.months} onChange={cf('months')} />
+                                </div>
+                            </div>
+
+                            {estimate ? (
+                                <div className="mt-2 rounded-xl bg-secondary-50 border border-secondary-200 p-4 space-y-3">
+                                    {[
+                                        ['Cuota mensual', formatCOP(estimate.monthlyPayment), 'text-secondary-900 font-bold text-base'],
+                                        ['Total a pagar', formatCOP(estimate.totalPayment), 'text-secondary-700'],
+                                        ['Total intereses', formatCOP(estimate.totalInterest), 'text-red-500'],
+                                        ['Finaliza en', estimate.endDate, 'text-secondary-700'],
+                                    ].map(([label, val, cls]) => (
+                                        <div key={label} className="flex justify-between items-center">
+                                            <span className="text-xs text-secondary-500">{label}</span>
+                                            <span className={`text-sm ${cls}`}>{val}</span>
+                                        </div>
+                                    ))}
+                                    <button
+                                        onClick={handleUseEstimate}
+                                        className="w-full mt-2 py-2 rounded-lg text-sm font-medium text-primary-600 border border-primary-200 hover:bg-primary-50 transition-colors"
+                                    >
+                                        Usar estos valores →
+                                    </button>
+                                </div>
+                            ) : (
+                                <div className="rounded-xl bg-secondary-50 border border-dashed border-secondary-200 p-6 text-center">
+                                    <p className="text-xs text-secondary-400">Completa los campos para ver el resultado</p>
+                                </div>
+                            )}
+                        </>
+                    )}
+
+                    {/* ── Owed form ── */}
+                    {isOwed && (
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="col-span-2">
+                                <Label>Nombre *</Label>
+                                <Input placeholder="ej. Juan García" value={owedForm.name} onChange={of('name')} />
+                            </div>
+                            <div className="col-span-2">
+                                <Label>Monto *</Label>
+                                <Input type="number" min="0" placeholder="0" value={owedForm.amount} onChange={of('amount')} />
+                            </div>
+                            <div>
+                                <Label>Último pago</Label>
+                                <Input type="date" value={owedForm.last_payment_date} onChange={of('last_payment_date')} />
+                            </div>
+                            <div>
+                                <Label>Se espera para</Label>
+                                <Input type="date" value={owedForm.expected_payment_date} onChange={of('expected_payment_date')} />
+                            </div>
+                            <div className="col-span-2">
+                                <Label>Notas</Label>
+                                <textarea
+                                    rows={3}
+                                    placeholder="Detalles del cobro..."
+                                    value={owedForm.notes}
+                                    onChange={of('notes')}
+                                    className="w-full text-sm border border-secondary-200 rounded-lg px-3 py-2 text-secondary-900 outline-none focus:ring-2 focus:ring-primary-300 resize-none"
+                                />
+                            </div>
+                        </div>
+                    )}
+                </div>
+
+                {/* Footer */}
+                {(isDebt ? debtTab === 'manual' : true) && (
+                    <div className="px-6 py-4 border-t border-secondary-100 flex gap-3 shrink-0">
+                        <button
+                            onClick={onClose}
+                            className="flex-1 py-2.5 rounded-xl text-sm font-medium text-secondary-600 border border-secondary-200 hover:bg-secondary-50 transition-colors"
+                        >
+                            Cancelar
+                        </button>
+                        <button
+                            onClick={isDebt ? handleSubmitDebt : handleSubmitOwed}
+                            className="flex-1 py-2.5 rounded-xl text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 transition-colors"
+                        >
+                            Guardar
+                        </button>
+                    </div>
+                )}
+            </div>
+        </div>
+    )
+}
+
+export default DebtDrawer

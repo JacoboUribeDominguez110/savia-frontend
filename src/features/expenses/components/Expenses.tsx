@@ -9,7 +9,7 @@ const Expenses = () => {
   const { scheduledExpenses, variableExpenses, setScheduledExpenses, setVariableExpenses } = useExpenses()
 
   const totalScheduled = scheduledExpenses.reduce((sum, expense) => sum + parseFloat(expense.amount), 0)
-  const totalVariable = variableExpenses.reduce((sum, expense) => sum + parseFloat(expense.total || '0'), 0)
+  const totalVariable = variableExpenses.reduce((sum, expense) => sum + parseFloat(expense ? (Number(expense.unit_value) * expense.quantity).toString() : '0'), 0)
   const grandTotal = totalScheduled + totalVariable
 
   return (
