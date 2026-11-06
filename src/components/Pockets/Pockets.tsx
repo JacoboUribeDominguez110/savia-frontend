@@ -3,6 +3,7 @@ import { Wallet, Plus, ShoppingBag } from 'lucide-react'
 import Modal from '../shared/modal/Modal'
 import NewPocketForm from './NewPocketForm'
 import PocketCard from './PocketCard'
+import UnassignedExpenses from './UnassignedExpenses'
 
 import { usePockets } from '../../hooks/pockets/usePockets'
 import { copFormatter } from '../../utils/format'
@@ -14,12 +15,14 @@ const Pockets = () => {
     isModalOpen,
     totalAll,
     totalExpenses,
+    userId,
     setIsModalOpen,
     handleCreatePocket,
     handleDeletePocket,
     handleRenamePocket,
     handleAddExpense,
     handleRemoveExpense,
+    refetchPockets,
   } = usePockets()
 
   return (
@@ -93,14 +96,18 @@ const Pockets = () => {
             <PocketCard
               key={pocket.id}
               pocket={pocket}
+              userId={userId}
               onDelete={handleDeletePocket}
               onRename={handleRenamePocket}
               onAddExpense={handleAddExpense}
               onRemoveExpense={handleRemoveExpense}
+              onRefetchPockets={refetchPockets}
             />
           ))}
         </div>
       )}
+
+      <UnassignedExpenses userId={userId} />
 
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Nuevo bolsillo">
         <NewPocketForm

@@ -17,12 +17,14 @@ interface UsePocketsResult {
   isModalOpen: boolean
   totalAll: number
   totalExpenses: number
+  userId: string
   setIsModalOpen: (open: boolean) => void
   handleCreatePocket: (name: string, color: PocketColor) => void
   handleDeletePocket: (id: string) => void
   handleRenamePocket: (id: string, name: string) => Promise<void>
   handleAddExpense: (pocketId: string, name: string, amount: number) => void
   handleRemoveExpense: (pocketId: string, expenseId: number) => void
+  refetchPockets: () => void
 }
 
 export const usePockets = (): UsePocketsResult => {
@@ -32,30 +34,30 @@ export const usePockets = (): UsePocketsResult => {
   const [isLoading, setIsLoading] = useState(true)
   const [isModalOpen, setIsModalOpen] = useState(false)
 
-  useEffect(() => {
-    const fetchPockets = async () => {
-      try {
-        setIsLoading(true)
-        const response = await getPockets(userId)
-        setPockets(
-          response.data.map((p, index) => ({
-            id: p.pocket_id,
-            name: p.pocket_name,
-            color: CYCLE_COLORS[index % CYCLE_COLORS.length],
-            expenses: p.expenses.map((e) => ({
-              id: nextExpenseId++,
-              name: e.name,
-              amount: e.value,
-            })),
-          }))
-        )
-      } catch {
-        setPockets([])
-      } finally {
-        setIsLoading(false)
-      }
+  const fetchPockets = async () => {
+    try {
+      setIsLoading(true)
+      const response = await getPockets(userId)
+      setPockets(
+        response.data.map((p, index) => ({
+          id: p.pocket_id,
+          name: p.pocket_name,
+          color: CYCLE_COLORS[index % CYCLE_COLORS.length],
+          expenses: p.expenses.map((e) => ({
+            id: nextExpenseId++,
+            name: e.name,
+            amount: e.value,
+          })),
+        }))
+      )
+    } catch {
+      setPockets([])
+    } finally {
+      setIsLoading(false)
     }
+  }
 
+  useEffect(() => {
     fetchPockets()
   }, [userId])
 
@@ -105,11 +107,13 @@ export const usePockets = (): UsePocketsResult => {
     isModalOpen,
     totalAll,
     totalExpenses,
+    userId,
     setIsModalOpen,
     handleCreatePocket,
     handleDeletePocket,
     handleRenamePocket,
     handleAddExpense,
     handleRemoveExpense,
+    refetchPockets: fetchPockets,
   }
 }

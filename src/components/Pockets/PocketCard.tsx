@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Wallet, Plus, Trash2, Pencil, Check, X, ShoppingBag } from 'lucide-react'
+import { Wallet, Trash2, Pencil, Check, X, ShoppingBag, Settings2 } from 'lucide-react'
 
 import { type Pocket, POCKET_COLOR_CONFIG } from '../../data/pockets'
+import PocketAssignModal from './PocketAssignModal'
 
 const formatCOP = (value: number) =>
   new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(value)
@@ -10,15 +11,18 @@ const COLOR_CONFIG = POCKET_COLOR_CONFIG
 
 interface PocketCardProps {
   pocket: Pocket
+  userId: string
   onDelete: (id: string) => void
   onRename: (id: string, name: string) => void
   onAddExpense: (pocketId: string, name: string, amount: number) => void
   onRemoveExpense: (pocketId: string, expenseId: number) => void
+  onRefetchPockets: () => void
 }
 
-const PocketCard = ({ pocket, onDelete, onRename, onRemoveExpense }: PocketCardProps) => {
+const PocketCard = ({ pocket, userId, onDelete, onRename, onRemoveExpense, onRefetchPockets }: PocketCardProps) => {
   const [isEditingName, setIsEditingName] = useState(false)
   const [nameInput, setNameInput] = useState(pocket.name)
+  const [isAssignOpen, setIsAssignOpen] = useState(false)
 
   const colors = COLOR_CONFIG[pocket.color]
   const total = pocket.expenses.reduce((sum, e) => sum + e.amount, 0)
@@ -82,11 +86,20 @@ const PocketCard = ({ pocket, onDelete, onRename, onRemoveExpense }: PocketCardP
           </button>
         </div>
 
-        <div className="mt-3">
-          <p className="text-xs text-secondary-500 mb-0.5">
-            {pocket.expenses.length} gasto{pocket.expenses.length !== 1 ? 's' : ''}
-          </p>
-          <p className={`text-2xl font-bold ${colors.text}`}>{formatCOP(total)}</p>
+        <div className="mt-3 flex items-end justify-between">
+          <div>
+            <p className="text-xs text-secondary-500 mb-0.5">
+              {pocket.expenses.length} gasto{pocket.expenses.length !== 1 ? 's' : ''}
+            </p>
+            <p className={`text-2xl font-bold ${colors.text}`}>{formatCOP(total)}</p>
+          </div>
+          <button
+            onClick={() => setIsAssignOpen(true)}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-secondary-600 bg-white/70 hover:bg-white rounded-lg border border-secondary-200 transition-colors"
+          >
+            <Settings2 size={13} />
+            Gestionar
+          </button>
         </div>
       </div>
 
@@ -116,6 +129,17 @@ const PocketCard = ({ pocket, onDelete, onRename, onRemoveExpense }: PocketCardP
           </div>
         ))}
       </div>
+
+      {isAssignOpen && (
+        <PocketAssignModal
+          pocket={pocket}
+          userId={userId}
+          onClose={() => setIsAssignOpen(false)}
+          onAssigned={() => {
+            onRefetchPockets()
+          }}
+        />
+      )}
     </div>
   )
 }

@@ -1,0 +1,116 @@
+import { useState } from 'react'
+import { Inbox, ChevronDown, ChevronUp, Calendar, TrendingUp, CreditCard } from 'lucide-react'
+
+import { usePocketExpenses } from '../../hooks/pockets/usePocketExpenses'
+import type { PocketExpenseItem } from '../../services/pockets.services'
+
+const fmt = (n: number) =>
+  new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(n)
+
+const GROUP_CONFIG = [
+  { key: 'scheduled' as const, label: 'Programados', Icon: Calendar, color: 'text-info', bg: 'bg-info/10' },
+  { key: 'variable' as const, label: 'Variables', Icon: TrendingUp, color: 'text-accent-600', bg: 'bg-accent/10' },
+  { key: 'debts' as const, label: 'Deudas', Icon: CreditCard, color: 'text-red-500', bg: 'bg-red-50' },
+]
+
+interface GroupProps {
+  label: string
+  Icon: React.ElementType
+  color: string
+  bg: string
+  items: PocketExpenseItem[]
+}
+
+const Group = ({ label, Icon, color, bg, items }: GroupProps) => {
+  if (items.length === 0) return null
+  return (
+    <div>
+      <div className="flex items-center gap-2 mb-2">
+        <div className={`p-1.5 rounded-lg ${bg}`}>
+          <Icon size={13} className={color} />
+        </div>
+        <span className="text-xs font-semibold text-secondary-600 uppercase tracking-wide">{label}</span>
+        <span className="text-xs text-secondary-400">({items.length})</span>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mb-4">
+        {items.map((item) => (
+          <div
+            key={item.id}
+            className="flex items-center justify-between gap-2 px-3 py-2 bg-secondary-50 rounded-lg border border-secondary-100"
+          >
+            <span className="text-sm text-secondary-700 truncate">{item.name}</span>
+            <span className="text-xs font-semibold text-secondary-500 shrink-0">{fmt(item.amount)}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+interface Props {
+  userId: string
+}
+
+const UnassignedExpenses = ({ userId }: Props) => {
+  const [expanded, setExpanded] = useState(false)
+  const { allExpenses, isLoading } = usePocketExpenses(userId)
+
+  if (isLoading) return null
+
+  const unassigned = {
+    scheduled: (allExpenses?.scheduled ?? []).filter(e => e.pocket_id === null),
+    variable: (allExpenses?.variable ?? []).filter(e => e.pocket_id === null),
+    debts: (allExpenses?.debts ?? []).filter(e => e.pocket_id === null),
+  }
+
+  const totalUnassigned = unassigned.scheduled.length + unassigned.variable.length + unassigned.debts.length
+
+  if (totalUnassigned === 0) return null
+
+  return (
+    <div className="bg-white rounded-xl shadow-sm border border-secondary-200 border-l-4 border-l-amber-400 overflow-hidden">
+      <button
+        onClick={() => setExpanded(v => !v)}
+        className="w-full flex items-center justify-between px-6 py-4 hover:bg-secondary-50 transition-colors"
+      >
+        <div className="flex items-center gap-3">
+          <div className="bg-amber-50 p-2 rounded-lg">
+            <Inbox size={18} className="text-amber-500" />
+          </div>
+          <div className="text-left">
+            <p className="text-sm font-semibold text-secondary-900">Gastos sin bolsillo</p>
+            <p className="text-xs text-secondary-500">
+              {totalUnassigned} gasto{totalUnassigned !== 1 ? 's' : ''} aún no asignado{totalUnassigned !== 1 ? 's' : ''}
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="px-2 py-0.5 bg-amber-100 text-amber-700 text-xs font-semibold rounded-full">
+            {totalUnassigned}
+          </span>
+          {expanded ? <ChevronUp size={16} className="text-secondary-400" /> : <ChevronDown size={16} className="text-secondary-400" />}
+        </div>
+      </button>
+
+      {expanded && (
+        <div className="px-6 pb-5 pt-1 border-t border-secondary-100">
+          <p className="text-xs text-secondary-400 mb-4 mt-3">
+            Abre el modal "Gestionar" de un bolsillo para asignar estos gastos.
+          </p>
+          {GROUP_CONFIG.map(({ key, label, Icon, color, bg }) => (
+            <Group
+              key={key}
+              label={label}
+              Icon={Icon}
+              color={color}
+              bg={bg}
+              items={unassigned[key]}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default UnassignedExpenses
