@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import webServices from '../../utils/webservices'
+import { updateSalary as updateSalaryApi } from '../../widgets/account/api/account.api'
 import type { Salary } from '../../types/salary'
 import type { ApiResponse } from '../../types/api'
 import type { RootState } from '../index'
@@ -7,12 +8,14 @@ import type { RootState } from '../index'
 interface SalaryState {
   salary: Salary | null
   loading: boolean
+  updating: boolean
   error: string | null
 }
 
 const initialState: SalaryState = {
   salary: null,
   loading: false,
+  updating: false,
   error: null,
 }
 
@@ -41,6 +44,22 @@ export const fetchSalary = createAsyncThunk<Salary, void, { state: RootState }>(
   }
 )
 
+export const updateSalary = createAsyncThunk<Salary, number, { state: RootState }>(
+  'salary/update',
+  async (amount, { rejectWithValue }) => {
+    try {
+      const response = await updateSalaryApi(amount)
+      if (!response.success) {
+        return rejectWithValue(response.message || 'Failed to update salary')
+      }
+      return { full_name: response.data.full_name, amount: String(response.data.amount) }
+    } catch (error) {
+      if (error instanceof Error) return rejectWithValue(error.message)
+      return rejectWithValue('An unexpected error occurred')
+    }
+  }
+)
+
 const salarySlice = createSlice({
   name: 'salary',
   initialState,
@@ -62,6 +81,18 @@ const salarySlice = createSlice({
       .addCase(fetchSalary.rejected, (state, action) => {
         state.loading = false
         state.error = action.payload as string || 'Failed to fetch salary'
+      })
+      .addCase(updateSalary.pending, (state) => {
+        state.updating = true
+        state.error = null
+      })
+      .addCase(updateSalary.fulfilled, (state, action) => {
+        state.updating = false
+        state.salary = action.payload
+      })
+      .addCase(updateSalary.rejected, (state, action) => {
+        state.updating = false
+        state.error = action.payload as string || 'Failed to update salary'
       })
   },
 })

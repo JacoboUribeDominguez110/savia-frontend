@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 
@@ -11,6 +11,7 @@ export const useAccountDrawer = ({ isOpen, onClose }: AccountDrawerProps) => {
     const navigate = useNavigate()
     const { pathname } = useLocation()
     const logout = useLogout()
+    const [isProfileModalOpen, setIsProfileModalOpen] = useState(false)
 
     const { data } = useQuery({
         queryKey: ['user-profile'],
@@ -26,14 +27,16 @@ export const useAccountDrawer = ({ isOpen, onClose }: AccountDrawerProps) => {
     }, [isOpen, onClose])
 
     useEffect(() => {
-        document.body.style.overflow = isOpen ? 'hidden' : ''
+        document.body.style.overflow = (isOpen || isProfileModalOpen) ? 'hidden' : ''
         return () => { document.body.style.overflow = '' }
-    }, [isOpen])
+    }, [isOpen, isProfileModalOpen])
 
-    const menuItems: MenuItem[] = MENU_ITEMS_CONFIG.map(item => ({
-        ...item,
-        onClick: item.route ? () => { navigate(item.route!); onClose() } : () => {},
-    }))
+    const menuItems: MenuItem[] = MENU_ITEMS_CONFIG.map(item => {
+        if (item.label === 'Mi perfil') {
+            return { ...item, onClick: () => { onClose(); setIsProfileModalOpen(true) } }
+        }
+        return { ...item, onClick: item.route ? () => { navigate(item.route!); onClose() } : () => {} }
+    })
 
     const goToCreateFamily = () => {
         onClose()
@@ -52,5 +55,7 @@ export const useAccountDrawer = ({ isOpen, onClose }: AccountDrawerProps) => {
         menuItems,
         goToCreateFamily,
         navigate,
+        isProfileModalOpen,
+        closeProfileModal: () => setIsProfileModalOpen(false),
     }
 }

@@ -6,14 +6,15 @@ import { ACCOUNT } from '../data/account.data'
 import { copFormatter } from '../../../utils/format'
 import type { AccountDrawerProps } from '../types/account.types'
 import UserAvatar from './UserAvatar'
+import ProfileModal from './ProfileModal'
 
 const AccountDrawer = ({ isOpen, onClose }: AccountDrawerProps) => {
-    const { user, financialSummary, families, logout, menuItems, goToCreateFamily, navigate } = useAccountDrawer({ isOpen, onClose })
+    const { user, financialSummary, families, logout, menuItems, goToCreateFamily, navigate, isProfileModalOpen, closeProfileModal } = useAccountDrawer({ isOpen, onClose })
 
     const displayName = user?.full_name ?? ACCOUNT.name
     const displayEmail = user?.email ?? ACCOUNT.email
 
-    return createPortal(
+    const drawer = createPortal(
         <>
             <div
                 onClick={onClose}
@@ -178,6 +179,13 @@ const AccountDrawer = ({ isOpen, onClose }: AccountDrawerProps) => {
             </div>
         </>,
         document.body
+    )
+
+    return (
+        <>
+            {drawer}
+            <ProfileModal isOpen={isProfileModalOpen} onClose={closeProfileModal} user={user} />
+        </>
     )
 }
 
