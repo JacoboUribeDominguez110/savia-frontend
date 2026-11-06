@@ -1,0 +1,112 @@
+import { useState, useEffect, useCallback } from 'react'
+import { fetchGoals, createGoal as apiCreate, updateGoal as apiUpdate, deleteGoal as apiDelete } from '../api/goals.api'
+import type { GoalTerm } from '../api/goals.api'
+
+export interface Goal {
+  id: string
+  title: string
+  description?: string
+  amount?: number
+  currentAmount?: number
+  monthlySavings?: number
+  targetDate?: string
+}
+
+export type GoalColumns = Record<GoalTerm, Goal[]>
+
+const EMPTY: GoalColumns = { short: [], medium: [], long: [] }
+
+const toGoal = (dto: ReturnType<typeof Object.assign>): Goal => ({
+  id: dto.id,
+  title: dto.title,
+  description: dto.description ?? undefined,
+  amount: dto.amount ?? undefined,
+  currentAmount: dto.current_amount > 0 ? dto.current_amount : undefined,
+  monthlySavings: dto.monthly_savings ?? undefined,
+  targetDate: dto.target_date ?? undefined,
+})
+
+export const useGoals = () => {
+  const [columns, setColumns] = useState<GoalColumns>(EMPTY)
+  const [isLoading, setIsLoading] = useState(true)
+
+  const load = useCallback(async () => {
+    setIsLoading(true)
+    try {
+      const res = await fetchGoals()
+      if (res.success) {
+        const grouped: GoalColumns = { short: [], medium: [], long: [] }
+        for (const g of res.data) grouped[g.term].push(toGoal(g))
+        setColumns(grouped)
+      }
+    } catch {
+      /* keep empty */
+    } finally {
+      setIsLoading(false)
+    }
+  }, [])
+
+  useEffect(() => { load() }, [load])
+
+  const handleCreate = async (data: Omit<Goal, 'id'>, term: GoalTerm) => {
+    const tempId = `temp-${Date.now()}`
+    const tempGoal: Goal = { id: tempId, ...data }
+    setColumns(prev => ({ ...prev, [term]: [...prev[term], tempGoal] }))
+    try {
+      const res = await apiCreate({
+        title: data.title,
+        description: data.description ?? null,
+        amount: data.amount ?? null,
+        current_amount: data.currentAmount ?? 0,
+        monthly_savings: data.monthlySavings ?? null,
+        target_date: data.targetDate ?? null,
+        term,
+      })
+      if (res.success) {
+        const realGoal = toGoal(res.data)
+        setColumns(prev => ({
+          ...prev,
+          [term]: prev[term].map(g => g.id === tempId ? realGoal : g),
+        }))
+      } else {
+        setColumns(prev => ({ ...prev, [term]: prev[term].filter(g => g.id !== tempId) }))
+      }
+    } catch {
+      setColumns(prev => ({ ...prev, [term]: prev[term].filter(g => g.id !== tempId) }))
+    }
+  }
+
+  const handleUpdate = async (goal: Goal, data: Omit<Goal, 'id'>, term: GoalTerm, oldTerm: GoalTerm) => {
+    const updated: Goal = { id: goal.id, ...data }
+    setColumns(prev => {
+      if (oldTerm === term) {
+        return { ...prev, [oldTerm]: prev[oldTerm].map(g => g.id === goal.id ? updated : g) }
+      }
+      return {
+        ...prev,
+        [oldTerm]: prev[oldTerm].filter(g => g.id !== goal.id),
+        [term]: [...prev[term], updated],
+      }
+    })
+    await apiUpdate(goal.id, {
+      title: data.title,
+      description: data.description ?? null,
+      amount: data.amount ?? null,
+      current_amount: data.currentAmount ?? null,
+      monthly_savings: data.monthlySavings ?? null,
+      target_date: data.targetDate ?? null,
+      term,
+    })
+  }
+
+  const handleDelete = async (term: GoalTerm, id: string) => {
+    setColumns(prev => ({ ...prev, [term]: prev[term].filter(g => g.id !== id) }))
+    await apiDelete(id)
+  }
+
+  const handleTermChange = (id: string, newTerm: GoalTerm) => {
+    apiUpdate(id, { term: newTerm })
+  }
+
+  return { columns, setColumns, isLoading, handleCreate, handleUpdate, handleDelete, handleTermChange }
+}

@@ -36,24 +36,14 @@ import {
 
 import Modal from '../shared/modal/Modal'
 import { copFormatter } from '../../utils/format'
+import { useGoals } from '../../features/goals/hooks/useGoals'
+import type { Goal, GoalColumns } from '../../features/goals/hooks/useGoals'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 type Term = 'short' | 'medium' | 'long'
 type GoalStatus = 'completed' | 'ahead' | 'on-track' | 'behind' | 'no-data'
 type ViewMode = 'kanban' | 'cards'
-
-interface Goal {
-  id: string
-  title: string
-  description?: string
-  amount?: number
-  currentAmount?: number
-  monthlySavings?: number
-  targetDate?: string // 'YYYY-MM'
-}
-
-type GoalColumns = Record<Term, Goal[]>
 
 // ─── Config ───────────────────────────────────────────────────────────────────
 
@@ -113,26 +103,6 @@ const TERM_ICONS: Record<Term, typeof Target> = {
   short: Target,
   medium: Clock,
   long: Compass,
-}
-
-// ─── Mock data ────────────────────────────────────────────────────────────────
-
-let nextId = 10
-
-const INITIAL_COLUMNS: GoalColumns = {
-  short: [
-    { id: '1', title: 'Fondo de emergencia', description: 'Ahorrar 3 meses de gastos fijos', amount: 3000000, currentAmount: 1800000, monthlySavings: 300000, targetDate: '2025-07' },
-    { id: '2', title: 'Laptop nueva', description: 'Reemplazar el equipo actual', amount: 4500000, currentAmount: 2000000, monthlySavings: 500000, targetDate: '2025-09' },
-    { id: '3', title: 'Curso de inglés', amount: 800000, currentAmount: 400000, monthlySavings: 200000, targetDate: '2025-06' },
-  ],
-  medium: [
-    { id: '4', title: 'Viaje a Europa', description: 'Mochilero por España e Italia', amount: 15000000, currentAmount: 5000000, monthlySavings: 600000, targetDate: '2026-12' },
-    { id: '5', title: 'Certificaciones AWS', description: 'Cloud Practitioner y Solutions Architect', amount: 2500000, currentAmount: 1200000, monthlySavings: 250000, targetDate: '2026-03' },
-  ],
-  long: [
-    { id: '6', title: 'Apartamento propio', description: 'Prima para apartamento en Medellín', amount: 80000000, currentAmount: 20000000, monthlySavings: 2000000, targetDate: '2030-01' },
-    { id: '7', title: 'Fondo de retiro', description: 'Pensión complementaria voluntaria', amount: 200000000, currentAmount: 50000000, monthlySavings: 3000000, targetDate: '2040-01' },
-  ],
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -932,7 +902,7 @@ const GoalForm = ({ initialData, initialTerm, onConfirm, onCancel }: GoalFormPro
 // ─── Main view ────────────────────────────────────────────────────────────────
 
 const Goals = () => {
-  const [columns, setColumns] = useState<GoalColumns>(INITIAL_COLUMNS)
+  const { columns, setColumns, isLoading: goalsLoading, handleCreate, handleUpdate, handleDelete: deleteGoal, handleTermChange } = useGoals()
   const [view, setView] = useState<ViewMode>('cards')
   const [activeItem, setActiveItem] = useState<{ goal: Goal; term: Term } | null>(null)
   const [overColumn, setOverColumn] = useState<Term | null>(null)
@@ -985,6 +955,10 @@ const Goals = () => {
   }
 
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
+    const finalContainer = findContainer(active.id)
+    if (activeItem && finalContainer && activeItem.term !== finalContainer) {
+      handleTermChange(active.id as string, finalContainer)
+    }
     setActiveItem(null)
     setOverColumn(null)
     if (!over || active.id === over.id) return
@@ -1019,27 +993,15 @@ const Goals = () => {
 
   const handleFormConfirm = (data: Omit<Goal, 'id'>, term: Term) => {
     if (editingGoal) {
-      const updated = { ...editingGoal.goal, ...data }
-      const oldTerm = editingGoal.term
-      setColumns((prev) => {
-        if (oldTerm === term) {
-          return { ...prev, [oldTerm]: prev[oldTerm].map((g) => g.id === updated.id ? updated : g) }
-        }
-        return {
-          ...prev,
-          [oldTerm]: prev[oldTerm].filter((g) => g.id !== updated.id),
-          [term]: [...prev[term], updated],
-        }
-      })
+      handleUpdate(editingGoal.goal, data, term, editingGoal.term)
     } else {
-      const newGoal: Goal = { id: String(nextId++), ...data }
-      setColumns((prev) => ({ ...prev, [term]: [...prev[term], newGoal] }))
+      handleCreate(data, term)
     }
     closeModal()
   }
 
   const handleDelete = (term: Term, id: string) => {
-    setColumns((prev) => ({ ...prev, [term]: prev[term].filter((g) => g.id !== id) }))
+    deleteGoal(term, id)
   }
 
   const totalGoals = TERMS.reduce((sum, t) => sum + columns[t].length, 0)
@@ -1049,6 +1011,14 @@ const Goals = () => {
   const allGoals: { goal: Goal; term: Term }[] = TERMS.flatMap((term) =>
     columns[term].map((goal) => ({ goal, term }))
   )
+
+  if (goalsLoading) {
+    return (
+      <div className="flex items-center justify-center py-24">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600" />
+      </div>
+    )
+  }
 
   return (
     <div className="flex flex-col gap-6">
