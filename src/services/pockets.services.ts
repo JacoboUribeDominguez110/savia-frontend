@@ -25,7 +25,7 @@ export const renamePocket = (pocketId: string, name: string) =>
   })
 
 export const getAllPocketExpenses = (userId: string) =>
-  webServices.GetData<ApiResponse<AllPocketExpenses>>(`/api/pockets/expenses/${userId}`)
+  webServices.GetData<ApiResponse<AllPocketExpenses>>({ endpoint: `/api/pockets/expenses/${userId}` })
 
 export const assignPocketExpense = (type: string, id: string, pocket_id: string | null) =>
   webServices.SetData<ApiResponse<{ id: string; pocket_id: string | null }>>({
