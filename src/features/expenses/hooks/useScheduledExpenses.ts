@@ -28,6 +28,7 @@ export const useScheduledExpenses = ({ expenses, setExpenses }: UseScheduledExpe
     const [errors, setErrors] = useState<Record<string, string>>({})
     const [isLoading, setIsLoading] = useState(false)
     const [apiError, setApiError] = useState<string | null>(null)
+    const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
 
     const resetForm = () => {
         setFormData({ name: '', amount: '', due_day: '1', category_id: '', percentage: '100' })
@@ -92,12 +93,15 @@ export const useScheduledExpenses = ({ expenses, setExpenses }: UseScheduledExpe
                 ...(formData.category_id && { category_id: Number(formData.category_id) }),
             })
             if (response.success) {
+                const matchedCategory = categories.find(c => c.id === response.data.category_id)
                 const updatedExpense = {
                     ...newExpense,
                     id: response.data.id,
                     user_id: response.data.user_id,
                     category_id: response.data.category_id,
-                    category_color: response.data.category_color,
+                    expense_type_id: response.data.category_id,
+                    expense_type_name: matchedCategory?.name ?? newExpense.expense_type_name,
+                    category_color: matchedCategory?.color ?? '',
                     is_active: response.data.is_active,
                     created_at: response.data.created_at,
                     updated_at: response.data.updated_at,
@@ -168,6 +172,10 @@ export const useScheduledExpenses = ({ expenses, setExpenses }: UseScheduledExpe
     }
 
     const sortedExpenses = [...expenses].sort((a, b) => a.name.localeCompare(b.name, 'es'))
+    const uniqueCategories = [...new Set(sortedExpenses.map(e => e.expense_type_name).filter(Boolean))]
+    const filteredExpenses = selectedCategory
+        ? sortedExpenses.filter(e => e.expense_type_name === selectedCategory)
+        : sortedExpenses
 
     return {
         isAddingNew,
@@ -178,6 +186,10 @@ export const useScheduledExpenses = ({ expenses, setExpenses }: UseScheduledExpe
         isLoading,
         apiError,
         sortedExpenses,
+        filteredExpenses,
+        uniqueCategories,
+        selectedCategory,
+        setSelectedCategory,
         categories,
         handleSubmit,
         handleEdit,

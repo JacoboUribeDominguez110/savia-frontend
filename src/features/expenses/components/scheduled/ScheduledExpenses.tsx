@@ -14,7 +14,8 @@ interface ScheduledExpensesProps {
 const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) => {
     const {
         isAddingNew, editingId, formData, setFormData, errors,
-        isLoading, apiError, sortedExpenses, categories,
+        isLoading, apiError, filteredExpenses, uniqueCategories,
+        selectedCategory, setSelectedCategory, categories,
         handleSubmit, handleEdit, handleCancel, handleDelete, handleAddNew,
     } = useScheduledExpenses({ expenses, setExpenses })
 
@@ -42,6 +43,34 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
                 </button>
             </div>
 
+            {uniqueCategories.length > 1 && (
+                <div className="flex items-center gap-2 flex-wrap mb-4">
+                    <button
+                        onClick={() => setSelectedCategory(null)}
+                        className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+                            selectedCategory === null
+                                ? 'bg-primary-600 text-white'
+                                : 'bg-secondary-100 text-secondary-600 hover:bg-secondary-200'
+                        }`}
+                    >
+                        Todos
+                    </button>
+                    {uniqueCategories.map(cat => (
+                        <button
+                            key={cat}
+                            onClick={() => setSelectedCategory(cat === selectedCategory ? null : cat)}
+                            className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+                                selectedCategory === cat
+                                    ? 'bg-primary-600 text-white'
+                                    : 'bg-secondary-100 text-secondary-600 hover:bg-secondary-200'
+                            }`}
+                        >
+                            {cat}
+                        </button>
+                    ))}
+                </div>
+            )}
+
             {apiError && (
                 <div className="mb-4 p-4 bg-error/10 border border-error/20 rounded-lg">
                     <p className="text-error text-sm">{apiError}</p>
@@ -61,7 +90,7 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
                         </tr>
                     </thead>
                     <tbody>
-                        {sortedExpenses.map((expense) =>
+                        {filteredExpenses.map((expense) =>
                             editingId === expense.id ? (
                                 <ScheduledExpenseFormRow key={expense.id} {...formRowProps} />
                             ) : (

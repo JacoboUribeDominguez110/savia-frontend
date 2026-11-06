@@ -1,16 +1,33 @@
 import { useState } from 'react'
 import { BarChart3 } from 'lucide-react'
+import { useSelector } from 'react-redux'
 
 import { useExpenses } from '../hooks/useExpenses'
 import CategoryExpensesModal from './CategoryExpensesModal'
 
+import type { RootState } from '../../../store'
 import type { CategoryDisplayItem } from '../api/expenses.adapter'
 
-const CategoryBreakdown = () => {
+interface CategoryBreakdownProps {
+    debtCategory?: CategoryDisplayItem
+}
+
+const CategoryBreakdown = ({ debtCategory }: CategoryBreakdownProps) => {
     const { expensesByCategory } = useExpenses()
     const [selected, setSelected] = useState<CategoryDisplayItem | null>(null)
+    const salary = useSelector((state: RootState) => state.salary.salary)
+    const salaryAmount = salary ? parseFloat(salary.amount) : 0
 
-    if (expensesByCategory.length === 0) {
+    const baseCategories = debtCategory
+        ? [...expensesByCategory, debtCategory]
+        : expensesByCategory
+
+    const allCategories: CategoryDisplayItem[] = baseCategories.map(c => ({
+        ...c,
+        percentage: salaryAmount > 0 ? (c.total / salaryAmount) * 100 : 0,
+    }))
+
+    if (allCategories.length === 0) {
         return (
             <div className="bg-white rounded-xl shadow-sm border border-secondary-200 p-6">
                 <div className="mb-5">
@@ -30,11 +47,11 @@ const CategoryBreakdown = () => {
             <div className="bg-white rounded-xl shadow-sm border border-secondary-200 p-6">
                 <div className="mb-5">
                     <h3 className="text-lg font-semibold text-secondary-900">Distribución por Categoría</h3>
-                    <p className="text-sm text-secondary-500 mt-0.5">Vista general del presupuesto mensual estimado</p>
+                    <p className="text-sm text-secondary-500 mt-0.5">Porcentaje del salario mensual por categoría</p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {expensesByCategory.map((category, index) => {
+                    {allCategories.map((category, index) => {
                         const Icon = category.icon
 
                         return (
