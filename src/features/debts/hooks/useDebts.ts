@@ -1,141 +1,179 @@
-import { useState } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useSelector } from 'react-redux'
 
+import {
+  fetchAllDebts,
+  createDebt as apiCreateDebt,
+  updateDebt as apiUpdateDebt,
+  deleteDebt as apiDeleteDebt,
+  createOwedItem as apiCreateOwed,
+  updateOwedItem as apiUpdateOwed,
+  markOwedItemPaid as apiMarkPaid,
+  deleteOwedItem as apiDeleteOwed,
+} from '../api/debts.api'
+
+import type { RootState } from '../../../store'
 import type { Debt, OwedItem } from '../types/debts.types'
+import type { AllDebtsResponse, CreateDebtPayload, UpdateDebtPayload, CreateOwedPayload, UpdateOwedPayload } from '../api/debts.api'
+import type { ApiResponse } from '../../../types/api'
 
-const INITIAL_DEBTS: Debt[] = [
-    {
-        id: '1',
-        name: 'Crédito hipotecario',
-        creditor_name: 'Banco Davivienda',
-        original_value: 45_000_000,
-        current_value: 38_200_000,
-        monthly_payment: 480_000,
-        interest_rate: 11.5,
-        payment_frequency: 'monthly',
-        start_date: '2022-03-01',
-        end_date: '2032-03-01',
-        due_date: 5,
-        category: 'vivienda',
-    },
-    {
-        id: '2',
-        name: 'Tarjeta de crédito Visa',
-        creditor_name: 'Bancolombia',
-        original_value: 890_000,
-        current_value: 890_000,
-        monthly_payment: 120_000,
-        interest_rate: 28,
-        payment_frequency: 'monthly',
-        start_date: '2025-01-01',
-        end_date: '2025-12-01',
-        due_date: 15,
-        category: 'tarjeta',
-    },
-    {
-        id: '3',
-        name: 'Crédito vehículo',
-        creditor_name: 'Banco de Bogotá',
-        original_value: 18_000_000,
-        current_value: 14_500_000,
-        monthly_payment: 420_000,
-        interest_rate: 14,
-        payment_frequency: 'monthly',
-        start_date: '2023-06-01',
-        end_date: '2027-06-01',
-        due_date: 10,
-        category: 'vehiculo',
-    },
-    {
-        id: '4',
-        name: 'Préstamo personal',
-        creditor_name: 'Nequi',
-        original_value: 1_500_000,
-        current_value: 800_000,
-        monthly_payment: 95_000,
-        interest_rate: 22,
-        payment_frequency: 'monthly',
-        start_date: '2024-10-01',
-        end_date: '2025-10-01',
-        due_date: 20,
-        category: 'personal',
-    },
-]
+const DEBTS_KEY = (userId: string) => ['debts', userId] as const
 
-const INITIAL_OWED: OwedItem[] = [
-    {
-        id: '1',
-        name: 'Juan García',
-        amount: 250_000,
-        last_payment_date: '2025-04-15',
-        expected_payment_date: '2025-06-30',
-        notes: 'Para el mercado del viernes',
-        status: 'pending',
+const setDebtsCache = (
+  queryClient: ReturnType<typeof useQueryClient>,
+  userId: string,
+  updater: (old: AllDebtsResponse) => AllDebtsResponse,
+) => {
+  queryClient.setQueryData<ApiResponse<AllDebtsResponse>>(
+    DEBTS_KEY(userId),
+    (old) => {
+      if (!old) return old
+      return { ...old, data: updater(old.data) }
     },
-    {
-        id: '2',
-        name: 'María Torres',
-        amount: 150_000,
-        last_payment_date: null,
-        expected_payment_date: '2025-05-31',
-        notes: 'Préstamo pasaje bus',
-        status: 'pending',
-    },
-    {
-        id: '3',
-        name: 'Carlos Mendoza',
-        amount: 500_000,
-        last_payment_date: '2025-03-01',
-        expected_payment_date: '2025-07-01',
-        notes: 'Cuota apartamento compartido',
-        status: 'pending',
-    },
-]
-
-let nextId = 100
+  )
+}
 
 export const useDebts = () => {
-    const [debts, setDebts] = useState<Debt[]>(INITIAL_DEBTS)
-    const [owedItems, setOwedItems] = useState<OwedItem[]>(INITIAL_OWED)
+  const userId = useSelector((state: RootState) => state.shared.user_id)
+  const queryClient = useQueryClient()
 
-    const addDebt = (debt: Omit<Debt, 'id'>) =>
-        setDebts(prev => [...prev, { ...debt, id: String(nextId++) }])
+  const { data, isLoading, error } = useQuery({
+    queryKey: DEBTS_KEY(userId),
+    queryFn: () => fetchAllDebts(),
+    select: (res) => res.data,
+    staleTime: 2 * 60 * 1000,
+  })
 
-    const updateDebt = (id: string, debt: Omit<Debt, 'id'>) =>
-        setDebts(prev => prev.map(d => d.id === id ? { ...debt, id } : d))
+  const debts: Debt[] = data?.debts ?? []
+  const owedItems: OwedItem[] = data?.owedItems ?? []
 
-    const removeDebt = (id: string) =>
-        setDebts(prev => prev.filter(d => d.id !== id))
-
-    const addOwedItem = (item: Omit<OwedItem, 'id'>) =>
-        setOwedItems(prev => [...prev, { ...item, id: String(nextId++) }])
-
-    const updateOwedItem = (id: string, item: Omit<OwedItem, 'id'>) =>
-        setOwedItems(prev => prev.map(o => o.id === id ? { ...item, id } : o))
-
-    const removeOwedItem = (id: string) =>
-        setOwedItems(prev => prev.filter(o => o.id !== id))
-
-    const markOwedPaid = (id: string) =>
-        setOwedItems(prev => prev.map(o => o.id === id ? { ...o, status: 'paid' } : o))
-
-    const totalDebt = debts.reduce((sum, d) => sum + d.current_value, 0)
-    const totalOwed = owedItems.filter(o => o.status === 'pending').reduce((sum, o) => sum + o.amount, 0)
-    const netBalance = totalOwed - totalDebt
-    const monthlyPaymentTotal = debts.reduce((sum, d) => sum + d.monthly_payment, 0)
-
-    return {
-        debts,
-        owedItems,
-        addDebt,
-        updateDebt,
-        removeDebt,
-        addOwedItem,
-        updateOwedItem,
-        removeOwedItem,
-        markOwedPaid,
-        totalDebt,
-        totalOwed,
-        netBalance,
-        monthlyPaymentTotal,
+  const addDebt = async (debt: Omit<Debt, 'id' | 'created_at' | 'updated_at'>) => {
+    const payload: CreateDebtPayload = {
+      name: debt.name,
+      creditor_name: debt.creditor_name,
+      category: debt.category,
+      original_value: debt.original_value,
+      current_value: debt.current_value,
+      monthly_payment: debt.monthly_payment,
+      interest_rate: debt.interest_rate,
+      payment_frequency: debt.payment_frequency,
+      start_date: debt.start_date || undefined,
+      end_date: debt.end_date || undefined,
+      due_date: debt.due_date || undefined,
     }
+    const res = await apiCreateDebt(payload)
+    if (res.success) {
+      setDebtsCache(queryClient, userId, (old) => ({
+        ...old,
+        debts: [...old.debts, res.data],
+      }))
+    }
+  }
+
+  const updateDebt = async (id: string, debt: Omit<Debt, 'id' | 'created_at' | 'updated_at'>) => {
+    const payload: UpdateDebtPayload = {
+      name: debt.name,
+      creditor_name: debt.creditor_name,
+      category: debt.category,
+      original_value: debt.original_value,
+      current_value: debt.current_value,
+      monthly_payment: debt.monthly_payment,
+      interest_rate: debt.interest_rate,
+      payment_frequency: debt.payment_frequency,
+      start_date: debt.start_date || undefined,
+      end_date: debt.end_date || undefined,
+      due_date: debt.due_date || undefined,
+    }
+    const res = await apiUpdateDebt(id, payload)
+    if (res.success) {
+      setDebtsCache(queryClient, userId, (old) => ({
+        ...old,
+        debts: old.debts.map((d) => (d.id === id ? res.data : d)),
+      }))
+    }
+  }
+
+  const removeDebt = async (id: string) => {
+    await apiDeleteDebt(id)
+    setDebtsCache(queryClient, userId, (old) => ({
+      ...old,
+      debts: old.debts.filter((d) => d.id !== id),
+    }))
+  }
+
+  const addOwedItem = async (item: Omit<OwedItem, 'id' | 'created_at' | 'updated_at'>) => {
+    const payload: CreateOwedPayload = {
+      name: item.name,
+      amount: item.amount,
+      last_payment_date: item.last_payment_date ?? undefined,
+      expected_payment_date: item.expected_payment_date ?? undefined,
+      notes: item.notes || undefined,
+    }
+    const res = await apiCreateOwed(payload)
+    if (res.success) {
+      setDebtsCache(queryClient, userId, (old) => ({
+        ...old,
+        owedItems: [...old.owedItems, res.data],
+      }))
+    }
+  }
+
+  const updateOwedItem = async (id: string, item: Omit<OwedItem, 'id' | 'created_at' | 'updated_at'>) => {
+    const payload: UpdateOwedPayload = {
+      name: item.name,
+      amount: item.amount,
+      last_payment_date: item.last_payment_date ?? undefined,
+      expected_payment_date: item.expected_payment_date ?? undefined,
+      notes: item.notes || undefined,
+      status: item.status,
+    }
+    const res = await apiUpdateOwed(id, payload)
+    if (res.success) {
+      setDebtsCache(queryClient, userId, (old) => ({
+        ...old,
+        owedItems: old.owedItems.map((o) => (o.id === id ? res.data : o)),
+      }))
+    }
+  }
+
+  const removeOwedItem = async (id: string) => {
+    await apiDeleteOwed(id)
+    setDebtsCache(queryClient, userId, (old) => ({
+      ...old,
+      owedItems: old.owedItems.filter((o) => o.id !== id),
+    }))
+  }
+
+  const markOwedPaid = async (id: string) => {
+    const res = await apiMarkPaid(id)
+    if (res.success) {
+      setDebtsCache(queryClient, userId, (old) => ({
+        ...old,
+        owedItems: old.owedItems.map((o) => (o.id === id ? res.data : o)),
+      }))
+    }
+  }
+
+  const totalDebt = debts.reduce((sum, d) => sum + d.current_value, 0)
+  const totalOwed = owedItems.filter((o) => o.status === 'pending').reduce((sum, o) => sum + o.amount, 0)
+  const netBalance = totalOwed - totalDebt
+  const monthlyPaymentTotal = debts.reduce((sum, d) => sum + d.monthly_payment, 0)
+
+  return {
+    debts,
+    owedItems,
+    isLoading,
+    error,
+    addDebt,
+    updateDebt,
+    removeDebt,
+    addOwedItem,
+    updateOwedItem,
+    removeOwedItem,
+    markOwedPaid,
+    totalDebt,
+    totalOwed,
+    netBalance,
+    monthlyPaymentTotal,
+  }
 }

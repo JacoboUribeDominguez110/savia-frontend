@@ -11,10 +11,12 @@ export interface Debt {
     monthly_payment: number
     interest_rate: number
     payment_frequency: PaymentFrequency
-    start_date: string
-    end_date: string
-    due_date: number
+    start_date: string | null
+    end_date: string | null
+    due_date: number | null
     category: DebtCategory
+    created_at?: string
+    updated_at?: string
 }
 
 export interface OwedItem {
@@ -23,8 +25,10 @@ export interface OwedItem {
     amount: number
     last_payment_date: string | null
     expected_payment_date: string | null
-    notes: string
+    notes: string | null
     status: OwedStatus
+    created_at?: string
+    updated_at?: string
 }
 
 export interface LoanEstimate {

@@ -11,8 +11,27 @@ interface DebtCardProps {
 
 const DebtCard = ({ debt, onEdit, onDelete }: DebtCardProps) => {
     const [expanded, setExpanded] = useState(false)
+    const isCard = debt.category === 'tarjeta'
     const paid = debt.original_value - debt.current_value
     const percentPaid = Math.max(0, Math.min(100, (paid / debt.original_value) * 100))
+
+    const cardDetails = [
+        ['Saldo actual', formatCOP(debt.current_value)],
+        ['Tasa de interés', `${debt.interest_rate}% EA`],
+        ...(debt.due_date ? [['Día de corte', `Día ${debt.due_date}`]] : []),
+        ['Categoría', CATEGORY_LABELS[debt.category]],
+    ]
+
+    const debtDetails = [
+        ['Valor original', formatCOP(debt.original_value)],
+        ['Valor actual', formatCOP(debt.current_value)],
+        ['Tasa de interés', `${debt.interest_rate}% EA`],
+        ['Frecuencia', FREQUENCY_LABELS[debt.payment_frequency]],
+        ['Fecha inicio', formatDate(debt.start_date)],
+        ['Fecha fin', formatDate(debt.end_date)],
+        ...(debt.due_date ? [['Día de pago', `Día ${debt.due_date} de cada mes`]] : []),
+        ['Categoría', CATEGORY_LABELS[debt.category]],
+    ]
 
     return (
         <div className="bg-white rounded-xl border border-secondary-100 shadow-sm overflow-hidden">
@@ -34,7 +53,9 @@ const DebtCard = ({ debt, onEdit, onDelete }: DebtCardProps) => {
 
                 <div className="text-right shrink-0">
                     <p className="text-sm font-bold text-secondary-900">{formatCOP(debt.current_value)}</p>
-                    <p className="text-xs text-secondary-400">{formatCOP(debt.monthly_payment)}/mes</p>
+                    <p className="text-xs text-secondary-400">
+                        {isCard ? `abono est. ${formatCOP(debt.monthly_payment)}/mes` : `${formatCOP(debt.monthly_payment)}/mes`}
+                    </p>
                 </div>
 
                 <div className="text-secondary-300 shrink-0">
@@ -45,16 +66,7 @@ const DebtCard = ({ debt, onEdit, onDelete }: DebtCardProps) => {
             {expanded && (
                 <div className="px-5 pb-5 border-t border-secondary-100">
                     <div className="grid grid-cols-2 gap-x-6 gap-y-4 mt-4">
-                        {[
-                            ['Valor original', formatCOP(debt.original_value)],
-                            ['Valor actual', formatCOP(debt.current_value)],
-                            ['Tasa de interés', `${debt.interest_rate}% EA`],
-                            ['Frecuencia', FREQUENCY_LABELS[debt.payment_frequency]],
-                            ['Fecha inicio', formatDate(debt.start_date)],
-                            ['Fecha fin', formatDate(debt.end_date)],
-                            ['Día de pago', `Día ${debt.due_date} de cada mes`],
-                            ['Categoría', CATEGORY_LABELS[debt.category]],
-                        ].map(([label, val]) => (
+                        {(isCard ? cardDetails : debtDetails).map(([label, val]) => (
                             <div key={label}>
                                 <p className="text-xs text-secondary-400 mb-0.5">{label}</p>
                                 <p className="text-sm font-medium text-secondary-800">{val}</p>
@@ -62,18 +74,20 @@ const DebtCard = ({ debt, onEdit, onDelete }: DebtCardProps) => {
                         ))}
                     </div>
 
-                    <div className="mt-4">
-                        <div className="flex justify-between text-xs text-secondary-400 mb-1.5">
-                            <span>Pagado</span>
-                            <span>{percentPaid.toFixed(0)}% · {formatCOP(paid)}</span>
+                    {!isCard && (
+                        <div className="mt-4">
+                            <div className="flex justify-between text-xs text-secondary-400 mb-1.5">
+                                <span>Pagado</span>
+                                <span>{percentPaid.toFixed(0)}% · {formatCOP(paid)}</span>
+                            </div>
+                            <div className="h-2 bg-secondary-100 rounded-full overflow-hidden">
+                                <div
+                                    className="h-full bg-primary-500 rounded-full transition-all"
+                                    style={{ width: `${percentPaid}%` }}
+                                />
+                            </div>
                         </div>
-                        <div className="h-2 bg-secondary-100 rounded-full overflow-hidden">
-                            <div
-                                className="h-full bg-primary-500 rounded-full transition-all"
-                                style={{ width: `${percentPaid}%` }}
-                            />
-                        </div>
-                    </div>
+                    )}
 
                     <div className="flex gap-2 mt-4">
                         <button

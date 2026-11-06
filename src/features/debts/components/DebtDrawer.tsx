@@ -114,15 +114,21 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
         setDebtTab('manual')
     }
 
+    const isCard = debtForm.category === 'tarjeta'
+
     const handleSubmitDebt = () => {
-        if (!debtForm.name || !debtForm.creditor_name || !debtForm.original_value) return
+        if (!debtForm.name || !debtForm.creditor_name) return
+        if (isCard && !debtForm.current_value) return
+        if (!isCard && !debtForm.original_value) return
+        const currentVal = parseFloat(debtForm.current_value) || parseFloat(debtForm.original_value) || 0
+        const originalVal = isCard ? currentVal : (parseFloat(debtForm.original_value) || 0)
         onSaveDebt({
             name: debtForm.name, creditor_name: debtForm.creditor_name,
-            original_value: parseFloat(debtForm.original_value) || 0,
-            current_value: parseFloat(debtForm.current_value) || parseFloat(debtForm.original_value) || 0,
+            original_value: originalVal,
+            current_value: currentVal,
             interest_rate: parseFloat(debtForm.interest_rate) || 0,
             payment_frequency: debtForm.payment_frequency,
-            start_date: debtForm.start_date, end_date: debtForm.end_date,
+            start_date: debtForm.start_date, end_date: isCard ? '' : debtForm.end_date,
             due_date: parseInt(debtForm.due_date) || 1,
             category: debtForm.category,
             monthly_payment: parseFloat(debtForm.monthly_payment) || 0,
@@ -195,50 +201,6 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
                         <>
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="col-span-2">
-                                    <Label>Nombre de la deuda *</Label>
-                                    <Input placeholder="ej. Crédito hipotecario" value={debtForm.name} onChange={df('name')} />
-                                </div>
-                                <div className="col-span-2">
-                                    <Label>Acreedor *</Label>
-                                    <Input placeholder="ej. Banco Davivienda" value={debtForm.creditor_name} onChange={df('creditor_name')} />
-                                </div>
-                                <div>
-                                    <Label>Valor original *</Label>
-                                    <Input type="number" min="0" placeholder="0" value={debtForm.original_value} onChange={df('original_value')} />
-                                </div>
-                                <div>
-                                    <Label>Valor actual</Label>
-                                    <Input type="number" min="0" placeholder="0" value={debtForm.current_value} onChange={df('current_value')} />
-                                </div>
-                                <div>
-                                    <Label>Tasa de interés (% EA)</Label>
-                                    <Input type="number" min="0" step="0.1" placeholder="0.0" value={debtForm.interest_rate} onChange={df('interest_rate')} />
-                                </div>
-                                <div>
-                                    <Label>Cuota mensual</Label>
-                                    <Input type="number" min="0" placeholder="0" value={debtForm.monthly_payment} onChange={df('monthly_payment')} />
-                                </div>
-                                <div>
-                                    <Label>Frecuencia de pago</Label>
-                                    <Select value={debtForm.payment_frequency} onChange={df('payment_frequency')}>
-                                        {(Object.entries(FREQUENCY_LABELS) as [PaymentFrequency, string][]).map(([k, v]) => (
-                                            <option key={k} value={k}>{v}</option>
-                                        ))}
-                                    </Select>
-                                </div>
-                                <div>
-                                    <Label>Día de pago del mes</Label>
-                                    <Input type="number" min="1" max="31" placeholder="5" value={debtForm.due_date} onChange={df('due_date')} />
-                                </div>
-                                <div>
-                                    <Label>Fecha inicio</Label>
-                                    <Input type="date" value={debtForm.start_date} onChange={df('start_date')} />
-                                </div>
-                                <div>
-                                    <Label>Fecha fin</Label>
-                                    <Input type="date" value={debtForm.end_date} onChange={df('end_date')} />
-                                </div>
-                                <div className="col-span-2">
                                     <Label>Categoría</Label>
                                     <Select value={debtForm.category} onChange={df('category')}>
                                         {(Object.entries(CATEGORY_LABELS) as [DebtCategory, string][]).map(([k, v]) => (
@@ -246,6 +208,74 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
                                         ))}
                                     </Select>
                                 </div>
+                                <div className="col-span-2">
+                                    <Label>{isCard ? 'Nombre de la tarjeta *' : 'Nombre de la deuda *'}</Label>
+                                    <Input placeholder={isCard ? 'ej. Visa Bancolombia' : 'ej. Crédito hipotecario'} value={debtForm.name} onChange={df('name')} />
+                                </div>
+                                <div className="col-span-2">
+                                    <Label>{isCard ? 'Banco emisor *' : 'Acreedor *'}</Label>
+                                    <Input placeholder={isCard ? 'ej. Bancolombia' : 'ej. Banco Davivienda'} value={debtForm.creditor_name} onChange={df('creditor_name')} />
+                                </div>
+
+                                {isCard ? (
+                                    <>
+                                        <div className="col-span-2">
+                                            <Label>Saldo actual *</Label>
+                                            <Input type="number" min="0" placeholder="0" value={debtForm.current_value} onChange={df('current_value')} />
+                                        </div>
+                                        <div>
+                                            <Label>Abono mensual estimado</Label>
+                                            <Input type="number" min="0" placeholder="0" value={debtForm.monthly_payment} onChange={df('monthly_payment')} />
+                                        </div>
+                                        <div>
+                                            <Label>Tasa de interés (% EA)</Label>
+                                            <Input type="number" min="0" step="0.1" placeholder="0.0" value={debtForm.interest_rate} onChange={df('interest_rate')} />
+                                        </div>
+                                        <div className="col-span-2">
+                                            <Label>Día de corte</Label>
+                                            <Input type="number" min="1" max="31" placeholder="ej. 15" value={debtForm.due_date} onChange={df('due_date')} />
+                                        </div>
+                                    </>
+                                ) : (
+                                    <>
+                                        <div>
+                                            <Label>Valor original *</Label>
+                                            <Input type="number" min="0" placeholder="0" value={debtForm.original_value} onChange={df('original_value')} />
+                                        </div>
+                                        <div>
+                                            <Label>Valor actual</Label>
+                                            <Input type="number" min="0" placeholder="0" value={debtForm.current_value} onChange={df('current_value')} />
+                                        </div>
+                                        <div>
+                                            <Label>Tasa de interés (% EA)</Label>
+                                            <Input type="number" min="0" step="0.1" placeholder="0.0" value={debtForm.interest_rate} onChange={df('interest_rate')} />
+                                        </div>
+                                        <div>
+                                            <Label>Cuota mensual</Label>
+                                            <Input type="number" min="0" placeholder="0" value={debtForm.monthly_payment} onChange={df('monthly_payment')} />
+                                        </div>
+                                        <div>
+                                            <Label>Frecuencia de pago</Label>
+                                            <Select value={debtForm.payment_frequency} onChange={df('payment_frequency')}>
+                                                {(Object.entries(FREQUENCY_LABELS) as [PaymentFrequency, string][]).map(([k, v]) => (
+                                                    <option key={k} value={k}>{v}</option>
+                                                ))}
+                                            </Select>
+                                        </div>
+                                        <div>
+                                            <Label>Día de pago del mes</Label>
+                                            <Input type="number" min="1" max="31" placeholder="5" value={debtForm.due_date} onChange={df('due_date')} />
+                                        </div>
+                                        <div>
+                                            <Label>Fecha inicio</Label>
+                                            <Input type="date" value={debtForm.start_date} onChange={df('start_date')} />
+                                        </div>
+                                        <div>
+                                            <Label>Fecha fin</Label>
+                                            <Input type="date" value={debtForm.end_date} onChange={df('end_date')} />
+                                        </div>
+                                    </>
+                                )}
                             </div>
                         </>
                     )}
