@@ -7,6 +7,7 @@ import { adaptCategoryExpenses } from '../api/expenses.adapter'
 import type { RootState } from '../../../store'
 import type { ScheduledExpense, VariableExpense } from '../../../types/expenses'
 import type { AllExpensesResponse } from '../api/expenses.api'
+import type { ApiResponse } from '../../../types/api'
 
 export const EXPENSES_QUERY_KEY = (userId: string) => ['expenses', userId] as const
 
@@ -22,23 +23,25 @@ export const useExpenses = () => {
     })
 
     const setScheduledExpenses = (updater: ScheduledExpense[] | ((prev: ScheduledExpense[]) => ScheduledExpense[])) => {
-        queryClient.setQueryData<{ scheduledExpenses: ScheduledExpense[], variableExpenses: VariableExpense[] }>(
+        queryClient.setQueryData<ApiResponse<AllExpensesResponse>>(
             EXPENSES_QUERY_KEY(userId),
             (old) => {
                 if (!old) return old
-                const next = typeof updater === 'function' ? updater(old.scheduledExpenses) : updater
-                return { ...old, scheduledExpenses: next }
+                const prev = old.data?.scheduledExpenses ?? []
+                const next = typeof updater === 'function' ? updater(prev) : updater
+                return { ...old, data: { ...old.data, scheduledExpenses: next } }
             }
         )
     }
 
     const setVariableExpenses = (updater: VariableExpense[] | ((prev: VariableExpense[]) => VariableExpense[])) => {
-        queryClient.setQueryData<AllExpensesResponse>(
+        queryClient.setQueryData<ApiResponse<AllExpensesResponse>>(
             EXPENSES_QUERY_KEY(userId),
             (old) => {
                 if (!old) return old
-                const next = typeof updater === 'function' ? updater(old.variableExpenses) : updater
-                return { ...old, variableExpenses: next }
+                const prev = old.data?.variableExpenses ?? []
+                const next = typeof updater === 'function' ? updater(prev) : updater
+                return { ...old, data: { ...old.data, variableExpenses: next } }
             }
         )
     }

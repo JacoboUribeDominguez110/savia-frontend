@@ -3,6 +3,7 @@ import { Receipt, Calendar, TrendingUp } from 'lucide-react'
 import ScheduledExpenses from './scheduled/ScheduledExpenses'
 import VariableExpenses from './variable/VariableExpenses'
 import CategoryBreakdown from './CategoryBreakdown'
+import SalaryProgress from './SalaryProgress'
 import { useExpenses } from '../hooks/useExpenses'
 
 const Expenses = () => {
@@ -18,6 +19,8 @@ const Expenses = () => {
         <h2 className="text-3xl font-bold text-secondary-900 mb-2">Presupuestos</h2>
         <p className="text-secondary-600">Administra tus presupuestos programados y variables</p>
       </div>
+
+      <SalaryProgress totalExpenses={grandTotal} />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="bg-white rounded-xl shadow-sm border border-secondary-200 p-6 hover:shadow-md transition-shadow duration-200">
