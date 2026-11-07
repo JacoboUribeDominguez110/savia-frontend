@@ -18,8 +18,8 @@ const Expenses = () => {
   const { columns: goalColumns } = useGoals()
 
   const allGoals = [...goalColumns.short, ...goalColumns.medium, ...goalColumns.long]
-  const goalsMonthlyTotal = allGoals.reduce((sum, g) => sum + (g.monthlySavings ?? 0), 0)
-  const activeGoalsCount = allGoals.filter(g => (g.monthlySavings ?? 0) > 0).length
+  const goalsMonthlyTotal = allGoals.filter(g => g.isActive).reduce((sum, g) => sum + (g.monthlySavings ?? 0), 0)
+  const activeGoalsCount = allGoals.filter(g => g.isActive && (g.monthlySavings ?? 0) > 0).length
 
   const totalScheduled = scheduledExpenses.reduce((sum, expense) => sum + parseFloat(expense.amount), 0)
   const totalVariable = variableExpenses.reduce((sum, expense) => sum + parseFloat(expense ? (Number(expense.unit_value) * expense.quantity).toString() : '0'), 0)

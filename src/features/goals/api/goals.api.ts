@@ -14,6 +14,7 @@ export interface GoalDto {
   target_date: string | null
   term: GoalTerm
   sort_order: number
+  is_active: boolean
   created_at: string
   updated_at: string
 }
@@ -36,6 +37,7 @@ export interface UpdateGoalPayload {
   monthly_savings?: number | null
   target_date?: string | null
   term?: GoalTerm
+  is_active?: boolean
 }
 
 export const fetchGoals = () =>

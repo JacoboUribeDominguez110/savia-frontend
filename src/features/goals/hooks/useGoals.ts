@@ -10,6 +10,7 @@ export interface Goal {
   currentAmount?: number
   monthlySavings?: number
   targetDate?: string
+  isActive: boolean
 }
 
 export type GoalColumns = Record<GoalTerm, Goal[]>
@@ -24,6 +25,7 @@ const toGoal = (dto: ReturnType<typeof Object.assign>): Goal => ({
   currentAmount: dto.current_amount > 0 ? dto.current_amount : undefined,
   monthlySavings: dto.monthly_savings ?? undefined,
   targetDate: dto.target_date ?? undefined,
+  isActive: dto.is_active ?? true,
 })
 
 export const useGoals = () => {
@@ -108,5 +110,16 @@ export const useGoals = () => {
     apiUpdate(id, { term: newTerm })
   }
 
-  return { columns, setColumns, isLoading, handleCreate, handleUpdate, handleDelete, handleTermChange }
+  const handleToggleActive = async (id: string, term: GoalTerm) => {
+    const goal = columns[term].find(g => g.id === id)
+    if (!goal) return
+    const newIsActive = !goal.isActive
+    setColumns(prev => ({
+      ...prev,
+      [term]: prev[term].map(g => g.id === id ? { ...g, isActive: newIsActive } : g),
+    }))
+    await apiUpdate(id, { is_active: newIsActive })
+  }
+
+  return { columns, setColumns, isLoading, handleCreate, handleUpdate, handleDelete, handleTermChange, handleToggleActive }
 }

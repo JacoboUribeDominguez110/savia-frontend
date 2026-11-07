@@ -19,9 +19,11 @@ const GoalsBudgetTable = () => {
     ...columns.short.map(g => ({ ...g, term: 'short' as const })),
     ...columns.medium.map(g => ({ ...g, term: 'medium' as const })),
     ...columns.long.map(g => ({ ...g, term: 'long' as const })),
-  ].filter(g => (g.monthlySavings ?? 0) > 0)
+  ].filter(g => g.isActive && (g.monthlySavings ?? 0) > 0)
 
   const total = activeGoals.reduce((sum, g) => sum + (g.monthlySavings ?? 0), 0)
+
+  if (!isLoading && activeGoals.length === 0) return null
 
   return (
     <div className="bg-white rounded-xl shadow-sm border border-secondary-200 p-6">

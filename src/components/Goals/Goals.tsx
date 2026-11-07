@@ -21,7 +21,7 @@ import {
 import { CSS } from '@dnd-kit/utilities'
 import {
   GripVertical, Plus, Edit2, Trash2, Target, Clock, Compass,
-  LayoutGrid, Columns, TrendingUp, TrendingDown, Minus, CheckCircle2,
+  LayoutGrid, Columns, TrendingUp, TrendingDown, Minus, CheckCircle2, Power,
 } from 'lucide-react'
 import {
   LineChart,
@@ -508,9 +508,10 @@ interface GoalCardProps {
   term: Term
   onEdit: () => void
   onDelete: () => void
+  onToggle: () => void
 }
 
-const GoalCard = ({ goal, term, onEdit, onDelete }: GoalCardProps) => {
+const GoalCard = ({ goal, term, onEdit, onDelete, onToggle }: GoalCardProps) => {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: goal.id })
   const cfg = TERM_CONFIG[term]
   const style = { transform: CSS.Transform.toString(transform), transition }
@@ -521,7 +522,7 @@ const GoalCard = ({ goal, term, onEdit, onDelete }: GoalCardProps) => {
       style={style}
       {...attributes}
       className={`group bg-white border ${cfg.border} rounded-xl p-4 shadow-sm transition-all ${
-        isDragging ? 'opacity-30 shadow-lg scale-95' : 'hover:shadow-md'
+        isDragging ? 'opacity-30 shadow-lg scale-95' : goal.isActive ? 'hover:shadow-md' : 'opacity-50 grayscale'
       }`}
     >
       <div className="flex items-start gap-2.5">
@@ -542,7 +543,19 @@ const GoalCard = ({ goal, term, onEdit, onDelete }: GoalCardProps) => {
             </span>
           )}
         </div>
-        <div className="flex gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+        <div className={`flex gap-0.5 shrink-0 transition-opacity ${goal.isActive ? 'opacity-0 group-hover:opacity-100' : 'opacity-100'}`}>
+          <button
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={onToggle}
+            title={goal.isActive ? 'Desactivar' : 'Activar'}
+            className={`p-1.5 rounded-lg transition-colors ${
+              goal.isActive
+                ? 'text-secondary-400 hover:text-amber-600 hover:bg-amber-50'
+                : 'text-amber-500 hover:text-primary-600 hover:bg-primary-50'
+            }`}
+          >
+            <Power size={13} />
+          </button>
           <button
             onPointerDown={(e) => e.stopPropagation()}
             onClick={onEdit}
@@ -592,8 +605,8 @@ const GoalCardOverlay = ({ goal, term }: { goal: Goal; term: Term }) => {
 // ─── GoalProgressCard (cards view) ───────────────────────────────────────────
 
 const GoalProgressCard = ({
-  goal, term, onEdit, onDelete, onClick,
-}: { goal: Goal; term: Term; onEdit: () => void; onDelete: () => void; onClick: () => void }) => {
+  goal, term, onEdit, onDelete, onToggle, onClick,
+}: { goal: Goal; term: Term; onEdit: () => void; onDelete: () => void; onToggle: () => void; onClick: () => void }) => {
   const cfg = TERM_CONFIG[term]
   const TermIcon = TERM_ICONS[term]
   const status = getGoalStatus(goal)
@@ -610,7 +623,7 @@ const GoalProgressCard = ({
   return (
     <div
       onClick={onClick}
-      className={`group bg-white rounded-xl border ${cfg.border} shadow-sm hover:shadow-md transition-shadow flex flex-col cursor-pointer`}
+      className={`group bg-white rounded-xl border ${cfg.border} shadow-sm hover:shadow-md transition-all flex flex-col cursor-pointer ${!goal.isActive ? 'opacity-50 grayscale' : ''}`}
     >
       {/* Header */}
       <div className={`${cfg.headerBg} px-4 pt-4 pb-3 rounded-t-xl border-b ${cfg.border}`}>
@@ -626,7 +639,18 @@ const GoalProgressCard = ({
               )}
             </div>
           </div>
-          <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+          <div className={`flex items-center gap-0.5 shrink-0 transition-opacity ${goal.isActive ? 'opacity-0 group-hover:opacity-100' : 'opacity-100'}`}>
+            <button
+              onClick={(e) => { e.stopPropagation(); onToggle() }}
+              title={goal.isActive ? 'Desactivar' : 'Activar'}
+              className={`p-1.5 rounded-lg transition-colors ${
+                goal.isActive
+                  ? 'text-secondary-400 hover:text-amber-600 hover:bg-white/60'
+                  : 'text-amber-500 hover:text-primary-600 hover:bg-white/60'
+              }`}
+            >
+              <Power size={13} />
+            </button>
             <button
               onClick={(e) => { e.stopPropagation(); onEdit() }}
               className="p-1.5 rounded-lg text-secondary-400 hover:text-secondary-700 hover:bg-white/60 transition-colors"
@@ -713,13 +737,15 @@ interface GoalColumnProps {
   onAdd: () => void
   onEdit: (goal: Goal) => void
   onDelete: (id: string) => void
+  onToggle: (id: string) => void
   onDetail: (goal: Goal) => void
 }
 
-const GoalColumn = ({ term, goals, isOver, onAdd, onEdit, onDelete, onDetail }: GoalColumnProps) => {
+const GoalColumn = ({ term, goals, isOver, onAdd, onEdit, onDelete, onToggle, onDetail }: GoalColumnProps) => {
   const cfg = TERM_CONFIG[term]
   const goalIds = goals.map((g) => g.id)
-  const total = goals.reduce((sum, g) => sum + (g.amount ?? 0), 0)
+  const activeGoals = goals.filter(g => g.isActive)
+  const total = activeGoals.reduce((sum, g) => sum + (g.amount ?? 0), 0)
   const TermIcon = TERM_ICONS[term]
   const { setNodeRef } = useDroppable({ id: term })
 
@@ -734,7 +760,7 @@ const GoalColumn = ({ term, goals, isOver, onAdd, onEdit, onDelete, onDetail }: 
             <h2 className="text-sm font-semibold text-secondary-900">{cfg.label}</h2>
             <p className="text-xs text-secondary-500">{cfg.sublabel}</p>
           </div>
-          <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${cfg.badge}`}>{goals.length}</span>
+          <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${cfg.badge}`}>{activeGoals.length}</span>
         </div>
         {total > 0 && (
           <p className={`text-xl font-bold ${cfg.text}`}>{copFormatter.format(total)}</p>
@@ -753,6 +779,7 @@ const GoalColumn = ({ term, goals, isOver, onAdd, onEdit, onDelete, onDetail }: 
               term={term}
               onEdit={() => onEdit(goal)}
               onDelete={() => onDelete(goal.id)}
+              onToggle={() => onToggle(goal.id)}
             />
           ))}
         </SortableContext>
@@ -902,7 +929,7 @@ const GoalForm = ({ initialData, initialTerm, onConfirm, onCancel }: GoalFormPro
 // ─── Main view ────────────────────────────────────────────────────────────────
 
 const Goals = () => {
-  const { columns, setColumns, isLoading: goalsLoading, handleCreate, handleUpdate, handleDelete: deleteGoal, handleTermChange } = useGoals()
+  const { columns, setColumns, isLoading: goalsLoading, handleCreate, handleUpdate, handleDelete: deleteGoal, handleTermChange, handleToggleActive } = useGoals()
   const [view, setView] = useState<ViewMode>('cards')
   const [activeItem, setActiveItem] = useState<{ goal: Goal; term: Term } | null>(null)
   const [overColumn, setOverColumn] = useState<Term | null>(null)
@@ -1004,9 +1031,9 @@ const Goals = () => {
     deleteGoal(term, id)
   }
 
-  const totalGoals = TERMS.reduce((sum, t) => sum + columns[t].length, 0)
-  const totalAmount = TERMS.reduce((sum, t) => sum + columns[t].reduce((s, g) => s + (g.amount ?? 0), 0), 0)
-  const totalSaved = TERMS.reduce((sum, t) => sum + columns[t].reduce((s, g) => s + (g.currentAmount ?? 0), 0), 0)
+  const totalGoals = TERMS.reduce((sum, t) => sum + columns[t].filter(g => g.isActive).length, 0)
+  const totalAmount = TERMS.reduce((sum, t) => sum + columns[t].filter(g => g.isActive).reduce((s, g) => s + (g.amount ?? 0), 0), 0)
+  const totalSaved = TERMS.reduce((sum, t) => sum + columns[t].filter(g => g.isActive).reduce((s, g) => s + (g.currentAmount ?? 0), 0), 0)
 
   const allGoals: { goal: Goal; term: Term }[] = TERMS.flatMap((term) =>
     columns[term].map((goal) => ({ goal, term }))
@@ -1076,6 +1103,7 @@ const Goals = () => {
               onClick={() => setDetailGoal({ goal, term })}
               onEdit={() => openEdit(goal, term)}
               onDelete={() => handleDelete(term, goal.id)}
+              onToggle={() => handleToggleActive(goal.id, term)}
             />
           ))}
           {allGoals.length === 0 && (
@@ -1105,6 +1133,7 @@ const Goals = () => {
                 onAdd={() => openCreate(term)}
                 onEdit={(goal) => openEdit(goal, term)}
                 onDelete={(id) => handleDelete(term, id)}
+                onToggle={(id) => handleToggleActive(id, term)}
                 onDetail={(goal) => setDetailGoal({ goal, term })}
               />
             ))}
