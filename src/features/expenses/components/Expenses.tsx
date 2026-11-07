@@ -1,24 +1,31 @@
-import { CreditCard, Receipt, Calendar, TrendingUp } from 'lucide-react'
+import { CreditCard, Receipt, Calendar, TrendingUp, Target } from 'lucide-react'
 
 import ScheduledExpenses from './scheduled/ScheduledExpenses'
 import VariableExpenses from './variable/VariableExpenses'
 import CategoryBreakdown from './CategoryBreakdown'
 import SalaryProgress from './SalaryProgress'
 import DebtBudgetTable from './DebtBudgetTable'
+import GoalsBudgetTable from './GoalsBudgetTable'
 import { useExpenses } from '../hooks/useExpenses'
 import { useDebts } from '../../debts/hooks/useDebts'
+import { useGoals } from '../../goals/hooks/useGoals'
 
 import type { CategoryDisplayItem } from '../api/expenses.adapter'
 
 const Expenses = () => {
   const { scheduledExpenses, variableExpenses, setScheduledExpenses, setVariableExpenses } = useExpenses()
   const { debts, monthlyPaymentTotal } = useDebts()
+  const { columns: goalColumns } = useGoals()
+
+  const allGoals = [...goalColumns.short, ...goalColumns.medium, ...goalColumns.long]
+  const goalsMonthlyTotal = allGoals.reduce((sum, g) => sum + (g.monthlySavings ?? 0), 0)
+  const activeGoalsCount = allGoals.filter(g => (g.monthlySavings ?? 0) > 0).length
 
   const totalScheduled = scheduledExpenses.reduce((sum, expense) => sum + parseFloat(expense.amount), 0)
   const totalVariable = variableExpenses.reduce((sum, expense) => sum + parseFloat(expense ? (Number(expense.unit_value) * expense.quantity).toString() : '0'), 0)
-  const grandTotal = totalScheduled + totalVariable + monthlyPaymentTotal
+  const grandTotal = totalScheduled + totalVariable + monthlyPaymentTotal + goalsMonthlyTotal
 
-  const debtCategory: CategoryDisplayItem | undefined = debts.length > 0 ? {
+  const debtCategory: CategoryDisplayItem | undefined = monthlyPaymentTotal > 0 ? {
     id: -1,
     name: 'Deudas',
     total: monthlyPaymentTotal,
@@ -30,6 +37,20 @@ const Expenses = () => {
     color: 'text-red-600',
     bgColor: 'bg-red-50',
     barColor: 'bg-red-500',
+  } : undefined
+
+  const goalsCategory: CategoryDisplayItem | undefined = goalsMonthlyTotal > 0 ? {
+    id: -2,
+    name: 'Objetivos',
+    total: goalsMonthlyTotal,
+    percentage: 0,
+    expenses: allGoals
+      .filter(g => (g.monthlySavings ?? 0) > 0)
+      .map(g => ({ name: g.title, type: 'scheduled' as const, value: g.monthlySavings! })),
+    icon: Target,
+    color: 'text-violet-600',
+    bgColor: 'bg-violet-50',
+    barColor: 'bg-violet-500',
   } : undefined
 
   return (
@@ -49,9 +70,9 @@ const Expenses = () => {
               <Calendar size={20} className="text-info" />
             </div>
           </div>
-          <p className="text-3xl font-bold text-info mb-1">${(totalScheduled + monthlyPaymentTotal).toLocaleString()}</p>
+          <p className="text-3xl font-bold text-info mb-1">${(totalScheduled + monthlyPaymentTotal + goalsMonthlyTotal).toLocaleString()}</p>
           <p className="text-sm text-secondary-500">
-            {scheduledExpenses.length} programados · {debts.filter(d => d.monthly_payment > 0).length} deudas
+            {scheduledExpenses.length} programados · {debts.filter(d => d.monthly_payment > 0).length} deudas · {activeGoalsCount} objetivos
           </p>
         </div>
 
@@ -78,7 +99,7 @@ const Expenses = () => {
         </div>
       </div>
 
-      <CategoryBreakdown debtCategory={debtCategory} />
+      <CategoryBreakdown debtCategory={debtCategory} goalsCategory={goalsCategory} />
 
       <ScheduledExpenses
         expenses={scheduledExpenses}
@@ -86,6 +107,8 @@ const Expenses = () => {
       />
 
       <DebtBudgetTable />
+
+      <GoalsBudgetTable />
 
       <VariableExpenses
         expenses={variableExpenses}

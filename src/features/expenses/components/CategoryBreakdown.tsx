@@ -10,17 +10,20 @@ import type { CategoryDisplayItem } from '../api/expenses.adapter'
 
 interface CategoryBreakdownProps {
     debtCategory?: CategoryDisplayItem
+    goalsCategory?: CategoryDisplayItem
 }
 
-const CategoryBreakdown = ({ debtCategory }: CategoryBreakdownProps) => {
+const CategoryBreakdown = ({ debtCategory, goalsCategory }: CategoryBreakdownProps) => {
     const { expensesByCategory } = useExpenses()
     const [selected, setSelected] = useState<CategoryDisplayItem | null>(null)
     const salary = useSelector((state: RootState) => state.salary.salary)
     const salaryAmount = salary ? parseFloat(salary.amount) : 0
 
-    const baseCategories = debtCategory
-        ? [...expensesByCategory, debtCategory]
-        : expensesByCategory
+    const baseCategories = [
+        ...expensesByCategory,
+        ...(debtCategory ? [debtCategory] : []),
+        ...(goalsCategory ? [goalsCategory] : []),
+    ]
 
     const allCategories: CategoryDisplayItem[] = baseCategories.map(c => ({
         ...c,

@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { DollarSign, TrendingUp, ArrowLeftRight, Receipt, Home } from 'lucide-react'
+import { DollarSign, TrendingUp, ArrowLeftRight, Receipt, Home, Sparkles, Check } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 
 import { useQuery } from '@tanstack/react-query'
 import { AccountDrawer, UserAvatar } from '../../account'
 import { getDrawerUserInfo } from '../../account/api/account.api'
+import webServices from '../../../utils/webservices'
 
 const NavItem = ({ to, icon: Icon, label }: { to: string; icon: LucideIcon; label: string }) => (
     <NavLink to={to} className="relative flex items-center gap-2 px-5 py-3 text-sm font-medium transition-colors duration-200 group">
@@ -28,6 +29,23 @@ const NavItem = ({ to, icon: Icon, label }: { to: string; icon: LucideIcon; labe
 
 const Header = () => {
     const [isDrawerOpen, setIsDrawerOpen] = useState(false)
+    const [copyState, setCopyState] = useState<'idle' | 'loading' | 'copied'>('idle')
+
+    const handleCopySnapshot = async () => {
+        if (copyState !== 'idle') return
+        setCopyState('loading')
+        try {
+            const res = await webServices.GetData<{ success: boolean; data: { markdown: string } }>({ endpoint: '/api/ai/snapshot' })
+            if (res.success) {
+                await navigator.clipboard.writeText(res.data.markdown)
+                setCopyState('copied')
+                setTimeout(() => setCopyState('idle'), 2500)
+            }
+        } catch {
+            setCopyState('idle')
+        }
+    }
+
     const { data } = useQuery({
         queryKey: ['user-profile'],
         queryFn: () => getDrawerUserInfo().then(res => res.data),
@@ -49,6 +67,21 @@ const Header = () => {
                                 <span className="text-primary-600">Personales</span>
                             </h1>
                         </div>
+                        <div className="flex items-center gap-2">
+                        <button
+                            onClick={handleCopySnapshot}
+                            disabled={copyState === 'loading'}
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-secondary-200 hover:border-violet-300 hover:bg-violet-50 transition-all duration-200 disabled:opacity-60"
+                            title="Copiar resumen financiero para IA"
+                        >
+                            {copyState === 'copied'
+                                ? <Check size={14} className="text-green-600" />
+                                : <Sparkles size={14} className={copyState === 'loading' ? 'text-violet-400 animate-pulse' : 'text-violet-500'} />
+                            }
+                            <span className="text-xs font-medium hidden sm:block" style={{ color: copyState === 'copied' ? '#16a34a' : '#7c3aed' }}>
+                                {copyState === 'copied' ? 'Copiado' : copyState === 'loading' ? 'Cargando…' : 'Resumen IA'}
+                            </span>
+                        </button>
                         <button
                             onClick={() => setIsDrawerOpen(true)}
                             className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-secondary-200 hover:border-primary-300 hover:bg-primary-50 transition-all duration-200"
@@ -59,6 +92,7 @@ const Header = () => {
                             </span>
                             <UserAvatar size="sm" showIndicator />
                         </button>
+                        </div>
                     </div>
                 </div>
                 <div className="border-t border-secondary-100">
