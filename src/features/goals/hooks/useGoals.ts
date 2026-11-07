@@ -92,7 +92,7 @@ export const useGoals = () => {
       title: data.title,
       description: data.description ?? null,
       amount: data.amount ?? null,
-      current_amount: data.currentAmount ?? null,
+      current_amount: data.currentAmount ?? 0,
       monthly_savings: data.monthlySavings ?? null,
       target_date: data.targetDate ?? null,
       term,
