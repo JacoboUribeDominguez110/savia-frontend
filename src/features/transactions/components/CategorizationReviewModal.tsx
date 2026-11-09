@@ -17,11 +17,15 @@ const AssignSelect = ({
     value,
     budgets,
     debts,
+    activeGoals,
+    archivedBudgets,
     onChange,
 }: {
     value: string
-    budgets: { id: string; name: string; type: string }[]
+    budgets: { id: string | number; name: string; type: string }[]
     debts: { id: string; name: string; creditor_name: string }[]
+    activeGoals: { id: string; title: string }[]
+    archivedBudgets: { id: number; name: string; type: string }[]
     onChange: (v: string) => void
 }) => (
     <select
@@ -48,11 +52,29 @@ const AssignSelect = ({
                 ))}
             </optgroup>
         )}
+        {activeGoals.length > 0 && (
+            <optgroup label="Objetivos">
+                {activeGoals.map(g => (
+                    <option key={`goal:${g.id}`} value={`goal:${g.id}`}>
+                        {g.title}
+                    </option>
+                ))}
+            </optgroup>
+        )}
+        {archivedBudgets.length > 0 && (
+            <optgroup label="Presupuestos archivados">
+                {archivedBudgets.map(b => (
+                    <option key={`budget:${b.id}`} value={`budget:${b.id}`}>
+                        {b.name} ({b.type === 'scheduled' ? 'Programado' : 'Variable'})
+                    </option>
+                ))}
+            </optgroup>
+        )}
     </select>
 )
 
 const CategorizationReviewModal = ({ groups, onClose, onComplete }: Props) => {
-    const { budgets, debts, assignments, setAssignment, desglosados, toggleDesglose, assignedCount, isLoading, handleApply } =
+    const { budgets, debts, activeGoals, archivedBudgets, assignments, setAssignment, desglosados, toggleDesglose, assignedCount, isLoading, handleApply } =
         useCategorizationReview(groups, () => { onComplete(); onClose() })
 
     const totalTransactions = groups.reduce((s, g) => s + g.count, 0)
@@ -104,6 +126,8 @@ const CategorizationReviewModal = ({ groups, onClose, onComplete }: Props) => {
                                                 value={assignments[group.merchant_name]?.value ?? ''}
                                                 budgets={budgets}
                                                 debts={debts}
+                                                activeGoals={activeGoals}
+                                                archivedBudgets={archivedBudgets}
                                                 onChange={v => setAssignment(group.merchant_name, 'value', v)}
                                             />
                                             {assignments[group.merchant_name]?.value.startsWith('budget:') && (
@@ -134,6 +158,8 @@ const CategorizationReviewModal = ({ groups, onClose, onComplete }: Props) => {
                                                     value={assignments[t.id]?.value ?? ''}
                                                     budgets={budgets}
                                                     debts={debts}
+                                                    activeGoals={activeGoals}
+                                                    archivedBudgets={archivedBudgets}
                                                     onChange={v => setAssignment(t.id, 'value', v)}
                                                 />
                                             </div>

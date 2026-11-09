@@ -15,6 +15,7 @@ export interface UpdateTransactionPayload {
     date?: string
     budget_id?: number | null
     debt_id?: string | null
+    goal_id?: string | null
     notes?: string | null
 }
 
@@ -50,6 +51,7 @@ export interface BulkCategorizeAssignment {
     transaction_ids: string[]
     budget_id: number | null
     debt_id: string | null
+    goal_id: string | null
     keyword: string
     save_rule: boolean
 }

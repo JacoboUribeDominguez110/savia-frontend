@@ -48,6 +48,7 @@ export interface Transaction {
     date: string
     budget_id: number | null
     debt_id: string | null
+    goal_id: string | null
     budget_name: string | null
     category_id: number | null
     category_name: string | null

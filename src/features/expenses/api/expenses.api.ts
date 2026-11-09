@@ -14,6 +14,17 @@ export const fetchAllExpenses = (userId: string) =>
         endpoint: `/api/expenses/${userId}`,
     })
 
+export interface ArchivedBudget {
+    id: number
+    name: string
+    type: 'scheduled' | 'variable'
+}
+
+export const fetchArchivedBudgets = (userId: string) =>
+    webServices.GetData<ApiResponse<ArchivedBudget[]>>({
+        endpoint: `/api/expenses/archived/${userId}`,
+    })
+
 interface ScheduledExpenseResponse {
     success: boolean
     data: ScheduledExpense
