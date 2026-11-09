@@ -1,13 +1,15 @@
 import { useMemo, useState } from 'react'
-import { LayoutList, BarChart2, Calendar, Upload } from 'lucide-react'
+import { LayoutList, BarChart2, Calendar, Upload, Tag } from 'lucide-react'
 
 import TransactionsSummary from './TransactionsSummary'
 import TransactionsList from './TransactionsList'
 import TransactionDetailModal from './TransactionDetailModal'
 import BulkImportModal from './BulkImportModal'
+import CategorizationReviewModal from './CategorizationReviewModal'
 import SpendingAnalysis from './spending_analysis/SpendingAnalysis'
 
 import { useTransactions } from '../hooks/useTransactions'
+import { useUncategorizedBadge } from '../hooks/useUncategorizedBadge'
 
 import type { Transaction, TransactionPeriod } from '../types/transactions.types'
 import { PERIOD_OPTIONS } from '../types/transactions.types'
@@ -24,8 +26,10 @@ const Transactions = () => {
     const [period, setPeriod] = useState<TransactionPeriod>('this_month')
     const [selected, setSelected] = useState<Transaction | null>(null)
     const [showImport, setShowImport] = useState(false)
+    const [showReview, setShowReview] = useState(false)
 
     const { transactions, isLoading, error, refetch } = useTransactions(period)
+    const { groups: uncategorizedGroups, count: uncategorizedCount, refetch: refetchBadge } = useUncategorizedBadge()
 
     const { income, totalExpenses } = useMemo(() => ({
         income: transactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.value, 0),
@@ -39,14 +43,26 @@ const Transactions = () => {
                     <h1 className="text-2xl font-bold text-secondary-900">Transacciones</h1>
                     <p className="text-sm text-secondary-500 mt-1">Resumen de ingresos, gastos y flujo de dinero</p>
                 </div>
-                <button
-                    type="button"
-                    onClick={() => setShowImport(true)}
-                    className="flex items-center gap-2 px-4 py-2 bg-primary-500 text-white text-sm font-medium rounded-xl hover:bg-primary-600 active:bg-primary-700 transition-colors"
-                >
-                    <Upload size={15} />
-                    Importar
-                </button>
+                <div className="flex items-center gap-2">
+                    {uncategorizedCount > 0 && (
+                        <button
+                            type="button"
+                            onClick={() => setShowReview(true)}
+                            className="flex items-center gap-2 px-3 py-2 bg-warning-50 border border-warning-200 text-warning-700 text-sm font-medium rounded-xl hover:bg-warning-100 transition-colors"
+                        >
+                            <Tag size={14} />
+                            {uncategorizedCount} sin presupuesto
+                        </button>
+                    )}
+                    <button
+                        type="button"
+                        onClick={() => setShowImport(true)}
+                        className="flex items-center gap-2 px-4 py-2 bg-primary-500 text-white text-sm font-medium rounded-xl hover:bg-primary-600 active:bg-primary-700 transition-colors"
+                    >
+                        <Upload size={15} />
+                        Importar
+                    </button>
+                </div>
             </div>
 
             <div className="flex items-center justify-between mb-6">
@@ -109,7 +125,15 @@ const Transactions = () => {
             {showImport && (
                 <BulkImportModal
                     onClose={() => setShowImport(false)}
-                    onSuccess={refetch}
+                    onSuccess={() => { refetch(); refetchBadge() }}
+                />
+            )}
+
+            {showReview && uncategorizedGroups.length > 0 && (
+                <CategorizationReviewModal
+                    groups={uncategorizedGroups}
+                    onClose={() => setShowReview(false)}
+                    onComplete={() => { refetch(); refetchBadge() }}
                 />
             )}
         </div>

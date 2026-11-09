@@ -1,6 +1,6 @@
 import webServices from '../../../utils/webservices'
 import type { ApiResponse } from '../../../types/api'
-import type { Transaction, TransactionPeriod, BulkImportResult } from '../types/transactions.types'
+import type { Transaction, TransactionPeriod, BulkImportResult, MerchantGroup } from '../types/transactions.types'
 import type { SpendingAnalysisResponse } from '../types/spending-analysis.types'
 
 export const getTransactions = (userId: string, period?: TransactionPeriod) =>
@@ -51,6 +51,11 @@ export interface BulkCategorizeAssignment {
     keyword: string
     save_rule: boolean
 }
+
+export const getUncategorizedGroups = (userId: string) =>
+    webServices.GetData<ApiResponse<MerchantGroup[]>>({
+        endpoint: `/api/transactions/uncategorized/${userId}`,
+    })
 
 export const bulkCategorizeTransactions = (userId: string, assignments: BulkCategorizeAssignment[]) =>
     webServices.SetData<ApiResponse<null>>({
