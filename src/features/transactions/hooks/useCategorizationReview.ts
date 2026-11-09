@@ -3,18 +3,23 @@ import { useSelector } from 'react-redux'
 
 import { bulkCategorizeTransactions } from '../api/transactions.api'
 import { useExpenses } from '../../expenses/hooks/useExpenses'
+import { useDebts } from '../../debts/hooks/useDebts'
 import { useToast } from '../../../hooks/useToast'
 import type { MerchantGroup } from '../types/transactions.types'
 import type { RootState } from '../../../store'
 
 interface GroupAssignment {
-    budget_id: string
+    value: string   // "budget:<id>" | "debt:<uuid>" | ""
     save_rule: boolean
 }
+
+const parseBudget = (value: string) => value.startsWith('budget:') ? Number(value.slice(7)) : null
+const parseDebt  = (value: string) => value.startsWith('debt:')   ? value.slice(5) : null
 
 export const useCategorizationReview = (groups: MerchantGroup[], onComplete: () => void) => {
     const userId = useSelector((state: RootState) => state.shared.user_id)
     const { scheduledExpenses, variableExpenses } = useExpenses()
+    const { debts } = useDebts()
     const { showSuccess, showError } = useToast()
 
     const budgets = [
@@ -23,15 +28,15 @@ export const useCategorizationReview = (groups: MerchantGroup[], onComplete: () 
     ]
 
     const [assignments, setAssignments] = useState<Record<string, GroupAssignment>>(
-        () => Object.fromEntries(groups.map(g => [g.merchant_name, { budget_id: '', save_rule: false }]))
+        () => Object.fromEntries(groups.map(g => [g.merchant_name, { value: '', save_rule: false }]))
     )
     const [desglosados, setDesglosados] = useState<Set<string>>(new Set())
     const [isLoading, setIsLoading] = useState(false)
 
-    const setAssignment = (key: string, field: keyof GroupAssignment, value: string | boolean) => {
+    const setAssignment = (key: string, field: keyof GroupAssignment, val: string | boolean) => {
         setAssignments(prev => ({
             ...prev,
-            [key]: { ...(prev[key] ?? { budget_id: '', save_rule: false }), [field]: value },
+            [key]: { ...(prev[key] ?? { value: '', save_rule: false }), [field]: val },
         }))
     }
 
@@ -40,23 +45,21 @@ export const useCategorizationReview = (groups: MerchantGroup[], onComplete: () 
             const next = new Set(prev)
             if (next.has(merchantName)) {
                 next.delete(merchantName)
-                // remove per-transaction keys, restore group key
                 setAssignments(prev2 => {
                     const next2 = { ...prev2 }
                     const group = groups.find(g => g.merchant_name === merchantName)
                     group?.transactions.forEach(t => { delete next2[t.id] })
-                    next2[merchantName] = { budget_id: '', save_rule: false }
+                    next2[merchantName] = { value: '', save_rule: false }
                     return next2
                 })
             } else {
                 next.add(merchantName)
-                // remove group key, add per-transaction keys
                 setAssignments(prev2 => {
                     const next2 = { ...prev2 }
                     delete next2[merchantName]
                     const group = groups.find(g => g.merchant_name === merchantName)
                     group?.transactions.forEach(t => {
-                        next2[t.id] = { budget_id: '', save_rule: false }
+                        next2[t.id] = { value: '', save_rule: false }
                     })
                     return next2
                 })
@@ -65,20 +68,20 @@ export const useCategorizationReview = (groups: MerchantGroup[], onComplete: () 
         })
     }
 
-    const assignedCount = Object.values(assignments).filter(a => a.budget_id !== '').length
+    const assignedCount = Object.values(assignments).filter(a => a.value !== '').length
 
     const handleApply = async () => {
-        const toApply: { transaction_ids: string[]; budget_id: number; keyword: string; save_rule: boolean }[] = []
+        const toApply: { transaction_ids: string[]; budget_id: number | null; debt_id: string | null; keyword: string; save_rule: boolean }[] = []
 
         for (const group of groups) {
             if (desglosados.has(group.merchant_name)) {
-                // individual assignments
                 for (const t of group.transactions) {
                     const a = assignments[t.id]
-                    if (a?.budget_id) {
+                    if (a?.value) {
                         toApply.push({
                             transaction_ids: [t.id],
-                            budget_id: Number(a.budget_id),
+                            budget_id: parseBudget(a.value),
+                            debt_id: parseDebt(a.value),
                             keyword: group.merchant_name,
                             save_rule: false,
                         })
@@ -86,12 +89,13 @@ export const useCategorizationReview = (groups: MerchantGroup[], onComplete: () 
                 }
             } else {
                 const a = assignments[group.merchant_name]
-                if (a?.budget_id) {
+                if (a?.value) {
                     toApply.push({
                         transaction_ids: group.transaction_ids,
-                        budget_id: Number(a.budget_id),
+                        budget_id: parseBudget(a.value),
+                        debt_id: parseDebt(a.value),
                         keyword: group.merchant_name,
-                        save_rule: a.save_rule,
+                        save_rule: a.save_rule && a.value.startsWith('budget:'),
                     })
                 }
             }
@@ -115,5 +119,5 @@ export const useCategorizationReview = (groups: MerchantGroup[], onComplete: () 
         }
     }
 
-    return { budgets, assignments, setAssignment, desglosados, toggleDesglose, assignedCount, isLoading, handleApply }
+    return { budgets, debts, assignments, setAssignment, desglosados, toggleDesglose, assignedCount, isLoading, handleApply }
 }

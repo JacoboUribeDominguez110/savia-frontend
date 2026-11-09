@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { updateTransaction, deleteTransaction } from '../api/transactions.api'
 import { useToast } from '../../../hooks/useToast'
 import { useExpenses } from '../../expenses/hooks/useExpenses'
+import { useDebts } from '../../debts/hooks/useDebts'
 
 import type { Transaction } from '../types/transactions.types'
 
@@ -12,6 +13,7 @@ interface UseTransactionDetailOptions {
 
 export const useTransactionDetail = (transaction: Transaction, { onSuccess }: UseTransactionDetailOptions) => {
     const { scheduledExpenses, variableExpenses } = useExpenses()
+    const { debts } = useDebts()
 
     const budgets = [
         ...scheduledExpenses.map(e => ({ id: e.id, name: e.name, type: 'Programado' as const })),
@@ -24,6 +26,7 @@ export const useTransactionDetail = (transaction: Transaction, { onSuccess }: Us
         date: transaction.date.slice(0, 10),
         real_date: transaction.real_date ? transaction.real_date.slice(0, 10) : '',
         budget_id: transaction.budget_id ? String(transaction.budget_id) : '',
+        debt_id: transaction.debt_id ?? '',
         notes: transaction.notes ?? '',
     })
     const [isLoading, setIsLoading] = useState(false)
@@ -44,6 +47,7 @@ export const useTransactionDetail = (transaction: Transaction, { onSuccess }: Us
                 ...(transaction.type === 'income' && { real_date: form.real_date || null }),
                 ...(transaction.type === 'expense' && {
                     budget_id: form.budget_id ? Number(form.budget_id) : null,
+                    debt_id: form.debt_id || null,
                 }),
                 notes: form.notes.trim() || null,
             })
@@ -69,5 +73,5 @@ export const useTransactionDetail = (transaction: Transaction, { onSuccess }: Us
         }
     }
 
-    return { form, setForm, isLoading, isDeleting, isValid, handleSubmit, handleDelete, budgets }
+    return { form, setForm, isLoading, isDeleting, isValid, handleSubmit, handleDelete, budgets, debts }
 }

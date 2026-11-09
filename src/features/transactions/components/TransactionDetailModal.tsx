@@ -31,7 +31,7 @@ interface FormProps {
 }
 
 const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) => {
-    const { form, setForm, isLoading, isDeleting, isValid, handleSubmit, handleDelete, budgets } =
+    const { form, setForm, isLoading, isDeleting, isValid, handleSubmit, handleDelete, budgets, debts } =
         useTransactionDetail(transaction, {
             onSuccess: () => { onSuccess(); onClose() },
         })
@@ -90,21 +90,40 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
                 )}
 
                 {transaction.type === 'expense' && (
-                    <div>
-                        <label className="block text-sm font-medium text-secondary-700 mb-1.5">Presupuesto</label>
-                        <select
-                            value={form.budget_id}
-                            onChange={e => setForm(f => ({ ...f, budget_id: e.target.value }))}
-                            className="w-full px-4 py-2.5 border border-secondary-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm bg-white text-secondary-700"
-                        >
-                            <option value="">Sin presupuesto</option>
-                            {budgets.map(budget => (
-                                <option key={`${budget.type}-${budget.id}`} value={budget.id}>
-                                    {budget.name} ({budget.type})
-                                </option>
-                            ))}
-                        </select>
-                    </div>
+                    <>
+                        <div>
+                            <label className="block text-sm font-medium text-secondary-700 mb-1.5">Presupuesto</label>
+                            <select
+                                value={form.budget_id}
+                                onChange={e => setForm(f => ({ ...f, budget_id: e.target.value }))}
+                                className="w-full px-4 py-2.5 border border-secondary-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm bg-white text-secondary-700"
+                            >
+                                <option value="">Sin presupuesto</option>
+                                {budgets.map(budget => (
+                                    <option key={`${budget.type}-${budget.id}`} value={budget.id}>
+                                        {budget.name} ({budget.type})
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        {debts.length > 0 && (
+                            <div>
+                                <label className="block text-sm font-medium text-secondary-700 mb-1.5">Deuda asociada</label>
+                                <select
+                                    value={form.debt_id}
+                                    onChange={e => setForm(f => ({ ...f, debt_id: e.target.value }))}
+                                    className="w-full px-4 py-2.5 border border-secondary-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm bg-white text-secondary-700"
+                                >
+                                    <option value="">Sin deuda</option>
+                                    {debts.map(debt => (
+                                        <option key={debt.id} value={debt.id}>
+                                            {debt.name} ({debt.creditor_name})
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                        )}
+                    </>
                 )}
 
                 <div>

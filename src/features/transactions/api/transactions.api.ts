@@ -14,6 +14,7 @@ export interface UpdateTransactionPayload {
     value?: number
     date?: string
     budget_id?: number | null
+    debt_id?: string | null
     notes?: string | null
 }
 
@@ -47,7 +48,8 @@ export const bulkImportTransactions = (userId: string, file: File) => {
 
 export interface BulkCategorizeAssignment {
     transaction_ids: string[]
-    budget_id: number
+    budget_id: number | null
+    debt_id: string | null
     keyword: string
     save_rule: boolean
 }

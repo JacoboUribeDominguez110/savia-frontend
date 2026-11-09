@@ -13,13 +13,15 @@ interface Props {
 const formatCOP = (value: number) =>
     new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(value)
 
-const BudgetSelect = ({
+const AssignSelect = ({
     value,
     budgets,
+    debts,
     onChange,
 }: {
     value: string
     budgets: { id: string; name: string; type: string }[]
+    debts: { id: string; name: string; creditor_name: string }[]
     onChange: (v: string) => void
 }) => (
     <select
@@ -27,17 +29,30 @@ const BudgetSelect = ({
         onChange={e => onChange(e.target.value)}
         className="w-full px-3 py-2 border border-secondary-200 rounded-lg text-sm bg-white text-secondary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
     >
-        <option value="">Sin presupuesto</option>
-        {budgets.map(budget => (
-            <option key={`${budget.type}-${budget.id}`} value={budget.id}>
-                {budget.name} ({budget.type})
-            </option>
-        ))}
+        <option value="">Sin asignación</option>
+        {budgets.length > 0 && (
+            <optgroup label="Presupuestos">
+                {budgets.map(b => (
+                    <option key={`budget:${b.id}`} value={`budget:${b.id}`}>
+                        {b.name} ({b.type})
+                    </option>
+                ))}
+            </optgroup>
+        )}
+        {debts.length > 0 && (
+            <optgroup label="Deudas">
+                {debts.map(d => (
+                    <option key={`debt:${d.id}`} value={`debt:${d.id}`}>
+                        {d.name} ({d.creditor_name})
+                    </option>
+                ))}
+            </optgroup>
+        )}
     </select>
 )
 
 const CategorizationReviewModal = ({ groups, onClose, onComplete }: Props) => {
-    const { budgets, assignments, setAssignment, desglosados, toggleDesglose, assignedCount, isLoading, handleApply } =
+    const { budgets, debts, assignments, setAssignment, desglosados, toggleDesglose, assignedCount, isLoading, handleApply } =
         useCategorizationReview(groups, () => { onComplete(); onClose() })
 
     const totalTransactions = groups.reduce((s, g) => s + g.count, 0)
@@ -85,12 +100,13 @@ const CategorizationReviewModal = ({ groups, onClose, onComplete }: Props) => {
 
                                     {!isDesglosado && (
                                         <>
-                                            <BudgetSelect
-                                                value={assignments[group.merchant_name]?.budget_id ?? ''}
+                                            <AssignSelect
+                                                value={assignments[group.merchant_name]?.value ?? ''}
                                                 budgets={budgets}
-                                                onChange={v => setAssignment(group.merchant_name, 'budget_id', v)}
+                                                debts={debts}
+                                                onChange={v => setAssignment(group.merchant_name, 'value', v)}
                                             />
-                                            {assignments[group.merchant_name]?.budget_id && (
+                                            {assignments[group.merchant_name]?.value.startsWith('budget:') && (
                                                 <label className="flex items-center gap-2 cursor-pointer select-none">
                                                     <input
                                                         type="checkbox"
@@ -114,10 +130,11 @@ const CategorizationReviewModal = ({ groups, onClose, onComplete }: Props) => {
                                                     <span>{new Date(t.date + 'T00:00:00').toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
                                                     <span className="font-medium text-secondary-700">{formatCOP(t.value)}</span>
                                                 </div>
-                                                <BudgetSelect
-                                                    value={assignments[t.id]?.budget_id ?? ''}
+                                                <AssignSelect
+                                                    value={assignments[t.id]?.value ?? ''}
                                                     budgets={budgets}
-                                                    onChange={v => setAssignment(t.id, 'budget_id', v)}
+                                                    debts={debts}
+                                                    onChange={v => setAssignment(t.id, 'value', v)}
                                                 />
                                             </div>
                                         ))}

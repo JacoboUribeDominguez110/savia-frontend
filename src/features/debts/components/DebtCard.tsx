@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronDown, ChevronUp, Pencil, Trash2 } from 'lucide-react'
+import { ChevronDown, ChevronUp, Pencil, Trash2, ArrowDownLeft } from 'lucide-react'
 import type { Debt } from '../types/debts.types'
 import { formatCOP, formatDate, CATEGORY_LABELS, CATEGORY_COLORS, FREQUENCY_LABELS } from '../helpers/debts.helpers'
 
@@ -85,6 +85,26 @@ const DebtCard = ({ debt, onEdit, onDelete }: DebtCardProps) => {
                                     className="h-full bg-primary-500 rounded-full transition-all"
                                     style={{ width: `${percentPaid}%` }}
                                 />
+                            </div>
+                        </div>
+                    )}
+
+                    {debt.linked_transactions && debt.linked_transactions.length > 0 && (
+                        <div className="mt-4">
+                            <p className="text-xs font-medium text-secondary-500 mb-2">Pagos vinculados</p>
+                            <div className="space-y-1.5 max-h-40 overflow-y-auto">
+                                {debt.linked_transactions.map(t => (
+                                    <div key={t.id} className="flex items-center justify-between gap-2 text-xs py-1.5 px-2.5 bg-secondary-50 rounded-lg">
+                                        <div className="flex items-center gap-1.5 min-w-0">
+                                            <ArrowDownLeft size={11} className="text-primary-500 shrink-0" />
+                                            <span className="text-secondary-600 truncate">{t.name}</span>
+                                        </div>
+                                        <div className="text-right shrink-0">
+                                            <span className="font-medium text-secondary-800">{formatCOP(t.value)}</span>
+                                            <span className="text-secondary-400 ml-1.5">{new Date(t.date + 'T00:00:00').toLocaleDateString('es-CO', { day: '2-digit', month: 'short' })}</span>
+                                        </div>
+                                    </div>
+                                ))}
                             </div>
                         </div>
                     )}

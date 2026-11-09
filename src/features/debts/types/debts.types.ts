@@ -2,12 +2,20 @@ export type DebtCategory = 'vivienda' | 'vehiculo' | 'educacion' | 'tarjeta' | '
 export type PaymentFrequency = 'monthly' | 'biweekly' | 'weekly' | 'annual'
 export type OwedStatus = 'pending' | 'paid'
 
+export interface DebtTransaction {
+    id: string
+    name: string
+    value: number
+    date: string
+}
+
 export interface Debt {
     id: string
     name: string
     creditor_name: string
     original_value: number
     current_value: number
+    paid_amount?: number
     monthly_payment: number
     interest_rate: number
     payment_frequency: PaymentFrequency
@@ -15,6 +23,7 @@ export interface Debt {
     end_date: string | null
     due_date: number | null
     category: DebtCategory
+    linked_transactions?: DebtTransaction[]
     created_at?: string
     updated_at?: string
 }
