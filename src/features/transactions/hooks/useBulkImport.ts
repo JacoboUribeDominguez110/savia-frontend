@@ -3,11 +3,12 @@ import { useSelector } from 'react-redux'
 
 import { bulkImportTransactions } from '../api/transactions.api'
 import type { RootState } from '../../../store'
+import type { BulkImportResult } from '../types/transactions.types'
 
 interface UseBulkImportResult {
     file: File | null
     isLoading: boolean
-    inserted: number | null
+    result: BulkImportResult | null
     error: string | null
     handleFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void
     handleSubmit: () => Promise<void>
@@ -19,13 +20,13 @@ export const useBulkImport = (onSuccess: () => void): UseBulkImportResult => {
 
     const [file, setFile] = useState<File | null>(null)
     const [isLoading, setIsLoading] = useState(false)
-    const [inserted, setInserted] = useState<number | null>(null)
+    const [result, setResult] = useState<BulkImportResult | null>(null)
     const [error, setError] = useState<string | null>(null)
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const selected = e.target.files?.[0] ?? null
         setFile(selected)
-        setInserted(null)
+        setResult(null)
         setError(null)
     }
 
@@ -35,7 +36,7 @@ export const useBulkImport = (onSuccess: () => void): UseBulkImportResult => {
         setError(null)
         try {
             const response = await bulkImportTransactions(userId, file)
-            setInserted(response.data.inserted)
+            setResult(response.data)
             onSuccess()
         } catch {
             setError('Error al importar el archivo. Verifica que sea un .xlsx de Bancolombia.')
@@ -46,9 +47,9 @@ export const useBulkImport = (onSuccess: () => void): UseBulkImportResult => {
 
     const reset = () => {
         setFile(null)
-        setInserted(null)
+        setResult(null)
         setError(null)
     }
 
-    return { file, isLoading, inserted, error, handleFileChange, handleSubmit, reset }
+    return { file, isLoading, result, error, handleFileChange, handleSubmit, reset }
 }

@@ -1,6 +1,6 @@
 import webServices from '../../../utils/webservices'
 import type { ApiResponse } from '../../../types/api'
-import type { Transaction, TransactionPeriod } from '../types/transactions.types'
+import type { Transaction, TransactionPeriod, BulkImportResult } from '../types/transactions.types'
 import type { SpendingAnalysisResponse } from '../types/spending-analysis.types'
 
 export const getTransactions = (userId: string, period?: TransactionPeriod) =>
@@ -36,10 +36,6 @@ export const fetchSpendingAnalysis = (userId: string, period?: TransactionPeriod
         params: period && period !== 'all_time' ? { period } : undefined,
     })
 
-export interface BulkImportResult {
-    inserted: number
-}
-
 export const bulkImportTransactions = (userId: string, file: File) => {
     const formData = new FormData()
     formData.append('file', file)
@@ -48,3 +44,16 @@ export const bulkImportTransactions = (userId: string, file: File) => {
         data: formData,
     })
 }
+
+export interface BulkCategorizeAssignment {
+    transaction_ids: string[]
+    budget_id: number
+    keyword: string
+    save_rule: boolean
+}
+
+export const bulkCategorizeTransactions = (userId: string, assignments: BulkCategorizeAssignment[]) =>
+    webServices.SetData<ApiResponse<null>>({
+        endpoint: `/api/transactions/bulk-categorize/${userId}`,
+        data: { assignments },
+    })

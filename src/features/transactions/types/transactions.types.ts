@@ -21,6 +21,18 @@ export const PERIOD_OPTIONS: { value: TransactionPeriod; label: string }[] = [
     { value: 'all_time',     label: 'Todos' },
 ]
 
+export interface MerchantGroup {
+    merchant_name: string
+    count: number
+    transaction_ids: string[]
+}
+
+export interface BulkImportResult {
+    inserted: number
+    categorized: number
+    uncategorized_groups: MerchantGroup[]
+}
+
 export interface Transaction {
     id: string
     type: TransactionType

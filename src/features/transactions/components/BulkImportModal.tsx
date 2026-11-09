@@ -1,7 +1,8 @@
-import { useRef } from 'react'
-import { Upload, FileSpreadsheet, CheckCircle2, AlertCircle } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { Upload, FileSpreadsheet, CheckCircle2, AlertCircle, Tag } from 'lucide-react'
 
 import Modal from '../../../components/shared/modal/Modal'
+import CategorizationReviewModal from './CategorizationReviewModal'
 import { useBulkImport } from '../hooks/useBulkImport'
 
 interface BulkImportModalProps {
@@ -11,12 +12,25 @@ interface BulkImportModalProps {
 
 const BulkImportModal = ({ onClose, onSuccess }: BulkImportModalProps) => {
     const inputRef = useRef<HTMLInputElement>(null)
-    const { file, isLoading, inserted, error, handleFileChange, handleSubmit, reset } = useBulkImport(onSuccess)
+    const { file, isLoading, result, error, handleFileChange, handleSubmit, reset } = useBulkImport(onSuccess)
+    const [showReview, setShowReview] = useState(false)
 
     const handleClose = () => {
         reset()
         onClose()
     }
+
+    if (showReview && result?.uncategorized_groups.length) {
+        return (
+            <CategorizationReviewModal
+                groups={result.uncategorized_groups}
+                onClose={handleClose}
+                onComplete={() => { onSuccess(); handleClose() }}
+            />
+        )
+    }
+
+    const uncategorizedCount = result?.uncategorized_groups.reduce((s, g) => s + g.count, 0) ?? 0
 
     return (
         <Modal isOpen title="Importar transacciones" onClose={handleClose}>
@@ -65,12 +79,24 @@ const BulkImportModal = ({ onClose, onSuccess }: BulkImportModalProps) => {
                     onChange={handleFileChange}
                 />
 
-                {inserted !== null && (
-                    <div className="flex items-center gap-3 p-3 bg-success-50 border border-success-200 rounded-xl">
-                        <CheckCircle2 size={18} className="text-success-600 shrink-0" />
-                        <p className="text-sm text-success-700 font-medium">
-                            {inserted} transacciones importadas correctamente
-                        </p>
+                {result !== null && (
+                    <div className="rounded-xl border border-success-200 bg-success-50 p-3 space-y-2">
+                        <div className="flex items-center gap-3">
+                            <CheckCircle2 size={18} className="text-success-600 shrink-0" />
+                            <p className="text-sm text-success-700 font-medium">
+                                {result.inserted} transacciones importadas
+                            </p>
+                        </div>
+                        {result.categorized > 0 && (
+                            <p className="text-xs text-success-600 pl-7">
+                                {result.categorized} categorizadas automáticamente
+                            </p>
+                        )}
+                        {uncategorizedCount > 0 && (
+                            <p className="text-xs text-secondary-500 pl-7">
+                                {uncategorizedCount} sin presupuesto asignado
+                            </p>
+                        )}
                     </div>
                 )}
 
@@ -87,9 +113,10 @@ const BulkImportModal = ({ onClose, onSuccess }: BulkImportModalProps) => {
                         onClick={handleClose}
                         className="flex-1 py-2.5 border border-secondary-200 text-secondary-700 font-medium rounded-xl hover:bg-secondary-50 transition-colors text-sm"
                     >
-                        {inserted !== null ? 'Cerrar' : 'Cancelar'}
+                        {result !== null ? 'Cerrar' : 'Cancelar'}
                     </button>
-                    {inserted === null && (
+
+                    {result === null ? (
                         <button
                             type="button"
                             onClick={handleSubmit}
@@ -98,7 +125,16 @@ const BulkImportModal = ({ onClose, onSuccess }: BulkImportModalProps) => {
                         >
                             {isLoading ? 'Importando...' : 'Importar'}
                         </button>
-                    )}
+                    ) : uncategorizedCount > 0 ? (
+                        <button
+                            type="button"
+                            onClick={() => setShowReview(true)}
+                            className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-primary-500 text-white font-medium rounded-xl hover:bg-primary-600 active:bg-primary-700 transition-colors text-sm"
+                        >
+                            <Tag size={14} />
+                            Categorizar ({uncategorizedCount})
+                        </button>
+                    ) : null}
                 </div>
             </div>
         </Modal>
