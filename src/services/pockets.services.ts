@@ -17,6 +17,19 @@ export interface AllPocketExpenses {
   debts: PocketExpenseItem[]
 }
 
+export const createPocket = (name: string) =>
+  webServices.SetData<ApiResponse<{ id: string; name: string }>>({
+    endpoint: '/api/pockets',
+    method: 'POST',
+    data: { name },
+  })
+
+export const deletePocket = (pocketId: string) =>
+  webServices.SetData<ApiResponse<void>>({
+    endpoint: `/api/pockets/${pocketId}`,
+    method: 'DELETE',
+  })
+
 export const renamePocket = (pocketId: string, name: string) =>
   webServices.SetData<ApiResponse<{ id: string; name: string }>>({
     endpoint: `/api/pockets/${pocketId}`,

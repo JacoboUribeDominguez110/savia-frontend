@@ -3,12 +3,11 @@ import { useSelector } from 'react-redux'
 
 import type { RootState } from '../../store'
 import type { Pocket, PocketColor } from '../../data/pockets'
-import { renamePocket } from '../../services/pockets.services'
+import { createPocket, deletePocket, renamePocket } from '../../services/pockets.services'
 import { getPockets } from '../../features/dashboard/api/dashboard.api'
 
 const CYCLE_COLORS: PocketColor[] = ['primary', 'accent', 'info', 'success']
 
-let nextPocketId = 4
 let nextExpenseId = 100
 
 interface UsePocketsResult {
@@ -19,8 +18,8 @@ interface UsePocketsResult {
   totalExpenses: number
   userId: string
   setIsModalOpen: (open: boolean) => void
-  handleCreatePocket: (name: string, color: PocketColor) => void
-  handleDeletePocket: (id: string) => void
+  handleCreatePocket: (name: string, color: PocketColor) => Promise<void>
+  handleDeletePocket: (id: string) => Promise<void>
   handleRenamePocket: (id: string, name: string) => Promise<void>
   handleAddExpense: (pocketId: string, name: string, amount: number) => void
   handleRemoveExpense: (pocketId: string, expenseId: number) => void
@@ -64,13 +63,26 @@ export const usePockets = (): UsePocketsResult => {
   const totalAll = pockets.reduce((sum, p) => sum + p.expenses.reduce((s, e) => s + e.amount, 0), 0)
   const totalExpenses = pockets.reduce((sum, p) => sum + p.expenses.length, 0)
 
-  const handleCreatePocket = (name: string, color: PocketColor) => {
-    setPockets((prev) => [...prev, { id: String(nextPocketId++), name, color, expenses: [] }])
-    setIsModalOpen(false)
+  const handleCreatePocket = async (name: string, color: PocketColor) => {
+    try {
+      const res = await createPocket(name)
+      if (res.success) {
+        setPockets((prev) => [...prev, { id: res.data.id, name: res.data.name, color, expenses: [] }])
+        setIsModalOpen(false)
+      }
+    } catch {
+      // silent — pocket not added if request fails
+    }
   }
 
-  const handleDeletePocket = (id: string) => {
+  const handleDeletePocket = async (id: string) => {
+    const previous = pockets
     setPockets((prev) => prev.filter((p) => p.id !== id))
+    try {
+      await deletePocket(id)
+    } catch {
+      setPockets(previous)
+    }
   }
 
   const handleRenamePocket = async (id: string, name: string) => {
