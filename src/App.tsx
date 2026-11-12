@@ -3,12 +3,10 @@ import { useDispatch } from 'react-redux'
 import { Routes, Route, Navigate } from 'react-router-dom'
 
 import type { AppDispatch } from './store'
-import { fetchRecurringExpenses } from './store/slices/recurringExpensesSlice'
 import { fetchSalary } from './store/slices/salarySlice'
 
 import Header from './widgets/header/components/Header'
 import Dashboard from './features/dashboard/components/Dashboard'
-import RecurringExpenses from './components/RecurringExpenses/RecurringExpenses'
 import Expenses from './features/expenses/components/Expenses'
 import ChartsProvider from './features/charts/components/ChartsProvider'
 import Pockets from './components/Pockets/Pockets'
@@ -34,7 +32,6 @@ function App() {
       window.location.replace('/login')
     })
 
-    dispatch(fetchRecurringExpenses())
     dispatch(fetchSalary())
   }, [dispatch])
 
@@ -50,7 +47,6 @@ function App() {
             <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
               <Routes>
                 <Route path="/dashboard" element={<Dashboard />} />
-                <Route path="/shared" element={<RecurringExpenses />} />
                 <Route path="/families" element={<Families />} />
                 <Route path="/families/:id" element={<FamilyDetail />} />
                 <Route path="/expenses" element={<Expenses />} />

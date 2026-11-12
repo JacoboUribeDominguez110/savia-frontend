@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { DollarSign, TrendingUp, ArrowLeftRight, Receipt, Home, Sparkles, Check } from 'lucide-react'
+import { DollarSign, TrendingUp, ArrowLeftRight, Receipt, Sparkles, Check } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 
 import { useQuery } from '@tanstack/react-query'
@@ -100,7 +100,6 @@ const Header = () => {
                         <div className="flex">
                             <NavItem to="/dashboard" icon={TrendingUp} label="Dashboard" />
                             <NavItem to="/expenses" icon={Receipt} label="Presupuesto" />
-                            <NavItem to="/shared" icon={Home} label="Presupuesto Compartidos" />
                             <NavItem to="/transactions" icon={ArrowLeftRight} label="Transacciones" />
                         </div>
                     </div>
