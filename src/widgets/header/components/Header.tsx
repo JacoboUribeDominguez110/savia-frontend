@@ -9,14 +9,14 @@ import { getDrawerUserInfo } from '../../account/api/account.api'
 import webServices from '../../../utils/webservices'
 
 const NavItem = ({ to, icon: Icon, label }: { to: string; icon: LucideIcon; label: string }) => (
-    <NavLink to={to} className="relative flex items-center gap-2 px-5 py-3 text-sm font-medium transition-colors duration-200 group">
+    <NavLink to={to} className="relative flex items-center gap-2 px-3 sm:px-5 py-3 text-sm font-medium transition-colors duration-200 group">
         {({ isActive }) => (
             <>
                 <Icon
                     size={15}
                     className={isActive ? 'text-primary-600' : 'text-secondary-500 group-hover:text-secondary-600'}
                 />
-                <span className={isActive ? 'text-primary-600' : 'text-secondary-500 group-hover:text-secondary-800'}>
+                <span className={`hidden sm:block ${isActive ? 'text-primary-600' : 'text-secondary-500 group-hover:text-secondary-800'}`}>
                     {label}
                 </span>
                 {isActive && (

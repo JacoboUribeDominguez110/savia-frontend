@@ -26,8 +26,8 @@ export const fetchProjections = createAsyncThunk<
   async (_, { rejectWithValue, getState }) => {
     try {
       const userId = getState().shared.user_id
-      const raw = await getProjections(userId)
-      return adaptProjections(raw)
+      const res = await getProjections(userId)
+      return adaptProjections(res.data)
     } catch (error) {
       if (error instanceof Error) return rejectWithValue(error.message)
       return rejectWithValue('An unexpected error occurred')

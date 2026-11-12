@@ -1,9 +1,7 @@
-import { WebServices } from '../../../utils/webservices'
+import webServices from '../../../utils/webservices'
 import type { ProjectionResponseApi } from '../types/projections-adapter.types'
 
-const projectionsClient = new WebServices('http://localhost:3001')
-
-export const getProjections = (userId: string): Promise<ProjectionResponseApi> =>
-  projectionsClient.GetData<ProjectionResponseApi>({
-    endpoint: `/projections/${userId}`,
+export const getProjections = (userId: string): Promise<{ success: boolean; data: ProjectionResponseApi }> =>
+  webServices.GetData<{ success: boolean; data: ProjectionResponseApi }>({
+    endpoint: `/api/projections/${userId}`,
   })
