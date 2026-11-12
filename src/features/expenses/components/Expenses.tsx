@@ -6,6 +6,7 @@ import CategoryBreakdown from './CategoryBreakdown'
 import SalaryProgress from './SalaryProgress'
 import DebtBudgetTable from './DebtBudgetTable'
 import GoalsBudgetTable from './GoalsBudgetTable'
+import BudgetComparison from './BudgetComparison'
 import { useExpenses } from '../hooks/useExpenses'
 import { useDebts } from '../../debts/hooks/useDebts'
 import { useGoals } from '../../goals/hooks/useGoals'
@@ -61,6 +62,8 @@ const Expenses = () => {
       </div>
 
       <SalaryProgress totalExpenses={grandTotal} />
+
+      <BudgetComparison />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="bg-white rounded-xl shadow-sm border border-secondary-200 p-6 hover:shadow-md transition-shadow duration-200">

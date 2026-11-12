@@ -3,6 +3,28 @@ import webServices from '../../../utils/webservices'
 import type { ScheduledExpense, VariableExpense, CategoryExpensesGroup } from '../../../types/expenses'
 import type { ApiResponse } from '../../../types/api'
 
+export interface ComparisonItem {
+  category_id:     string | null
+  category_name:   string
+  category_color:  string | null
+  budgeted:        number
+  spent:           number
+  difference:      number
+  percentage_used: number | null
+}
+
+export interface ComparisonResult {
+  period:         string
+  total_budgeted: number
+  total_spent:    number
+  rows:           ComparisonItem[]
+}
+
+export const fetchComparison = (userId: string) =>
+  webServices.GetData<ApiResponse<ComparisonResult>>({
+    endpoint: `/api/expenses/comparison/${userId}`,
+  })
+
 export interface AllExpensesResponse {
     scheduledExpenses: ScheduledExpense[]
     variableExpenses: VariableExpense[]
