@@ -3,6 +3,8 @@ import type { ApiResponse } from '../../../types/api'
 
 export type GoalTerm = 'short' | 'medium' | 'long'
 
+export type EmergencyFundStatus = 'critical' | 'low' | 'good' | 'excellent'
+
 export interface GoalDto {
   id: string
   user_id: string
@@ -15,8 +17,18 @@ export interface GoalDto {
   term: GoalTerm
   sort_order: number
   is_active: boolean
+  is_emergency_fund: boolean
   created_at: string
   updated_at: string
+}
+
+export interface EmergencyFundDto {
+  goal: GoalDto | null
+  coverage_months: number
+  monthly_fixed_expenses: number
+  target_amount: number
+  target_months: number
+  status: EmergencyFundStatus
 }
 
 export interface CreateGoalPayload {
@@ -51,3 +63,12 @@ export const updateGoal = (id: string, data: UpdateGoalPayload) =>
 
 export const deleteGoal = (id: string) =>
   webServices.SetData<ApiResponse<void>>({ endpoint: `/api/goals/${id}`, method: 'DELETE' })
+
+export const fetchEmergencyFund = () =>
+  webServices.GetData<ApiResponse<EmergencyFundDto>>({ endpoint: '/api/goals/emergency-fund' })
+
+export const markGoalAsEmergencyFund = (id: string) =>
+  webServices.SetData<ApiResponse<GoalDto>>({ endpoint: `/api/goals/${id}/emergency-fund`, method: 'PATCH', data: {} })
+
+export const unmarkGoalAsEmergencyFund = () =>
+  webServices.SetData<ApiResponse<void>>({ endpoint: '/api/goals/emergency-fund', method: 'DELETE', data: {} })

@@ -21,7 +21,7 @@ import {
 import { CSS } from '@dnd-kit/utilities'
 import {
   GripVertical, Plus, Edit2, Trash2, Target, Clock, Compass,
-  LayoutGrid, Columns, TrendingUp, TrendingDown, Minus, CheckCircle2, Power,
+  LayoutGrid, Columns, TrendingUp, TrendingDown, Minus, CheckCircle2, Power, Shield,
 } from 'lucide-react'
 import {
   LineChart,
@@ -509,9 +509,10 @@ interface GoalCardProps {
   onEdit: () => void
   onDelete: () => void
   onToggle: () => void
+  onMarkEmergencyFund: () => void
 }
 
-const GoalCard = ({ goal, term, onEdit, onDelete, onToggle }: GoalCardProps) => {
+const GoalCard = ({ goal, term, onEdit, onDelete, onToggle, onMarkEmergencyFund }: GoalCardProps) => {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: goal.id })
   const cfg = TERM_CONFIG[term]
   const style = { transform: CSS.Transform.toString(transform), transition }
@@ -546,6 +547,18 @@ const GoalCard = ({ goal, term, onEdit, onDelete, onToggle }: GoalCardProps) => 
         <div className={`flex gap-0.5 shrink-0 transition-opacity ${goal.isActive ? 'opacity-0 group-hover:opacity-100' : 'opacity-100'}`}>
           <button
             onPointerDown={(e) => e.stopPropagation()}
+            onClick={onMarkEmergencyFund}
+            title={goal.isEmergencyFund ? 'Fondo de emergencia' : 'Marcar como fondo de emergencia'}
+            className={`p-1.5 rounded-lg transition-colors ${
+              goal.isEmergencyFund
+                ? 'text-teal-600 bg-teal-50'
+                : 'text-secondary-400 hover:text-teal-600 hover:bg-teal-50'
+            }`}
+          >
+            <Shield size={13} />
+          </button>
+          <button
+            onPointerDown={(e) => e.stopPropagation()}
             onClick={onToggle}
             title={goal.isActive ? 'Desactivar' : 'Activar'}
             className={`p-1.5 rounded-lg transition-colors ${
@@ -572,6 +585,14 @@ const GoalCard = ({ goal, term, onEdit, onDelete, onToggle }: GoalCardProps) => 
           </button>
         </div>
       </div>
+      {goal.isEmergencyFund && (
+        <div className="mt-2 ml-6">
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full">
+            <Shield size={10} />
+            Fondo de emergencia
+          </span>
+        </div>
+      )}
     </div>
   )
 }
@@ -605,8 +626,8 @@ const GoalCardOverlay = ({ goal, term }: { goal: Goal; term: Term }) => {
 // ─── GoalProgressCard (cards view) ───────────────────────────────────────────
 
 const GoalProgressCard = ({
-  goal, term, onEdit, onDelete, onToggle, onClick,
-}: { goal: Goal; term: Term; onEdit: () => void; onDelete: () => void; onToggle: () => void; onClick: () => void }) => {
+  goal, term, onEdit, onDelete, onToggle, onClick, onMarkEmergencyFund,
+}: { goal: Goal; term: Term; onEdit: () => void; onDelete: () => void; onToggle: () => void; onClick: () => void; onMarkEmergencyFund: () => void }) => {
   const cfg = TERM_CONFIG[term]
   const TermIcon = TERM_ICONS[term]
   const status = getGoalStatus(goal)
@@ -640,6 +661,17 @@ const GoalProgressCard = ({
             </div>
           </div>
           <div className={`flex items-center gap-0.5 shrink-0 transition-opacity ${goal.isActive ? 'opacity-0 group-hover:opacity-100' : 'opacity-100'}`}>
+            <button
+              onClick={(e) => { e.stopPropagation(); onMarkEmergencyFund() }}
+              title={goal.isEmergencyFund ? 'Fondo de emergencia' : 'Marcar como fondo de emergencia'}
+              className={`p-1.5 rounded-lg transition-colors ${
+                goal.isEmergencyFund
+                  ? 'text-teal-600 bg-teal-50'
+                  : 'text-secondary-400 hover:text-teal-600 hover:bg-white/60'
+              }`}
+            >
+              <Shield size={13} />
+            </button>
             <button
               onClick={(e) => { e.stopPropagation(); onToggle() }}
               title={goal.isActive ? 'Desactivar' : 'Activar'}
@@ -739,9 +771,10 @@ interface GoalColumnProps {
   onDelete: (id: string) => void
   onToggle: (id: string) => void
   onDetail: (goal: Goal) => void
+  onMarkEmergencyFund: (id: string) => void
 }
 
-const GoalColumn = ({ term, goals, isOver, onAdd, onEdit, onDelete, onToggle, onDetail }: GoalColumnProps) => {
+const GoalColumn = ({ term, goals, isOver, onAdd, onEdit, onDelete, onToggle, onDetail, onMarkEmergencyFund }: GoalColumnProps) => {
   const cfg = TERM_CONFIG[term]
   const goalIds = goals.map((g) => g.id)
   const activeGoals = goals.filter(g => g.isActive)
@@ -780,6 +813,7 @@ const GoalColumn = ({ term, goals, isOver, onAdd, onEdit, onDelete, onToggle, on
               onEdit={() => onEdit(goal)}
               onDelete={() => onDelete(goal.id)}
               onToggle={() => onToggle(goal.id)}
+              onMarkEmergencyFund={() => onMarkEmergencyFund(goal.id)}
             />
           ))}
         </SortableContext>
@@ -929,7 +963,7 @@ const GoalForm = ({ initialData, initialTerm, onConfirm, onCancel }: GoalFormPro
 // ─── Main view ────────────────────────────────────────────────────────────────
 
 const Goals = () => {
-  const { columns, setColumns, isLoading: goalsLoading, handleCreate, handleUpdate, handleDelete: deleteGoal, handleTermChange, handleToggleActive } = useGoals()
+  const { columns, setColumns, isLoading: goalsLoading, handleCreate, handleUpdate, handleDelete: deleteGoal, handleTermChange, handleToggleActive, handleMarkAsEmergencyFund } = useGoals()
   const [view, setView] = useState<ViewMode>('cards')
   const [activeItem, setActiveItem] = useState<{ goal: Goal; term: Term } | null>(null)
   const [overColumn, setOverColumn] = useState<Term | null>(null)
@@ -1104,6 +1138,7 @@ const Goals = () => {
               onEdit={() => openEdit(goal, term)}
               onDelete={() => handleDelete(term, goal.id)}
               onToggle={() => handleToggleActive(goal.id, term)}
+              onMarkEmergencyFund={() => handleMarkAsEmergencyFund(goal.id, term)}
             />
           ))}
           {allGoals.length === 0 && (
@@ -1135,6 +1170,7 @@ const Goals = () => {
                 onDelete={(id) => handleDelete(term, id)}
                 onToggle={(id) => handleToggleActive(id, term)}
                 onDetail={(goal) => setDetailGoal({ goal, term })}
+                onMarkEmergencyFund={(id) => handleMarkAsEmergencyFund(id, term)}
               />
             ))}
           </div>

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { fetchGoals, createGoal as apiCreate, updateGoal as apiUpdate, deleteGoal as apiDelete } from '../api/goals.api'
+import { fetchGoals, createGoal as apiCreate, updateGoal as apiUpdate, deleteGoal as apiDelete, markGoalAsEmergencyFund as apiMark, unmarkGoalAsEmergencyFund as apiUnmark } from '../api/goals.api'
 import type { GoalTerm } from '../api/goals.api'
 
 export interface Goal {
@@ -11,6 +11,7 @@ export interface Goal {
   monthlySavings?: number
   targetDate?: string
   isActive: boolean
+  isEmergencyFund: boolean
 }
 
 export type GoalColumns = Record<GoalTerm, Goal[]>
@@ -26,6 +27,7 @@ const toGoal = (dto: ReturnType<typeof Object.assign>): Goal => ({
   monthlySavings: dto.monthly_savings ?? undefined,
   targetDate: dto.target_date ?? undefined,
   isActive: dto.is_active ?? true,
+  isEmergencyFund: dto.is_emergency_fund ?? false,
 })
 
 export const useGoals = () => {
@@ -121,5 +123,29 @@ export const useGoals = () => {
     await apiUpdate(id, { is_active: newIsActive })
   }
 
-  return { columns, setColumns, isLoading, handleCreate, handleUpdate, handleDelete, handleTermChange, handleToggleActive }
+  const handleMarkAsEmergencyFund = async (id: string, term: GoalTerm) => {
+    // optimistic: unmark all, mark this one
+    setColumns(prev => {
+      const next = { ...prev }
+      for (const t of ['short', 'medium', 'long'] as GoalTerm[]) {
+        next[t] = prev[t].map(g => ({ ...g, isEmergencyFund: g.id === id }))
+      }
+      return next
+    })
+    await apiMark(id)
+    load()
+  }
+
+  const handleUnmarkEmergencyFund = async () => {
+    setColumns(prev => {
+      const next = { ...prev }
+      for (const t of ['short', 'medium', 'long'] as GoalTerm[]) {
+        next[t] = prev[t].map(g => ({ ...g, isEmergencyFund: false }))
+      }
+      return next
+    })
+    await apiUnmark()
+  }
+
+  return { columns, setColumns, isLoading, handleCreate, handleUpdate, handleDelete, handleTermChange, handleToggleActive, handleMarkAsEmergencyFund, handleUnmarkEmergencyFund }
 }
