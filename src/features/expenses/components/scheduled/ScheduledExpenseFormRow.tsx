@@ -5,7 +5,7 @@ import type { Category } from '../../../../types/categories'
 interface FormData {
     name: string
     amount: string
-    due_day: '1' | '15'
+    due_day: '1' | '15' | 'none'
     category_id: string
     percentage: string
 }
@@ -48,11 +48,12 @@ const ScheduledExpenseFormRow = ({
         <td className="py-3 px-4">
             <select
                 value={formData.due_day}
-                onChange={e => setFormData(p => ({ ...p, due_day: e.target.value as '1' | '15' }))}
+                onChange={e => setFormData(p => ({ ...p, due_day: e.target.value as '1' | '15' | 'none' }))}
                 className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
             >
                 <option value="1">Día 1</option>
                 <option value="15">Día 15</option>
+                <option value="none">Recurrente</option>
             </select>
         </td>
         <td className="py-3 px-4">

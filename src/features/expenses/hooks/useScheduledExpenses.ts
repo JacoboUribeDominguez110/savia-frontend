@@ -24,11 +24,17 @@ export const useScheduledExpenses = ({ expenses, setExpenses }: UseScheduledExpe
 
     const [isAddingNew, setIsAddingNew] = useState(false)
     const [editingId, setEditingId] = useState<string | number | null>(null)
-    const [formData, setFormData] = useState({ name: '', amount: '', due_day: '1' as '1' | '15', category_id: '', percentage: '100' })
+    const [formData, setFormData] = useState({ name: '', amount: '', due_day: '1' as '1' | '15' | 'none', category_id: '', percentage: '100' })
     const [errors, setErrors] = useState<Record<string, string>>({})
     const [isLoading, setIsLoading] = useState(false)
     const [apiError, setApiError] = useState<string | null>(null)
     const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
+
+    const toDueDay = (val: '1' | '15' | 'none'): 1 | 15 | null =>
+        val === 'none' ? null : val === '1' ? 1 : 15
+
+    const fromDueDay = (val: 1 | 15 | null): '1' | '15' | 'none' =>
+        val == null ? 'none' : (String(val) as '1' | '15')
 
     const resetForm = () => {
         setFormData({ name: '', amount: '', due_day: '1', category_id: '', percentage: '100' })
@@ -51,7 +57,7 @@ export const useScheduledExpenses = ({ expenses, setExpenses }: UseScheduledExpe
             const response = await apiUpdate(id, {
                 name: formData.name.trim(),
                 amount: Number(formData.amount),
-                due_day: formData.due_day === '1' ? 1 : 15,
+                due_day: toDueDay(formData.due_day),
                 percentage: Number(formData.percentage),
                 user_id: userId,
                 ...(formData.category_id && { category_id: Number(formData.category_id) }),
@@ -63,7 +69,7 @@ export const useScheduledExpenses = ({ expenses, setExpenses }: UseScheduledExpe
                     ...oldExpense,
                     name: formData.name.trim(),
                     amount: formData.amount,
-                    due_day: formData.due_day === '1' ? 1 : 15,
+                    due_day: toDueDay(formData.due_day),
                     percentage: Number(formData.percentage),
                     ...(formData.category_id && { category_id: Number(formData.category_id) }),
                 }
@@ -87,7 +93,7 @@ export const useScheduledExpenses = ({ expenses, setExpenses }: UseScheduledExpe
             const response = await apiCreate({
                 name: newExpense.name,
                 amount: Number(newExpense.amount),
-                due_day: newExpense.due_day.toString() === '1' ? 1 : 15,
+                due_day: newExpense.due_day,
                 percentage: Number(formData.percentage),
                 user_id: '1bc12aed-a38b-468a-8fd7-a4247a087b20',
                 ...(formData.category_id && { category_id: Number(formData.category_id) }),
@@ -128,7 +134,7 @@ export const useScheduledExpenses = ({ expenses, setExpenses }: UseScheduledExpe
                 id: Date.now(),
                 name: formData.name.trim(),
                 amount: formData.amount,
-                due_day: formData.due_day === '1' ? 1 : 15,
+                due_day: toDueDay(formData.due_day),
                 category_color: '',
                 expense_type_id: 1,
                 expense_type_name: 'Programado',
@@ -142,7 +148,7 @@ export const useScheduledExpenses = ({ expenses, setExpenses }: UseScheduledExpe
 
     const handleEdit = (expense: ScheduledExpense) => {
         setEditingId(expense.id)
-        setFormData({ name: expense.name, amount: expense.amount, due_day: expense.due_day.toString() as '1' | '15', category_id: expense.expense_type_id != null ? String(expense.expense_type_id) : '', percentage: String(expense.percentage) })
+        setFormData({ name: expense.name, amount: expense.amount, due_day: fromDueDay(expense.due_day), category_id: expense.expense_type_id != null ? String(expense.expense_type_id) : '', percentage: String(expense.percentage) })
         setIsAddingNew(false)
     }
 

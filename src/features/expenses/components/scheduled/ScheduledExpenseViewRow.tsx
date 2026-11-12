@@ -18,9 +18,15 @@ const ScheduledExpenseViewRow = ({ expense, isLoading, isAddingNew, editingId, o
         <td className="py-3 px-4 font-medium text-secondary-900">{expense.name}</td>
         <td className="py-3 px-4 text-secondary-700">${decimalFormatter.format(Number(expense.amount))}</td>
         <td className="py-3 px-4 text-secondary-700">
-            <span className={`px-2 py-1 rounded-full text-xs font-medium ${expense.due_day === 1 ? 'bg-primary-100 text-primary-700' : 'bg-accent-100 text-accent-700'}`}>
-                Día {expense.due_day}
-            </span>
+            {expense.due_day == null ? (
+                <span className="px-2 py-1 rounded-full text-xs font-medium bg-secondary-100 text-secondary-500">
+                    Recurrente
+                </span>
+            ) : (
+                <span className={`px-2 py-1 rounded-full text-xs font-medium ${expense.due_day === 1 ? 'bg-primary-100 text-primary-700' : 'bg-accent-100 text-accent-700'}`}>
+                    Día {expense.due_day}
+                </span>
+            )}
         </td>
         <td className="py-3 px-4">
             <span className="px-2 py-1 rounded-full text-xs font-medium bg-secondary-100 text-secondary-600">

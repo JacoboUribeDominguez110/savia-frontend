@@ -39,7 +39,7 @@ interface DeleteResponse {
 export interface CreateScheduledExpensePayload {
     name: string
     amount: number
-    due_day: 1 | 15
+    due_day: 1 | 15 | null
     percentage: number
     user_id: string
     category_id?: number
@@ -48,7 +48,7 @@ export interface CreateScheduledExpensePayload {
 export interface UpdateScheduledExpensePayload {
     name: string
     amount: number
-    due_day: 1 | 15
+    due_day: 1 | 15 | null
     percentage: number
     user_id: string
     category_id?: number

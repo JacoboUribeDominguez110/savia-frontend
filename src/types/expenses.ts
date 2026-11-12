@@ -4,7 +4,7 @@ export interface ScheduledExpense {
   category_id?: number | string
   name: string
   amount: string
-  due_day: 1 | 15 // Day of month: 1st or 15th
+  due_day: 1 | 15 | null
   expense_type_id: number
   expense_type_name: string
   is_active: boolean
