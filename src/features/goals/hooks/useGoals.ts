@@ -12,6 +12,7 @@ export interface Goal {
   targetDate?: string
   isActive: boolean
   isEmergencyFund: boolean
+  pocketId?: string
 }
 
 export type GoalColumns = Record<GoalTerm, Goal[]>
@@ -28,6 +29,7 @@ const toGoal = (dto: ReturnType<typeof Object.assign>): Goal => ({
   targetDate: dto.target_date ?? undefined,
   isActive: dto.is_active ?? true,
   isEmergencyFund: dto.is_emergency_fund ?? false,
+  pocketId: dto.pocket_id ?? undefined,
 })
 
 export const useGoals = () => {

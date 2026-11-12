@@ -15,6 +15,7 @@ export interface AllPocketExpenses {
   scheduled: PocketExpenseItem[]
   variable: PocketExpenseItem[]
   debts: PocketExpenseItem[]
+  goals: PocketExpenseItem[]
 }
 
 export const createPocket = (name: string) =>

@@ -49,6 +49,7 @@ export interface DashboardData {
 export interface SummaryPocketExpense {
     name: string
     value: number
+    type?: string
 }
 
 export interface PocketSummary {

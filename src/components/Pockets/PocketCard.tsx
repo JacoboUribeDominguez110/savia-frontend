@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Wallet, Trash2, Pencil, Check, X, ShoppingBag, Settings2 } from 'lucide-react'
+import { Wallet, Trash2, Pencil, Check, X, ShoppingBag, Settings2, Target } from 'lucide-react'
 
 import { type Pocket, POCKET_COLOR_CONFIG } from '../../data/pockets'
 import PocketAssignModal from './PocketAssignModal'
@@ -114,7 +114,10 @@ const PocketCard = ({ pocket, userId, onDelete, onRename, onRemoveExpense, onRef
             className="flex items-center justify-between gap-2 p-2.5 bg-secondary-50 rounded-lg border border-secondary-100 group"
           >
             <div className="flex items-center gap-2 min-w-0">
-              <ShoppingBag size={13} className="text-secondary-400 shrink-0" />
+              {expense.type === 'goal'
+                ? <Target size={13} className="text-violet-400 shrink-0" />
+                : <ShoppingBag size={13} className="text-secondary-400 shrink-0" />
+              }
               <span className="text-sm text-secondary-700 truncate">{expense.name}</span>
             </div>
             <div className="flex items-center gap-2 shrink-0">

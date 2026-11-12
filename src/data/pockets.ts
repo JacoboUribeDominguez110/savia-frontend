@@ -4,6 +4,7 @@ export interface PocketExpense {
   id: number
   name: string
   amount: number
+  type?: string
 }
 
 export interface Pocket {

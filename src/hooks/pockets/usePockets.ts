@@ -46,6 +46,7 @@ export const usePockets = (): UsePocketsResult => {
             id: nextExpenseId++,
             name: e.name,
             amount: e.value,
+            type: e.type,
           })),
         }))
       )

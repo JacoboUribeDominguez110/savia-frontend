@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { X, Check, Plus, ArrowRightLeft, Calendar, TrendingUp, CreditCard, Loader2 } from 'lucide-react'
+import { X, Check, Plus, ArrowRightLeft, Calendar, TrendingUp, CreditCard, Target, Loader2 } from 'lucide-react'
 
 import { usePocketExpenses } from '../../hooks/pockets/usePocketExpenses'
 import type { Pocket } from '../../data/pockets'
@@ -8,12 +8,13 @@ import type { PocketExpenseItem } from '../../services/pockets.services'
 const fmt = (n: number) =>
   new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(n)
 
-type Tab = 'scheduled' | 'variable' | 'debt'
+type Tab = 'scheduled' | 'variable' | 'debt' | 'goal'
 
 const TAB_CONFIG: { key: Tab; label: string; icon: React.ElementType }[] = [
   { key: 'scheduled', label: 'Programados', icon: Calendar },
   { key: 'variable', label: 'Variables', icon: TrendingUp },
   { key: 'debt', label: 'Deudas', icon: CreditCard },
+  { key: 'goal', label: 'Objetivos', icon: Target },
 ]
 
 interface Props {
@@ -31,6 +32,7 @@ const PocketAssignModal = ({ pocket, userId, onClose, onAssigned }: Props) => {
     scheduled: allExpenses?.scheduled ?? [],
     variable: allExpenses?.variable ?? [],
     debt: allExpenses?.debts ?? [],
+    goal: allExpenses?.goals ?? [],
   }
 
   const items = tabItems[activeTab]
