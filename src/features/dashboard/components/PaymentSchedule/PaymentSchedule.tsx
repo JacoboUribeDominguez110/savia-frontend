@@ -158,7 +158,7 @@ const PaymentSchedule = () => {
                 {openSection === 'current' && (current.length === 0 ? (
                     <p className="text-sm text-white/30 text-center py-8">Sin pagos para esta quincena</p>
                 ) : (
-                    <div className="bg-white rounded-b-xl divide-y divide-secondary-50">
+                    <div className="bg-white rounded-b-xl grid grid-cols-1 lg:grid-cols-2">
                         {current.map(p => {
                             const isRecurring = p.type === 'recurring'
                             const isScheduled = p.type === 'scheduled'
@@ -169,7 +169,7 @@ const PaymentSchedule = () => {
                             return (
                                 <div
                                     key={`${p.type}-${p.id}`}
-                                    className={`flex items-center gap-3 px-5 py-3 transition-opacity ${isPast ? 'opacity-35' : ''}`}
+                                    className={`flex items-center gap-3 px-5 py-3 border-b border-secondary-50 transition-opacity ${isPast ? 'opacity-35' : ''}`}
                                 >
                                     {/* Status indicator */}
                                     <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${
@@ -241,9 +241,9 @@ const PaymentSchedule = () => {
                 </button>
 
                 {openSection === 'next' && (
-                    <div className="bg-white rounded-b-xl border-t border-secondary-100 divide-y divide-secondary-50">
+                    <div className="bg-white rounded-b-xl border-t border-secondary-100 grid grid-cols-1 lg:grid-cols-2">
                         {sortByDueDate(next).map(p => (
-                            <div key={`next-${p.type}-${p.id}`} className="flex items-center gap-3 px-5 py-3">
+                            <div key={`next-${p.type}-${p.id}`} className="flex items-center gap-3 px-5 py-3 border-b border-secondary-50">
                                 <div className="w-1.5 h-1.5 rounded-full shrink-0 bg-secondary-200" />
                                 <div className="w-7 shrink-0 text-center">
                                     {p.dueDate === null

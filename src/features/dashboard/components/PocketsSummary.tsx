@@ -2,61 +2,64 @@ import { useNavigate } from 'react-router-dom'
 import { Wallet, ArrowRight } from 'lucide-react'
 
 import { usePocketsSummary } from '../hooks/usePocketsSummary'
-
-import PocketsSummaryLoader from './loaders/PocketsSummaryLoader'
-
 import { copFormatter } from '../../../utils/format'
-
-const ICON_CLASS = 'bg-gradient-to-br from-primary-400 to-accent-500 text-white'
 
 const PocketsSummary = () => {
     const navigate = useNavigate()
     const { pockets, isLoading } = usePocketsSummary()
 
     return (
-        <div className="flex-1 bg-secondary-900 rounded-xl shadow-sm overflow-hidden flex flex-col min-h-0 h-full">
-            <div className="flex items-center justify-between px-4 py-4 border-b border-white/10">
-                <p className="text-xs font-semibold text-white/40 uppercase tracking-wide">Bolsillos</p>
+        <div className="space-y-3">
+            <div className="flex items-center justify-between">
+                <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wide">Bolsillos</p>
                 <button
                     onClick={() => navigate('/pockets')}
-                    className="flex items-center gap-1.5 text-sm font-medium text-primary-400 hover:text-primary-300 transition-colors"
+                    className="flex items-center gap-1 text-xs font-medium text-primary-600 hover:text-primary-500 transition-colors"
                 >
                     Ver todos
-                    <ArrowRight size={15} />
+                    <ArrowRight size={13} />
                 </button>
             </div>
 
-            <div className="flex-1 flex flex-col min-h-0 bg-white rounded-b-xl">
-                {isLoading && <PocketsSummaryLoader />}
+            {isLoading && (
+                <div className="flex gap-3 overflow-x-auto pb-1">
+                    {[1, 2, 3, 4].map(i => (
+                        <div key={i} className="shrink-0 w-44 h-24 bg-secondary-100 rounded-xl animate-pulse" />
+                    ))}
+                </div>
+            )}
 
-                {!isLoading && pockets.length === 0 && (
-                    <p className="text-sm text-secondary-400 text-center py-6">Sin bolsillos registrados</p>
-                )}
+            {!isLoading && pockets.length === 0 && (
+                <p className="text-sm text-secondary-400 py-4">Sin bolsillos registrados</p>
+            )}
 
-                {!isLoading && pockets.length > 0 && (
-                    <div className="divide-y divide-secondary-100 flex-1 overflow-y-auto">
-                        {pockets.map((pocket) => (
-                            <div key={pocket.pocket_id} className="flex items-center gap-3 px-4 py-3 hover:bg-secondary-50 transition-colors">
-                                <div className={`p-1.5 rounded-full shrink-0 ${ICON_CLASS}`}>
-                                    <Wallet size={13} />
+            {!isLoading && pockets.length > 0 && (
+                <div className="flex gap-3 overflow-x-auto pb-1">
+                    {pockets.map(pocket => (
+                        <div
+                            key={pocket.pocket_id}
+                            className="shrink-0 w-44 bg-secondary-900 rounded-xl px-4 py-3.5 flex flex-col justify-between gap-3"
+                        >
+                            <div className="flex items-center justify-between">
+                                <div className="p-1.5 rounded-lg bg-white/10">
+                                    <Wallet size={13} className="text-primary-400" />
                                 </div>
-                                <span className="flex-1 text-sm font-medium text-secondary-800 truncate">{pocket.pocket_name}</span>
-                                <div className="text-right shrink-0">
-                                    <p className="text-sm font-semibold text-primary-600">
-                                        {copFormatter.format(Number(pocket.total_value) / 2)}
-                                    </p>
-                                    <p className="text-xs text-secondary-400">
-                                        {pocket.total_expenses} gasto{pocket.total_expenses !== '1' ? 's' : ''}
-                                    </p>
-                                </div>
+                                <span className="text-xs text-white/30">
+                                    {pocket.total_expenses} gasto{pocket.total_expenses !== '1' ? 's' : ''}
+                                </span>
                             </div>
-                        ))}
-                    </div>
-                )}
-            </div>
+                            <div>
+                                <p className="text-xs text-white/40 truncate mb-0.5">{pocket.pocket_name}</p>
+                                <p className="text-base font-bold text-white truncate">
+                                    {copFormatter.format(Number(pocket.total_value) / 2)}
+                                </p>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            )}
         </div>
     )
 }
-
 
 export default PocketsSummary

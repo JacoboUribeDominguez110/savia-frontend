@@ -4,7 +4,6 @@ import { useSelector } from 'react-redux'
 import { getDashboard } from '../api/dashboard.api'
 import {
     adaptFinancialHero,
-    adaptFinancialSummary,
     adaptMonthlySpendingCard,
     adaptFinancialTrendChart,
     adaptUnnecessaryInsight,
@@ -15,7 +14,6 @@ import {
 import type { RootState } from '../../../store'
 import type {
     FinancialHeroData,
-    FinancialSummaryData,
     MonthlySpendingCardData,
     FinancialTrendChartData,
     UnnecessaryInsightData,
@@ -25,7 +23,6 @@ import type {
 
 interface UseDashboardResult {
     financialHero: FinancialHeroData | null
-    financialSummary: FinancialSummaryData | null
     monthlySpending: MonthlySpendingCardData | null
     financialTrend: FinancialTrendChartData
     unnecessaryInsight: UnnecessaryInsightData | null
@@ -39,7 +36,6 @@ export const useDashboard = (): UseDashboardResult => {
     const userId = useSelector((state: RootState) => state.shared.user_id)
 
     const [financialHero, setFinancialHero] = useState<FinancialHeroData | null>(null)
-    const [financialSummary, setFinancialSummary] = useState<FinancialSummaryData | null>(null)
     const [monthlySpending, setMonthlySpending] = useState<MonthlySpendingCardData | null>(null)
     const [financialTrend, setFinancialTrend] = useState<FinancialTrendChartData>([])
     const [unnecessaryInsight, setUnnecessaryInsight] = useState<UnnecessaryInsightData | null>(null)
@@ -55,7 +51,6 @@ export const useDashboard = (): UseDashboardResult => {
                 setError(null)
                 const { data: raw } = await getDashboard(userId)
                 setFinancialHero(adaptFinancialHero(raw))
-                setFinancialSummary(adaptFinancialSummary(raw))
                 setMonthlySpending(adaptMonthlySpendingCard(raw))
                 setFinancialTrend(adaptFinancialTrendChart(raw))
                 setUnnecessaryInsight(adaptUnnecessaryInsight(raw))
@@ -71,5 +66,5 @@ export const useDashboard = (): UseDashboardResult => {
         fetch()
     }, [userId])
 
-    return { financialHero, financialSummary, monthlySpending, financialTrend, unnecessaryInsight, highestSpendingInsight, budgetAtRiskInsight, isLoading, error }
+    return { financialHero, monthlySpending, financialTrend, unnecessaryInsight, highestSpendingInsight, budgetAtRiskInsight, isLoading, error }
 }
