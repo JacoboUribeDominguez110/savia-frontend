@@ -80,16 +80,16 @@ const BulkImportModal = ({ onClose, onSuccess }: BulkImportModalProps) => {
                     onClick={() => inputRef.current?.click()}
                     className={`w-full border-2 border-dashed rounded-xl p-6 flex flex-col items-center gap-3 transition-colors cursor-pointer
                         ${file
-                            ? 'border-primary-300 bg-primary-50'
-                            : 'border-secondary-200 hover:border-primary-300 hover:bg-secondary-50'
+                            ? 'border-primary-300 bg-primary-50 dark:bg-primary-900/20'
+                            : 'border-secondary-200 dark:border-secondary-600 hover:border-primary-300 hover:bg-secondary-50 dark:hover:bg-secondary-700/50'
                         }`}
                 >
                     {file ? (
                         <>
                             <FileSpreadsheet size={28} className="text-primary-500" />
                             <div className="text-center">
-                                <p className="text-sm font-medium text-secondary-800">{file.name}</p>
-                                <p className="text-xs text-secondary-400 mt-0.5">
+                                <p className="text-sm font-medium text-secondary-800 dark:text-secondary-200">{file.name}</p>
+                                <p className="text-xs text-secondary-400 dark:text-secondary-500 mt-0.5">
                                     {(file.size / 1024).toFixed(1)} KB
                                 </p>
                             </div>
@@ -99,8 +99,8 @@ const BulkImportModal = ({ onClose, onSuccess }: BulkImportModalProps) => {
                         <>
                             <Upload size={28} className="text-secondary-400" />
                             <div className="text-center">
-                                <p className="text-sm font-medium text-secondary-700">Seleccionar archivo</p>
-                                <p className="text-xs text-secondary-400 mt-0.5">Solo archivos .xlsx</p>
+                                <p className="text-sm font-medium text-secondary-700 dark:text-secondary-300">Seleccionar archivo</p>
+                                <p className="text-xs text-secondary-400 dark:text-secondary-500 mt-0.5">Solo archivos .xlsx</p>
                             </div>
                         </>
                     )}
@@ -146,7 +146,7 @@ const BulkImportModal = ({ onClose, onSuccess }: BulkImportModalProps) => {
                     <button
                         type="button"
                         onClick={handleClose}
-                        className="flex-1 py-2.5 border border-secondary-200 text-secondary-700 font-medium rounded-xl hover:bg-secondary-50 transition-colors text-sm"
+                        className="flex-1 py-2.5 border border-secondary-200 dark:border-secondary-600 text-secondary-700 dark:text-secondary-300 font-medium rounded-xl hover:bg-secondary-50 dark:hover:bg-secondary-700 transition-colors text-sm"
                     >
                         {result !== null ? 'Cerrar' : 'Cancelar'}
                     </button>

@@ -21,12 +21,12 @@ const SummaryCard = ({
 }) => {
     const { formatCurrency } = useUserPreferences()
     return (
-        <div className="bg-white rounded-xl border border-secondary-200 shadow-sm p-5 flex items-center gap-4">
+        <div className="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-200 dark:border-secondary-700 shadow-sm p-5 flex items-center gap-4">
             <div className={`p-3 rounded-xl ${colorClass}`}>
                 <Icon size={20} />
             </div>
             <div>
-                <p className="text-xs font-medium text-secondary-500 uppercase tracking-wide">{label}</p>
+                <p className="text-xs font-medium text-secondary-500 dark:text-secondary-400 uppercase tracking-wide">{label}</p>
                 <p className={`text-xl font-bold mt-0.5 ${amountClass}`}>{formatCurrency(amount)}</p>
             </div>
         </div>

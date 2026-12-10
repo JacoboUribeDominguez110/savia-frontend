@@ -13,15 +13,15 @@ const DebtBudgetTable = () => {
     const activeDebts = debts.filter(d => d.monthly_payment > 0)
 
     return (
-        <div className="bg-white rounded-xl shadow-sm border border-secondary-200 p-6">
+        <div className="bg-white dark:bg-secondary-800 rounded-xl shadow-sm border border-secondary-200 dark:border-secondary-700 p-6">
             <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center space-x-3">
-                    <div className="bg-red-50 p-2 rounded-lg">
-                        <CreditCard size={20} className="text-red-500" />
+                    <div className="bg-red-50 dark:bg-red-900/30 p-2 rounded-lg">
+                        <CreditCard size={20} className="text-red-500 dark:text-red-400" />
                     </div>
                     <div>
-                        <h3 className="text-lg font-semibold text-secondary-900">Presupuesto de Deudas</h3>
-                        <p className="text-sm text-secondary-600">Abonos mensuales estimados a deudas activas</p>
+                        <h3 className="text-lg font-semibold text-secondary-900 dark:text-white">Presupuesto de Deudas</h3>
+                        <p className="text-sm text-secondary-600 dark:text-secondary-400">Abonos mensuales estimados a deudas activas</p>
                     </div>
                 </div>
                 <button
@@ -36,11 +36,11 @@ const DebtBudgetTable = () => {
             <div className="overflow-x-auto">
                 <table className="w-full">
                     <thead>
-                        <tr className="border-b border-secondary-200">
-                            <th className="text-left py-3 px-4 font-medium text-secondary-700">Deuda</th>
-                            <th className="text-left py-3 px-4 font-medium text-secondary-700">Acreedor</th>
-                            <th className="text-left py-3 px-4 font-medium text-secondary-700">Categoría</th>
-                            <th className="text-right py-3 px-4 font-medium text-secondary-700">Abono mensual</th>
+                        <tr className="border-b border-secondary-200 dark:border-secondary-700">
+                            <th className="text-left py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Deuda</th>
+                            <th className="text-left py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Acreedor</th>
+                            <th className="text-left py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Categoría</th>
+                            <th className="text-right py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Abono mensual</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -58,17 +58,17 @@ const DebtBudgetTable = () => {
                             </tr>
                         ) : (
                             activeDebts.map(debt => (
-                                <tr key={debt.id} className="border-b border-secondary-100 hover:bg-secondary-50 transition-colors">
+                                <tr key={debt.id} className="border-b border-secondary-100 dark:border-secondary-700 hover:bg-secondary-50 dark:hover:bg-secondary-700/50 transition-colors">
                                     <td className="py-3 px-4">
-                                        <span className="text-sm font-medium text-secondary-900">{debt.name}</span>
+                                        <span className="text-sm font-medium text-secondary-900 dark:text-white">{debt.name}</span>
                                     </td>
-                                    <td className="py-3 px-4 text-sm text-secondary-600">{debt.creditor_name}</td>
+                                    <td className="py-3 px-4 text-sm text-secondary-600 dark:text-secondary-400">{debt.creditor_name}</td>
                                     <td className="py-3 px-4">
-                                        <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-red-50 text-red-600">
+                                        <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400">
                                             {CATEGORY_LABELS[debt.category]}
                                         </span>
                                     </td>
-                                    <td className="py-3 px-4 text-right text-sm font-semibold text-secondary-900">
+                                    <td className="py-3 px-4 text-right text-sm font-semibold text-secondary-900 dark:text-white">
                                         {formatCurrency(debt.monthly_payment)}
                                     </td>
                                 </tr>
@@ -77,8 +77,8 @@ const DebtBudgetTable = () => {
                     </tbody>
                     {activeDebts.length > 0 && (
                         <tfoot>
-                            <tr className="border-t-2 border-secondary-200">
-                                <td colSpan={3} className="py-3 px-4 text-sm font-semibold text-secondary-700">
+                            <tr className="border-t-2 border-secondary-200 dark:border-secondary-600">
+                                <td colSpan={3} className="py-3 px-4 text-sm font-semibold text-secondary-700 dark:text-secondary-300">
                                     Total mensual deudas
                                 </td>
                                 <td className="py-3 px-4 text-right text-base font-bold text-red-600">

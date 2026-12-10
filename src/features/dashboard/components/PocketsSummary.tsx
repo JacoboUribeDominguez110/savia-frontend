@@ -12,7 +12,7 @@ const PocketsSummary = () => {
     return (
         <div className="space-y-3">
             <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wide">Bolsillos</p>
+                <p className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide">Bolsillos</p>
                 <button
                     onClick={() => navigate('/pockets')}
                     className="flex items-center gap-1 text-xs font-medium text-primary-600 hover:text-primary-500 transition-colors"
@@ -25,7 +25,7 @@ const PocketsSummary = () => {
             {isLoading && (
                 <div className="flex gap-3 overflow-x-auto pb-1">
                     {[1, 2, 3, 4].map(i => (
-                        <div key={i} className="shrink-0 w-44 h-24 bg-secondary-100 rounded-xl animate-pulse" />
+                        <div key={i} className="shrink-0 w-44 h-24 bg-secondary-100 dark:bg-secondary-800 rounded-xl animate-pulse" />
                     ))}
                 </div>
             )}

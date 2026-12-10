@@ -13,13 +13,13 @@ const CategoryBreakdown = ({ categories, totalSpent }: CategoryBreakdownProps) =
     const total = sorted.reduce((sum, c) => sum + c.total, 0) || totalSpent || 1
 
     return (
-        <div className="bg-white rounded-xl border border-secondary-200 shadow-sm p-5">
+        <div className="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-200 dark:border-secondary-700 shadow-sm p-5">
             <div className="flex items-center justify-between mb-4">
-                <h3 className="text-sm font-semibold text-secondary-900 uppercase tracking-wide">Por categoría</h3>
-                <span className="text-xs text-secondary-400">{formatCurrency(totalSpent)} total gastado</span>
+                <h3 className="text-sm font-semibold text-secondary-900 dark:text-white uppercase tracking-wide">Por categoría</h3>
+                <span className="text-xs text-secondary-400 dark:text-secondary-500">{formatCurrency(totalSpent)} total gastado</span>
             </div>
 
-            <div className="relative h-3 rounded-full overflow-hidden mb-5 bg-secondary-100">
+            <div className="relative h-3 rounded-full overflow-hidden mb-5 bg-secondary-100 dark:bg-secondary-700">
                 <div className="absolute inset-0 flex gap-0.5">
                     {sorted.map((cat, i) => (
                         <div
@@ -40,9 +40,9 @@ const CategoryBreakdown = ({ categories, totalSpent }: CategoryBreakdownProps) =
                                 className="w-2.5 h-2.5 rounded-full flex-shrink-0"
                                 style={{ backgroundColor: resolveColor(cat.color, i) }}
                             />
-                            <span className="text-xs text-secondary-600 truncate">{cat.name}</span>
+                            <span className="text-xs text-secondary-600 dark:text-secondary-400 truncate">{cat.name}</span>
                         </div>
-                        <p className="text-sm font-semibold text-secondary-900 pl-4">{formatCurrency(cat.total)}</p>
+                        <p className="text-sm font-semibold text-secondary-900 dark:text-white pl-4">{formatCurrency(cat.total)}</p>
                         <p className="text-xs font-medium pl-4" style={{ color: resolveColor(cat.color, i) }}>
                             {((cat.total / total) * 100).toFixed(1)}% del gasto
                         </p>

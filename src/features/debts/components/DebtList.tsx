@@ -29,9 +29,9 @@ const DebtList = ({
     ]
 
     return (
-        <div className="bg-white rounded-2xl shadow-sm border border-secondary-100 overflow-hidden">
+        <div className="bg-white dark:bg-secondary-800 rounded-2xl shadow-sm border border-secondary-100 dark:border-secondary-700 overflow-hidden">
             {/* Tab bar */}
-            <div className="flex border-b border-secondary-100">
+            <div className="flex border-b border-secondary-100 dark:border-secondary-700">
                 {tabs.map(tab => (
                     <button
                         key={tab.key}

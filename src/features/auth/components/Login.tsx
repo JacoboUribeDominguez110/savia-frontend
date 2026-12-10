@@ -7,9 +7,9 @@ const Login = () => {
     const [showPassword, setShowPassword] = useState(false)
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-secondary-50 to-primary-50 flex items-center justify-center p-4">
+        <div className="min-h-screen bg-gradient-to-br from-secondary-50 to-primary-50 dark:from-secondary-900 dark:to-secondary-800 flex items-center justify-center p-4">
             <div className="w-full max-w-sm">
-                <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
+                <div className="bg-white dark:bg-secondary-800 rounded-2xl shadow-xl overflow-hidden">
 
                     <div className="relative bg-secondary-900 px-8 pt-8 pb-10 overflow-hidden">
                         <div className="absolute -top-6 -right-6 w-32 h-32 rounded-full bg-white/5" />
@@ -38,7 +38,7 @@ const Login = () => {
 
                     <form onSubmit={handleSubmit} className="px-8 py-7 space-y-5">
                         <div>
-                            <label className="block text-xs font-semibold text-secondary-600 uppercase tracking-wide mb-2">
+                            <label className="block text-xs font-semibold text-secondary-600 dark:text-secondary-400 uppercase tracking-wide mb-2">
                                 Correo electrónico
                             </label>
                             <div className="relative">
@@ -50,13 +50,13 @@ const Login = () => {
                                     placeholder="tucorreo@email.com"
                                     autoComplete="email"
                                     disabled={isLoading}
-                                    className="w-full pl-10 pr-4 py-2.5 border border-secondary-200 rounded-xl text-sm text-secondary-800 placeholder:text-secondary-300 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:opacity-60 transition-all"
+                                    className="w-full pl-10 pr-4 py-2.5 border border-secondary-200 dark:border-secondary-600 rounded-xl text-sm bg-white dark:bg-secondary-700 text-secondary-800 dark:text-white placeholder:text-secondary-300 dark:placeholder:text-secondary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:opacity-60 transition-all"
                                 />
                             </div>
                         </div>
 
                         <div>
-                            <label className="block text-xs font-semibold text-secondary-600 uppercase tracking-wide mb-2">
+                            <label className="block text-xs font-semibold text-secondary-600 dark:text-secondary-400 uppercase tracking-wide mb-2">
                                 Contraseña
                             </label>
                             <div className="relative">
@@ -68,7 +68,7 @@ const Login = () => {
                                     placeholder="••••••••"
                                     autoComplete="current-password"
                                     disabled={isLoading}
-                                    className="w-full pl-10 pr-11 py-2.5 border border-secondary-200 rounded-xl text-sm text-secondary-800 placeholder:text-secondary-300 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:opacity-60 transition-all"
+                                    className="w-full pl-10 pr-11 py-2.5 border border-secondary-200 dark:border-secondary-600 rounded-xl text-sm bg-white dark:bg-secondary-700 text-secondary-800 dark:text-white placeholder:text-secondary-300 dark:placeholder:text-secondary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:opacity-60 transition-all"
                                 />
                                 <button
                                     type="button"
@@ -101,7 +101,7 @@ const Login = () => {
                                         )}
                                     </div>
                                 </div>
-                                <span className="text-sm text-secondary-600">Recordarme</span>
+                                <span className="text-sm text-secondary-600 dark:text-secondary-300">Recordarme</span>
                             </label>
 
                             <button
@@ -130,7 +130,7 @@ const Login = () => {
                     </form>
                 </div>
 
-                <p className="text-center text-xs text-secondary-400 mt-5">
+                <p className="text-center text-xs text-secondary-400 dark:text-secondary-500 mt-5">
                     Tus datos están protegidos con cifrado de extremo a extremo
                 </p>
             </div>

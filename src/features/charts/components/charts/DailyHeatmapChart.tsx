@@ -78,12 +78,12 @@ const DailyHeatmapChart = ({ chartId }: DailyHeatmapChartProps) => {
         <div className="flex flex-col h-full">
             <div className="mb-4 flex items-start justify-between">
                 <div>
-                    <h2 className="text-xl font-semibold text-secondary-900">Heatmap de gastos</h2>
-                    <p className="text-sm text-secondary-500 mt-1 capitalize">{monthLabel}</p>
+                    <h2 className="text-xl font-semibold text-secondary-900 dark:text-white">Heatmap de gastos</h2>
+                    <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-1 capitalize">{monthLabel}</p>
                 </div>
                 <div className="text-right">
-                    <p className="text-xs text-secondary-500">Total del mes</p>
-                    <p className="text-base font-semibold text-secondary-800">{formatCurrency(total)}</p>
+                    <p className="text-xs text-secondary-500 dark:text-secondary-400">Total del mes</p>
+                    <p className="text-base font-semibold text-secondary-800 dark:text-secondary-200">{formatCurrency(total)}</p>
                 </div>
             </div>
 
@@ -127,11 +127,11 @@ const DailyHeatmapChart = ({ chartId }: DailyHeatmapChartProps) => {
             </div>
 
             <div className="flex items-center gap-1.5 mt-3">
-                <span className="text-xs text-secondary-400">Menos</span>
+                <span className="text-xs text-secondary-400 dark:text-secondary-500">Menos</span>
                 {['bg-secondary-100', 'bg-primary-100', 'bg-primary-200', 'bg-amber-200', 'bg-orange-300', 'bg-red-400'].map((cls, i) => (
                     <div key={i} className={`w-4 h-4 rounded ${cls}`} />
                 ))}
-                <span className="text-xs text-secondary-400">Más</span>
+                <span className="text-xs text-secondary-400 dark:text-secondary-500">Más</span>
             </div>
         </div>
     )

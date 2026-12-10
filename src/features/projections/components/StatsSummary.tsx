@@ -4,10 +4,10 @@ import { useUserPreferences } from '../../profile/context/UserPreferencesContext
 type StatColor = 'primary' | 'accent' | 'info' | 'warning'
 
 const PALETTE: Record<StatColor, { bg: string; icon: string; val: string }> = {
-  primary: { bg: 'bg-primary-50', icon: 'bg-primary-100 text-primary-600', val: 'text-primary-700' },
-  accent:  { bg: 'bg-accent-50',  icon: 'bg-accent-100 text-accent-600',   val: 'text-accent-700'  },
-  info:    { bg: 'bg-blue-50',    icon: 'bg-blue-100 text-blue-600',        val: 'text-blue-700'    },
-  warning: { bg: 'bg-amber-50',   icon: 'bg-amber-100 text-amber-600',      val: 'text-amber-700'   },
+  primary: { bg: 'bg-primary-50 dark:bg-primary-900/20', icon: 'bg-primary-100 dark:bg-primary-900/30 text-primary-600', val: 'text-primary-700 dark:text-primary-400' },
+  accent:  { bg: 'bg-accent-50 dark:bg-accent-900/20',  icon: 'bg-accent-100 dark:bg-accent-900/30 text-accent-600',   val: 'text-accent-700 dark:text-accent-400'  },
+  info:    { bg: 'bg-blue-50 dark:bg-blue-900/20',    icon: 'bg-blue-100 dark:bg-blue-900/30 text-blue-600',        val: 'text-blue-700 dark:text-blue-400'    },
+  warning: { bg: 'bg-amber-50 dark:bg-amber-900/20',   icon: 'bg-amber-100 dark:bg-amber-900/30 text-amber-600',      val: 'text-amber-700 dark:text-amber-400'   },
 }
 
 const StatCard = ({
@@ -22,9 +22,9 @@ const StatCard = ({
         <Icon size={16} />
       </div>
       <div className="min-w-0">
-        <p className="text-xs text-secondary-500 mb-0.5">{label}</p>
+        <p className="text-xs text-secondary-500 dark:text-secondary-400 mb-0.5">{label}</p>
         <p className={`text-lg font-bold leading-tight ${p.val}`}>{value}</p>
-        {sub && <p className="text-xs text-secondary-400 mt-0.5">{sub}</p>}
+        {sub && <p className="text-xs text-secondary-400 dark:text-secondary-500 mt-0.5">{sub}</p>}
       </div>
     </div>
   )

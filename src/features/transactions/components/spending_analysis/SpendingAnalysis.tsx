@@ -34,8 +34,8 @@ const SpendingAnalysis = () => {
         <div className="space-y-4">
             <div className="flex items-start justify-between">
                 <div>
-                    <h2 className="text-lg font-semibold text-secondary-900">Análisis de Gastos</h2>
-                    <p className="text-sm text-secondary-500">
+                    <h2 className="text-lg font-semibold text-secondary-900 dark:text-white">Análisis de Gastos</h2>
+                    <p className="text-sm text-secondary-500 dark:text-secondary-400">
                         {periodLabel} — en qué estás gastando tu dinero
                     </p>
                 </div>
@@ -44,7 +44,7 @@ const SpendingAnalysis = () => {
                     <select
                         value={period}
                         onChange={e => setPeriod(e.target.value as TransactionPeriod)}
-                        className="text-sm border border-secondary-200 rounded-lg px-3 py-1.5 bg-white text-secondary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent cursor-pointer"
+                        className="text-sm border border-secondary-200 dark:border-secondary-700 rounded-lg px-3 py-1.5 bg-white dark:bg-secondary-800 text-secondary-700 dark:text-secondary-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent cursor-pointer"
                     >
                         {PERIOD_OPTIONS.map(opt => (
                             <option key={opt.value} value={opt.value}>{opt.label}</option>

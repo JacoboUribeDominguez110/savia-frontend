@@ -69,9 +69,9 @@ const ScheduledExpensesChart = ({ chartId }: ScheduledExpensesChartProps) => {
     return (
         <div className="flex flex-col h-full">
             <div className="mb-6">
-                <h2 className="text-xl font-semibold text-secondary-900">Gastos programados</h2>
-                <p className="text-sm text-secondary-500 mt-1">
-                    Total: <span className="font-medium text-secondary-700">{formatCurrency(total)}</span>
+                <h2 className="text-xl font-semibold text-secondary-900 dark:text-white">Gastos programados</h2>
+                <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-1">
+                    Total: <span className="font-medium text-secondary-700 dark:text-secondary-300">{formatCurrency(total)}</span>
                 </p>
             </div>
 

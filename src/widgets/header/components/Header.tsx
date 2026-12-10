@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { DollarSign, TrendingUp, ArrowLeftRight, Receipt, Sparkles, Check } from 'lucide-react'
+import { DollarSign, TrendingUp, ArrowLeftRight, Receipt, Sparkles, Check, Moon, Sun } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 
 import { useQuery } from '@tanstack/react-query'
 import { AccountDrawer, UserAvatar } from '../../account'
 import { getDrawerUserInfo } from '../../account/api/account.api'
 import NotificationsBell from '../../../features/notifications/components/NotificationsBell'
+import { useTheme } from '../../../features/settings/context/ThemeContext'
 import webServices from '../../../utils/webservices'
 
 const NavItem = ({ to, icon: Icon, label }: { to: string; icon: LucideIcon; label: string }) => (
@@ -15,9 +16,9 @@ const NavItem = ({ to, icon: Icon, label }: { to: string; icon: LucideIcon; labe
             <>
                 <Icon
                     size={15}
-                    className={isActive ? 'text-primary-600' : 'text-secondary-500 group-hover:text-secondary-600'}
+                    className={isActive ? 'text-primary-600' : 'text-secondary-500 dark:text-secondary-400 group-hover:text-secondary-600 dark:group-hover:text-secondary-300'}
                 />
-                <span className={`hidden sm:block ${isActive ? 'text-primary-600' : 'text-secondary-500 group-hover:text-secondary-800'}`}>
+                <span className={`hidden sm:block ${isActive ? 'text-primary-600' : 'text-secondary-500 dark:text-secondary-400 group-hover:text-secondary-800 dark:group-hover:text-secondary-200'}`}>
                     {label}
                 </span>
                 {isActive && (
@@ -31,6 +32,7 @@ const NavItem = ({ to, icon: Icon, label }: { to: string; icon: LucideIcon; labe
 const Header = () => {
     const [isDrawerOpen, setIsDrawerOpen] = useState(false)
     const [copyState, setCopyState] = useState<'idle' | 'loading' | 'copied'>('idle')
+    const { theme, toggleTheme } = useTheme()
 
     const handleCopySnapshot = async () => {
         if (copyState !== 'idle') return
@@ -56,14 +58,14 @@ const Header = () => {
 
     return (
         <>
-            <header className="bg-white shadow-sm">
+            <header className="bg-white dark:bg-secondary-900 shadow-sm dark:shadow-secondary-900 border-b border-transparent dark:border-secondary-700">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex items-center justify-between h-12">
                         <div className="flex items-center space-x-2">
                             <div className="p-1.5 rounded-full bg-gradient-to-br from-primary-400 to-accent-500">
                                 <DollarSign size={16} className="text-white" />
                             </div>
-                            <h1 className="text-secondary-900 text-base font-bold tracking-tight">
+                            <h1 className="text-secondary-900 dark:text-white text-base font-bold tracking-tight">
                                 Finanzas{' '}
                                 <span className="text-primary-600">Personales</span>
                             </h1>
@@ -71,9 +73,19 @@ const Header = () => {
                         <div className="flex items-center gap-2">
                         <NotificationsBell />
                         <button
+                            onClick={toggleTheme}
+                            className="flex items-center justify-center w-8 h-8 rounded-full border border-secondary-200 dark:border-secondary-700 hover:border-secondary-300 hover:bg-secondary-50 dark:hover:bg-secondary-700 transition-all duration-200"
+                            title={theme === 'dark' ? 'Cambiar a claro' : 'Cambiar a oscuro'}
+                        >
+                            {theme === 'dark'
+                                ? <Sun size={14} className="text-amber-400" />
+                                : <Moon size={14} className="text-secondary-500" />
+                            }
+                        </button>
+                        <button
                             onClick={handleCopySnapshot}
                             disabled={copyState === 'loading'}
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-secondary-200 hover:border-violet-300 hover:bg-violet-50 transition-all duration-200 disabled:opacity-60"
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-secondary-200 dark:border-secondary-700 hover:border-violet-300 hover:bg-violet-50 dark:hover:bg-secondary-700 transition-all duration-200 disabled:opacity-60"
                             title="Copiar resumen financiero para IA"
                         >
                             {copyState === 'copied'
@@ -86,10 +98,10 @@ const Header = () => {
                         </button>
                         <button
                             onClick={() => setIsDrawerOpen(true)}
-                            className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-secondary-200 hover:border-primary-300 hover:bg-primary-50 transition-all duration-200"
+                            className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-secondary-200 dark:border-secondary-700 hover:border-primary-300 hover:bg-primary-50 dark:hover:bg-secondary-700 transition-all duration-200"
                             title="Mi cuenta"
                         >
-                            <span className="text-secondary-700 text-sm font-medium hidden sm:block">
+                            <span className="text-secondary-700 dark:text-secondary-200 text-sm font-medium hidden sm:block">
                                 {profile?.full_name.split(' ')[0] ?? ''}
                             </span>
                             <UserAvatar size="sm" showIndicator />
@@ -97,7 +109,7 @@ const Header = () => {
                         </div>
                     </div>
                 </div>
-                <div className="border-t border-secondary-100">
+                <div className="border-t border-secondary-100 dark:border-secondary-700">
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                         <div className="flex">
                             <NavItem to="/dashboard" icon={TrendingUp} label="Dashboard" />

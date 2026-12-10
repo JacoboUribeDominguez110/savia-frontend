@@ -64,38 +64,38 @@ const TERM_CONFIG: Record<Term, {
   short: {
     label: 'Corto plazo',
     sublabel: 'Menos de 6 meses',
-    headerBg: 'bg-primary-50',
-    border: 'border-primary-200',
+    headerBg: 'bg-primary-50 dark:bg-primary-900/20',
+    border: 'border-primary-200 dark:border-primary-800',
     text: 'text-primary-600',
-    iconBg: 'bg-primary-100',
+    iconBg: 'bg-primary-100 dark:bg-primary-900/30',
     iconText: 'text-primary-600',
-    badge: 'bg-primary-100 text-primary-700',
-    selectedClass: 'bg-primary-100 text-primary-700 border-primary-300',
-    addHover: 'hover:border-primary-400 hover:text-primary-600 hover:bg-primary-50',
+    badge: 'bg-primary-100 dark:bg-primary-900/30 text-primary-700',
+    selectedClass: 'bg-primary-100 dark:bg-primary-900/30 text-primary-700 border-primary-300',
+    addHover: 'hover:border-primary-400 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20',
   },
   medium: {
     label: 'Mediano plazo',
     sublabel: 'Entre 6 meses y 2 años',
-    headerBg: 'bg-accent-50',
-    border: 'border-accent-200',
+    headerBg: 'bg-accent-50 dark:bg-accent-900/20',
+    border: 'border-accent-200 dark:border-accent-800',
     text: 'text-accent-600',
-    iconBg: 'bg-accent-100',
+    iconBg: 'bg-accent-100 dark:bg-accent-900/30',
     iconText: 'text-accent-600',
-    badge: 'bg-accent-100 text-accent-700',
-    selectedClass: 'bg-accent-100 text-accent-700 border-accent-300',
-    addHover: 'hover:border-accent-400 hover:text-accent-600 hover:bg-accent-50',
+    badge: 'bg-accent-100 dark:bg-accent-900/30 text-accent-700',
+    selectedClass: 'bg-accent-100 dark:bg-accent-900/30 text-accent-700 border-accent-300',
+    addHover: 'hover:border-accent-400 hover:text-accent-600 hover:bg-accent-50 dark:hover:bg-accent-900/20',
   },
   long: {
     label: 'Largo plazo',
     sublabel: 'Más de 2 años',
-    headerBg: 'bg-blue-50',
-    border: 'border-blue-200',
+    headerBg: 'bg-blue-50 dark:bg-blue-900/20',
+    border: 'border-blue-200 dark:border-blue-800',
     text: 'text-blue-600',
-    iconBg: 'bg-blue-100',
+    iconBg: 'bg-blue-100 dark:bg-blue-900/30',
     iconText: 'text-blue-600',
-    badge: 'bg-blue-100 text-blue-700',
-    selectedClass: 'bg-blue-100 text-blue-700 border-blue-300',
-    addHover: 'hover:border-blue-400 hover:text-blue-600 hover:bg-blue-50',
+    badge: 'bg-blue-100 dark:bg-blue-900/30 text-blue-700',
+    selectedClass: 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 border-blue-300',
+    addHover: 'hover:border-blue-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20',
   },
 }
 
@@ -155,8 +155,8 @@ const getGoalStatus = (goal: Goal): GoalStatus => {
 const STATUS_CONFIG: Record<GoalStatus, { label: string; icon: typeof TrendingUp; badge: string }> = {
   completed:  { label: 'Completado', icon: CheckCircle2,  badge: 'bg-primary-100 text-primary-700' },
   ahead:      { label: 'Adelantado', icon: TrendingUp,    badge: 'bg-primary-100 text-primary-700' },
-  'on-track': { label: 'En ritmo',   icon: Minus,         badge: 'bg-secondary-100 text-secondary-600' },
-  behind:     { label: 'Atrasado',   icon: TrendingDown,  badge: 'bg-amber-100 text-amber-700' },
+  'on-track': { label: 'En ritmo',   icon: Minus,         badge: 'bg-secondary-100 dark:bg-secondary-700 text-secondary-600 dark:text-secondary-400' },
+  behind:     { label: 'Atrasado',   icon: TrendingDown,  badge: 'bg-amber-100 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400' },
   'no-data':  { label: '',           icon: Minus,         badge: '' },
 }
 
@@ -253,8 +253,8 @@ const ChartTooltip = ({ active, payload, label }: { active?: boolean; payload?: 
   const { formatCurrency } = useUserPreferences()
   if (!active || !payload?.length) return null
   return (
-    <div className="bg-white border border-secondary-200 rounded-lg shadow-lg px-3 py-2.5 text-xs">
-      <p className="font-semibold text-secondary-700 mb-1.5">{label}</p>
+    <div className="bg-white dark:bg-secondary-800 border border-secondary-200 dark:border-secondary-700 rounded-lg shadow-lg px-3 py-2.5 text-xs">
+      <p className="font-semibold text-secondary-700 dark:text-secondary-200 mb-1.5">{label}</p>
       {payload.map((entry) => (
         <p key={entry.dataKey} style={{ color: entry.color }} className="leading-5">
           {entry.name}: {formatCurrency(entry.value ?? 0)}
@@ -391,7 +391,7 @@ const GoalDetailModal = ({
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 min-w-0">
             {goal.description && (
-              <p className="text-sm text-secondary-500">{goal.description}</p>
+              <p className="text-sm text-secondary-500 dark:text-secondary-400">{goal.description}</p>
             )}
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -411,16 +411,16 @@ const GoalDetailModal = ({
         {/* Stats row */}
         {goal.amount && (
           <div className="grid grid-cols-3 gap-3">
-            <div className="bg-secondary-50 rounded-xl p-3 text-center">
-              <p className="text-xs text-secondary-500 mb-1">Ahorrado</p>
+            <div className="bg-secondary-50 dark:bg-secondary-700 rounded-xl p-3 text-center">
+              <p className="text-xs text-secondary-500 dark:text-secondary-400 mb-1">Ahorrado</p>
               <p className={`text-base font-bold ${cfg.text}`}>{formatCurrency(current)}</p>
             </div>
-            <div className="bg-secondary-50 rounded-xl p-3 text-center">
-              <p className="text-xs text-secondary-500 mb-1">Objetivo</p>
-              <p className="text-base font-bold text-secondary-900">{formatCurrency(goal.amount)}</p>
+            <div className="bg-secondary-50 dark:bg-secondary-700 rounded-xl p-3 text-center">
+              <p className="text-xs text-secondary-500 dark:text-secondary-400 mb-1">Objetivo</p>
+              <p className="text-base font-bold text-secondary-900 dark:text-white">{formatCurrency(goal.amount)}</p>
             </div>
-            <div className="bg-secondary-50 rounded-xl p-3 text-center">
-              <p className="text-xs text-secondary-500 mb-1">Progreso</p>
+            <div className="bg-secondary-50 dark:bg-secondary-700 rounded-xl p-3 text-center">
+              <p className="text-xs text-secondary-500 dark:text-secondary-400 mb-1">Progreso</p>
               <p className={`text-base font-bold ${cfg.text}`}>{pct !== null ? `${pct}%` : '—'}</p>
             </div>
           </div>
@@ -429,7 +429,7 @@ const GoalDetailModal = ({
         {/* Progress bar */}
         {pct !== null && (
           <div>
-            <div className="w-full bg-secondary-100 rounded-full h-2.5 overflow-hidden">
+            <div className="w-full bg-secondary-100 dark:bg-secondary-700 rounded-full h-2.5 overflow-hidden">
               <div
                 className="h-2.5 rounded-full bg-gradient-to-r from-primary-400 to-accent-500 transition-all duration-500"
                 style={{ width: `${pct}%` }}
@@ -444,8 +444,8 @@ const GoalDetailModal = ({
 
         {/* Projection chart */}
         {hasChart && (
-          <div className="border border-secondary-100 rounded-xl p-4">
-            <p className="text-sm font-semibold text-secondary-700 mb-3">Proyección de ahorro</p>
+          <div className="border border-secondary-100 dark:border-secondary-700 rounded-xl p-4">
+            <p className="text-sm font-semibold text-secondary-700 dark:text-secondary-200 mb-3">Proyección de ahorro</p>
             <ProjectionChart goal={goal} />
           </div>
         )}
@@ -453,29 +453,29 @@ const GoalDetailModal = ({
         {/* Dates + monthly savings */}
         <div className="grid grid-cols-2 gap-3">
           {goal.targetDate && (
-            <div className="bg-secondary-50 rounded-xl p-3">
-              <p className="text-xs text-secondary-500 mb-1">Fecha meta</p>
-              <p className="text-sm font-semibold text-secondary-800">{formatDate(goal.targetDate)}</p>
+            <div className="bg-secondary-50 dark:bg-secondary-700 rounded-xl p-3">
+              <p className="text-xs text-secondary-500 dark:text-secondary-400 mb-1">Fecha meta</p>
+              <p className="text-sm font-semibold text-secondary-800 dark:text-white">{formatDate(goal.targetDate)}</p>
             </div>
           )}
           {projected && (
-            <div className="bg-secondary-50 rounded-xl p-3">
-              <p className="text-xs text-secondary-500 mb-1">Proyección actual</p>
-              <p className={`text-sm font-semibold ${getGoalStatus(goal) === 'ahead' ? 'text-primary-600' : getGoalStatus(goal) === 'behind' ? 'text-amber-600' : 'text-secondary-800'}`}>
+            <div className="bg-secondary-50 dark:bg-secondary-700 rounded-xl p-3">
+              <p className="text-xs text-secondary-500 dark:text-secondary-400 mb-1">Proyección actual</p>
+              <p className={`text-sm font-semibold ${getGoalStatus(goal) === 'ahead' ? 'text-primary-600' : getGoalStatus(goal) === 'behind' ? 'text-amber-600' : 'text-secondary-800 dark:text-white'}`}>
                 {formatDate(projected)}
               </p>
             </div>
           )}
           {goal.monthlySavings && (
-            <div className="bg-secondary-50 rounded-xl p-3">
-              <p className="text-xs text-secondary-500 mb-1">Aporte mensual</p>
-              <p className="text-sm font-semibold text-secondary-800">{formatCurrency(goal.monthlySavings)}</p>
+            <div className="bg-secondary-50 dark:bg-secondary-700 rounded-xl p-3">
+              <p className="text-xs text-secondary-500 dark:text-secondary-400 mb-1">Aporte mensual</p>
+              <p className="text-sm font-semibold text-secondary-800 dark:text-white">{formatCurrency(goal.monthlySavings)}</p>
             </div>
           )}
           {goal.amount && (
-            <div className="bg-secondary-50 rounded-xl p-3">
-              <p className="text-xs text-secondary-500 mb-1">Faltan</p>
-              <p className="text-sm font-semibold text-secondary-800">
+            <div className="bg-secondary-50 dark:bg-secondary-700 rounded-xl p-3">
+              <p className="text-xs text-secondary-500 dark:text-secondary-400 mb-1">Faltan</p>
+              <p className="text-sm font-semibold text-secondary-800 dark:text-white">
                 {formatCurrency(Math.max(0, goal.amount - current))}
               </p>
             </div>
@@ -483,10 +483,10 @@ const GoalDetailModal = ({
         </div>
 
         {/* Actions */}
-        <div className="flex gap-2 pt-1 border-t border-secondary-100">
+        <div className="flex gap-2 pt-1 border-t border-secondary-100 dark:border-secondary-700">
           <button
             onClick={onEdit}
-            className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-secondary-100 text-secondary-700 rounded-lg text-sm font-medium hover:bg-secondary-200 transition-colors"
+            className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-secondary-100 dark:bg-secondary-700 text-secondary-700 dark:text-secondary-200 rounded-lg text-sm font-medium hover:bg-secondary-200 dark:hover:bg-secondary-600 transition-colors"
           >
             <Edit2 size={14} />
             Editar objetivo
@@ -525,7 +525,7 @@ const GoalCard = ({ goal, term, onEdit, onDelete, onToggle, onMarkEmergencyFund 
       ref={setNodeRef}
       style={style}
       {...attributes}
-      className={`group bg-white border ${cfg.border} rounded-xl p-4 shadow-sm transition-all ${
+      className={`group bg-white dark:bg-secondary-800 border ${cfg.border} rounded-xl p-4 shadow-sm transition-all ${
         isDragging ? 'opacity-30 shadow-lg scale-95' : goal.isActive ? 'hover:shadow-md' : 'opacity-50 grayscale'
       }`}
     >
@@ -537,9 +537,9 @@ const GoalCard = ({ goal, term, onEdit, onDelete, onToggle, onMarkEmergencyFund 
           <GripVertical size={15} />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-secondary-900 leading-snug">{goal.title}</p>
+          <p className="text-sm font-semibold text-secondary-900 dark:text-white leading-snug">{goal.title}</p>
           {goal.description && (
-            <p className="text-xs text-secondary-500 mt-1 leading-snug">{goal.description}</p>
+            <p className="text-xs text-secondary-500 dark:text-secondary-400 mt-1 leading-snug">{goal.description}</p>
           )}
           {goal.amount !== undefined && (
             <span className={`inline-block mt-2 text-xs font-semibold px-2 py-0.5 rounded-full ${cfg.badge}`}>
@@ -554,8 +554,8 @@ const GoalCard = ({ goal, term, onEdit, onDelete, onToggle, onMarkEmergencyFund 
             title={goal.isEmergencyFund ? 'Fondo de emergencia' : 'Marcar como fondo de emergencia'}
             className={`p-1.5 rounded-lg transition-colors ${
               goal.isEmergencyFund
-                ? 'text-teal-600 bg-teal-50'
-                : 'text-secondary-400 hover:text-teal-600 hover:bg-teal-50'
+                ? 'text-teal-600 bg-teal-50 dark:bg-teal-900/20'
+                : 'text-secondary-400 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-900/20'
             }`}
           >
             <Shield size={13} />
@@ -566,8 +566,8 @@ const GoalCard = ({ goal, term, onEdit, onDelete, onToggle, onMarkEmergencyFund 
             title={goal.isActive ? 'Desactivar' : 'Activar'}
             className={`p-1.5 rounded-lg transition-colors ${
               goal.isActive
-                ? 'text-secondary-400 hover:text-amber-600 hover:bg-amber-50'
-                : 'text-amber-500 hover:text-primary-600 hover:bg-primary-50'
+                ? 'text-secondary-400 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/20'
+                : 'text-amber-500 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20'
             }`}
           >
             <Power size={13} />
@@ -575,7 +575,7 @@ const GoalCard = ({ goal, term, onEdit, onDelete, onToggle, onMarkEmergencyFund 
           <button
             onPointerDown={(e) => e.stopPropagation()}
             onClick={onEdit}
-            className="p-1.5 rounded-lg text-secondary-400 hover:text-secondary-700 hover:bg-secondary-100 transition-colors"
+            className="p-1.5 rounded-lg text-secondary-400 hover:text-secondary-700 hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors"
           >
             <Edit2 size={13} />
           </button>
@@ -605,15 +605,15 @@ const GoalCard = ({ goal, term, onEdit, onDelete, onToggle, onMarkEmergencyFund 
 const GoalCardOverlay = ({ goal, term }: { goal: Goal; term: Term }) => {
   const cfg = TERM_CONFIG[term]
   return (
-    <div className={`bg-white border-2 ${cfg.border} rounded-xl p-4 shadow-2xl rotate-1 cursor-grabbing`}>
+    <div className={`bg-white dark:bg-secondary-800 border-2 ${cfg.border} rounded-xl p-4 shadow-2xl rotate-1 cursor-grabbing`}>
       <div className="flex items-start gap-2.5">
         <div className="mt-0.5 p-0.5 text-secondary-400 shrink-0">
           <GripVertical size={15} />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-secondary-900">{goal.title}</p>
+          <p className="text-sm font-semibold text-secondary-900 dark:text-white">{goal.title}</p>
           {goal.description && (
-            <p className="text-xs text-secondary-500 mt-1">{goal.description}</p>
+            <p className="text-xs text-secondary-500 dark:text-secondary-400 mt-1">{goal.description}</p>
           )}
           {goal.amount !== undefined && (
             <span className={`inline-block mt-2 text-xs font-semibold px-2 py-0.5 rounded-full ${cfg.badge}`}>
@@ -648,7 +648,7 @@ const GoalProgressCard = ({
   return (
     <div
       onClick={onClick}
-      className={`group bg-white rounded-xl border ${cfg.border} shadow-sm hover:shadow-md transition-all flex flex-col cursor-pointer ${!goal.isActive ? 'opacity-50 grayscale' : ''}`}
+      className={`group bg-white dark:bg-secondary-800 rounded-xl border ${cfg.border} shadow-sm hover:shadow-md transition-all flex flex-col cursor-pointer ${!goal.isActive ? 'opacity-50 grayscale' : ''}`}
     >
       {/* Header */}
       <div className={`${cfg.headerBg} px-4 pt-4 pb-3 rounded-t-xl border-b ${cfg.border}`}>
@@ -658,9 +658,9 @@ const GoalProgressCard = ({
               <TermIcon size={15} className={cfg.iconText} />
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-secondary-900 leading-snug">{goal.title}</p>
+              <p className="text-sm font-semibold text-secondary-900 dark:text-white leading-snug">{goal.title}</p>
               {goal.description && (
-                <p className="text-xs text-secondary-500 mt-0.5 leading-snug">{goal.description}</p>
+                <p className="text-xs text-secondary-500 dark:text-secondary-400 mt-0.5 leading-snug">{goal.description}</p>
               )}
             </div>
           </div>
@@ -670,8 +670,8 @@ const GoalProgressCard = ({
               title={goal.isEmergencyFund ? 'Fondo de emergencia' : 'Marcar como fondo de emergencia'}
               className={`p-1.5 rounded-lg transition-colors ${
                 goal.isEmergencyFund
-                  ? 'text-teal-600 bg-teal-50'
-                  : 'text-secondary-400 hover:text-teal-600 hover:bg-white/60'
+                  ? 'text-teal-600 bg-teal-50 dark:bg-teal-900/20'
+                  : 'text-secondary-400 hover:text-teal-600 hover:bg-white/60 dark:hover:bg-secondary-700'
               }`}
             >
               <Shield size={13} />
@@ -681,15 +681,15 @@ const GoalProgressCard = ({
               title={goal.isActive ? 'Desactivar' : 'Activar'}
               className={`p-1.5 rounded-lg transition-colors ${
                 goal.isActive
-                  ? 'text-secondary-400 hover:text-amber-600 hover:bg-white/60'
-                  : 'text-amber-500 hover:text-primary-600 hover:bg-white/60'
+                  ? 'text-secondary-400 hover:text-amber-600 hover:bg-white/60 dark:hover:bg-secondary-700'
+                  : 'text-amber-500 hover:text-primary-600 hover:bg-white/60 dark:hover:bg-secondary-700'
               }`}
             >
               <Power size={13} />
             </button>
             <button
               onClick={(e) => { e.stopPropagation(); onEdit() }}
-              className="p-1.5 rounded-lg text-secondary-400 hover:text-secondary-700 hover:bg-white/60 transition-colors"
+              className="p-1.5 rounded-lg text-secondary-400 hover:text-secondary-700 hover:bg-white/60 dark:hover:bg-secondary-700 transition-colors"
             >
               <Edit2 size={13} />
             </button>
@@ -713,14 +713,14 @@ const GoalProgressCard = ({
               </p>
               <p className="text-xs text-secondary-400">de {formatCurrency(goal.amount!)}</p>
             </div>
-            <div className="w-full bg-secondary-100 rounded-full h-2 overflow-hidden">
+            <div className="w-full bg-secondary-100 dark:bg-secondary-700 rounded-full h-2 overflow-hidden">
               <div
                 className="h-2 rounded-full bg-gradient-to-r from-primary-400 to-accent-500 transition-all duration-500"
                 style={{ width: `${pct}%` }}
               />
             </div>
             <div className="flex justify-between mt-1.5">
-              <span className="text-xs font-medium text-secondary-600">{pct}% completado</span>
+              <span className="text-xs font-medium text-secondary-600 dark:text-secondary-300">{pct}% completado</span>
               <span className="text-xs text-secondary-400">
                 {formatCurrency(goal.amount! - goal.currentAmount!)} restantes
               </span>
@@ -728,7 +728,7 @@ const GoalProgressCard = ({
           </div>
         ) : goal.amount ? (
           <div>
-            <p className="text-xs text-secondary-500 mb-1">Objetivo</p>
+            <p className="text-xs text-secondary-500 dark:text-secondary-400 mb-1">Objetivo</p>
             <p className={`text-lg font-bold ${cfg.text}`}>{formatCurrency(goal.amount)}</p>
             <p className="text-xs text-secondary-400 mt-1">Sin progreso registrado aún</p>
           </div>
@@ -738,16 +738,16 @@ const GoalProgressCard = ({
 
         {/* Dates + status */}
         {(goal.targetDate || status !== 'no-data') && (
-          <div className="flex items-end justify-between pt-2 border-t border-secondary-100 gap-2">
+          <div className="flex items-end justify-between pt-2 border-t border-secondary-100 dark:border-secondary-700 gap-2">
             <div className="min-w-0">
               {goal.targetDate && (
-                <p className="text-xs text-secondary-500">
-                  Meta: <span className="font-medium text-secondary-700">{formatDate(goal.targetDate)}</span>
+                <p className="text-xs text-secondary-500 dark:text-secondary-400">
+                  Meta: <span className="font-medium text-secondary-700 dark:text-secondary-200">{formatDate(goal.targetDate)}</span>
                 </p>
               )}
               {projected && (
-                <p className="text-xs text-secondary-500 mt-0.5">
-                  Proyección: <span className="font-medium text-secondary-700">{formatDate(projected)}</span>
+                <p className="text-xs text-secondary-500 dark:text-secondary-400 mt-0.5">
+                  Proyección: <span className="font-medium text-secondary-700 dark:text-secondary-200">{formatDate(projected)}</span>
                 </p>
               )}
             </div>
@@ -788,15 +788,15 @@ const GoalColumn = ({ term, goals, isOver, onAdd, onEdit, onDelete, onToggle, on
   const { setNodeRef } = useDroppable({ id: term })
 
   return (
-    <div className={`flex flex-col bg-white rounded-xl shadow-sm border ${cfg.border} overflow-hidden`}>
+    <div className={`flex flex-col bg-white dark:bg-secondary-800 rounded-xl shadow-sm border ${cfg.border} overflow-hidden`}>
       <div className={`${cfg.headerBg} px-4 py-4 border-b ${cfg.border}`}>
         <div className="flex items-center gap-2.5 mb-3">
           <div className={`p-2 rounded-lg ${cfg.iconBg}`}>
             <TermIcon size={17} className={cfg.iconText} />
           </div>
           <div className="flex-1 min-w-0">
-            <h2 className="text-sm font-semibold text-secondary-900">{cfg.label}</h2>
-            <p className="text-xs text-secondary-500">{cfg.sublabel}</p>
+            <h2 className="text-sm font-semibold text-secondary-900 dark:text-white">{cfg.label}</h2>
+            <p className="text-xs text-secondary-500 dark:text-secondary-400">{cfg.sublabel}</p>
           </div>
           <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${cfg.badge}`}>{activeGoals.length}</span>
         </div>
@@ -807,7 +807,7 @@ const GoalColumn = ({ term, goals, isOver, onAdd, onEdit, onDelete, onToggle, on
 
       <div
         ref={setNodeRef}
-        className={`flex-1 p-3 flex flex-col gap-2 min-h-36 transition-colors duration-150 ${isOver ? 'bg-secondary-50' : ''}`}
+        className={`flex-1 p-3 flex flex-col gap-2 min-h-36 transition-colors duration-150 ${isOver ? 'bg-secondary-50 dark:bg-secondary-700' : ''}`}
       >
         <SortableContext items={goalIds} strategy={verticalListSortingStrategy}>
           {goals.map((goal) => (
@@ -823,7 +823,7 @@ const GoalColumn = ({ term, goals, isOver, onAdd, onEdit, onDelete, onToggle, on
           ))}
         </SortableContext>
         {goals.length === 0 && (
-          <div className="flex-1 flex items-center justify-center py-6 rounded-lg border-2 border-dashed border-secondary-100">
+          <div className="flex-1 flex items-center justify-center py-6 rounded-lg border-2 border-dashed border-secondary-100 dark:border-secondary-700">
             <p className="text-xs text-secondary-400">Arrastra objetivos aquí</p>
           </div>
         )}
@@ -879,12 +879,12 @@ const GoalForm = ({ initialData, initialTerm, onConfirm, onCancel }: GoalFormPro
     }, term)
   }
 
-  const inputClass = 'w-full border border-secondary-200 rounded-lg px-3 py-2.5 text-sm text-secondary-900 outline-none focus:ring-2 focus:ring-primary-300'
+  const inputClass = 'w-full border border-secondary-200 dark:border-secondary-700 rounded-lg px-3 py-2.5 text-sm text-secondary-900 dark:text-white dark:bg-secondary-700 outline-none focus:ring-2 focus:ring-primary-300'
 
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <label className="block text-sm font-medium text-secondary-700 mb-1.5">Objetivo *</label>
+        <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-200 mb-1.5">Objetivo *</label>
         <input
           autoFocus
           value={title}
@@ -896,7 +896,7 @@ const GoalForm = ({ initialData, initialTerm, onConfirm, onCancel }: GoalFormPro
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-secondary-700 mb-1.5">Descripción (opcional)</label>
+        <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-200 mb-1.5">Descripción (opcional)</label>
         <textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
@@ -907,7 +907,7 @@ const GoalForm = ({ initialData, initialTerm, onConfirm, onCancel }: GoalFormPro
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-secondary-700 mb-2">Plazo</label>
+        <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-200 mb-2">Plazo</label>
         <div className="grid grid-cols-3 gap-2">
           {TERMS.map((t) => (
             <button
@@ -915,7 +915,7 @@ const GoalForm = ({ initialData, initialTerm, onConfirm, onCancel }: GoalFormPro
               type="button"
               onClick={() => setTerm(t)}
               className={`py-2 rounded-lg text-xs font-medium border transition-colors ${
-                term === t ? TERM_CONFIG[t].selectedClass : 'text-secondary-600 border-secondary-200 hover:bg-secondary-50'
+                term === t ? TERM_CONFIG[t].selectedClass : 'text-secondary-600 dark:text-secondary-300 border-secondary-200 dark:border-secondary-700 hover:bg-secondary-50 dark:hover:bg-secondary-700'
               }`}
             >
               {TERM_CONFIG[t].label}
@@ -924,25 +924,25 @@ const GoalForm = ({ initialData, initialTerm, onConfirm, onCancel }: GoalFormPro
         </div>
       </div>
 
-      <div className="border-t border-secondary-100 pt-3">
-        <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wide mb-3">
+      <div className="border-t border-secondary-100 dark:border-secondary-700 pt-3">
+        <p className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide mb-3">
           Seguimiento de progreso (opcional)
         </p>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-medium text-secondary-600 mb-1.5">Monto objetivo</label>
+            <label className="block text-xs font-medium text-secondary-600 dark:text-secondary-300 mb-1.5">Monto objetivo</label>
             <input type="number" min="0" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0" className={inputClass} />
           </div>
           <div>
-            <label className="block text-xs font-medium text-secondary-600 mb-1.5">Monto ahorrado</label>
+            <label className="block text-xs font-medium text-secondary-600 dark:text-secondary-300 mb-1.5">Monto ahorrado</label>
             <input type="number" min="0" value={currentAmount} onChange={(e) => setCurrentAmount(e.target.value)} placeholder="0" className={inputClass} />
           </div>
           <div>
-            <label className="block text-xs font-medium text-secondary-600 mb-1.5">Aporte mensual</label>
+            <label className="block text-xs font-medium text-secondary-600 dark:text-secondary-300 mb-1.5">Aporte mensual</label>
             <input type="number" min="0" value={monthlySavings} onChange={(e) => setMonthlySavings(e.target.value)} placeholder="0" className={inputClass} />
           </div>
           <div>
-            <label className="block text-xs font-medium text-secondary-600 mb-1.5">Fecha objetivo</label>
+            <label className="block text-xs font-medium text-secondary-600 dark:text-secondary-300 mb-1.5">Fecha objetivo</label>
             <input type="month" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} className={inputClass} />
           </div>
         </div>
@@ -958,7 +958,7 @@ const GoalForm = ({ initialData, initialTerm, onConfirm, onCancel }: GoalFormPro
         </button>
         <button
           onClick={onCancel}
-          className="flex-1 py-2.5 bg-secondary-100 text-secondary-700 rounded-lg text-sm font-medium hover:bg-secondary-200 transition-colors"
+          className="flex-1 py-2.5 bg-secondary-100 dark:bg-secondary-700 text-secondary-700 dark:text-secondary-200 rounded-lg text-sm font-medium hover:bg-secondary-200 dark:hover:bg-secondary-600 transition-colors"
         >
           Cancelar
         </button>
@@ -1094,8 +1094,8 @@ const Goals = () => {
       {/* Page header */}
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-secondary-900">Objetivos</h1>
-          <p className="text-sm text-secondary-500 mt-0.5">
+          <h1 className="text-2xl font-bold text-secondary-900 dark:text-white">Objetivos</h1>
+          <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-0.5">
             {totalGoals} objetivo{totalGoals !== 1 ? 's' : ''}
             {totalAmount > 0 && ` · ${formatCurrency(totalAmount)} proyectados`}
             {totalSaved > 0 && ` · ${formatCurrency(totalSaved)} ahorrados`}
@@ -1103,12 +1103,12 @@ const Goals = () => {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <div className="flex items-center gap-0.5 bg-secondary-100 rounded-lg p-1">
+          <div className="flex items-center gap-0.5 bg-secondary-100 dark:bg-secondary-700 rounded-lg p-1">
             <button
               onClick={() => setView('cards')}
               title="Vista de tarjetas"
               className={`p-1.5 rounded-md transition-colors ${
-                view === 'cards' ? 'bg-white shadow-sm text-secondary-900' : 'text-secondary-400 hover:text-secondary-600'
+                view === 'cards' ? 'bg-white dark:bg-secondary-600 shadow-sm text-secondary-900 dark:text-white' : 'text-secondary-400 hover:text-secondary-600 dark:hover:text-secondary-200'
               }`}
             >
               <LayoutGrid size={16} />
@@ -1117,7 +1117,7 @@ const Goals = () => {
               onClick={() => setView('kanban')}
               title="Vista kanban"
               className={`p-1.5 rounded-md transition-colors ${
-                view === 'kanban' ? 'bg-white shadow-sm text-secondary-900' : 'text-secondary-400 hover:text-secondary-600'
+                view === 'kanban' ? 'bg-white dark:bg-secondary-600 shadow-sm text-secondary-900 dark:text-white' : 'text-secondary-400 hover:text-secondary-600 dark:hover:text-secondary-200'
               }`}
             >
               <Columns size={16} />

@@ -17,7 +17,7 @@ const FinancialHero = ({ data, isLoading }: FinancialHeroProps) => {
 
     if (isLoading) {
         return (
-            <div className="w-full h-40 bg-secondary-100 rounded-2xl animate-pulse" />
+            <div className="w-full h-40 bg-secondary-100 dark:bg-secondary-800 rounded-2xl animate-pulse" />
         )
     }
 

@@ -48,8 +48,8 @@ const MonthlyTrendChart = ({ chartId }: MonthlyTrendChartProps) => {
     return (
         <div className="flex flex-col h-full">
             <div className="mb-6">
-                <h2 className="text-xl font-semibold text-secondary-900">Ingresos vs gastos</h2>
-                <p className="text-sm text-secondary-500 mt-1">Últimos 12 meses</p>
+                <h2 className="text-xl font-semibold text-secondary-900 dark:text-white">Ingresos vs gastos</h2>
+                <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-1">Últimos 12 meses</p>
             </div>
 
             <div className="flex-1 min-h-0">

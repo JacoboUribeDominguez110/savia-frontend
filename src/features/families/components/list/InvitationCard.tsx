@@ -26,15 +26,15 @@ const InvitationCard = ({ invitation, onAccept, onDecline }: InvitationCardProps
     const isRejecting = isPending && variables === 'rejected'
 
     return (
-        <div className="flex items-center gap-4 bg-white rounded-2xl border border-accent-100 shadow-sm p-4">
+        <div className="flex items-center gap-4 bg-white dark:bg-secondary-800 rounded-2xl border border-accent-100 dark:border-accent-800 shadow-sm p-4">
             <div className="p-2.5 rounded-xl bg-accent-50 shrink-0">
                 <UserPlus size={18} className="text-accent-500" />
             </div>
 
             <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-secondary-900 truncate">{invitation.family_name}</p>
-                <p className="text-xs text-secondary-500 mt-0.5">
-                    Invitado por <span className="font-medium text-secondary-700">{invitation.invited_by}</span>
+                <p className="text-sm font-semibold text-secondary-900 dark:text-white truncate">{invitation.family_name}</p>
+                <p className="text-xs text-secondary-500 dark:text-secondary-400 mt-0.5">
+                    Invitado por <span className="font-medium text-secondary-700 dark:text-secondary-200">{invitation.invited_by}</span>
                 </p>
             </div>
 
@@ -42,7 +42,7 @@ const InvitationCard = ({ invitation, onAccept, onDecline }: InvitationCardProps
                 <button
                     onClick={() => mutate('rejected')}
                     disabled={isPending}
-                    className="p-2 rounded-xl border border-secondary-200 hover:bg-secondary-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    className="p-2 rounded-xl border border-secondary-200 dark:border-secondary-700 hover:bg-secondary-50 dark:hover:bg-secondary-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                     title="Rechazar"
                 >
                     {isRejecting

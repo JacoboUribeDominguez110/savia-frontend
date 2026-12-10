@@ -22,15 +22,15 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
     const formRowProps = { formData, setFormData, errors, isLoading, categories, onSubmit: handleSubmit, onCancel: handleCancel }
 
     return (
-        <div className="bg-white rounded-xl shadow-sm border border-secondary-200 p-6">
+        <div className="bg-white dark:bg-secondary-800 rounded-xl shadow-sm border border-secondary-200 dark:border-secondary-700 p-6">
             <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center space-x-3">
                     <div className="bg-info/10 p-2 rounded-lg">
                         <Calendar size={20} className="text-info" />
                     </div>
                     <div>
-                        <h3 className="text-lg font-semibold text-secondary-900">Presupuestos Programados</h3>
-                        <p className="text-sm text-secondary-600">Presupuestos fijos con fechas de vencimiento</p>
+                        <h3 className="text-lg font-semibold text-secondary-900 dark:text-white">Presupuestos Programados</h3>
+                        <p className="text-sm text-secondary-600 dark:text-secondary-400">Presupuestos fijos con fechas de vencimiento</p>
                     </div>
                 </div>
                 <button
@@ -50,7 +50,7 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
                         className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
                             selectedCategory === null
                                 ? 'bg-primary-600 text-white'
-                                : 'bg-secondary-100 text-secondary-600 hover:bg-secondary-200'
+                                : 'bg-secondary-100 dark:bg-secondary-700 text-secondary-600 dark:text-secondary-300 hover:bg-secondary-200 dark:hover:bg-secondary-600'
                         }`}
                     >
                         Todos
@@ -62,7 +62,7 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
                             className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
                                 selectedCategory === cat
                                     ? 'bg-primary-600 text-white'
-                                    : 'bg-secondary-100 text-secondary-600 hover:bg-secondary-200'
+                                    : 'bg-secondary-100 dark:bg-secondary-700 text-secondary-600 dark:text-secondary-300 hover:bg-secondary-200 dark:hover:bg-secondary-600'
                             }`}
                         >
                             {cat}
@@ -80,13 +80,13 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
             <div className="overflow-x-auto">
                 <table className="w-full">
                     <thead>
-                        <tr className="border-b border-secondary-200">
-                            <th className="text-left py-3 px-4 font-medium text-secondary-700">Nombre</th>
-                            <th className="text-left py-3 px-4 font-medium text-secondary-700">Valor</th>
-                            <th className="text-left py-3 px-4 font-medium text-secondary-700">Vencimiento</th>
-                            <th className="text-left py-3 px-4 font-medium text-secondary-700">Categoría</th>
-                            <th className="text-left py-3 px-4 font-medium text-secondary-700">Porcentaje</th>
-                            <th className="text-right py-3 px-4 font-medium text-secondary-700">Acciones</th>
+                        <tr className="border-b border-secondary-200 dark:border-secondary-700">
+                            <th className="text-left py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Nombre</th>
+                            <th className="text-left py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Valor</th>
+                            <th className="text-left py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Vencimiento</th>
+                            <th className="text-left py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Categoría</th>
+                            <th className="text-left py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Porcentaje</th>
+                            <th className="text-right py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Acciones</th>
                         </tr>
                     </thead>
                     <tbody>

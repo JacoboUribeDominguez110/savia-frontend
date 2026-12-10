@@ -23,12 +23,12 @@ interface CategoryHealthProps {
 const CategoryHealth = ({ items }: CategoryHealthProps) => {
   const { formatCurrency } = useUserPreferences()
   return (
-  <div className="bg-white rounded-xl border border-secondary-200 shadow-sm p-6 flex flex-col gap-4">
+  <div className="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-200 dark:border-secondary-700 shadow-sm p-6 flex flex-col gap-4">
     <div>
-      <h2 className="text-base font-semibold text-secondary-900">
+      <h2 className="text-base font-semibold text-secondary-900 dark:text-white">
         ¿Estoy gastando demasiado en alguna categoría?
       </h2>
-      <p className="text-xs text-secondary-500 mt-0.5">
+      <p className="text-xs text-secondary-500 dark:text-secondary-400 mt-0.5">
         Peso de cada categoría sobre el ingreso mensual
       </p>
     </div>

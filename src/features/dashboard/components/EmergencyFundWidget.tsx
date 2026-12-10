@@ -31,10 +31,10 @@ const EmergencyFundWidget = () => {
 
   if (isLoading) {
     return (
-      <div className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-5 animate-pulse">
-        <div className="h-4 w-40 bg-secondary-100 rounded mb-4" />
-        <div className="h-2.5 w-full bg-secondary-100 rounded-full mb-3" />
-        <div className="h-4 w-56 bg-secondary-100 rounded" />
+      <div className="bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-100 dark:border-secondary-700 shadow-sm p-5 animate-pulse">
+        <div className="h-4 w-40 bg-secondary-100 dark:bg-secondary-700 rounded mb-4" />
+        <div className="h-2.5 w-full bg-secondary-100 dark:bg-secondary-700 rounded-full mb-3" />
+        <div className="h-4 w-56 bg-secondary-100 dark:bg-secondary-700 rounded" />
       </div>
     )
   }
@@ -46,15 +46,15 @@ const EmergencyFundWidget = () => {
       : null
 
     return (
-      <div className="bg-white rounded-2xl border border-secondary-100 shadow-sm p-5">
+      <div className="bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-100 dark:border-secondary-700 shadow-sm p-5">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-secondary-100">
+            <div className="p-2.5 rounded-xl bg-secondary-100 dark:bg-secondary-700">
               <Shield size={18} className="text-secondary-400" />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-secondary-900">Fondo de Emergencia</h3>
-              <p className="text-xs text-secondary-500 mt-0.5">Sin configurar</p>
+              <h3 className="text-sm font-semibold text-secondary-900 dark:text-white">Fondo de Emergencia</h3>
+              <p className="text-xs text-secondary-500 dark:text-secondary-400 mt-0.5">Sin configurar</p>
             </div>
           </div>
           <button
@@ -66,8 +66,8 @@ const EmergencyFundWidget = () => {
           </button>
         </div>
         {recommended && (
-          <p className="mt-3 text-xs text-secondary-500 bg-secondary-50 rounded-lg px-3 py-2">
-            Recomendado: <span className="font-semibold text-secondary-700">{recommended}</span>
+          <p className="mt-3 text-xs text-secondary-500 dark:text-secondary-400 bg-secondary-50 dark:bg-secondary-700 rounded-lg px-3 py-2">
+            Recomendado: <span className="font-semibold text-secondary-700 dark:text-secondary-200">{recommended}</span>
             {' '}(3 meses de gastos fijos · {data ? formatCurrency(data.monthly_fixed_expenses) : ''}/mes)
           </p>
         )}
@@ -80,15 +80,15 @@ const EmergencyFundWidget = () => {
   const pct = Math.min(Math.round((data.coverage_months / data.target_months) * 100), 100)
 
   return (
-    <div className={`bg-white rounded-2xl border ${cfg.border} shadow-sm p-5`}>
+    <div className={`bg-white dark:bg-secondary-800 rounded-2xl border ${cfg.border} dark:border-secondary-700 shadow-sm p-5`}>
       <div className="flex items-start justify-between gap-4 mb-4">
         <div className="flex items-center gap-3">
           <div className={`p-2.5 rounded-xl ${cfg.bg}`}>
             <StatusIcon size={18} className={cfg.color} />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-secondary-900">Fondo de Emergencia</h3>
-            <p className="text-xs text-secondary-500 mt-0.5 truncate max-w-[180px]">{data.goal.title}</p>
+            <h3 className="text-sm font-semibold text-secondary-900 dark:text-white">Fondo de Emergencia</h3>
+            <p className="text-xs text-secondary-500 dark:text-secondary-400 mt-0.5 truncate max-w-[180px]">{data.goal.title}</p>
           </div>
         </div>
         <div className="text-right shrink-0">
@@ -104,26 +104,26 @@ const EmergencyFundWidget = () => {
 
       {/* Progress bar */}
       <div className="mb-3">
-        <div className="w-full bg-secondary-100 rounded-full h-2 overflow-hidden">
+        <div className="w-full bg-secondary-100 dark:bg-secondary-700 rounded-full h-2 overflow-hidden">
           <div
             className={`h-2 rounded-full bg-gradient-to-r ${BAR_COLOR[data.status]} transition-all duration-700`}
             style={{ width: `${pct}%` }}
           />
         </div>
-        <div className="flex justify-between mt-1.5 text-xs text-secondary-400">
+        <div className="flex justify-between mt-1.5 text-xs text-secondary-400 dark:text-secondary-500">
           <span>{formatCurrency(data.goal.current_amount)}</span>
           <span>Meta: {formatCurrency(data.target_amount)}</span>
         </div>
       </div>
 
       {/* Footer info */}
-      <div className="flex items-center justify-between text-xs text-secondary-500 pt-2 border-t border-secondary-100">
+      <div className="flex items-center justify-between text-xs text-secondary-500 dark:text-secondary-400 pt-2 border-t border-secondary-100 dark:border-secondary-700">
         <span>
-          Cubre <span className="font-medium text-secondary-700">{data.coverage_months.toFixed(1)}</span> de{' '}
-          <span className="font-medium text-secondary-700">{data.target_months.toFixed(0)}</span> meses recomendados
+          Cubre <span className="font-medium text-secondary-700 dark:text-secondary-200">{data.coverage_months.toFixed(1)}</span> de{' '}
+          <span className="font-medium text-secondary-700 dark:text-secondary-200">{data.target_months.toFixed(0)}</span> meses recomendados
         </span>
         {data.goal.monthly_savings && (
-          <span className="font-medium text-secondary-600">
+          <span className="font-medium text-secondary-600 dark:text-secondary-300">
             +{formatCurrency(data.goal.monthly_savings)}/mes
           </span>
         )}

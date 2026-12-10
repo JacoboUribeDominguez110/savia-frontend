@@ -67,13 +67,13 @@ const CreateFamilyModal = ({ isOpen, onClose }: CreateFamilyModalProps) => {
             >
                 <div
                     onClick={e => e.stopPropagation()}
-                    className={`bg-white rounded-2xl shadow-2xl w-full max-w-md pointer-events-auto transition-transform duration-200 ${isOpen ? 'scale-100' : 'scale-95'}`}
+                    className={`bg-white dark:bg-secondary-800 rounded-2xl shadow-2xl w-full max-w-md pointer-events-auto transition-transform duration-200 ${isOpen ? 'scale-100' : 'scale-95'}`}
                 >
-                    <div className="flex items-center justify-between px-6 py-4 border-b border-secondary-100">
-                        <h2 className="text-base font-semibold text-secondary-900">Nueva familia</h2>
+                    <div className="flex items-center justify-between px-6 py-4 border-b border-secondary-100 dark:border-secondary-700">
+                        <h2 className="text-base font-semibold text-secondary-900 dark:text-white">Nueva familia</h2>
                         <button
                             onClick={handleClose}
-                            className="p-1.5 rounded-lg text-secondary-400 hover:text-secondary-600 hover:bg-secondary-100 transition-colors"
+                            className="p-1.5 rounded-lg text-secondary-400 hover:text-secondary-600 hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors"
                         >
                             <X size={17} />
                         </button>
@@ -93,7 +93,7 @@ const CreateFamilyModal = ({ isOpen, onClose }: CreateFamilyModalProps) => {
                                         </div>
                                     </>
                                 ) : (
-                                    <div className="w-full h-full bg-secondary-100 flex flex-col items-center justify-center gap-1 group-hover:bg-secondary-200 transition-colors">
+                                    <div className="w-full h-full bg-secondary-100 dark:bg-secondary-700 flex flex-col items-center justify-center gap-1 group-hover:bg-secondary-200 dark:group-hover:bg-secondary-600 transition-colors">
                                         <ImageOff size={20} className="text-secondary-300" />
                                         <Camera size={14} className="text-secondary-400" />
                                     </div>
@@ -122,7 +122,7 @@ const CreateFamilyModal = ({ isOpen, onClose }: CreateFamilyModalProps) => {
                         </div>
 
                         <div>
-                            <label className="text-xs font-medium text-secondary-600 mb-1.5 block">
+                            <label className="text-xs font-medium text-secondary-600 dark:text-secondary-300 mb-1.5 block">
                                 Nombre <span className="text-accent-500">*</span>
                             </label>
                             <input
@@ -131,18 +131,18 @@ const CreateFamilyModal = ({ isOpen, onClose }: CreateFamilyModalProps) => {
                                 onChange={e => setName(e.target.value)}
                                 placeholder="Ej. Familia García"
                                 autoFocus
-                                className="w-full px-3 py-2.5 rounded-xl border border-secondary-200 text-sm text-secondary-900 placeholder-secondary-400 focus:outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 transition-all"
+                                className="w-full px-3 py-2.5 rounded-xl border border-secondary-200 dark:border-secondary-700 text-sm text-secondary-900 dark:text-white bg-white dark:bg-secondary-700 placeholder-secondary-400 focus:outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 transition-all"
                             />
                         </div>
 
                         <div>
-                            <label className="text-xs font-medium text-secondary-600 mb-1.5 block">Descripción</label>
+                            <label className="text-xs font-medium text-secondary-600 dark:text-secondary-300 mb-1.5 block">Descripción</label>
                             <textarea
                                 value={description}
                                 onChange={e => setDescription(e.target.value)}
                                 placeholder="Describe el propósito de este grupo..."
                                 rows={3}
-                                className="w-full px-3 py-2.5 rounded-xl border border-secondary-200 text-sm text-secondary-900 placeholder-secondary-400 focus:outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 resize-none transition-all"
+                                className="w-full px-3 py-2.5 rounded-xl border border-secondary-200 dark:border-secondary-700 text-sm text-secondary-900 dark:text-white bg-white dark:bg-secondary-700 placeholder-secondary-400 focus:outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 resize-none transition-all"
                             />
                         </div>
 
@@ -155,7 +155,7 @@ const CreateFamilyModal = ({ isOpen, onClose }: CreateFamilyModalProps) => {
                                 type="button"
                                 onClick={handleClose}
                                 disabled={isPending}
-                                className="flex-1 py-2.5 rounded-xl border border-secondary-200 text-sm font-medium text-secondary-600 hover:bg-secondary-50 disabled:opacity-40 transition-colors"
+                                className="flex-1 py-2.5 rounded-xl border border-secondary-200 dark:border-secondary-700 text-sm font-medium text-secondary-600 dark:text-secondary-300 hover:bg-secondary-50 dark:hover:bg-secondary-700 disabled:opacity-40 transition-colors"
                             >
                                 Cancelar
                             </button>

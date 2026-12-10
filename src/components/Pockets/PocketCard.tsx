@@ -38,7 +38,7 @@ const PocketCard = ({ pocket, userId, onDelete, onRename, onRemoveExpense, onRef
   }
 
   return (
-    <div className={`flex flex-col bg-white rounded-xl shadow-sm border border-secondary-200 border-l-4 ${colors.border} overflow-hidden`}>
+    <div className={`flex flex-col bg-white dark:bg-secondary-800 rounded-xl shadow-sm border border-secondary-200 dark:border-secondary-700 border-l-4 ${colors.border} overflow-hidden`}>
       <div className={`${colors.headerBg} px-5 py-4`}>
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 flex-1 min-w-0">
@@ -56,7 +56,7 @@ const PocketCard = ({ pocket, userId, onDelete, onRename, onRemoveExpense, onRef
                     if (e.key === 'Enter') handleConfirmRename()
                     if (e.key === 'Escape') handleCancelRename()
                   }}
-                  className="flex-1 text-sm font-semibold bg-white border border-secondary-200 rounded-lg px-3 py-1.5 text-secondary-900 outline-none focus:ring-2 focus:ring-primary-300 min-w-0"
+                  className="flex-1 text-sm font-semibold bg-white dark:bg-secondary-700 border border-secondary-200 dark:border-secondary-600 rounded-lg px-3 py-1.5 text-secondary-900 dark:text-white outline-none focus:ring-2 focus:ring-primary-300 min-w-0"
                 />
                 <button onClick={handleConfirmRename} className="p-1.5 rounded-lg text-success hover:bg-green-100 transition-colors">
                   <Check size={15} />
@@ -67,10 +67,10 @@ const PocketCard = ({ pocket, userId, onDelete, onRename, onRemoveExpense, onRef
               </div>
             ) : (
               <div className="flex items-center gap-1.5 flex-1 min-w-0">
-                <h3 className="text-base font-semibold text-secondary-900 truncate">{pocket.name}</h3>
+                <h3 className="text-base font-semibold text-secondary-900 dark:text-white truncate">{pocket.name}</h3>
                 <button
                   onClick={() => { setNameInput(pocket.name); setIsEditingName(true) }}
-                  className="p-1 rounded text-secondary-400 hover:text-secondary-700 hover:bg-secondary-100 transition-colors shrink-0"
+                  className="p-1 rounded text-secondary-400 hover:text-secondary-700 hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors shrink-0"
                 >
                   <Pencil size={12} />
                 </button>
@@ -88,14 +88,14 @@ const PocketCard = ({ pocket, userId, onDelete, onRename, onRemoveExpense, onRef
 
         <div className="mt-3 flex items-end justify-between">
           <div>
-            <p className="text-xs text-secondary-500 mb-0.5">
+            <p className="text-xs text-secondary-500 dark:text-secondary-400 mb-0.5">
               {pocket.expenses.length} gasto{pocket.expenses.length !== 1 ? 's' : ''}
             </p>
             <p className={`text-2xl font-bold ${colors.text}`}>{formatCOP(total)}</p>
           </div>
           <button
             onClick={() => setIsAssignOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-secondary-600 bg-white/70 hover:bg-white rounded-lg border border-secondary-200 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-secondary-600 dark:text-secondary-300 bg-white/70 dark:bg-secondary-700/70 hover:bg-white dark:hover:bg-secondary-700 rounded-lg border border-secondary-200 dark:border-secondary-600 transition-colors"
           >
             <Settings2 size={13} />
             Gestionar
@@ -111,17 +111,17 @@ const PocketCard = ({ pocket, userId, onDelete, onRename, onRemoveExpense, onRef
         {pocket.expenses.map((expense) => (
           <div
             key={expense.id}
-            className="flex items-center justify-between gap-2 p-2.5 bg-secondary-50 rounded-lg border border-secondary-100 group"
+            className="flex items-center justify-between gap-2 p-2.5 bg-secondary-50 dark:bg-secondary-700 rounded-lg border border-secondary-100 dark:border-secondary-600 group"
           >
             <div className="flex items-center gap-2 min-w-0">
               {expense.type === 'goal'
                 ? <Target size={13} className="text-violet-400 shrink-0" />
                 : <ShoppingBag size={13} className="text-secondary-400 shrink-0" />
               }
-              <span className="text-sm text-secondary-700 truncate">{expense.name}</span>
+              <span className="text-sm text-secondary-700 dark:text-secondary-200 truncate">{expense.name}</span>
             </div>
             <div className="flex items-center gap-2 shrink-0">
-              <span className="text-sm font-medium text-secondary-800">{formatCOP(expense.amount)}</span>
+              <span className="text-sm font-medium text-secondary-800 dark:text-white">{formatCOP(expense.amount)}</span>
               <button
                 onClick={() => onRemoveExpense(pocket.id, expense.id)}
                 className="p-1 rounded text-secondary-300 hover:text-error hover:bg-red-50 transition-colors opacity-0 group-hover:opacity-100"

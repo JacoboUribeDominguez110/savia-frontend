@@ -14,8 +14,8 @@ import CategoryHealth from './CategoryHealth'
 
 const PageHeader = ({ subtitle }: { subtitle?: string }) => (
   <div>
-    <h1 className="text-2xl font-bold text-secondary-900">Proyecciones Financieras</h1>
-    {subtitle && <p className="text-sm text-secondary-500 mt-0.5">{subtitle}</p>}
+    <h1 className="text-2xl font-bold text-secondary-900 dark:text-white">Proyecciones Financieras</h1>
+    {subtitle && <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-0.5">{subtitle}</p>}
   </div>
 )
 
@@ -64,8 +64,8 @@ const Projections = () => {
   if (error) return (
     <div className="flex flex-col gap-6">
       <PageHeader />
-      <div className="bg-white rounded-xl border border-secondary-200 shadow-sm p-8 text-center">
-        <p className="text-sm font-medium text-secondary-700 mb-1">No se pudo cargar la información</p>
+      <div className="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-200 dark:border-secondary-700 shadow-sm p-8 text-center">
+        <p className="text-sm font-medium text-secondary-700 dark:text-secondary-200 mb-1">No se pudo cargar la información</p>
         <p className="text-xs text-secondary-400 mb-4">{error}</p>
         <button
           onClick={() => dispatch(fetchProjections())}

@@ -22,15 +22,15 @@ const VariableExpenses = ({ expenses, setExpenses }: VariableExpensesProps) => {
     const { formatCurrency } = useUserPreferences()
 
     return (
-        <div className="bg-white rounded-xl shadow-sm border border-secondary-200 p-6">
+        <div className="bg-white dark:bg-secondary-800 rounded-xl shadow-sm border border-secondary-200 dark:border-secondary-700 p-6">
             <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center space-x-3">
                     <div className="bg-accent/10 p-2 rounded-lg">
                         <TrendingUp size={20} className="text-accent-600" />
                     </div>
                     <div>
-                        <h3 className="text-lg font-semibold text-secondary-900">Presupuestos Variables</h3>
-                        <p className="text-sm text-secondary-600">Presupuestos que varían según cantidad</p>
+                        <h3 className="text-lg font-semibold text-secondary-900 dark:text-white">Presupuestos Variables</h3>
+                        <p className="text-sm text-secondary-600 dark:text-secondary-400">Presupuestos que varían según cantidad</p>
                     </div>
                 </div>
                 <button
@@ -46,22 +46,22 @@ const VariableExpenses = ({ expenses, setExpenses }: VariableExpensesProps) => {
             <div className="overflow-x-auto">
                 <table className="w-full">
                     <thead>
-                        <tr className="border-b border-secondary-200">
-                            <th className="text-left py-3 px-4 font-medium text-secondary-700">Nombre</th>
-                            <th className="text-left py-3 px-4 font-medium text-secondary-700">Categoría</th>
-                            <th className="text-left py-3 px-4 font-medium text-secondary-700">Valor Unidad</th>
-                            <th className="text-left py-3 px-4 font-medium text-secondary-700">Cantidad</th>
-                            <th className="text-left py-3 px-4 font-medium text-secondary-700">Total</th>
-                            <th className="text-right py-3 px-4 font-medium text-secondary-700">Acciones</th>
+                        <tr className="border-b border-secondary-200 dark:border-secondary-700">
+                            <th className="text-left py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Nombre</th>
+                            <th className="text-left py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Categoría</th>
+                            <th className="text-left py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Valor Unidad</th>
+                            <th className="text-left py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Cantidad</th>
+                            <th className="text-left py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Total</th>
+                            <th className="text-right py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
                         {expenses.map((expense) =>
                             editingId === expense.id ? (
-                                <tr key={expense.id} className="border-b border-secondary-100">
+                                <tr key={expense.id} className="border-b border-secondary-100 dark:border-secondary-700">
                                     <td className="py-3 px-4">
                                         <input type="text" value={formData.name} onChange={e => setFormData(p => ({ ...p, name: e.target.value }))}
-                                            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${errors.name ? 'border-error' : 'border-secondary-300'}`}
+                                            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white ${errors.name ? 'border-error' : 'border-secondary-300 dark:border-secondary-600'}`}
                                             placeholder="Nombre" />
                                         {errors.name && <p className="text-error text-xs mt-1">{errors.name}</p>}
                                     </td>
@@ -106,16 +106,16 @@ const VariableExpenses = ({ expenses, setExpenses }: VariableExpensesProps) => {
                                     </td>
                                 </tr>
                             ) : (
-                                <tr key={expense.id} className="border-b border-secondary-100 hover:bg-secondary-50">
-                                    <td className="py-3 px-4 font-medium text-secondary-900">{expense.name}</td>
+                                <tr key={expense.id} className="border-b border-secondary-100 dark:border-secondary-700 hover:bg-secondary-50 dark:hover:bg-secondary-700/50">
+                                    <td className="py-3 px-4 font-medium text-secondary-900 dark:text-white">{expense.name}</td>
                                     <td className="py-3 px-4">
                                         {expense.category_name
-                                            ? <span className="px-2 py-1 rounded-full text-xs font-medium bg-secondary-100 text-secondary-600">{expense.category_name}</span>
+                                            ? <span className="px-2 py-1 rounded-full text-xs font-medium bg-secondary-100 dark:bg-secondary-700 text-secondary-600 dark:text-secondary-300">{expense.category_name}</span>
                                             : <span className="text-secondary-400 text-sm">—</span>
                                         }
                                     </td>
-                                    <td className="py-3 px-4 text-secondary-700">{formatCurrency(parseFloat(expense.unit_value))}</td>
-                                    <td className="py-3 px-4 text-secondary-700">{expense.quantity || 0}</td>
+                                    <td className="py-3 px-4 text-secondary-700 dark:text-secondary-300">{formatCurrency(parseFloat(expense.unit_value))}</td>
+                                    <td className="py-3 px-4 text-secondary-700 dark:text-secondary-300">{expense.quantity || 0}</td>
                                     <td className="py-3 px-4 text-accent-600 font-semibold">
                                         ${decimalFormatter.format((expense.quantity || 0) * Number(expense.unit_value))}
                                     </td>

@@ -5,12 +5,12 @@ import { SUPPORTED_CURRENCIES, SUPPORTED_TIMEZONES } from '../types/profile.type
 import UserAvatar from '../../../widgets/account/components/UserAvatar'
 
 const SectionCard = ({ icon: Icon, title, children }: { icon: typeof User; title: string; children: React.ReactNode }) => (
-    <div className="bg-white rounded-2xl shadow-sm border border-secondary-100 overflow-hidden">
-        <div className="flex items-center gap-3 px-6 py-4 border-b border-secondary-100">
-            <div className="p-2 rounded-lg bg-primary-50">
+    <div className="bg-white dark:bg-secondary-800 rounded-2xl shadow-sm border border-secondary-100 dark:border-secondary-700 overflow-hidden">
+        <div className="flex items-center gap-3 px-6 py-4 border-b border-secondary-100 dark:border-secondary-700">
+            <div className="p-2 rounded-lg bg-primary-50 dark:bg-primary-900/20">
                 <Icon size={16} className="text-primary-600" />
             </div>
-            <h2 className="text-sm font-semibold text-secondary-900">{title}</h2>
+            <h2 className="text-sm font-semibold text-secondary-900 dark:text-white">{title}</h2>
         </div>
         <div className="px-6 py-5">{children}</div>
     </div>
@@ -18,7 +18,7 @@ const SectionCard = ({ icon: Icon, title, children }: { icon: typeof User; title
 
 const FieldRow = ({ label, error, children }: { label: string; error?: string | null; children: React.ReactNode }) => (
     <div className="flex flex-col gap-1.5">
-        <label className="text-sm font-medium text-secondary-700">{label}</label>
+        <label className="text-sm font-medium text-secondary-700 dark:text-secondary-200">{label}</label>
         {children}
         {error && <p className="text-xs text-red-500">{error}</p>}
     </div>
@@ -45,7 +45,7 @@ const validateNewPassword = (v: string): string | null => {
     return null
 }
 
-const inputClass = 'w-full px-3 py-2 text-sm border border-secondary-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-transparent bg-white text-secondary-900 placeholder:text-secondary-400'
+const inputClass = 'w-full px-3 py-2 text-sm border border-secondary-200 dark:border-secondary-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-transparent bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white placeholder:text-secondary-400'
 const selectClass = inputClass
 
 const Profile = () => {
@@ -111,7 +111,7 @@ const Profile = () => {
         return (
             <div className="space-y-4">
                 {[1, 2, 3].map(i => (
-                    <div key={i} className="bg-white rounded-2xl shadow-sm border border-secondary-100 h-40 animate-pulse" />
+                    <div key={i} className="bg-white dark:bg-secondary-800 rounded-2xl shadow-sm border border-secondary-100 dark:border-secondary-700 h-40 animate-pulse" />
                 ))}
             </div>
         )
@@ -122,8 +122,8 @@ const Profile = () => {
             <div className="flex items-center gap-4">
                 <UserAvatar size="lg" />
                 <div>
-                    <h1 className="text-xl font-bold text-secondary-900">{profile?.full_name}</h1>
-                    <p className="text-sm text-secondary-500">{profile?.email}</p>
+                    <h1 className="text-xl font-bold text-secondary-900 dark:text-white">{profile?.full_name}</h1>
+                    <p className="text-sm text-secondary-500 dark:text-secondary-400">{profile?.email}</p>
                 </div>
             </div>
 

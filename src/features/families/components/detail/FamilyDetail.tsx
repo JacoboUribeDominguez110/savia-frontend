@@ -72,14 +72,14 @@ const FamilyDetail = () => {
             <div className="flex items-start gap-3">
                 <button
                     onClick={() => navigate('/families')}
-                    className="mt-0.5 p-2 rounded-xl hover:bg-secondary-100 transition-colors shrink-0"
+                    className="mt-0.5 p-2 rounded-xl hover:bg-secondary-100 dark:hover:bg-secondary-800 transition-colors shrink-0"
                 >
                     <ArrowLeft size={17} className="text-secondary-600" />
                 </button>
 
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                        <h2 className="text-xl font-bold text-secondary-900">{detail.name}</h2>
+                        <h2 className="text-xl font-bold text-secondary-900 dark:text-white">{detail.name}</h2>
                         {isAdmin ? (
                             <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-accent-100 text-accent-700">
                                 <Crown size={10} />
@@ -91,21 +91,21 @@ const FamilyDetail = () => {
                             </span>
                         )}
                     </div>
-                    <p className="text-sm text-secondary-500 mt-0.5">
+                    <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-0.5">
                         {detail.member_count} miembros · desde {createdYear}
                     </p>
                     {detail.description && (
-                        <p className="text-xs text-secondary-400 mt-1 line-clamp-2">{detail.description}</p>
+                        <p className="text-xs text-secondary-400 dark:text-secondary-500 mt-1 line-clamp-2">{detail.description}</p>
                     )}
                 </div>
 
-                <button className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-primary-200 text-primary-600 hover:bg-primary-50 text-xs font-medium transition-colors shrink-0">
+                <button className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-primary-200 dark:border-primary-700 text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20 text-xs font-medium transition-colors shrink-0">
                     <ExternalLink size={13} />
                     Finanzas familiares
                 </button>
             </div>
 
-            <div className="border-b border-secondary-100">
+            <div className="border-b border-secondary-100 dark:border-secondary-700">
                 <div className="flex gap-1 overflow-x-auto">
                     {TABS.map(({ id: tabId, label, icon: Icon }) => (
                         <button
@@ -114,7 +114,7 @@ const FamilyDetail = () => {
                             className={`relative flex items-center gap-2 px-4 py-3 text-sm font-medium whitespace-nowrap transition-colors ${
                                 activeTab === tabId
                                     ? 'text-primary-600'
-                                    : 'text-secondary-500 hover:text-secondary-700'
+                                    : 'text-secondary-500 dark:text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-200'
                             }`}
                         >
                             <Icon size={14} />

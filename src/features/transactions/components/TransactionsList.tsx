@@ -42,16 +42,16 @@ const TransactionsList = ({ transactions, isLoading, error, onTransactionClick }
             </div>
         )
         return (
-            <ul className="divide-y divide-secondary-50">
+            <ul className="divide-y divide-secondary-50 dark:divide-secondary-700">
                 {paginated.map(transaction => (
                     <li
                         key={transaction.id}
                         onClick={() => onTransactionClick?.(transaction)}
-                        className={`flex items-center gap-4 px-5 py-3.5 hover:bg-secondary-50 transition-colors ${onTransactionClick ? 'cursor-pointer' : ''}`}
+                        className={`flex items-center gap-4 px-5 py-3.5 hover:bg-secondary-50 dark:hover:bg-secondary-700/50 transition-colors ${onTransactionClick ? 'cursor-pointer' : ''}`}
                     >
                         <div className={`p-2 rounded-lg shrink-0 ${transaction.type === 'income'
-                                ? 'bg-emerald-50 text-emerald-600'
-                                : 'bg-red-50 text-red-500'
+                                ? 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400'
+                                : 'bg-red-50 dark:bg-red-900/30 text-red-500 dark:text-red-400'
                             }`}>
                             {transaction.type === 'income'
                                 ? <TrendingUp size={15} />
@@ -60,29 +60,29 @@ const TransactionsList = ({ transactions, isLoading, error, onTransactionClick }
                         </div>
 
                         <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-secondary-800 truncate">{transaction.name}</p>
+                            <p className="text-sm font-medium text-secondary-800 dark:text-secondary-200 truncate">{transaction.name}</p>
                             <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
                                 {transaction.budget_name && (
-                                    <span className="text-xs text-secondary-600 font-medium">{transaction.budget_name}</span>
+                                    <span className="text-xs text-secondary-600 dark:text-secondary-300 font-medium">{transaction.budget_name}</span>
                                 )}
                                 {transaction.budget_name && transaction.category_name && (
-                                    <span className="text-xs text-secondary-300">·</span>
+                                    <span className="text-xs text-secondary-300 dark:text-secondary-600">·</span>
                                 )}
                                 {transaction.category_name && (
-                                    <span className="text-xs text-secondary-400">{transaction.category_name}</span>
+                                    <span className="text-xs text-secondary-400 dark:text-secondary-500">{transaction.category_name}</span>
                                 )}
                                 {(transaction.budget_name || transaction.category_name) && transaction.date && (
-                                    <span className="text-xs text-secondary-300">·</span>
+                                    <span className="text-xs text-secondary-300 dark:text-secondary-600">·</span>
                                 )}
                                 {transaction.date && (
-                                    <span className="text-xs text-secondary-400">
+                                    <span className="text-xs text-secondary-400 dark:text-secondary-500">
                                         {new Date(transaction.date).toLocaleDateString('es-CO')}
                                     </span>
                                 )}
                                 {transaction.type === 'income' && transaction.real_date && (
                                     <>
-                                        <span className="text-xs text-secondary-300">·</span>
-                                        <span className="text-xs text-secondary-400">
+                                        <span className="text-xs text-secondary-300 dark:text-secondary-600">·</span>
+                                        <span className="text-xs text-secondary-400 dark:text-secondary-500">
                                             real: {new Date(transaction.real_date).toLocaleDateString('es-CO')}
                                         </span>
                                     </>
@@ -97,7 +97,7 @@ const TransactionsList = ({ transactions, isLoading, error, onTransactionClick }
                             />
                         )}
 
-                        <p className={`text-sm font-semibold shrink-0 ${transaction.type === 'income' ? 'text-emerald-600' : 'text-secondary-800'
+                        <p className={`text-sm font-semibold shrink-0 ${transaction.type === 'income' ? 'text-emerald-600 dark:text-emerald-400' : 'text-secondary-800 dark:text-secondary-200'
                             }`}>
                             {transaction.type === 'income' ? '+' : '-'}{formatCurrency(transaction.value)}
                         </p>
@@ -108,18 +108,18 @@ const TransactionsList = ({ transactions, isLoading, error, onTransactionClick }
     }
 
     return (
-        <div className="bg-white rounded-xl border border-secondary-200 shadow-sm mt-4">
+        <div className="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-200 dark:border-secondary-700 shadow-sm mt-4">
             {/* Header */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-secondary-100">
-                <h2 className="text-base font-semibold text-secondary-900">Movimientos</h2>
-                <div className="flex gap-1 bg-secondary-100 p-0.5 rounded-lg">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-secondary-100 dark:border-secondary-700">
+                <h2 className="text-base font-semibold text-secondary-900 dark:text-white">Movimientos</h2>
+                <div className="flex gap-1 bg-secondary-100 dark:bg-secondary-900 p-0.5 rounded-lg">
                     {FILTERS.map(f => (
                         <button
                             key={f.value}
                             onClick={() => setFilter(f.value)}
                             className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${filter === f.value
-                                    ? 'bg-white text-secondary-900 shadow-sm'
-                                    : 'text-secondary-500 hover:text-secondary-700'
+                                    ? 'bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white shadow-sm'
+                                    : 'text-secondary-500 dark:text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-200'
                                 }`}
                         >
                             {f.label}
@@ -128,14 +128,14 @@ const TransactionsList = ({ transactions, isLoading, error, onTransactionClick }
                 </div>
             </div>
 
-            <div className="relative border-b border-secondary-100">
-                <Search size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-secondary-300 pointer-events-none" />
+            <div className="relative border-b border-secondary-100 dark:border-secondary-700">
+                <Search size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-secondary-300 dark:text-secondary-500 pointer-events-none" />
                 <input
                     type="text"
                     value={search}
                     onChange={e => setSearch(e.target.value)}
                     placeholder="Buscar movimiento..."
-                    className="w-full pl-10 pr-10 py-2.5 text-sm bg-transparent text-secondary-700 placeholder:text-secondary-300 focus:outline-none"
+                    className="w-full pl-10 pr-10 py-2.5 text-sm bg-transparent text-secondary-700 dark:text-secondary-200 placeholder:text-secondary-300 dark:placeholder:text-secondary-600 focus:outline-none"
                 />
                 {search && (
                     <button
@@ -150,8 +150,8 @@ const TransactionsList = ({ transactions, isLoading, error, onTransactionClick }
             {renderList()}
 
             {!isLoading && !error && filtered.length > 0 && (
-                <div className="flex items-center justify-between px-5 py-3 border-t border-secondary-100">
-                    <span className="text-xs text-secondary-400">
+                <div className="flex items-center justify-between px-5 py-3 border-t border-secondary-100 dark:border-secondary-700">
+                    <span className="text-xs text-secondary-400 dark:text-secondary-500">
                         {start + 1}–{rangeEnd} de {filtered.length}
                     </span>
 
@@ -159,28 +159,28 @@ const TransactionsList = ({ transactions, isLoading, error, onTransactionClick }
                         <button
                             onClick={() => setPage(p => p - 1)}
                             disabled={page === 1}
-                            className="p-1.5 rounded-lg text-secondary-400 hover:text-secondary-700 hover:bg-secondary-100 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                            className="p-1.5 rounded-lg text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-200 hover:bg-secondary-100 dark:hover:bg-secondary-700 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
                         >
                             <ChevronLeft size={14} />
                         </button>
-                        <span className="text-xs text-secondary-600 min-w-[4rem] text-center">
+                        <span className="text-xs text-secondary-600 dark:text-secondary-400 min-w-[4rem] text-center">
                             {page} / {totalPages}
                         </span>
                         <button
                             onClick={() => setPage(p => p + 1)}
                             disabled={page === totalPages}
-                            className="p-1.5 rounded-lg text-secondary-400 hover:text-secondary-700 hover:bg-secondary-100 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                            className="p-1.5 rounded-lg text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-200 hover:bg-secondary-100 dark:hover:bg-secondary-700 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
                         >
                             <ChevronRight size={14} />
                         </button>
                     </div>
 
                     <div className="flex items-center gap-1.5">
-                        <span className="text-xs text-secondary-400">Filas:</span>
+                        <span className="text-xs text-secondary-400 dark:text-secondary-500">Filas:</span>
                         <select
                             value={perPage}
                             onChange={e => { setPerPage(Number(e.target.value)); setPage(1) }}
-                            className="text-xs border border-secondary-200 rounded-lg px-2 py-1 bg-white text-secondary-600 focus:outline-none focus:ring-1 focus:ring-primary-500 cursor-pointer"
+                            className="text-xs border border-secondary-200 dark:border-secondary-700 rounded-lg px-2 py-1 bg-white dark:bg-secondary-700 text-secondary-600 dark:text-secondary-300 focus:outline-none focus:ring-1 focus:ring-primary-500 cursor-pointer"
                         >
                             {PER_PAGE_OPTIONS.map(n => (
                                 <option key={n} value={n}>{n}</option>

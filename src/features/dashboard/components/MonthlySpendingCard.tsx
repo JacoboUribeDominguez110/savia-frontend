@@ -14,18 +14,18 @@ const MonthlySpendingCard = ({ data, isLoading }: MonthlySpendingCardProps) => {
     const { formatCurrency } = useUserPreferences()
     if (isLoading) {
         return (
-            <div className="bg-white rounded-xl border border-secondary-200 shadow-sm p-6 space-y-4">
-                <div className="h-4 w-32 bg-secondary-100 rounded animate-pulse" />
-                <div className="h-8 w-48 bg-secondary-100 rounded animate-pulse" />
-                <div className="h-32 bg-secondary-100 rounded animate-pulse" />
+            <div className="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-200 dark:border-secondary-700 shadow-sm p-6 space-y-4">
+                <div className="h-4 w-32 bg-secondary-100 dark:bg-secondary-700 rounded animate-pulse" />
+                <div className="h-8 w-48 bg-secondary-100 dark:bg-secondary-700 rounded animate-pulse" />
+                <div className="h-32 bg-secondary-100 dark:bg-secondary-700 rounded animate-pulse" />
             </div>
         )
     }
 
     if (!data) {
         return (
-            <div className="bg-white rounded-xl border border-secondary-200 shadow-sm p-6">
-                <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wide mb-3">Gasto del mes</p>
+            <div className="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-200 dark:border-secondary-700 shadow-sm p-6">
+                <p className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide mb-3">Gasto del mes</p>
                 <p className="text-sm text-secondary-400 text-center py-8">Sin datos disponibles</p>
             </div>
         )
@@ -46,9 +46,9 @@ const MonthlySpendingCard = ({ data, isLoading }: MonthlySpendingCardProps) => {
     }))
 
     return (
-        <div className="bg-white rounded-xl border border-secondary-200 shadow-sm p-6">
+        <div className="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-200 dark:border-secondary-700 shadow-sm p-6">
             <div className="flex items-start justify-between mb-1">
-                <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wide">Gasto del mes</p>
+                <p className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide">Gasto del mes</p>
                 <span className={`flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full ${isFlat
                         ? 'bg-secondary-100 text-secondary-500'
                         : isUp
@@ -65,11 +65,11 @@ const MonthlySpendingCard = ({ data, isLoading }: MonthlySpendingCardProps) => {
                 </span>
             </div>
 
-            <p className="text-3xl font-bold text-secondary-900 mb-1">{formatCurrency(total)}</p>
+            <p className="text-3xl font-bold text-secondary-900 dark:text-white mb-1">{formatCurrency(total)}</p>
 
             {topCategory && (
-                <p className="text-xs text-secondary-400 mb-5">
-                    Mayor gasto en <span className="font-medium text-secondary-600">{topCategory}</span>
+                <p className="text-xs text-secondary-400 dark:text-secondary-500 mb-5">
+                    Mayor gasto en <span className="font-medium text-secondary-600 dark:text-secondary-300">{topCategory}</span>
                 </p>
             )}
 

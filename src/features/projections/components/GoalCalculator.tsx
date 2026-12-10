@@ -20,16 +20,16 @@ const GoalCalculator = ({ baseFree, simFree, isModified }: GoalCalculatorProps) 
   const monthsGained = baseMonths > 0 && simMonths > 0 ? baseMonths - simMonths : 0
 
   return (
-    <div className="bg-white rounded-xl border border-secondary-200 shadow-sm p-6 flex flex-col gap-4">
+    <div className="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-200 dark:border-secondary-700 shadow-sm p-6 flex flex-col gap-4">
       <div>
-        <h2 className="text-base font-semibold text-secondary-900">
+        <h2 className="text-base font-semibold text-secondary-900 dark:text-white">
           ¿Cuántos meses me faltan para alcanzar una meta?
         </h2>
-        <p className="text-xs text-secondary-500 mt-0.5">Ingresa el monto de tu objetivo de ahorro</p>
+        <p className="text-xs text-secondary-500 dark:text-secondary-400 mt-0.5">Ingresa el monto de tu objetivo de ahorro</p>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-secondary-700 mb-1.5">
+        <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-200 mb-1.5">
           Monto objetivo (COP)
         </label>
         <input
@@ -38,7 +38,7 @@ const GoalCalculator = ({ baseFree, simFree, isModified }: GoalCalculatorProps) 
           placeholder="Ej. 10000000"
           value={goalAmount}
           onChange={(e) => setGoalAmount(e.target.value)}
-          className="w-full border border-secondary-200 rounded-lg px-3 py-2.5 text-sm text-secondary-900 outline-none focus:ring-2 focus:ring-primary-300"
+          className="w-full border border-secondary-200 dark:border-secondary-700 rounded-lg px-3 py-2.5 text-sm text-secondary-900 dark:text-white bg-white dark:bg-secondary-700 outline-none focus:ring-2 focus:ring-primary-300"
         />
         {goalNum > 0 && (
           <p className="text-xs text-secondary-400 mt-1">{formatCurrency(goalNum)}</p>
@@ -47,14 +47,14 @@ const GoalCalculator = ({ baseFree, simFree, isModified }: GoalCalculatorProps) 
 
       {goalNum > 0 ? (
         <div className="flex flex-col gap-3">
-          <div className={`rounded-xl p-4 ${baseFree > 0 ? 'bg-secondary-50' : 'bg-amber-50'}`}>
+          <div className={`rounded-xl p-4 ${baseFree > 0 ? 'bg-secondary-50 dark:bg-secondary-700' : 'bg-amber-50 dark:bg-amber-900/20'}`}>
             <div className="flex items-center justify-between mb-1">
-              <p className="text-xs text-secondary-500">Situación actual</p>
+              <p className="text-xs text-secondary-500 dark:text-secondary-400">Situación actual</p>
               {baseFree <= 0 && <AlertTriangle size={13} className="text-amber-500" />}
             </div>
             {baseFree > 0 ? (
               <>
-                <p className="text-2xl font-bold text-secondary-900">{monthsLabel(baseMonths)}</p>
+                <p className="text-2xl font-bold text-secondary-900 dark:text-white">{monthsLabel(baseMonths)}</p>
                 <p className="text-xs text-secondary-400 mt-0.5">
                   {formatCurrency(baseFree)} libres al mes
                 </p>
@@ -94,10 +94,10 @@ const GoalCalculator = ({ baseFree, simFree, isModified }: GoalCalculatorProps) 
           )}
         </div>
       ) : (
-        <div className="flex-1 flex items-center justify-center py-8 border-2 border-dashed border-secondary-100 rounded-xl">
+        <div className="flex-1 flex items-center justify-center py-8 border-2 border-dashed border-secondary-100 dark:border-secondary-700 rounded-xl">
           <div className="text-center">
-            <Target size={28} className="text-secondary-300 mx-auto mb-2" />
-            <p className="text-sm text-secondary-400">Ingresa un monto para calcular</p>
+            <Target size={28} className="text-secondary-300 dark:text-secondary-600 mx-auto mb-2" />
+            <p className="text-sm text-secondary-400 dark:text-secondary-500">Ingresa un monto para calcular</p>
           </div>
         </div>
       )}

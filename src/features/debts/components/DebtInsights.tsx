@@ -69,7 +69,7 @@ const DebtInsights = ({ debts, monthlyPaymentTotal }: DebtInsightsProps) => {
 
     return (
         <div className="space-y-3">
-            <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wide">Insights de deuda</p>
+            <p className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide">Insights de deuda</p>
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
                 <InsightCard
                     type="warning"

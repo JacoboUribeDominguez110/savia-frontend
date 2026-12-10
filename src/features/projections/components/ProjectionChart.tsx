@@ -17,8 +17,8 @@ const ChartTip = ({ active, payload, label }: {
   const { formatCurrency } = useUserPreferences()
   if (!active || !payload?.length) return null
   return (
-    <div className="bg-white border border-secondary-200 rounded-lg shadow-lg px-3 py-2.5 text-xs">
-      <p className="font-semibold text-secondary-700 mb-1.5">{label}</p>
+    <div className="bg-white dark:bg-secondary-800 border border-secondary-200 dark:border-secondary-700 rounded-lg shadow-lg px-3 py-2.5 text-xs">
+      <p className="font-semibold text-secondary-700 dark:text-secondary-200 mb-1.5">{label}</p>
       {payload.map((e) => (
         <p key={e.dataKey} style={{ color: e.color }} className="leading-5">
           {e.name}: {formatCurrency(e.value)}
@@ -45,15 +45,15 @@ const ProjectionChart = ({ data, baseFree, simFree, isModified, at6Months, at12M
   const sim12 = at12Months + (simFree - baseFree) * 12
 
   return (
-  <div className="bg-white rounded-xl border border-secondary-200 shadow-sm p-6 flex flex-col gap-4">
+  <div className="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-200 dark:border-secondary-700 shadow-sm p-6 flex flex-col gap-4">
     <div>
-      <h2 className="text-base font-semibold text-secondary-900">
+      <h2 className="text-base font-semibold text-secondary-900 dark:text-white">
         ¿Cuánto dinero libre tendré en los próximos meses?
       </h2>
-      <p className="text-xs text-secondary-500 mt-0.5">Ahorro acumulado proyectado a 12 meses</p>
+      <p className="text-xs text-secondary-500 dark:text-secondary-400 mt-0.5">Ahorro acumulado proyectado a 12 meses</p>
     </div>
 
-    <div className="flex items-center gap-4 text-xs text-secondary-500">
+    <div className="flex items-center gap-4 text-xs text-secondary-500 dark:text-secondary-400">
       <span className="flex items-center gap-1.5">
         <svg width="18" height="2" className="shrink-0">
           <line x1="0" y1="1" x2="18" y2="1" stroke="#94a3b8" strokeWidth="2" strokeDasharray="5,3" />
@@ -112,10 +112,10 @@ const ProjectionChart = ({ data, baseFree, simFree, isModified, at6Months, at12M
       </LineChart>
     </ResponsiveContainer>
 
-    <div className="grid grid-cols-2 gap-3 border-t border-secondary-100 pt-3">
-      <div className="bg-secondary-50 rounded-lg p-3 text-center">
-        <p className="text-xs text-secondary-500 mb-0.5">Acumulado en 6 meses</p>
-        <p className="text-sm font-bold text-secondary-800">
+    <div className="grid grid-cols-2 gap-3 border-t border-secondary-100 dark:border-secondary-700 pt-3">
+      <div className="bg-secondary-50 dark:bg-secondary-700 rounded-lg p-3 text-center">
+        <p className="text-xs text-secondary-500 dark:text-secondary-400 mb-0.5">Acumulado en 6 meses</p>
+        <p className="text-sm font-bold text-secondary-800 dark:text-white">
           {formatCurrency(at6Months)}
         </p>
         {isModified && simFree > baseFree && (
@@ -124,9 +124,9 @@ const ProjectionChart = ({ data, baseFree, simFree, isModified, at6Months, at12M
           </p>
         )}
       </div>
-      <div className="bg-secondary-50 rounded-lg p-3 text-center">
-        <p className="text-xs text-secondary-500 mb-0.5">Acumulado en 12 meses</p>
-        <p className="text-sm font-bold text-secondary-800">
+      <div className="bg-secondary-50 dark:bg-secondary-700 rounded-lg p-3 text-center">
+        <p className="text-xs text-secondary-500 dark:text-secondary-400 mb-0.5">Acumulado en 12 meses</p>
+        <p className="text-sm font-bold text-secondary-800 dark:text-white">
           {formatCurrency(at12Months)}
         </p>
         {isModified && simFree > baseFree && (

@@ -30,8 +30,8 @@ const Pockets = () => {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-secondary-900">Bolsillos</h1>
-          <p className="text-sm text-secondary-500 mt-0.5">Organiza tus gastos agrupándolos por bolsillo</p>
+          <h1 className="text-2xl font-bold text-secondary-900 dark:text-white">Bolsillos</h1>
+          <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-0.5">Organiza tus gastos agrupándolos por bolsillo</p>
         </div>
         <button
           onClick={() => setIsModalOpen(true)}
@@ -43,9 +43,9 @@ const Pockets = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white rounded-xl shadow-sm border border-secondary-200 p-5">
+        <div className="bg-white dark:bg-secondary-800 rounded-xl shadow-sm border border-secondary-200 dark:border-secondary-700 p-5">
           <div className="flex items-center justify-between mb-3">
-            <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wide">Total en bolsillos</p>
+            <p className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide">Total en bolsillos</p>
             <div className="bg-primary-100 p-2 rounded-lg">
               <Wallet size={18} className="text-primary-600" />
             </div>
@@ -53,9 +53,9 @@ const Pockets = () => {
           <p className="text-3xl font-bold text-primary-600">{formatCurrency(totalAll)}</p>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-secondary-200 p-5">
+        <div className="bg-white dark:bg-secondary-800 rounded-xl shadow-sm border border-secondary-200 dark:border-secondary-700 p-5">
           <div className="flex items-center justify-between mb-3">
-            <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wide">Bolsillos activos</p>
+            <p className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide">Bolsillos activos</p>
             <div className="bg-accent-100 p-2 rounded-lg">
               <Wallet size={18} className="text-accent-600" />
             </div>
@@ -63,9 +63,9 @@ const Pockets = () => {
           <p className="text-3xl font-bold text-accent-600">{pockets.length}</p>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-secondary-200 p-5">
+        <div className="bg-white dark:bg-secondary-800 rounded-xl shadow-sm border border-secondary-200 dark:border-secondary-700 p-5">
           <div className="flex items-center justify-between mb-3">
-            <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wide">Gastos registrados</p>
+            <p className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide">Gastos registrados</p>
             <div className="bg-blue-100 p-2 rounded-lg">
               <ShoppingBag size={18} className="text-blue-600" />
             </div>
@@ -75,11 +75,11 @@ const Pockets = () => {
       </div>
 
       {!isLoading && pockets.length === 0 && (
-        <div className="bg-white rounded-xl shadow-sm border border-secondary-200 flex flex-col items-center justify-center py-20 text-center">
-          <div className="bg-secondary-100 p-4 rounded-2xl mb-4">
+        <div className="bg-white dark:bg-secondary-800 rounded-xl shadow-sm border border-secondary-200 dark:border-secondary-700 flex flex-col items-center justify-center py-20 text-center">
+          <div className="bg-secondary-100 dark:bg-secondary-700 p-4 rounded-2xl mb-4">
             <Wallet size={36} className="text-secondary-400" />
           </div>
-          <h3 className="text-lg font-medium text-secondary-700 mb-1">Sin bolsillos</h3>
+          <h3 className="text-lg font-medium text-secondary-700 dark:text-secondary-200 mb-1">Sin bolsillos</h3>
           <p className="text-sm text-secondary-400 mb-5">Crea tu primer bolsillo para organizar tus gastos</p>
           <button
             onClick={() => setIsModalOpen(true)}

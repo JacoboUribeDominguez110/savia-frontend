@@ -26,7 +26,7 @@ const ChartsProvider = () => {
         <div className="flex gap-6 items-start">
             <Sidebar selectedChart={selectedChart} onSelect={setSelectedChart} />
 
-            <div className="flex-1 bg-white rounded-xl border border-secondary-200 shadow-sm p-6 h-[480px]">
+            <div className="flex-1 bg-white dark:bg-secondary-800 rounded-xl border border-secondary-200 dark:border-secondary-700 shadow-sm p-6 h-[480px]">
                 {CHART_RENDERERS[selectedChart]?.(selectedChart)}
             </div>
         </div>

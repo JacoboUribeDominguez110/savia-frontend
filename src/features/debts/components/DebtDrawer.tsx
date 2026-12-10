@@ -7,20 +7,20 @@ import { calculateLoan, CATEGORY_LABELS, FREQUENCY_LABELS, formatCOP } from '../
 // ─── Field helpers ─────────────────────────────────────────────────────────────
 
 const Label = ({ children }: { children: React.ReactNode }) => (
-    <label className="block text-xs font-medium text-secondary-600 mb-1">{children}</label>
+    <label className="block text-xs font-medium text-secondary-600 dark:text-secondary-300 mb-1">{children}</label>
 )
 
 const Input = (props: React.InputHTMLAttributes<HTMLInputElement>) => (
     <input
         {...props}
-        className="w-full text-sm border border-secondary-200 rounded-lg px-3 py-2 text-secondary-900 outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400 transition-all"
+        className="w-full text-sm border border-secondary-200 dark:border-secondary-600 rounded-lg px-3 py-2 text-secondary-900 dark:text-white bg-white dark:bg-secondary-700 outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400 transition-all"
     />
 )
 
 const Select = (props: React.SelectHTMLAttributes<HTMLSelectElement>) => (
     <select
         {...props}
-        className="w-full text-sm border border-secondary-200 rounded-lg px-3 py-2 text-secondary-900 outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400 transition-all bg-white"
+        className="w-full text-sm border border-secondary-200 dark:border-secondary-600 rounded-lg px-3 py-2 text-secondary-900 dark:text-secondary-200 outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400 transition-all bg-white dark:bg-secondary-700"
     />
 )
 
@@ -164,19 +164,19 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
                 className={`absolute inset-0 bg-black/40 transition-opacity duration-300 ${drawer.open ? 'opacity-100' : 'opacity-0'}`}
                 onClick={onClose}
             />
-            <div className={`absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col transition-transform duration-300 ${drawer.open ? 'translate-x-0' : 'translate-x-full'}`}>
+            <div className={`absolute right-0 top-0 h-full w-full max-w-md bg-white dark:bg-secondary-800 shadow-2xl flex flex-col transition-transform duration-300 ${drawer.open ? 'translate-x-0' : 'translate-x-full'}`}>
 
                 {/* Header */}
-                <div className="flex items-center justify-between px-6 py-4 border-b border-secondary-100 shrink-0">
-                    <h2 className="text-base font-semibold text-secondary-900">{title}</h2>
-                    <button onClick={onClose} className="p-1.5 rounded-lg text-secondary-400 hover:bg-secondary-100 transition-colors">
+                <div className="flex items-center justify-between px-6 py-4 border-b border-secondary-100 dark:border-secondary-700 shrink-0">
+                    <h2 className="text-base font-semibold text-secondary-900 dark:text-white">{title}</h2>
+                    <button onClick={onClose} className="p-1.5 rounded-lg text-secondary-400 hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors">
                         <X size={18} />
                     </button>
                 </div>
 
                 {/* Tab bar for debts */}
                 {isDebt && (
-                    <div className="flex border-b border-secondary-100 shrink-0">
+                    <div className="flex border-b border-secondary-100 dark:border-secondary-700 shrink-0">
                         {(['manual', 'calculator'] as const).map(tab => (
                             <button
                                 key={tab}
@@ -184,7 +184,7 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
                                 className={`flex-1 py-3 text-sm font-medium transition-colors ${
                                     debtTab === tab
                                         ? 'text-primary-600 border-b-2 border-primary-500'
-                                        : 'text-secondary-500 hover:text-secondary-700'
+                                        : 'text-secondary-500 dark:text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-200'
                                 }`}
                             >
                                 {tab === 'manual' ? 'Manual' : 'Calculadora'}
@@ -283,7 +283,7 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
                     {/* ── Debt calculator ── */}
                     {isDebt && debtTab === 'calculator' && (
                         <>
-                            <p className="text-xs text-secondary-500">Calcula la cuota mensual dado un préstamo.</p>
+                            <p className="text-xs text-secondary-500 dark:text-secondary-400">Calcula la cuota mensual dado un préstamo.</p>
                             <div className="space-y-4">
                                 <div>
                                     <Label>Monto del préstamo</Label>
@@ -300,28 +300,28 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
                             </div>
 
                             {estimate ? (
-                                <div className="mt-2 rounded-xl bg-secondary-50 border border-secondary-200 p-4 space-y-3">
+                                <div className="mt-2 rounded-xl bg-secondary-50 dark:bg-secondary-700 border border-secondary-200 dark:border-secondary-600 p-4 space-y-3">
                                     {[
-                                        ['Cuota mensual', formatCOP(estimate.monthlyPayment), 'text-secondary-900 font-bold text-base'],
-                                        ['Total a pagar', formatCOP(estimate.totalPayment), 'text-secondary-700'],
+                                        ['Cuota mensual', formatCOP(estimate.monthlyPayment), 'text-secondary-900 dark:text-white font-bold text-base'],
+                                        ['Total a pagar', formatCOP(estimate.totalPayment), 'text-secondary-700 dark:text-secondary-300'],
                                         ['Total intereses', formatCOP(estimate.totalInterest), 'text-red-500'],
-                                        ['Finaliza en', estimate.endDate, 'text-secondary-700'],
+                                        ['Finaliza en', estimate.endDate, 'text-secondary-700 dark:text-secondary-300'],
                                     ].map(([label, val, cls]) => (
                                         <div key={label} className="flex justify-between items-center">
-                                            <span className="text-xs text-secondary-500">{label}</span>
+                                            <span className="text-xs text-secondary-500 dark:text-secondary-400">{label}</span>
                                             <span className={`text-sm ${cls}`}>{val}</span>
                                         </div>
                                     ))}
                                     <button
                                         onClick={handleUseEstimate}
-                                        className="w-full mt-2 py-2 rounded-lg text-sm font-medium text-primary-600 border border-primary-200 hover:bg-primary-50 transition-colors"
+                                        className="w-full mt-2 py-2 rounded-lg text-sm font-medium text-primary-600 dark:text-primary-400 border border-primary-200 dark:border-primary-800 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors"
                                     >
                                         Usar estos valores →
                                     </button>
                                 </div>
                             ) : (
-                                <div className="rounded-xl bg-secondary-50 border border-dashed border-secondary-200 p-6 text-center">
-                                    <p className="text-xs text-secondary-400">Completa los campos para ver el resultado</p>
+                                <div className="rounded-xl bg-secondary-50 dark:bg-secondary-700 border border-dashed border-secondary-200 dark:border-secondary-600 p-6 text-center">
+                                    <p className="text-xs text-secondary-400 dark:text-secondary-500">Completa los campos para ver el resultado</p>
                                 </div>
                             )}
                         </>
@@ -353,7 +353,7 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
                                     placeholder="Detalles del cobro..."
                                     value={owedForm.notes}
                                     onChange={of('notes')}
-                                    className="w-full text-sm border border-secondary-200 rounded-lg px-3 py-2 text-secondary-900 outline-none focus:ring-2 focus:ring-primary-300 resize-none"
+                                    className="w-full text-sm border border-secondary-200 dark:border-secondary-600 rounded-lg px-3 py-2 text-secondary-900 dark:text-white bg-white dark:bg-secondary-700 outline-none focus:ring-2 focus:ring-primary-300 resize-none"
                                 />
                             </div>
                         </div>
@@ -362,10 +362,10 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
 
                 {/* Footer */}
                 {(isDebt ? debtTab === 'manual' : true) && (
-                    <div className="px-6 py-4 border-t border-secondary-100 flex gap-3 shrink-0">
+                    <div className="px-6 py-4 border-t border-secondary-100 dark:border-secondary-700 flex gap-3 shrink-0">
                         <button
                             onClick={onClose}
-                            className="flex-1 py-2.5 rounded-xl text-sm font-medium text-secondary-600 border border-secondary-200 hover:bg-secondary-50 transition-colors"
+                            className="flex-1 py-2.5 rounded-xl text-sm font-medium text-secondary-600 dark:text-secondary-300 border border-secondary-200 dark:border-secondary-600 hover:bg-secondary-50 dark:hover:bg-secondary-700 transition-colors"
                         >
                             Cancelar
                         </button>

@@ -29,7 +29,7 @@ const CategoryExpensesModal = ({ category, onClose }: CategoryExpensesModalProps
             <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
 
             <div
-                className="relative w-full max-w-md bg-white rounded-2xl shadow-xl overflow-hidden"
+                className="relative w-full max-w-md bg-white dark:bg-secondary-800 rounded-2xl shadow-xl overflow-hidden"
                 onClick={e => e.stopPropagation()}
             >
                 {/* Header */}
@@ -83,16 +83,16 @@ const CategoryExpensesModal = ({ category, onClose }: CategoryExpensesModalProps
                             return (
                                 <div
                                     key={index}
-                                    className="flex items-center gap-3 p-3 rounded-xl border border-secondary-100 hover:bg-secondary-50 transition-colors"
+                                    className="flex items-center gap-3 p-3 rounded-xl border border-secondary-100 dark:border-secondary-700 hover:bg-secondary-50 dark:hover:bg-secondary-700/50 transition-colors"
                                 >
                                     <div className={`p-2 rounded-lg flex-shrink-0 ${config.iconBg}`}>
                                         <TypeIcon size={14} />
                                     </div>
-                                    <p className="flex-1 text-sm font-medium text-secondary-900 truncate">{expense.name}</p>
+                                    <p className="flex-1 text-sm font-medium text-secondary-900 dark:text-white truncate">{expense.name}</p>
                                     <span className={`text-xs font-medium px-2 py-0.5 rounded-full border flex-shrink-0 ${config.badge}`}>
                                         {config.label}
                                     </span>
-                                    <p className="text-sm font-semibold text-secondary-800 flex-shrink-0">
+                                    <p className="text-sm font-semibold text-secondary-800 dark:text-secondary-200 flex-shrink-0">
                                         {formatCurrency(expense.value)}
                                     </p>
                                 </div>
@@ -101,10 +101,10 @@ const CategoryExpensesModal = ({ category, onClose }: CategoryExpensesModalProps
                     )}
                 </div>
 
-                <div className="px-6 py-4 border-t border-secondary-100 flex justify-end">
+                <div className="px-6 py-4 border-t border-secondary-100 dark:border-secondary-700 flex justify-end">
                     <button
                         onClick={onClose}
-                        className="px-4 py-2 text-sm font-medium text-secondary-600 hover:text-secondary-900 hover:bg-secondary-100 rounded-xl transition-colors"
+                        className="px-4 py-2 text-sm font-medium text-secondary-600 dark:text-secondary-300 hover:text-secondary-900 dark:hover:text-white hover:bg-secondary-100 dark:hover:bg-secondary-700 rounded-xl transition-colors"
                     >
                         Cerrar
                     </button>

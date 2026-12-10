@@ -31,7 +31,7 @@ const AssignSelect = ({
     <select
         value={value}
         onChange={e => onChange(e.target.value)}
-        className="w-full px-3 py-2 border border-secondary-200 rounded-lg text-sm bg-white text-secondary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+        className="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg text-sm bg-white dark:bg-secondary-700 text-secondary-700 dark:text-secondary-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
     >
         <option value="">Sin asignación</option>
         {budgets.length > 0 && (
@@ -93,13 +93,13 @@ const CategorizationReviewModal = ({ groups, onClose, onComplete }: Props) => {
                         const groupTotal = group.transactions.reduce((s, t) => s + t.value, 0)
 
                         return (
-                            <div key={group.merchant_name} className="border border-secondary-100 rounded-xl overflow-hidden">
+                            <div key={group.merchant_name} className="border border-secondary-100 dark:border-secondary-700 rounded-xl overflow-hidden">
                                 {/* Header del grupo */}
                                 <div className="p-3 space-y-2">
                                     <div className="flex items-center justify-between gap-2">
                                         <div className="min-w-0">
-                                            <p className="text-sm font-medium text-secondary-800 truncate">{group.merchant_name}</p>
-                                            <p className="text-xs text-secondary-400 mt-0.5">
+                                            <p className="text-sm font-medium text-secondary-800 dark:text-secondary-200 truncate">{group.merchant_name}</p>
+                                            <p className="text-xs text-secondary-400 dark:text-secondary-500 mt-0.5">
                                                 {formatCOP(groupTotal)} · {group.count} {group.count === 1 ? 'transacción' : 'transacciones'}
                                             </p>
                                         </div>
@@ -108,7 +108,7 @@ const CategorizationReviewModal = ({ groups, onClose, onComplete }: Props) => {
                                                 type="button"
                                                 onClick={() => toggleDesglose(group.merchant_name)}
                                                 title={isDesglosado ? 'Agrupar' : 'Desglosar'}
-                                                className="shrink-0 flex items-center gap-1 px-2 py-1 text-xs text-secondary-500 border border-secondary-200 rounded-lg hover:bg-secondary-50 transition-colors"
+                                                className="shrink-0 flex items-center gap-1 px-2 py-1 text-xs text-secondary-500 dark:text-secondary-400 border border-secondary-200 dark:border-secondary-600 rounded-lg hover:bg-secondary-50 dark:hover:bg-secondary-700 transition-colors"
                                             >
                                                 <Rows3 size={12} />
                                                 {isDesglosado ? (
@@ -138,7 +138,7 @@ const CategorizationReviewModal = ({ groups, onClose, onComplete }: Props) => {
                                                         onChange={e => setAssignment(group.merchant_name, 'save_rule', e.target.checked)}
                                                         className="rounded accent-primary-500"
                                                     />
-                                                    <span className="text-xs text-secondary-500">Recordar para próximas importaciones</span>
+                                                    <span className="text-xs text-secondary-500 dark:text-secondary-400">Recordar para próximas importaciones</span>
                                                 </label>
                                             )}
                                         </>
@@ -147,12 +147,12 @@ const CategorizationReviewModal = ({ groups, onClose, onComplete }: Props) => {
 
                                 {/* Filas individuales al desglosar */}
                                 {isDesglosado && (
-                                    <div className="border-t border-secondary-100 divide-y divide-secondary-50">
+                                    <div className="border-t border-secondary-100 dark:border-secondary-700 divide-y divide-secondary-50 dark:divide-secondary-700">
                                         {group.transactions.map(t => (
-                                            <div key={t.id} className="px-3 py-2 space-y-1.5 bg-secondary-50/40">
-                                                <div className="flex items-center justify-between text-xs text-secondary-500">
+                                            <div key={t.id} className="px-3 py-2 space-y-1.5 bg-secondary-50/40 dark:bg-secondary-700/30">
+                                                <div className="flex items-center justify-between text-xs text-secondary-500 dark:text-secondary-400">
                                                     <span>{new Date(t.date + 'T00:00:00').toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
-                                                    <span className="font-medium text-secondary-700">{formatCOP(t.value)}</span>
+                                                    <span className="font-medium text-secondary-700 dark:text-secondary-300">{formatCOP(t.value)}</span>
                                                 </div>
                                                 <AssignSelect
                                                     value={assignments[t.id]?.value ?? ''}
@@ -175,7 +175,7 @@ const CategorizationReviewModal = ({ groups, onClose, onComplete }: Props) => {
                     <button
                         type="button"
                         onClick={onClose}
-                        className="flex-1 py-2.5 border border-secondary-200 text-secondary-700 font-medium rounded-xl hover:bg-secondary-50 transition-colors text-sm"
+                        className="flex-1 py-2.5 border border-secondary-200 dark:border-secondary-600 text-secondary-700 dark:text-secondary-300 font-medium rounded-xl hover:bg-secondary-50 dark:hover:bg-secondary-700 transition-colors text-sm"
                     >
                         Omitir
                     </button>

@@ -85,7 +85,7 @@ const PaymentSchedule = () => {
 
     return (
         <div className="space-y-3">
-            <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wide">
+            <p className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide">
                 Calendario de Pagos
             </p>
 
@@ -158,7 +158,7 @@ const PaymentSchedule = () => {
                 {openSection === 'current' && (current.length === 0 ? (
                     <p className="text-sm text-white/30 text-center py-8">Sin pagos para esta quincena</p>
                 ) : (
-                    <div className="bg-white rounded-b-xl grid grid-cols-1 lg:grid-cols-2">
+                    <div className="bg-white dark:bg-secondary-800 rounded-b-xl grid grid-cols-1 lg:grid-cols-2">
                         {current.map(p => {
                             const isRecurring = p.type === 'recurring'
                             const isScheduled = p.type === 'scheduled'
@@ -169,7 +169,7 @@ const PaymentSchedule = () => {
                             return (
                                 <div
                                     key={`${p.type}-${p.id}`}
-                                    className={`flex items-center gap-3 px-5 py-3 border-b border-secondary-50 transition-opacity ${isPast ? 'opacity-35' : ''}`}
+                                    className={`flex items-center gap-3 px-5 py-3 border-b border-secondary-50 dark:border-secondary-700 transition-opacity ${isPast ? 'opacity-35' : ''}`}
                                 >
                                     {/* Status indicator */}
                                     <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${
@@ -194,15 +194,15 @@ const PaymentSchedule = () => {
 
                                     {/* Name + category */}
                                     <div className="flex-1 min-w-0">
-                                        <p className="text-sm font-medium text-secondary-800 truncate">{p.name}</p>
+                                        <p className="text-sm font-medium text-secondary-800 dark:text-secondary-200 truncate">{p.name}</p>
                                         {p.category && (
-                                            <p className="text-xs text-secondary-400 truncate">{p.category}</p>
+                                            <p className="text-xs text-secondary-400 dark:text-secondary-500 truncate">{p.category}</p>
                                         )}
                                     </div>
 
                                     {/* Amount + today label */}
                                     <div className="text-right shrink-0">
-                                        <p className="text-sm font-semibold text-secondary-800">
+                                        <p className="text-sm font-semibold text-secondary-800 dark:text-secondary-200">
                                             {formatCurrency(p.amount)}
                                         </p>
                                         {isToday && (
@@ -241,23 +241,23 @@ const PaymentSchedule = () => {
                 </button>
 
                 {openSection === 'next' && (
-                    <div className="bg-white rounded-b-xl border-t border-secondary-100 grid grid-cols-1 lg:grid-cols-2">
+                    <div className="bg-white dark:bg-secondary-800 rounded-b-xl border-t border-secondary-100 dark:border-secondary-700 grid grid-cols-1 lg:grid-cols-2">
                         {sortByDueDate(next).map(p => (
-                            <div key={`next-${p.type}-${p.id}`} className="flex items-center gap-3 px-5 py-3 border-b border-secondary-50">
-                                <div className="w-1.5 h-1.5 rounded-full shrink-0 bg-secondary-200" />
+                            <div key={`next-${p.type}-${p.id}`} className="flex items-center gap-3 px-5 py-3 border-b border-secondary-50 dark:border-secondary-700">
+                                <div className="w-1.5 h-1.5 rounded-full shrink-0 bg-secondary-200 dark:bg-secondary-600" />
                                 <div className="w-7 shrink-0 text-center">
                                     {p.dueDate === null
-                                        ? <RefreshCw size={11} className="mx-auto text-secondary-300" />
-                                        : <span className="text-xs font-semibold text-secondary-400">{p.dueDate}</span>
+                                        ? <RefreshCw size={11} className="mx-auto text-secondary-300 dark:text-secondary-500" />
+                                        : <span className="text-xs font-semibold text-secondary-400 dark:text-secondary-500">{p.dueDate}</span>
                                     }
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                    <p className="text-sm font-medium text-secondary-600 truncate">{p.name}</p>
+                                    <p className="text-sm font-medium text-secondary-600 dark:text-secondary-300 truncate">{p.name}</p>
                                     {p.category && (
-                                        <p className="text-xs text-secondary-400 truncate">{p.category}</p>
+                                        <p className="text-xs text-secondary-400 dark:text-secondary-500 truncate">{p.category}</p>
                                     )}
                                 </div>
-                                <p className="text-sm font-semibold text-secondary-500 shrink-0">
+                                <p className="text-sm font-semibold text-secondary-500 dark:text-secondary-400 shrink-0">
                                     {formatCurrency(p.amount)}
                                 </p>
                             </div>

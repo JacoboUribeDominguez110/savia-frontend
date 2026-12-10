@@ -72,9 +72,9 @@ const InvitationsTab = ({ familyId, invitations: initialInvitations, focusInput 
     return (
         <div className="space-y-6">
             <div>
-                <h4 className="text-sm font-semibold text-secondary-700 mb-3">Invitar miembro</h4>
+                <h4 className="text-sm font-semibold text-secondary-700 dark:text-secondary-200 mb-3">Invitar miembro</h4>
                 <div className="flex gap-2">
-                    <div className="flex-1 flex items-center gap-2 bg-white border border-secondary-200 rounded-xl px-3 py-2.5 focus-within:border-primary-400 focus-within:ring-2 focus-within:ring-primary-100 transition-all">
+                    <div className="flex-1 flex items-center gap-2 bg-white dark:bg-secondary-800 border border-secondary-200 dark:border-secondary-700 rounded-xl px-3 py-2.5 focus-within:border-primary-400 focus-within:ring-2 focus-within:ring-primary-100 transition-all">
                         <Mail size={15} className="text-secondary-400 shrink-0" />
                         <input
                             ref={inputRef}
@@ -83,7 +83,7 @@ const InvitationsTab = ({ familyId, invitations: initialInvitations, focusInput 
                             onChange={e => { setEmail(e.target.value); if (error) reset() }}
                             onKeyDown={e => e.key === 'Enter' && handleSend()}
                             placeholder="correo@ejemplo.com"
-                            className="flex-1 text-sm text-secondary-900 placeholder-secondary-400 outline-none bg-transparent"
+                            className="flex-1 text-sm text-secondary-900 dark:text-white placeholder-secondary-400 outline-none bg-transparent"
                         />
                     </div>
                     <button
@@ -101,7 +101,7 @@ const InvitationsTab = ({ familyId, invitations: initialInvitations, focusInput 
             </div>
 
             <div>
-                <h4 className="text-sm font-semibold text-secondary-700 mb-3">Invitaciones enviadas</h4>
+                <h4 className="text-sm font-semibold text-secondary-700 dark:text-secondary-200 mb-3">Invitaciones enviadas</h4>
                 {list.length === 0 ? (
                     <p className="text-sm text-secondary-400 text-center py-8">No hay invitaciones enviadas aún.</p>
                 ) : (
@@ -110,12 +110,12 @@ const InvitationsTab = ({ familyId, invitations: initialInvitations, focusInput 
                             const cfg = STATUS_CONFIG[inv.status]
                             const StatusIcon = cfg.icon
                             return (
-                                <div key={i} className="flex items-center gap-3 bg-white rounded-2xl border border-secondary-100 px-4 py-3">
-                                    <div className="w-8 h-8 rounded-full bg-secondary-100 flex items-center justify-center shrink-0">
+                                <div key={i} className="flex items-center gap-3 bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-100 dark:border-secondary-700 px-4 py-3">
+                                    <div className="w-8 h-8 rounded-full bg-secondary-100 dark:bg-secondary-700 flex items-center justify-center shrink-0">
                                         <Mail size={14} className="text-secondary-400" />
                                     </div>
                                     <div className="flex-1 min-w-0">
-                                        <p className="text-sm font-medium text-secondary-900 truncate">{inv.email}</p>
+                                        <p className="text-sm font-medium text-secondary-900 dark:text-white truncate">{inv.email}</p>
                                         <p className="text-xs text-secondary-400 mt-0.5">{formatAgo(inv.sent_at)}</p>
                                     </div>
                                     <span className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full shrink-0 ${cfg.color}`}>

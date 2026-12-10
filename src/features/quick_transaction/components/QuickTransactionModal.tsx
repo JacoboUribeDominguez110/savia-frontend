@@ -21,13 +21,13 @@ const QuickTransactionModal = ({ isOpen, onClose }: QuickTransactionModalProps) 
 
     return (
         <Modal isOpen={isOpen} onClose={onClose} title="Registrar transacción">
-            <div className="flex gap-1.5 mb-6 bg-secondary-100 p-1 rounded-xl">
+            <div className="flex gap-1.5 mb-6 bg-secondary-100 dark:bg-secondary-900 p-1 rounded-xl">
                 <button
                     onClick={() => handleTypeChange('expense')}
                     className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium transition-all ${
                         type === 'expense'
-                            ? 'bg-white text-secondary-900 shadow-sm'
-                            : 'text-secondary-500 hover:text-secondary-700'
+                            ? 'bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white shadow-sm'
+                            : 'text-secondary-500 dark:text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-200'
                     }`}
                 >
                     <TrendingDown size={14} />
@@ -37,8 +37,8 @@ const QuickTransactionModal = ({ isOpen, onClose }: QuickTransactionModalProps) 
                     onClick={() => handleTypeChange('income')}
                     className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium transition-all ${
                         type === 'income'
-                            ? 'bg-white text-secondary-900 shadow-sm'
-                            : 'text-secondary-500 hover:text-secondary-700'
+                            ? 'bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white shadow-sm'
+                            : 'text-secondary-500 dark:text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-200'
                     }`}
                 >
                     <TrendingUp size={14} />

@@ -26,15 +26,15 @@ const GoalsBudgetTable = () => {
   if (!isLoading && activeGoals.length === 0) return null
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-secondary-200 p-6">
+    <div className="bg-white dark:bg-secondary-800 rounded-xl shadow-sm border border-secondary-200 dark:border-secondary-700 p-6">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center space-x-3">
-          <div className="bg-violet-50 p-2 rounded-lg">
-            <Target size={20} className="text-violet-500" />
+          <div className="bg-violet-50 dark:bg-violet-900/30 p-2 rounded-lg">
+            <Target size={20} className="text-violet-500 dark:text-violet-400" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-secondary-900">Objetivos personales</h3>
-            <p className="text-sm text-secondary-600">Aportes mensuales estimados a objetivos activos</p>
+            <h3 className="text-lg font-semibold text-secondary-900 dark:text-white">Objetivos personales</h3>
+            <p className="text-sm text-secondary-600 dark:text-secondary-400">Aportes mensuales estimados a objetivos activos</p>
           </div>
         </div>
         <button
@@ -49,10 +49,10 @@ const GoalsBudgetTable = () => {
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead>
-            <tr className="border-b border-secondary-200">
-              <th className="text-left py-3 px-4 font-medium text-secondary-700">Objetivo</th>
-              <th className="text-left py-3 px-4 font-medium text-secondary-700">Plazo</th>
-              <th className="text-right py-3 px-4 font-medium text-secondary-700">Aporte mensual</th>
+            <tr className="border-b border-secondary-200 dark:border-secondary-700">
+              <th className="text-left py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Objetivo</th>
+              <th className="text-left py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Plazo</th>
+              <th className="text-right py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Aporte mensual</th>
             </tr>
           </thead>
           <tbody>
@@ -70,11 +70,11 @@ const GoalsBudgetTable = () => {
               </tr>
             ) : (
               activeGoals.map(goal => (
-                <tr key={goal.id} className="border-b border-secondary-100 hover:bg-secondary-50 transition-colors">
+                <tr key={goal.id} className="border-b border-secondary-100 dark:border-secondary-700 hover:bg-secondary-50 dark:hover:bg-secondary-700/50 transition-colors">
                   <td className="py-3 px-4">
-                    <span className="text-sm font-medium text-secondary-900">{goal.title}</span>
+                    <span className="text-sm font-medium text-secondary-900 dark:text-white">{goal.title}</span>
                     {goal.description && (
-                      <p className="text-xs text-secondary-400 mt-0.5 truncate max-w-xs">{goal.description}</p>
+                      <p className="text-xs text-secondary-400 dark:text-secondary-500 mt-0.5 truncate max-w-xs">{goal.description}</p>
                     )}
                   </td>
                   <td className="py-3 px-4">
@@ -82,7 +82,7 @@ const GoalsBudgetTable = () => {
                       {TERM_LABELS[goal.term].label}
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-right text-sm font-semibold text-secondary-900">
+                  <td className="py-3 px-4 text-right text-sm font-semibold text-secondary-900 dark:text-white">
                     {fmt(goal.monthlySavings!)}
                   </td>
                 </tr>
@@ -91,8 +91,8 @@ const GoalsBudgetTable = () => {
           </tbody>
           {activeGoals.length > 0 && (
             <tfoot>
-              <tr className="border-t-2 border-secondary-200">
-                <td colSpan={2} className="py-3 px-4 text-sm font-semibold text-secondary-700">
+              <tr className="border-t-2 border-secondary-200 dark:border-secondary-600">
+                <td colSpan={2} className="py-3 px-4 text-sm font-semibold text-secondary-700 dark:text-secondary-300">
                   Total mensual objetivos
                 </td>
                 <td className="py-3 px-4 text-right text-base font-bold text-violet-600">

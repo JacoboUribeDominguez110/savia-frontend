@@ -15,15 +15,15 @@ const SettingsTab = ({ family }: SettingsTabProps) => {
     return (
         <div className="space-y-6">
             <div>
-                <h4 className="text-sm font-semibold text-secondary-700 mb-4">Información de la familia</h4>
+                <h4 className="text-sm font-semibold text-secondary-700 dark:text-secondary-200 mb-4">Información de la familia</h4>
 
                 <div className="flex flex-col items-center mb-5">
                     {family.photo_url ? (
                         <img src={family.photo_url} alt={family.name} className="w-20 h-20 rounded-2xl object-cover" />
                     ) : (
-                        <div className="w-20 h-20 rounded-2xl bg-secondary-100 flex flex-col items-center justify-center gap-1">
-                            <ImageOff size={22} className="text-secondary-300" />
-                            <span className="text-xs text-secondary-400">Sin foto</span>
+                        <div className="w-20 h-20 rounded-2xl bg-secondary-100 dark:bg-secondary-700 flex flex-col items-center justify-center gap-1">
+                            <ImageOff size={22} className="text-secondary-300 dark:text-secondary-500" />
+                            <span className="text-xs text-secondary-400 dark:text-secondary-500">Sin foto</span>
                         </div>
                     )}
                     {isOwner && (
@@ -36,23 +36,23 @@ const SettingsTab = ({ family }: SettingsTabProps) => {
 
                 <div className="space-y-3">
                     <div>
-                        <label className="text-xs font-medium text-secondary-600 mb-1 block">Nombre</label>
+                        <label className="text-xs font-medium text-secondary-600 dark:text-secondary-300 mb-1 block">Nombre</label>
                         <input
                             value={name}
                             onChange={e => setName(e.target.value)}
                             disabled={!isOwner}
-                            className="w-full px-3 py-2.5 rounded-xl border border-secondary-200 text-sm text-secondary-900 focus:outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 disabled:bg-secondary-50 disabled:text-secondary-400 transition-all"
+                            className="w-full px-3 py-2.5 rounded-xl border border-secondary-200 dark:border-secondary-700 text-sm text-secondary-900 dark:text-white bg-white dark:bg-secondary-700 focus:outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 disabled:bg-secondary-50 dark:disabled:bg-secondary-700/50 disabled:text-secondary-400 transition-all"
                         />
                     </div>
                     <div>
-                        <label className="text-xs font-medium text-secondary-600 mb-1 block">Descripción</label>
+                        <label className="text-xs font-medium text-secondary-600 dark:text-secondary-300 mb-1 block">Descripción</label>
                         <textarea
                             value={description}
                             onChange={e => setDescription(e.target.value)}
                             disabled={!isOwner}
                             rows={3}
                             placeholder="Describe el propósito de este grupo..."
-                            className="w-full px-3 py-2.5 rounded-xl border border-secondary-200 text-sm text-secondary-900 placeholder-secondary-400 focus:outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 disabled:bg-secondary-50 disabled:text-secondary-400 resize-none transition-all"
+                            className="w-full px-3 py-2.5 rounded-xl border border-secondary-200 dark:border-secondary-700 text-sm text-secondary-900 dark:text-white bg-white dark:bg-secondary-700 placeholder-secondary-400 focus:outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 disabled:bg-secondary-50 dark:disabled:bg-secondary-700/50 disabled:text-secondary-400 resize-none transition-all"
                         />
                     </div>
                     {isOwner && (
@@ -63,24 +63,24 @@ const SettingsTab = ({ family }: SettingsTabProps) => {
                 </div>
             </div>
 
-            <div className="space-y-2 pt-2 border-t border-secondary-100">
-                <h4 className="text-sm font-semibold text-secondary-700 mb-3">Zona de peligro</h4>
+            <div className="space-y-2 pt-2 border-t border-secondary-100 dark:border-secondary-700">
+                <h4 className="text-sm font-semibold text-secondary-700 dark:text-secondary-200 mb-3">Zona de peligro</h4>
 
                 {isOwner && (
-                    <button className="w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-secondary-200 hover:bg-secondary-50 transition-colors text-left group">
+                    <button className="w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-secondary-200 dark:border-secondary-700 hover:bg-secondary-50 dark:hover:bg-secondary-700 transition-colors text-left group">
                         <Shield size={16} className="text-secondary-400 group-hover:text-secondary-600 shrink-0" />
                         <div>
-                            <p className="text-sm font-medium text-secondary-900">Transferir propiedad</p>
+                            <p className="text-sm font-medium text-secondary-900 dark:text-white">Transferir propiedad</p>
                             <p className="text-xs text-secondary-400">Asigna otro miembro como propietario</p>
                         </div>
                     </button>
                 )}
 
-                <button className="w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-secondary-200 hover:bg-secondary-50 transition-colors text-left group">
+                <button className="w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-secondary-200 dark:border-secondary-700 hover:bg-secondary-50 dark:hover:bg-secondary-700 transition-colors text-left group">
                     <LogOut size={16} className="text-secondary-400 group-hover:text-secondary-600 shrink-0" />
                     <div>
-                        <p className="text-sm font-medium text-secondary-900">Abandonar familia</p>
-                        <p className="text-xs text-secondary-400">Dejarás de tener acceso a este grupo</p>
+                        <p className="text-sm font-medium text-secondary-900 dark:text-white">Abandonar familia</p>
+                        <p className="text-xs text-secondary-400 dark:text-secondary-500">Dejarás de tener acceso a este grupo</p>
                     </div>
                 </button>
 

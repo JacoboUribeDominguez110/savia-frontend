@@ -59,15 +59,15 @@ const ProfileModal = ({ isOpen, onClose, user }: ProfileModalProps) => {
                 <div className="flex items-center gap-4">
                     <UserAvatar size="lg" />
                     <div>
-                        <p className="text-base font-semibold text-secondary-900">
+                        <p className="text-base font-semibold text-secondary-900 dark:text-white">
                             {user?.full_name ?? '—'}
                         </p>
-                        <p className="text-sm text-secondary-500">{user?.email ?? '—'}</p>
+                        <p className="text-sm text-secondary-500 dark:text-secondary-400">{user?.email ?? '—'}</p>
                     </div>
                 </div>
 
-                <div className="border-t border-secondary-100 pt-5">
-                    <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wide mb-3">
+                <div className="border-t border-secondary-100 dark:border-secondary-700 pt-5">
+                    <p className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide mb-3">
                         Salario mensual
                     </p>
 
@@ -78,7 +78,7 @@ const ProfileModal = ({ isOpen, onClose, user }: ProfileModalProps) => {
                             </span>
                             <button
                                 onClick={handleEditClick}
-                                className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-secondary-600 border border-secondary-200 rounded-lg hover:bg-secondary-50 hover:border-secondary-300 transition-colors"
+                                className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-secondary-600 dark:text-secondary-300 border border-secondary-200 dark:border-secondary-600 rounded-lg hover:bg-secondary-50 dark:hover:bg-secondary-700 hover:border-secondary-300 transition-colors"
                             >
                                 <Pencil size={13} />
                                 Editar
@@ -96,7 +96,7 @@ const ProfileModal = ({ isOpen, onClose, user }: ProfileModalProps) => {
                                         value={inputValue}
                                         onChange={e => { setInputValue(e.target.value); setInputError('') }}
                                         onKeyDown={e => { if (e.key === 'Enter') handleSave(); if (e.key === 'Escape') handleCancel() }}
-                                        className="w-full pl-7 pr-4 py-2 text-sm border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-transparent"
+                                        className="w-full pl-7 pr-4 py-2 text-sm border border-secondary-300 dark:border-secondary-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-transparent bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white placeholder:text-secondary-400 dark:placeholder:text-secondary-500"
                                         placeholder="0"
                                         min={1}
                                         autoFocus
@@ -121,7 +121,7 @@ const ProfileModal = ({ isOpen, onClose, user }: ProfileModalProps) => {
                                 <button
                                     onClick={handleCancel}
                                     disabled={updating}
-                                    className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-secondary-600 border border-secondary-200 rounded-lg hover:bg-secondary-50 disabled:opacity-50 transition-colors"
+                                    className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-secondary-600 dark:text-secondary-300 border border-secondary-200 dark:border-secondary-600 rounded-lg hover:bg-secondary-50 dark:hover:bg-secondary-700 disabled:opacity-50 transition-colors"
                                 >
                                     <X size={13} />
                                     Cancelar

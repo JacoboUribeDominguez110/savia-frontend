@@ -44,8 +44,8 @@ const Debts = () => {
         <div className="flex flex-col gap-8">
             {/* Page header */}
             <div>
-                <h1 className="text-2xl font-bold text-secondary-900">Deudas</h1>
-                <p className="text-sm text-secondary-500 mt-0.5">Controla lo que debes y lo que te deben</p>
+                <h1 className="text-2xl font-bold text-secondary-900 dark:text-white">Deudas</h1>
+                <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-0.5">Controla lo que debes y lo que te deben</p>
             </div>
 
             {/* Hero */}

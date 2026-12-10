@@ -29,9 +29,9 @@ const GoalsProgressChart = ({ chartId }: GoalsProgressChartProps) => {
     if (isLoading) {
         return (
             <div className="flex flex-col h-full gap-4">
-                <div className="h-6 w-56 bg-secondary-100 rounded animate-pulse" />
+                <div className="h-6 w-56 bg-secondary-100 dark:bg-secondary-700 rounded animate-pulse" />
                 {[1, 2, 3].map(i => (
-                    <div key={i} className="h-16 bg-secondary-100 rounded-xl animate-pulse" />
+                    <div key={i} className="h-16 bg-secondary-100 dark:bg-secondary-700 rounded-xl animate-pulse" />
                 ))}
             </div>
         )
@@ -56,8 +56,8 @@ const GoalsProgressChart = ({ chartId }: GoalsProgressChartProps) => {
     return (
         <div className="flex flex-col h-full overflow-y-auto">
             <div className="mb-5">
-                <h2 className="text-xl font-semibold text-secondary-900">Progreso de metas</h2>
-                <p className="text-sm text-secondary-500 mt-1">{goals.length} meta{goals.length !== 1 ? 's' : ''} activa{goals.length !== 1 ? 's' : ''}</p>
+                <h2 className="text-xl font-semibold text-secondary-900 dark:text-white">Progreso de metas</h2>
+                <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-1">{goals.length} meta{goals.length !== 1 ? 's' : ''} activa{goals.length !== 1 ? 's' : ''}</p>
             </div>
 
             <div className="space-y-6">
@@ -71,10 +71,10 @@ const GoalsProgressChart = ({ chartId }: GoalsProgressChartProps) => {
                                 const color = goalColor(goal.percentage)
                                 const pct = Math.min(goal.percentage, 100)
                                 return (
-                                    <div key={goal.id} className="bg-secondary-50 rounded-xl p-4">
+                                    <div key={goal.id} className="bg-secondary-50 dark:bg-secondary-700 rounded-xl p-4">
                                         <div className="flex items-start justify-between mb-3">
                                             <div className="flex-1 min-w-0">
-                                                <p className="text-sm font-semibold text-secondary-900 truncate">{goal.title}</p>
+                                                <p className="text-sm font-semibold text-secondary-900 dark:text-white truncate">{goal.title}</p>
                                                 {goal.monthly_savings !== null && (
                                                     <p className="text-xs text-secondary-400 mt-0.5">
                                                         {formatCurrency(goal.monthly_savings)}/mes
@@ -89,14 +89,14 @@ const GoalsProgressChart = ({ chartId }: GoalsProgressChartProps) => {
                                             </span>
                                         </div>
 
-                                        <div className="h-2 bg-secondary-200 rounded-full overflow-hidden mb-2">
+                                        <div className="h-2 bg-secondary-200 dark:bg-secondary-600 rounded-full overflow-hidden mb-2">
                                             <div
                                                 className="h-full rounded-full transition-all duration-700"
                                                 style={{ width: `${pct}%`, backgroundColor: color }}
                                             />
                                         </div>
 
-                                        <div className="flex justify-between text-xs text-secondary-500">
+                                        <div className="flex justify-between text-xs text-secondary-500 dark:text-secondary-400">
                                             <span>{formatCurrency(goal.current_amount)} ahorrado</span>
                                             <span>Meta: {formatCurrency(goal.target_amount)}</span>
                                         </div>

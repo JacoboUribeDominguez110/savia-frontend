@@ -41,9 +41,9 @@ const FinancialSummary = ({ data, isLoading }: FinancialSummaryProps) => {
             <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wide">Resumen Financiero</p>
 
             <div className="grid grid-cols-2 gap-4">
-                <div className="bg-white rounded-xl shadow-sm border border-secondary-200 p-5 hover:shadow-md transition-shadow duration-200">
+                <div className="bg-white dark:bg-secondary-800 rounded-xl shadow-sm border border-secondary-200 dark:border-secondary-700 p-5 hover:shadow-md transition-shadow duration-200">
                     <div className="flex items-center justify-between mb-3">
-                        <h3 className="text-xs font-semibold text-secondary-500 uppercase tracking-wide">Salario Mensual</h3>
+                        <h3 className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide">Salario Mensual</h3>
                         <div className="bg-gradient-to-br from-primary-400 to-accent-500 p-1.5 rounded-lg">
                             <DollarSign size={13} className="text-white" />
                         </div>
@@ -51,9 +51,9 @@ const FinancialSummary = ({ data, isLoading }: FinancialSummaryProps) => {
                     <p className="text-xl font-bold text-primary-600">{formatCurrency(monthlySalary)}</p>
                 </div>
 
-                <div className="bg-white rounded-xl shadow-sm border border-secondary-200 p-5 hover:shadow-md transition-shadow duration-200">
+                <div className="bg-white dark:bg-secondary-800 rounded-xl shadow-sm border border-secondary-200 dark:border-secondary-700 p-5 hover:shadow-md transition-shadow duration-200">
                     <div className="flex items-center justify-between mb-3">
-                        <h3 className="text-xs font-semibold text-secondary-500 uppercase tracking-wide">Total ahorros acumulados</h3>
+                        <h3 className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide">Total ahorros acumulados</h3>
                         <div className="bg-gradient-to-br from-primary-400 to-accent-500 p-1.5 rounded-lg">
                             <Wallet size={13} className="text-white" />
                         </div>
@@ -61,20 +61,20 @@ const FinancialSummary = ({ data, isLoading }: FinancialSummaryProps) => {
                     <p className="text-xl font-bold text-primary-600">{formatCurrency(data?.totalBalance ?? 0)}</p>
                 </div>
 
-                <div className="bg-white rounded-xl shadow-sm border border-secondary-200 p-5 hover:shadow-md transition-shadow duration-200">
+                <div className="bg-white dark:bg-secondary-800 rounded-xl shadow-sm border border-secondary-200 dark:border-secondary-700 p-5 hover:shadow-md transition-shadow duration-200">
                     <div className="flex items-center justify-between mb-3">
-                        <h3 className="text-xs font-semibold text-secondary-500 uppercase tracking-wide">Gastos Estimados</h3>
-                        <div className="bg-accent-100 p-1.5 rounded-lg">
-                            <TrendingDown size={13} className="text-accent-600" />
+                        <h3 className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide">Gastos Estimados</h3>
+                        <div className="bg-accent-100 dark:bg-accent-900/30 p-1.5 rounded-lg">
+                            <TrendingDown size={13} className="text-accent-600 dark:text-accent-400" />
                         </div>
                     </div>
-                    <p className="text-xl font-bold text-accent-600">{formatCurrency(biweeklyTotal)}</p>
+                    <p className="text-xl font-bold text-accent-600 dark:text-accent-400">{formatCurrency(biweeklyTotal)}</p>
                 </div>
 
-                <div className="bg-white rounded-xl shadow-sm border border-secondary-200 p-5 hover:shadow-md transition-shadow duration-200">
+                <div className="bg-white dark:bg-secondary-800 rounded-xl shadow-sm border border-secondary-200 dark:border-secondary-700 p-5 hover:shadow-md transition-shadow duration-200">
                     <div className="flex items-center justify-between mb-3">
-                        <h3 className="text-xs font-semibold text-secondary-500 uppercase tracking-wide">Sobrante Estimado</h3>
-                        <div className={`${remaining >= 0 ? 'bg-primary-100' : 'bg-accent-100'} p-1.5 rounded-lg`}>
+                        <h3 className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide">Sobrante Estimado</h3>
+                        <div className={`${remaining >= 0 ? 'bg-primary-100 dark:bg-primary-900/30' : 'bg-accent-100 dark:bg-accent-900/30'} p-1.5 rounded-lg`}>
                             <TrendingUp size={13} className={remaining >= 0 ? 'text-primary-600' : 'text-accent-600'} />
                         </div>
                     </div>

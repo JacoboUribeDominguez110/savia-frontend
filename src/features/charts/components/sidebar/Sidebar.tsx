@@ -23,9 +23,9 @@ const Sidebar = ({ selectedChart, onSelect }: SidebarProps) => {
     }
 
     return (
-        <aside className="w-56 shrink-0 bg-white rounded-xl border border-secondary-200 shadow-sm overflow-hidden self-start">
-            <div className="px-4 py-3 border-b border-secondary-100">
-                <p className="text-xs font-semibold text-secondary-400 uppercase tracking-wider">Categorías</p>
+        <aside className="w-56 shrink-0 bg-white dark:bg-secondary-800 rounded-xl border border-secondary-200 dark:border-secondary-700 shadow-sm overflow-hidden self-start">
+            <div className="px-4 py-3 border-b border-secondary-100 dark:border-secondary-700">
+                <p className="text-xs font-semibold text-secondary-400 dark:text-secondary-500 uppercase tracking-wider">Categorías</p>
             </div>
 
             <nav className="py-2">

@@ -170,7 +170,7 @@ const FinancialInsights = ({ unnecessaryInsight, highestSpendingInsight, budgetA
 
     return (
         <div className="space-y-3">
-            <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wide">Insights</p>
+            <p className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide">Insights</p>
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
                 {insights.map(insight => (
                     <InsightCard key={insight.id} insight={insight} />

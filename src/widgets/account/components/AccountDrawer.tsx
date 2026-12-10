@@ -11,9 +11,9 @@ import UserAvatar from './UserAvatar'
 import { useState } from 'react'
 
 const severityStyles = {
-    info:    { bg: 'bg-blue-50',  border: 'border-blue-100',  icon: 'text-blue-400',  dot: 'bg-blue-400' },
-    warning: { bg: 'bg-amber-50', border: 'border-amber-100', icon: 'text-amber-500', dot: 'bg-amber-400' },
-    danger:  { bg: 'bg-red-50',   border: 'border-red-100',   icon: 'text-red-500',   dot: 'bg-red-500' },
+    info:    { bg: 'bg-blue-50 dark:bg-blue-900/20',  border: 'border-blue-100 dark:border-blue-800',  icon: 'text-blue-400',  dot: 'bg-blue-400' },
+    warning: { bg: 'bg-amber-50 dark:bg-amber-900/20', border: 'border-amber-100 dark:border-amber-800', icon: 'text-amber-500 dark:text-amber-400', dot: 'bg-amber-400' },
+    danger:  { bg: 'bg-red-50 dark:bg-red-900/20',   border: 'border-red-100 dark:border-red-800',   icon: 'text-red-500 dark:text-red-400',   dot: 'bg-red-500' },
 }
 
 const SeverityIcon = ({ severity }: { severity: AppNotification['severity'] }) => {
@@ -68,7 +68,7 @@ const AccountDrawer = ({ isOpen, onClose }: AccountDrawerProps) => {
             />
 
             <div
-                className={`fixed top-0 right-0 h-full w-80 bg-white z-50 shadow-2xl flex flex-col transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : 'translate-x-full'}`}
+                className={`fixed top-0 right-0 h-full w-80 bg-white dark:bg-secondary-900 z-50 shadow-2xl flex flex-col transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : 'translate-x-full'}`}
             >
                 <div className="bg-secondary-900 px-5 pt-5 pb-6">
                     <div className="flex items-center justify-between mb-5">
@@ -132,10 +132,10 @@ const AccountDrawer = ({ isOpen, onClose }: AccountDrawerProps) => {
                     </div>
                 ) : (
                     <div className="flex-1 overflow-y-auto">
-                        <div className="px-5 py-4 border-b border-secondary-100">
+                        <div className="px-5 py-4 border-b border-secondary-100 dark:border-secondary-700">
                             <div className="flex items-center justify-between mb-3">
-                                <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wide">Familia</p>
-                                <button onClick={goToCreateFamily} className="flex items-center gap-1 text-xs font-medium text-primary-600 hover:text-primary-700 transition-colors px-2 py-1 rounded-lg hover:bg-primary-50">
+                                <p className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide">Familia</p>
+                                <button onClick={goToCreateFamily} className="flex items-center gap-1 text-xs font-medium text-primary-600 hover:text-primary-700 transition-colors px-2 py-1 rounded-lg hover:bg-primary-50 dark:hover:bg-primary-900/20">
                                     <Plus size={12} />
                                     Crear familia
                                 </button>
@@ -146,32 +146,32 @@ const AccountDrawer = ({ isOpen, onClose }: AccountDrawerProps) => {
                                         <button
                                             key={f.id}
                                             onClick={() => { navigate(`/families/${f.id}`); onClose() }}
-                                            className="w-full flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-secondary-50 transition-colors group text-left"
+                                            className="w-full flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-secondary-50 dark:hover:bg-secondary-800 transition-colors group text-left"
                                         >
                                             <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-primary-400 to-accent-500 flex items-center justify-center shrink-0">
                                                 <Users size={13} className="text-white" />
                                             </div>
                                             <div className="flex-1 min-w-0">
-                                                <p className="text-xs font-medium text-secondary-900 truncate">{f.name}</p>
-                                                <p className="text-[10px] text-secondary-400">{f.total_members} miembros</p>
+                                                <p className="text-xs font-medium text-secondary-900 dark:text-white truncate">{f.name}</p>
+                                                <p className="text-[10px] text-secondary-400 dark:text-secondary-500">{f.total_members} miembros</p>
                                             </div>
                                             {f.role === 'admin' && <Crown size={11} className="text-accent-400 shrink-0" />}
-                                            <ChevronRight size={13} className="text-secondary-300 group-hover:text-secondary-500 shrink-0 transition-colors" />
+                                            <ChevronRight size={13} className="text-secondary-300 dark:text-secondary-600 group-hover:text-secondary-500 dark:group-hover:text-secondary-400 shrink-0 transition-colors" />
                                         </button>
                                     ))}
                                     <button
                                         onClick={() => { navigate('/families'); onClose() }}
-                                        className="w-full text-xs text-primary-600 hover:text-primary-700 font-medium py-1.5 hover:bg-primary-50 rounded-xl transition-colors"
+                                        className="w-full text-xs text-primary-600 hover:text-primary-700 font-medium py-1.5 hover:bg-primary-50 dark:hover:bg-primary-900/20 rounded-xl transition-colors"
                                     >
                                         Ver más familias
                                     </button>
                                 </div>
                             ) : (
                                 <div className="flex flex-col items-center gap-2 py-3 text-center">
-                                    <div className="p-2.5 rounded-full bg-secondary-100">
-                                        <Users size={18} className="text-secondary-400" />
+                                    <div className="p-2.5 rounded-full bg-secondary-100 dark:bg-secondary-800">
+                                        <Users size={18} className="text-secondary-400 dark:text-secondary-500" />
                                     </div>
-                                    <p className="text-xs text-secondary-500 leading-snug">
+                                    <p className="text-xs text-secondary-500 dark:text-secondary-400 leading-snug">
                                         No perteneces a ninguna familia aún.<br />
                                         <span onClick={goToCreateFamily} className="text-primary-600 font-medium cursor-pointer hover:underline">Crea una</span> o pide que te inviten.
                                     </p>
@@ -180,43 +180,43 @@ const AccountDrawer = ({ isOpen, onClose }: AccountDrawerProps) => {
                         </div>
 
                         {financialSummary && (
-                            <div className="px-5 py-4 border-b border-secondary-100">
-                                <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wide mb-3">
+                            <div className="px-5 py-4 border-b border-secondary-100 dark:border-secondary-700">
+                                <p className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide mb-3">
                                     Resumen del mes
                                 </p>
                                 <div className="space-y-3">
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-2">
-                                            <div className="p-1.5 rounded-lg bg-primary-100">
-                                                <TrendingUp size={14} className="text-primary-600" />
+                                            <div className="p-1.5 rounded-lg bg-primary-100 dark:bg-primary-900/30">
+                                                <TrendingUp size={14} className="text-primary-600 dark:text-primary-400" />
                                             </div>
-                                            <span className="text-sm text-secondary-600">Ingresos</span>
+                                            <span className="text-sm text-secondary-600 dark:text-secondary-300">Ingresos</span>
                                         </div>
-                                        <span className="text-sm font-semibold text-primary-600">{formatCurrency(financialSummary.income)}</span>
+                                        <span className="text-sm font-semibold text-primary-600 dark:text-primary-400">{formatCurrency(financialSummary.income)}</span>
                                     </div>
 
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-2">
-                                            <div className="p-1.5 rounded-lg bg-accent-100">
-                                                <TrendingDown size={14} className="text-accent-600" />
+                                            <div className="p-1.5 rounded-lg bg-accent-100 dark:bg-accent-900/30">
+                                                <TrendingDown size={14} className="text-accent-600 dark:text-accent-400" />
                                             </div>
-                                            <span className="text-sm text-secondary-600">Gastos</span>
+                                            <span className="text-sm text-secondary-600 dark:text-secondary-300">Gastos</span>
                                         </div>
-                                        <span className="text-sm font-semibold text-accent-600">{formatCurrency(financialSummary.expenses)}</span>
+                                        <span className="text-sm font-semibold text-accent-600 dark:text-accent-400">{formatCurrency(financialSummary.expenses)}</span>
                                     </div>
 
                                     <div className="pt-1">
                                         <div className="flex items-center justify-between mb-1.5">
-                                            <span className="text-xs text-secondary-500">Tasa de ahorro</span>
-                                            <span className="text-xs font-semibold text-primary-600">{Math.round(financialSummary.savings_rate)}%</span>
+                                            <span className="text-xs text-secondary-500 dark:text-secondary-400">Tasa de ahorro</span>
+                                            <span className="text-xs font-semibold text-primary-600 dark:text-primary-400">{Math.round(financialSummary.savings_rate)}%</span>
                                         </div>
-                                        <div className="w-full bg-secondary-100 rounded-full h-1.5">
+                                        <div className="w-full bg-secondary-100 dark:bg-secondary-700 rounded-full h-1.5">
                                             <div
                                                 className="bg-primary-500 h-1.5 rounded-full transition-all duration-500"
                                                 style={{ width: `${Math.min(financialSummary.savings_rate, 100)}%` }}
                                             />
                                         </div>
-                                        <p className="text-xs text-secondary-500 mt-1">
+                                        <p className="text-xs text-secondary-500 dark:text-secondary-400 mt-1">
                                             {formatCurrency(financialSummary.available)} disponibles
                                         </p>
                                     </div>
@@ -225,7 +225,7 @@ const AccountDrawer = ({ isOpen, onClose }: AccountDrawerProps) => {
                         )}
 
                         <div className="px-3 py-3">
-                            <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wide px-2 mb-2">
+                            <p className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide px-2 mb-2">
                                 Opciones
                             </p>
                             <div className="space-y-0.5">
@@ -233,21 +233,21 @@ const AccountDrawer = ({ isOpen, onClose }: AccountDrawerProps) => {
                                     <button
                                         key={label}
                                         onClick={onClick}
-                                        className="w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-secondary-50 transition-colors group text-left"
+                                        className="w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-secondary-50 dark:hover:bg-secondary-800 transition-colors group text-left"
                                     >
-                                        <div className="p-2 rounded-lg bg-secondary-100 group-hover:bg-secondary-200 transition-colors shrink-0">
-                                            <Icon size={16} className="text-secondary-600" />
+                                        <div className="p-2 rounded-lg bg-secondary-100 dark:bg-secondary-800 group-hover:bg-secondary-200 dark:group-hover:bg-secondary-700 transition-colors shrink-0">
+                                            <Icon size={16} className="text-secondary-600 dark:text-secondary-400" />
                                         </div>
                                         <div className="flex-1 min-w-0">
-                                            <p className="text-sm font-medium text-secondary-900">{label}</p>
-                                            <p className="text-xs text-secondary-500 truncate">{description}</p>
+                                            <p className="text-sm font-medium text-secondary-900 dark:text-white">{label}</p>
+                                            <p className="text-xs text-secondary-500 dark:text-secondary-400 truncate">{description}</p>
                                         </div>
                                         {badge ? (
                                             <span className={`shrink-0 text-xs font-bold px-1.5 py-0.5 rounded-full text-white ${label === 'Notificaciones' ? badgeColor : 'bg-accent-500'}`}>
                                                 {badge}
                                             </span>
                                         ) : (
-                                            <ChevronRight size={15} className="text-secondary-300 group-hover:text-secondary-500 shrink-0 transition-colors" />
+                                            <ChevronRight size={15} className="text-secondary-300 dark:text-secondary-600 group-hover:text-secondary-500 dark:group-hover:text-secondary-400 shrink-0 transition-colors" />
                                         )}
                                     </button>
                                 ))}
@@ -256,10 +256,10 @@ const AccountDrawer = ({ isOpen, onClose }: AccountDrawerProps) => {
                     </div>
                 )}
 
-                <div className="px-5 py-4 border-t border-secondary-100">
-                    <button onClick={logout} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-secondary-600 hover:bg-secondary-50 transition-colors group">
-                        <div className="p-2 rounded-lg bg-secondary-100 group-hover:bg-secondary-200 transition-colors">
-                            <LogOut size={15} className="text-secondary-500" />
+                <div className="px-5 py-4 border-t border-secondary-100 dark:border-secondary-700">
+                    <button onClick={logout} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-secondary-600 dark:text-secondary-300 hover:bg-secondary-50 dark:hover:bg-secondary-800 transition-colors group">
+                        <div className="p-2 rounded-lg bg-secondary-100 dark:bg-secondary-800 group-hover:bg-secondary-200 dark:group-hover:bg-secondary-700 transition-colors">
+                            <LogOut size={15} className="text-secondary-500 dark:text-secondary-400" />
                         </div>
                         <span className="text-sm font-medium">Cerrar sesión</span>
                     </button>

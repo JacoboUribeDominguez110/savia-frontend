@@ -44,17 +44,17 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
         <Modal isOpen title={title} onClose={onClose}>
             <div className="space-y-4">
                 <div>
-                    <label className="block text-sm font-medium text-secondary-700 mb-1.5">Nombre</label>
+                    <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">Nombre</label>
                     <input
                         type="text"
                         value={form.name}
                         onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-                        className="w-full px-4 py-2.5 border border-secondary-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm"
+                        className="w-full px-4 py-2.5 border border-secondary-200 dark:border-secondary-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white"
                     />
                 </div>
 
                 <div>
-                    <label className="block text-sm font-medium text-secondary-700 mb-1.5">Monto</label>
+                    <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">Monto</label>
                     <div className="relative">
                         <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary-400 font-medium text-lg">$</span>
                         <input
@@ -62,29 +62,29 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
                             min="0"
                             value={form.value}
                             onChange={e => setForm(f => ({ ...f, value: e.target.value }))}
-                            className="w-full pl-9 pr-4 py-2.5 border border-secondary-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm"
+                            className="w-full pl-9 pr-4 py-2.5 border border-secondary-200 dark:border-secondary-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white"
                         />
                     </div>
                 </div>
 
                 <div>
-                    <label className="block text-sm font-medium text-secondary-700 mb-1.5">Fecha de registro</label>
+                    <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">Fecha de registro</label>
                     <input
                         type="date"
                         value={form.date}
                         onChange={e => setForm(f => ({ ...f, date: e.target.value }))}
-                        className="w-full px-4 py-2.5 border border-secondary-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm text-secondary-700"
+                        className="w-full px-4 py-2.5 border border-secondary-200 dark:border-secondary-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm bg-white dark:bg-secondary-700 text-secondary-700 dark:text-secondary-200"
                     />
                 </div>
 
                 {transaction.type === 'income' && (
                     <div>
-                        <label className="block text-sm font-medium text-secondary-700 mb-1.5">Fecha real del movimiento</label>
+                        <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">Fecha real del movimiento</label>
                         <input
                             type="date"
                             value={form.real_date}
                             onChange={e => setForm(f => ({ ...f, real_date: e.target.value }))}
-                            className="w-full px-4 py-2.5 border border-secondary-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm text-secondary-700"
+                            className="w-full px-4 py-2.5 border border-secondary-200 dark:border-secondary-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm bg-white dark:bg-secondary-700 text-secondary-700 dark:text-secondary-200"
                         />
                     </div>
                 )}
@@ -92,11 +92,11 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
                 {transaction.type === 'expense' && (
                     <>
                         <div>
-                            <label className="block text-sm font-medium text-secondary-700 mb-1.5">Presupuesto</label>
+                            <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">Presupuesto</label>
                             <select
                                 value={form.budget_id}
                                 onChange={e => setForm(f => ({ ...f, budget_id: e.target.value }))}
-                                className="w-full px-4 py-2.5 border border-secondary-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm bg-white text-secondary-700"
+                                className="w-full px-4 py-2.5 border border-secondary-200 dark:border-secondary-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm bg-white dark:bg-secondary-700 text-secondary-700 dark:text-secondary-200"
                             >
                                 <option value="">Sin presupuesto</option>
                                 {budgets.map(budget => (
@@ -108,11 +108,11 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
                         </div>
                         {debts.length > 0 && (
                             <div>
-                                <label className="block text-sm font-medium text-secondary-700 mb-1.5">Deuda asociada</label>
+                                <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">Deuda asociada</label>
                                 <select
                                     value={form.debt_id}
                                     onChange={e => setForm(f => ({ ...f, debt_id: e.target.value }))}
-                                    className="w-full px-4 py-2.5 border border-secondary-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm bg-white text-secondary-700"
+                                    className="w-full px-4 py-2.5 border border-secondary-200 dark:border-secondary-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm bg-white dark:bg-secondary-700 text-secondary-700 dark:text-secondary-200"
                                 >
                                     <option value="">Sin deuda</option>
                                     {debts.map(debt => (
@@ -127,13 +127,13 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
                 )}
 
                 <div>
-                    <label className="block text-sm font-medium text-secondary-700 mb-1.5">Notas</label>
+                    <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">Notas</label>
                     <textarea
                         value={form.notes}
                         onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
                         placeholder="Agrega notas opcionales..."
                         rows={3}
-                        className="w-full px-4 py-2.5 border border-secondary-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm text-secondary-700 resize-none"
+                        className="w-full px-4 py-2.5 border border-secondary-200 dark:border-secondary-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm bg-white dark:bg-secondary-700 text-secondary-700 dark:text-secondary-200 resize-none"
                     />
                 </div>
 
@@ -141,7 +141,7 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
                     <button
                         type="button"
                         onClick={onClose}
-                        className="flex-1 py-2.5 border border-secondary-200 text-secondary-700 font-medium rounded-xl hover:bg-secondary-50 transition-colors text-sm"
+                        className="flex-1 py-2.5 border border-secondary-200 dark:border-secondary-600 text-secondary-700 dark:text-secondary-200 font-medium rounded-xl hover:bg-secondary-50 dark:hover:bg-secondary-700 transition-colors text-sm"
                     >
                         Cancelar
                     </button>
@@ -154,7 +154,7 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
                     </button>
                 </div>
 
-                <div className="border-t border-secondary-100 pt-3">
+                <div className="border-t border-secondary-100 dark:border-secondary-700 pt-3">
                     {!confirmDelete ? (
                         <button
                             type="button"
@@ -167,12 +167,12 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
                         </button>
                     ) : (
                         <div className="flex items-center justify-between">
-                            <span className="text-sm text-secondary-500">¿Estás seguro?</span>
+                            <span className="text-sm text-secondary-500 dark:text-secondary-400">¿Estás seguro?</span>
                             <div className="flex gap-2">
                                 <button
                                     type="button"
                                     onClick={() => setConfirmDelete(false)}
-                                    className="px-3 py-1.5 text-xs text-secondary-600 border border-secondary-200 rounded-lg hover:bg-secondary-50 transition-colors"
+                                    className="px-3 py-1.5 text-xs text-secondary-600 dark:text-secondary-300 border border-secondary-200 dark:border-secondary-600 rounded-lg hover:bg-secondary-50 dark:hover:bg-secondary-700 transition-colors"
                                 >
                                     Cancelar
                                 </button>

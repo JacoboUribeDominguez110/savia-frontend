@@ -26,9 +26,9 @@ const ExpensesByCategoryChart = ({ chartId }: ExpensesByCategoryChartProps) => {
     return (
         <div className="flex flex-col h-full">
             <div className="mb-6">
-                <h2 className="text-xl font-semibold text-secondary-900">Distribución por categoría</h2>
-                <p className="text-sm text-secondary-500 mt-1">
-                    Total: <span className="font-medium text-secondary-700">{formatCurrency(total)}</span>
+                <h2 className="text-xl font-semibold text-secondary-900 dark:text-white">Distribución por categoría</h2>
+                <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-1">
+                    Total: <span className="font-medium text-secondary-700 dark:text-secondary-300">{formatCurrency(total)}</span>
                 </p>
             </div>
 
@@ -71,26 +71,26 @@ const ExpensesByCategoryChart = ({ chartId }: ExpensesByCategoryChartProps) => {
                 <div className="w-full lg:w-1/2">
                     <table className="w-full text-sm">
                         <thead>
-                            <tr className="border-b border-secondary-100">
-                                <th className="text-left py-2 font-medium text-secondary-500">Categoría</th>
-                                <th className="text-right py-2 font-medium text-secondary-500">Monto</th>
-                                <th className="text-right py-2 font-medium text-secondary-500">%</th>
+                            <tr className="border-b border-secondary-100 dark:border-secondary-700">
+                                <th className="text-left py-2 font-medium text-secondary-500 dark:text-secondary-400">Categoría</th>
+                                <th className="text-right py-2 font-medium text-secondary-500 dark:text-secondary-400">Monto</th>
+                                <th className="text-right py-2 font-medium text-secondary-500 dark:text-secondary-400">%</th>
                             </tr>
                         </thead>
                         <tbody>
                             {categories.map((item) => (
-                                <tr key={item.name} className="border-b border-secondary-50 hover:bg-secondary-50 transition-colors">
+                                <tr key={item.name} className="border-b border-secondary-50 dark:border-secondary-700/50 hover:bg-secondary-50 dark:hover:bg-secondary-700/50 transition-colors">
                                     <td className="py-2.5 flex items-center space-x-2">
                                         <span
                                             className="inline-block w-2.5 h-2.5 rounded-full shrink-0"
                                             style={{ backgroundColor: item.color }}
                                         />
-                                        <span className="text-secondary-700">{item.name}</span>
+                                        <span className="text-secondary-700 dark:text-secondary-300">{item.name}</span>
                                     </td>
-                                    <td className="py-2.5 text-right font-medium text-secondary-800">
+                                    <td className="py-2.5 text-right font-medium text-secondary-800 dark:text-secondary-200">
                                         {formatCurrency(item.amount)}
                                     </td>
-                                    <td className="py-2.5 text-right text-secondary-500">
+                                    <td className="py-2.5 text-right text-secondary-500 dark:text-secondary-400">
                                         {item.percentage.toFixed(1)}%
                                     </td>
                                 </tr>

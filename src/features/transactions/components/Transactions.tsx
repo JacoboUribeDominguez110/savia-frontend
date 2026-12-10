@@ -41,8 +41,8 @@ const Transactions = () => {
         <div>
             <div className="flex items-start justify-between mb-6">
                 <div>
-                    <h1 className="text-2xl font-bold text-secondary-900">Transacciones</h1>
-                    <p className="text-sm text-secondary-500 mt-1">Resumen de ingresos, gastos y flujo de dinero</p>
+                    <h1 className="text-2xl font-bold text-secondary-900 dark:text-white">Transacciones</h1>
+                    <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-1">Resumen de ingresos, gastos y flujo de dinero</p>
                 </div>
                 <div className="flex items-center gap-2">
                     {uncategorizedCount > 0 && (
@@ -59,7 +59,7 @@ const Transactions = () => {
                         type="button"
                         onClick={() => exportTransactionsToCsv(transactions, period)}
                         disabled={transactions.length === 0}
-                        className="flex items-center gap-2 px-4 py-2 border border-secondary-200 text-secondary-700 text-sm font-medium rounded-xl hover:bg-secondary-50 active:bg-secondary-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                        className="flex items-center gap-2 px-4 py-2 border border-secondary-200 dark:border-secondary-700 text-secondary-700 dark:text-secondary-200 text-sm font-medium rounded-xl hover:bg-secondary-50 dark:hover:bg-secondary-700 active:bg-secondary-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                     >
                         <Download size={15} />
                         Exportar
@@ -76,7 +76,7 @@ const Transactions = () => {
             </div>
 
             <div className="flex items-center justify-between mb-6">
-                <div className="flex gap-1 bg-secondary-100 p-1 rounded-xl w-fit">
+                <div className="flex gap-1 bg-secondary-100 dark:bg-secondary-800 p-1 rounded-xl w-fit">
                     {TABS.map(tab => {
                         const Icon = tab.icon
                         const isActive = activeTab === tab.id
@@ -85,8 +85,8 @@ const Transactions = () => {
                                 key={tab.id}
                                 onClick={() => setActiveTab(tab.id)}
                                 className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${isActive
-                                    ? 'bg-white text-secondary-900 shadow-sm'
-                                    : 'text-secondary-500 hover:text-secondary-700'
+                                    ? 'bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white shadow-sm'
+                                    : 'text-secondary-500 dark:text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-200'
                                     }`}
                             >
                                 <Icon size={15} />
@@ -102,7 +102,7 @@ const Transactions = () => {
                         <select
                             value={period}
                             onChange={e => setPeriod(e.target.value as TransactionPeriod)}
-                            className="text-sm border border-secondary-200 rounded-lg px-3 py-1.5 bg-white text-secondary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent cursor-pointer"
+                            className="text-sm border border-secondary-200 dark:border-secondary-700 rounded-lg px-3 py-1.5 bg-white dark:bg-secondary-800 text-secondary-700 dark:text-secondary-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent cursor-pointer"
                         >
                             {PERIOD_OPTIONS.map(opt => (
                                 <option key={opt.value} value={opt.value}>{opt.label}</option>

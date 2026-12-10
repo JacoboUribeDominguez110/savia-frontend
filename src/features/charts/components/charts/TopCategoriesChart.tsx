@@ -56,8 +56,8 @@ const TopCategoriesChart = ({ chartId }: TopCategoriesChartProps) => {
     return (
         <div className="flex flex-col h-full">
             <div className="mb-5">
-                <h2 className="text-xl font-semibold text-secondary-900">Top 5 categorías</h2>
-                <p className="text-sm text-secondary-500 mt-1 capitalize">{monthLabel}</p>
+                <h2 className="text-xl font-semibold text-secondary-900 dark:text-white">Top 5 categorías</h2>
+                <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-1 capitalize">{monthLabel}</p>
             </div>
 
             <div className="flex flex-col lg:flex-row gap-4 flex-1 min-h-0">

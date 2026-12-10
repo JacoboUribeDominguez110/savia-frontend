@@ -38,8 +38,8 @@ const Families = () => {
         <div className="space-y-8">
             <div className="flex items-center justify-between">
                 <div>
-                    <h2 className="text-xl font-bold text-secondary-900">Familias</h2>
-                    <p className="text-sm text-secondary-500 mt-0.5">Gestiona tus grupos compartidos</p>
+                    <h2 className="text-xl font-bold text-secondary-900 dark:text-white">Familias</h2>
+                    <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-0.5">Gestiona tus grupos compartidos</p>
                 </div>
                 <button
                     onClick={() => setShowCreate(true)}
@@ -67,7 +67,7 @@ const Families = () => {
                     {displayInvitations.length > 0 && (
                         <section>
                             <div className="flex items-center gap-2 mb-3">
-                                <h3 className="text-sm font-semibold text-secondary-700">Invitaciones pendientes</h3>
+                                <h3 className="text-sm font-semibold text-secondary-700 dark:text-secondary-200">Invitaciones pendientes</h3>
                                 <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-accent-100 text-accent-700">
                                     {displayInvitations.length}
                                 </span>
@@ -86,7 +86,7 @@ const Families = () => {
                     )}
 
                     <section>
-                        <h3 className="text-sm font-semibold text-secondary-700 mb-3">Mis familias</h3>
+                        <h3 className="text-sm font-semibold text-secondary-700 dark:text-secondary-200 mb-3">Mis familias</h3>
                         {families.length > 0 ? (
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 {families.map(family => (
@@ -95,13 +95,13 @@ const Families = () => {
                             </div>
                         ) : (
                             <div className="flex flex-col items-center gap-3 py-16 text-center">
-                                <div className="p-4 rounded-full bg-secondary-100">
+                                <div className="p-4 rounded-full bg-secondary-100 dark:bg-secondary-800">
                                     <Users size={28} className="text-secondary-400" />
                                 </div>
-                                <p className="text-secondary-500 text-sm">No perteneces a ninguna familia aún.</p>
+                                <p className="text-secondary-500 dark:text-secondary-400 text-sm">No perteneces a ninguna familia aún.</p>
                                 <button
                                     onClick={() => setShowCreate(true)}
-                                    className="flex items-center gap-2 px-4 py-2 rounded-xl border border-primary-300 text-primary-600 hover:bg-primary-50 text-sm font-medium transition-colors"
+                                    className="flex items-center gap-2 px-4 py-2 rounded-xl border border-primary-300 dark:border-primary-700 text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20 text-sm font-medium transition-colors"
                                 >
                                     <Plus size={14} />
                                     Crear mi primera familia

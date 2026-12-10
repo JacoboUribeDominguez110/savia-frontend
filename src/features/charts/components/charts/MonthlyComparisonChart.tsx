@@ -38,8 +38,8 @@ const MonthlyComparisonChart = ({ chartId }: MonthlyComparisonChartProps) => {
     return (
         <div className="flex flex-col h-full overflow-y-auto">
             <div className="mb-5">
-                <h2 className="text-xl font-semibold text-secondary-900">Comparativa mensual</h2>
-                <p className="text-sm text-secondary-500 mt-1 capitalize">{currentLabel} vs {previousLabel}</p>
+                <h2 className="text-xl font-semibold text-secondary-900 dark:text-white">Comparativa mensual</h2>
+                <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-1 capitalize">{currentLabel} vs {previousLabel}</p>
             </div>
 
             <div className="grid grid-cols-2 gap-4 mb-6">
@@ -54,9 +54,9 @@ const MonthlyComparisonChart = ({ chartId }: MonthlyComparisonChartProps) => {
             </div>
 
             <div className={`flex items-center gap-2 px-4 py-2.5 rounded-lg mb-5 text-sm font-medium ${
-                diff === 0 ? 'bg-secondary-100 text-secondary-600'
-                : diff > 0 ? 'bg-red-50 text-red-700'
-                : 'bg-emerald-50 text-emerald-700'
+                diff === 0 ? 'bg-secondary-100 dark:bg-secondary-700 text-secondary-600 dark:text-secondary-300'
+                : diff > 0 ? 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400'
+                : 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400'
             }`}>
                 {diff === 0
                     ? <Minus size={16} />
@@ -74,7 +74,7 @@ const MonthlyComparisonChart = ({ chartId }: MonthlyComparisonChartProps) => {
 
             {categories.length > 0 && (
                 <div>
-                    <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wide mb-3">Desglose del mes actual</p>
+                    <p className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide mb-3">Desglose del mes actual</p>
                     <div className="space-y-2">
                         {categories.map((cat, i) => {
                             const pct = total > 0 ? (cat.amount / total) * 100 : 0
@@ -84,9 +84,9 @@ const MonthlyComparisonChart = ({ chartId }: MonthlyComparisonChartProps) => {
                                         className="w-2.5 h-2.5 rounded-full shrink-0"
                                         style={{ backgroundColor: resolveColor(cat.color, i) }}
                                     />
-                                    <span className="text-sm text-secondary-700 flex-1 truncate">{cat.name ?? 'Sin categoría'}</span>
-                                    <span className="text-xs text-secondary-400">{pct.toFixed(1)}%</span>
-                                    <span className="text-sm font-medium text-secondary-800 w-28 text-right">{formatCurrency(cat.amount)}</span>
+                                    <span className="text-sm text-secondary-700 dark:text-secondary-300 flex-1 truncate">{cat.name ?? 'Sin categoría'}</span>
+                                    <span className="text-xs text-secondary-400 dark:text-secondary-500">{pct.toFixed(1)}%</span>
+                                    <span className="text-sm font-medium text-secondary-800 dark:text-secondary-200 w-28 text-right">{formatCurrency(cat.amount)}</span>
                                 </div>
                             )
                         })}

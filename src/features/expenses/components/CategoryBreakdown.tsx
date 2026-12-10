@@ -34,10 +34,10 @@ const CategoryBreakdown = ({ debtCategory, goalsCategory }: CategoryBreakdownPro
 
     if (allCategories.length === 0) {
         return (
-            <div className="bg-white rounded-xl shadow-sm border border-secondary-200 p-6">
+            <div className="bg-white dark:bg-secondary-800 rounded-xl shadow-sm border border-secondary-200 dark:border-secondary-700 p-6">
                 <div className="mb-5">
-                    <h3 className="text-lg font-semibold text-secondary-900">Distribución por Categoría</h3>
-                    <p className="text-sm text-secondary-500 mt-0.5">Vista general del presupuesto mensual estimado</p>
+                    <h3 className="text-lg font-semibold text-secondary-900 dark:text-white">Distribución por Categoría</h3>
+                    <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-0.5">Vista general del presupuesto mensual estimado</p>
                 </div>
                 <div className="text-center py-10">
                     <BarChart3 size={40} className="mx-auto text-secondary-300 mb-3" />
@@ -49,9 +49,9 @@ const CategoryBreakdown = ({ debtCategory, goalsCategory }: CategoryBreakdownPro
 
     return (
         <>
-            <div className="bg-white rounded-xl shadow-sm border border-secondary-200 p-6">
+            <div className="bg-white dark:bg-secondary-800 rounded-xl shadow-sm border border-secondary-200 dark:border-secondary-700 p-6">
                 <div className="mb-5">
-                    <h3 className="text-lg font-semibold text-secondary-900">Distribución por Categoría</h3>
+                    <h3 className="text-lg font-semibold text-secondary-900 dark:text-white">Distribución por Categoría</h3>
                     <p className="text-sm text-secondary-500 mt-0.5">Porcentaje del salario mensual por categoría</p>
                 </div>
 
@@ -63,20 +63,20 @@ const CategoryBreakdown = ({ debtCategory, goalsCategory }: CategoryBreakdownPro
                             <button
                                 key={`${category.id}-${index}`}
                                 onClick={() => setSelected(category)}
-                                className="flex flex-col gap-2 p-4 rounded-xl border border-secondary-100 hover:border-secondary-300 hover:shadow-sm transition-all duration-200 text-left cursor-pointer"
+                                className="flex flex-col gap-2 p-4 rounded-xl border border-secondary-100 dark:border-secondary-700 hover:border-secondary-300 dark:hover:border-secondary-500 hover:shadow-sm transition-all duration-200 text-left cursor-pointer"
                             >
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2.5">
                                         <div className={`p-2 rounded-lg ${category.bgColor}`}>
                                             <Icon size={16} className={category.color} />
                                         </div>
-                                        <span className="text-sm font-medium text-secondary-900">{category.name}</span>
+                                        <span className="text-sm font-medium text-secondary-900 dark:text-white">{category.name}</span>
                                     </div>
-                                    <span className="text-xs text-secondary-400">{category.expenses.length} gasto{category.expenses.length !== 1 ? 's' : ''}</span>
+                                    <span className="text-xs text-secondary-400 dark:text-secondary-500">{category.expenses.length} gasto{category.expenses.length !== 1 ? 's' : ''}</span>
                                 </div>
 
                                 <div className="flex items-center justify-between text-sm">
-                                    <span className="font-semibold text-secondary-800">
+                                    <span className="font-semibold text-secondary-800 dark:text-secondary-200">
                                         {formatCurrency(category.total)}
                                     </span>
                                     <span className={`text-xs font-medium ${category.color}`}>
@@ -84,7 +84,7 @@ const CategoryBreakdown = ({ debtCategory, goalsCategory }: CategoryBreakdownPro
                                     </span>
                                 </div>
 
-                                <div className="w-full h-1.5 bg-secondary-100 rounded-full overflow-hidden">
+                                <div className="w-full h-1.5 bg-secondary-100 dark:bg-secondary-700 rounded-full overflow-hidden">
                                     <div
                                         className={`h-full rounded-full transition-all duration-500 ${category.barColor}`}
                                         style={{ width: `${category.percentage}%` }}

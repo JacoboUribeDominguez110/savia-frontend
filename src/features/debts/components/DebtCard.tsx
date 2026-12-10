@@ -34,53 +34,53 @@ const DebtCard = ({ debt, onEdit, onDelete }: DebtCardProps) => {
     ]
 
     return (
-        <div className="bg-white rounded-xl border border-secondary-100 shadow-sm overflow-hidden">
+        <div className="bg-white dark:bg-secondary-700 rounded-xl border border-secondary-100 dark:border-secondary-600 shadow-sm overflow-hidden">
             <button
                 onClick={() => setExpanded(e => !e)}
-                className="w-full px-5 py-4 flex items-center gap-4 text-left hover:bg-secondary-50 transition-colors"
+                className="w-full px-5 py-4 flex items-center gap-4 text-left hover:bg-secondary-50 dark:hover:bg-secondary-600/50 transition-colors"
             >
                 <div className="w-2 h-2 rounded-full bg-red-400 shrink-0 mt-0.5" />
 
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-sm font-semibold text-secondary-900">{debt.name}</span>
+                        <span className="text-sm font-semibold text-secondary-900 dark:text-white">{debt.name}</span>
                         <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${CATEGORY_COLORS[debt.category]}`}>
                             {CATEGORY_LABELS[debt.category]}
                         </span>
                     </div>
-                    <p className="text-xs text-secondary-400 mt-0.5 truncate">{debt.creditor_name} · {debt.interest_rate}% EA</p>
+                    <p className="text-xs text-secondary-400 dark:text-secondary-500 mt-0.5 truncate">{debt.creditor_name} · {debt.interest_rate}% EA</p>
                 </div>
 
                 <div className="text-right shrink-0">
-                    <p className="text-sm font-bold text-secondary-900">{formatCOP(debt.current_value)}</p>
-                    <p className="text-xs text-secondary-400">
+                    <p className="text-sm font-bold text-secondary-900 dark:text-white">{formatCOP(debt.current_value)}</p>
+                    <p className="text-xs text-secondary-400 dark:text-secondary-500">
                         {isCard ? `abono est. ${formatCOP(debt.monthly_payment)}/mes` : `${formatCOP(debt.monthly_payment)}/mes`}
                     </p>
                 </div>
 
-                <div className="text-secondary-300 shrink-0">
+                <div className="text-secondary-300 dark:text-secondary-500 shrink-0">
                     {expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                 </div>
             </button>
 
             {expanded && (
-                <div className="px-5 pb-5 border-t border-secondary-100">
+                <div className="px-5 pb-5 border-t border-secondary-100 dark:border-secondary-600">
                     <div className="grid grid-cols-2 gap-x-6 gap-y-4 mt-4">
                         {(isCard ? cardDetails : debtDetails).map(([label, val]) => (
                             <div key={label}>
-                                <p className="text-xs text-secondary-400 mb-0.5">{label}</p>
-                                <p className="text-sm font-medium text-secondary-800">{val}</p>
+                                <p className="text-xs text-secondary-400 dark:text-secondary-500 mb-0.5">{label}</p>
+                                <p className="text-sm font-medium text-secondary-800 dark:text-secondary-200">{val}</p>
                             </div>
                         ))}
                     </div>
 
                     {!isCard && (
                         <div className="mt-4">
-                            <div className="flex justify-between text-xs text-secondary-400 mb-1.5">
+                            <div className="flex justify-between text-xs text-secondary-400 dark:text-secondary-500 mb-1.5">
                                 <span>Pagado</span>
                                 <span>{percentPaid.toFixed(0)}% · {formatCOP(paid)}</span>
                             </div>
-                            <div className="h-2 bg-secondary-100 rounded-full overflow-hidden">
+                            <div className="h-2 bg-secondary-100 dark:bg-secondary-600 rounded-full overflow-hidden">
                                 <div
                                     className="h-full bg-primary-500 rounded-full transition-all"
                                     style={{ width: `${percentPaid}%` }}
@@ -91,17 +91,17 @@ const DebtCard = ({ debt, onEdit, onDelete }: DebtCardProps) => {
 
                     {debt.linked_transactions && debt.linked_transactions.length > 0 && (
                         <div className="mt-4">
-                            <p className="text-xs font-medium text-secondary-500 mb-2">Pagos vinculados</p>
+                            <p className="text-xs font-medium text-secondary-500 dark:text-secondary-400 mb-2">Pagos vinculados</p>
                             <div className="space-y-1.5 max-h-40 overflow-y-auto">
                                 {debt.linked_transactions.map(t => (
-                                    <div key={t.id} className="flex items-center justify-between gap-2 text-xs py-1.5 px-2.5 bg-secondary-50 rounded-lg">
+                                    <div key={t.id} className="flex items-center justify-between gap-2 text-xs py-1.5 px-2.5 bg-secondary-50 dark:bg-secondary-600 rounded-lg">
                                         <div className="flex items-center gap-1.5 min-w-0">
                                             <ArrowDownLeft size={11} className="text-primary-500 shrink-0" />
-                                            <span className="text-secondary-600 truncate">{t.name}</span>
+                                            <span className="text-secondary-600 dark:text-secondary-300 truncate">{t.name}</span>
                                         </div>
                                         <div className="text-right shrink-0">
-                                            <span className="font-medium text-secondary-800">{formatCOP(t.value)}</span>
-                                            <span className="text-secondary-400 ml-1.5">{new Date(t.date + 'T00:00:00').toLocaleDateString('es-CO', { day: '2-digit', month: 'short' })}</span>
+                                            <span className="font-medium text-secondary-800 dark:text-secondary-200">{formatCOP(t.value)}</span>
+                                            <span className="text-secondary-400 dark:text-secondary-500 ml-1.5">{new Date(t.date + 'T00:00:00').toLocaleDateString('es-CO', { day: '2-digit', month: 'short' })}</span>
                                         </div>
                                     </div>
                                 ))}
@@ -112,13 +112,13 @@ const DebtCard = ({ debt, onEdit, onDelete }: DebtCardProps) => {
                     <div className="flex gap-2 mt-4">
                         <button
                             onClick={() => onEdit(debt)}
-                            className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-sm font-medium text-secondary-600 border border-secondary-200 hover:bg-secondary-50 transition-colors"
+                            className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-sm font-medium text-secondary-600 dark:text-secondary-300 border border-secondary-200 dark:border-secondary-500 hover:bg-secondary-50 dark:hover:bg-secondary-600 transition-colors"
                         >
                             <Pencil size={13} /> Editar
                         </button>
                         <button
                             onClick={() => onDelete(debt.id)}
-                            className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-sm font-medium text-red-500 border border-red-100 hover:bg-red-50 transition-colors"
+                            className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-sm font-medium text-red-500 border border-red-100 dark:border-red-900/50 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
                         >
                             <Trash2 size={13} /> Eliminar
                         </button>

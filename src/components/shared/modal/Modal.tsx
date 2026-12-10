@@ -41,17 +41,17 @@ const Modal = ({ isOpen, onClose, title, children, size = 'md' }: ModalProps) =>
         onClick={onClose}
       />
 
-      <div className={`relative w-full ${size === 'lg' ? 'max-w-2xl' : 'max-w-md'} bg-white rounded-2xl shadow-xl flex flex-col max-h-[90vh]`}>
-        <div className="flex items-center justify-between px-6 py-4 border-b border-secondary-100">
+      <div className={`relative w-full ${size === 'lg' ? 'max-w-2xl' : 'max-w-md'} bg-white dark:bg-secondary-800 rounded-2xl shadow-xl flex flex-col max-h-[90vh]`}>
+        <div className="flex items-center justify-between px-6 py-4 border-b border-secondary-100 dark:border-secondary-700">
           <h2
             id="modal-title"
-            className="text-base font-semibold text-secondary-900"
+            className="text-base font-semibold text-secondary-900 dark:text-white"
           >
             {title}
           </h2>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-secondary-400 hover:text-secondary-600 hover:bg-secondary-100 transition-colors"
+            className="p-1.5 rounded-lg text-secondary-400 dark:text-secondary-500 hover:text-secondary-600 dark:hover:text-secondary-300 hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors"
             aria-label="Cerrar"
           >
             <X size={18} />
