@@ -37,7 +37,7 @@ import {
 import Modal from '../shared/modal/Modal'
 import { copFormatter } from '../../utils/format'
 import { useGoals } from '../../features/goals/hooks/useGoals'
-import type { Goal, GoalColumns } from '../../features/goals/hooks/useGoals'
+import type { Goal } from '../../features/goals/hooks/useGoals'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -774,7 +774,7 @@ interface GoalColumnProps {
   onMarkEmergencyFund: (id: string) => void
 }
 
-const GoalColumn = ({ term, goals, isOver, onAdd, onEdit, onDelete, onToggle, onDetail, onMarkEmergencyFund }: GoalColumnProps) => {
+const GoalColumn = ({ term, goals, isOver, onAdd, onEdit, onDelete, onToggle, onDetail: _onDetail, onMarkEmergencyFund }: GoalColumnProps) => {
   const cfg = TERM_CONFIG[term]
   const goalIds = goals.map((g) => g.id)
   const activeGoals = goals.filter(g => g.isActive)
@@ -869,6 +869,8 @@ const GoalForm = ({ initialData, initialTerm, onConfirm, onCancel }: GoalFormPro
       currentAmount: parseOpt(currentAmount),
       monthlySavings: parseOpt(monthlySavings),
       targetDate: targetDate || undefined,
+      isActive: initialData?.isActive ?? true,
+      isEmergencyFund: initialData?.isEmergencyFund ?? false,
     }, term)
   }
 

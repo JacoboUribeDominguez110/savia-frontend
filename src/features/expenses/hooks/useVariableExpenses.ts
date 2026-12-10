@@ -16,7 +16,7 @@ interface UseVariableExpensesOptions {
     setExpenses: React.Dispatch<React.SetStateAction<VariableExpense[]>>
 }
 
-export const useVariableExpenses = ({ expenses, setExpenses }: UseVariableExpensesOptions) => {
+export const useVariableExpenses = ({ setExpenses }: UseVariableExpensesOptions) => {
     const { showSuccess, showError } = useToast()
     const { categories } = useCategories()
     const userId = useSelector((state: RootState) => state.shared.user_id)

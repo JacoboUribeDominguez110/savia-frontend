@@ -44,9 +44,9 @@ export const MOCK_INVITATIONS: FamilyInvitation[] = [
 ]
 
 export const MOCK_SENT_INVITATIONS: SentInvitation[] = [
-    { id: 'sent-1', email: 'luis.garcia@email.com', status: 'pending', sent_at: '2026-06-24' },
-    { id: 'sent-2', email: 'claudia.r@email.com', status: 'accepted', sent_at: '2026-06-20' },
-    { id: 'sent-3', email: 'martin.v@email.com', status: 'declined', sent_at: '2026-06-15' },
+    { email: 'luis.garcia@email.com', status: 'pending', sent_at: '2026-06-24', responded_at: null },
+    { email: 'claudia.r@email.com', status: 'accepted', sent_at: '2026-06-20', responded_at: null },
+    { email: 'martin.v@email.com', status: 'rejected', sent_at: '2026-06-15', responded_at: null },
 ]
 
 export const MOCK_FINANCIALS: FamilyFinancials = {

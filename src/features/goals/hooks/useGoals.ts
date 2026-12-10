@@ -125,7 +125,7 @@ export const useGoals = () => {
     await apiUpdate(id, { is_active: newIsActive })
   }
 
-  const handleMarkAsEmergencyFund = async (id: string, term: GoalTerm) => {
+  const handleMarkAsEmergencyFund = async (id: string, _term: GoalTerm) => {
     // optimistic: unmark all, mark this one
     setColumns(prev => {
       const next = { ...prev }

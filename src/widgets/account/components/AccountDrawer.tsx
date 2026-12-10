@@ -66,7 +66,7 @@ const AccountDrawer = ({ isOpen, onClose }: AccountDrawerProps) => {
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <p className="text-xs font-medium text-secondary-900 truncate">{f.name}</p>
-                                            <p className="text-[10px] text-secondary-400">{f.member_count} miembros</p>
+                                            <p className="text-[10px] text-secondary-400">{f.total_members} miembros</p>
                                         </div>
                                         {f.role === 'admin' && <Crown size={11} className="text-accent-400 shrink-0" />}
                                         <ChevronRight size={13} className="text-secondary-300 group-hover:text-secondary-500 shrink-0 transition-colors" />

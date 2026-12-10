@@ -67,7 +67,7 @@ const EmergencyFundWidget = () => {
         {recommended && (
           <p className="mt-3 text-xs text-secondary-500 bg-secondary-50 rounded-lg px-3 py-2">
             Recomendado: <span className="font-semibold text-secondary-700">{recommended}</span>
-            {' '}(3 meses de gastos fijos · {copFormatter.format(data.monthly_fixed_expenses)}/mes)
+            {' '}(3 meses de gastos fijos · {data ? copFormatter.format(data.monthly_fixed_expenses) : ''}/mes)
           </p>
         )}
       </div>

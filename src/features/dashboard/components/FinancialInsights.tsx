@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { TrendingUp, AlertTriangle, Target, Lightbulb, CreditCard, ShieldAlert } from 'lucide-react'
+import { TrendingUp, AlertTriangle, ShieldAlert } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { UnnecessaryInsightData, HighestSpendingInsightData, BudgetAtRiskInsightData } from '../types/dashboard.types'
 
@@ -15,34 +15,6 @@ interface Insight {
     value?: string
 }
 
-const HARDCODED_INSIGHTS: Insight[] = [
-    {
-        id: 'savings',
-        type: 'positive',
-        icon: Lightbulb,
-        tag: 'Oportunidad',
-        title: 'Reduce entretenimiento',
-        detail: 'Es tu mayor gasto variable este mes',
-        value: 'Hasta $120,000/mes',
-    },
-    {
-        id: 'subscriptions',
-        type: 'info',
-        icon: CreditCard,
-        tag: 'Suscripciones',
-        title: '4 activas este mes',
-        detail: 'Netflix, Spotify, iCloud, YouTube Premium',
-        value: '$89,000/mes',
-    },
-    {
-        id: 'goal',
-        type: 'positive',
-        icon: Target,
-        tag: 'Objetivo',
-        title: 'Ahorro de $500,000',
-        detail: 'En 3 quincenas al ritmo de ahorro actual',
-    },
-]
 
 const TYPE_STYLES: Record<InsightType, { gradient: string; glow: string }> = {
     warning: {

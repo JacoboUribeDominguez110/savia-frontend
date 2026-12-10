@@ -105,7 +105,7 @@ export const useScheduledExpenses = ({ expenses, setExpenses }: UseScheduledExpe
                     id: response.data.id,
                     user_id: response.data.user_id,
                     category_id: response.data.category_id,
-                    expense_type_id: response.data.category_id,
+                    expense_type_id: Number(response.data.category_id),
                     expense_type_name: matchedCategory?.name ?? newExpense.expense_type_name,
                     category_color: matchedCategory?.color ?? '',
                     is_active: response.data.is_active,

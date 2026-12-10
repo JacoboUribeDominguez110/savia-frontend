@@ -72,7 +72,7 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
                 name: d.name, creditor_name: d.creditor_name,
                 original_value: String(d.original_value), current_value: String(d.current_value),
                 interest_rate: String(d.interest_rate), payment_frequency: d.payment_frequency,
-                start_date: d.start_date, end_date: d.end_date,
+                start_date: d.start_date ?? '', end_date: d.end_date ?? '',
                 due_date: String(d.due_date), category: d.category, monthly_payment: String(d.monthly_payment),
             })
         } else if (drawer.type === 'owed' && drawer.mode === 'edit') {
@@ -81,7 +81,7 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
                 name: o.name, amount: String(o.amount),
                 last_payment_date: o.last_payment_date ?? '',
                 expected_payment_date: o.expected_payment_date ?? '',
-                notes: o.notes, status: o.status,
+                notes: o.notes ?? '', status: o.status,
             })
         } else {
             setDebtForm(emptyDebt)
