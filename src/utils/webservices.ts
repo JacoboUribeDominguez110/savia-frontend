@@ -142,7 +142,7 @@ class WebServices {
   }
 }
 
-const webServices = new WebServices('http://localhost:3001');
+const webServices = new WebServices(import.meta.env.VITE_API_URL ?? 'http://localhost:3001');
 
 export default webServices;
 export { WebServices };
