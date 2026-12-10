@@ -16,6 +16,7 @@ import Projections from './features/projections/components/Projections'
 import Transactions from './features/transactions/components/Transactions'
 import Families from './features/families/components/list/Families'
 import FamilyDetail from './features/families/components/detail/FamilyDetail'
+import Profile from './features/profile/components/Profile'
 import QuickTransactionFAB from './features/quick_transaction/components/QuickTransactionFAB'
 import Login from './features/auth/components/Login'
 import ProtectedRoute from './features/auth/components/ProtectedRoute'
@@ -56,6 +57,7 @@ function App() {
                 <Route path="/debts" element={<Debts />} />
                 <Route path="/goals" element={<Goals />} />
                 <Route path="/projections" element={<Projections />} />
+                <Route path="/profile" element={<Profile />} />
                 <Route path="*" element={<Navigate to="/dashboard" replace />} />
               </Routes>
             </main>
