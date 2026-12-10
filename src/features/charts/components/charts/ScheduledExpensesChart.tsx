@@ -8,8 +8,8 @@ import {
     CartesianGrid,
 } from 'recharts'
 
-import { formatCOP } from '../../utils/charts.helpers'
 import { useChartData } from '../../hooks/useCharts'
+import { useUserPreferences } from '../../../profile/context/UserPreferencesContext'
 
 import type { ScheduledExpenseItem } from '../../../../types/charts.types'
 
@@ -21,12 +21,13 @@ interface YAxisTickProps {
     x: string | number
     y: string | number
     payload: { value: number }
+    formatFn: (n: number) => string
 }
 
-const MirroredYAxisTick = ({ x, y, payload }: YAxisTickProps) => {
+const MirroredYAxisTick = ({ x, y, payload, formatFn }: YAxisTickProps) => {
     if (payload.value === 0) return null
 
-    const label = formatCOP(payload.value)
+    const label = formatFn(payload.value)
     const padX = 6
     const padY = 3
     const width = label.length * 5.25 + padX * 2
@@ -60,6 +61,7 @@ const MirroredYAxisTick = ({ x, y, payload }: YAxisTickProps) => {
 
 const ScheduledExpensesChart = ({ chartId }: ScheduledExpensesChartProps) => {
     const { data, details } = useChartData(chartId)
+    const { formatCurrency } = useUserPreferences()
 
     const expenses = data as ScheduledExpenseItem[]
     const total = (details.total as number) ?? 0
@@ -69,7 +71,7 @@ const ScheduledExpensesChart = ({ chartId }: ScheduledExpensesChartProps) => {
             <div className="mb-6">
                 <h2 className="text-xl font-semibold text-secondary-900">Gastos programados</h2>
                 <p className="text-sm text-secondary-500 mt-1">
-                    Total: <span className="font-medium text-secondary-700">{formatCOP(total)}</span>
+                    Total: <span className="font-medium text-secondary-700">{formatCurrency(total)}</span>
                 </p>
             </div>
 
@@ -85,14 +87,14 @@ const ScheduledExpensesChart = ({ chartId }: ScheduledExpensesChartProps) => {
                             interval={0}
                         />
                         <YAxis
-                            tick={(props) => <MirroredYAxisTick {...props} />}
+                            tick={(props) => <MirroredYAxisTick {...props} formatFn={formatCurrency} />}
                             tickLine={false}
                             mirror={true}
                             width={90}
                             axisLine={false}
                         />
                         <Tooltip
-                            formatter={(value) => [formatCOP(Number(value)), 'Monto']}
+                            formatter={(value) => [formatCurrency(Number(value)), 'Monto']}
                             contentStyle={{
                                 borderRadius: '0.75rem',
                                 border: '1px solid #e2e8f0',

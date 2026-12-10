@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { TrendingUp, AlertTriangle, ShieldAlert } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { UnnecessaryInsightData, HighestSpendingInsightData, BudgetAtRiskInsightData } from '../types/dashboard.types'
+import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 
 type InsightType = 'warning' | 'caution' | 'info' | 'positive'
 
@@ -69,7 +70,7 @@ const InsightCard = ({ insight }: { insight: Insight }) => {
     )
 }
 
-const buildUnnecessaryInsight = (data: UnnecessaryInsightData): Insight => ({
+const buildUnnecessaryInsight = (data: UnnecessaryInsightData, fmt: (n: number) => string): Insight => ({
     id: 'unnecessary',
     type: 'warning',
     icon: AlertTriangle,
@@ -79,11 +80,11 @@ const buildUnnecessaryInsight = (data: UnnecessaryInsightData): Insight => ({
         ? <><b>{data.expenseName}</b> es un gasto recurrente cada {data.frequencyDays} días. Representa el {data.percentageOfIncome}% de tus ingresos.</>
         : '¡Buen trabajo! No detectamos gastos recurrentes no esenciales en los últimos 6 meses.',
     value: data.found && data.totalSpent > 0
-        ? `$${data.totalSpent.toLocaleString('es-CO')} evitables`
+        ? `${fmt(data.totalSpent)} evitables`
         : undefined,
 })
 
-const buildHighestSpendingInsight = (data: HighestSpendingInsightData): Insight => ({
+const buildHighestSpendingInsight = (data: HighestSpendingInsightData, fmt: (n: number) => string): Insight => ({
     id: 'increase',
     type: 'caution',
     icon: TrendingUp,
@@ -93,7 +94,7 @@ const buildHighestSpendingInsight = (data: HighestSpendingInsightData): Insight 
         ? <><b>{data.budgetName}</b> subió un {data.percentageAboveAverage}% sobre el promedio.</>
         : 'Ningún presupuesto presenta un incremento significativo este mes.',
     value: data.found && data.differenceVsPrevious > 0
-        ? `+$${data.differenceVsPrevious.toLocaleString('es-CO')} vs mes ant.`
+        ? `+${fmt(data.differenceVsPrevious)} vs mes ant.`
         : undefined,
 })
 
@@ -107,7 +108,7 @@ const FALLBACK_UNNECESSARY: Insight = {
     value: '+$15,900 evitables',
 }
 
-const buildBudgetAtRiskInsight = (data: BudgetAtRiskInsightData): Insight => ({
+const buildBudgetAtRiskInsight = (data: BudgetAtRiskInsightData, fmt: (n: number) => string): Insight => ({
     id: 'budget_risk',
     type: 'caution',
     icon: ShieldAlert,
@@ -115,13 +116,13 @@ const buildBudgetAtRiskInsight = (data: BudgetAtRiskInsightData): Insight => ({
     title: data.title,
     detail: data.found
         ? data.isOverspent
-            ? <><b>{data.name}</b> superó el presupuesto. Gastaste ${data.spent.toLocaleString('es-CO')} de ${data.budget.toLocaleString('es-CO')}.</>
-            : <><b>{data.name}</b> está al {data.percentageUsed}% del presupuesto. Solo quedan ${data.remaining.toLocaleString('es-CO')}.</>
+            ? <><b>{data.name}</b> superó el presupuesto. Gastaste {fmt(data.spent)} de {fmt(data.budget)}.</>
+            : <><b>{data.name}</b> está al {data.percentageUsed}% del presupuesto. Solo quedan {fmt(data.remaining)}.</>
         : 'Todos los presupuestos están bajo control este mes.',
     value: data.found
         ? data.isOverspent
-            ? `-$${Math.abs(data.remaining).toLocaleString('es-CO')} sobre el límite`
-            : `$${data.remaining.toLocaleString('es-CO')} restantes`
+            ? `-${fmt(Math.abs(data.remaining))} sobre el límite`
+            : `${fmt(data.remaining)} restantes`
         : undefined,
 })
 
@@ -150,16 +151,18 @@ interface FinancialInsightsProps {
 }
 
 const FinancialInsights = ({ unnecessaryInsight, highestSpendingInsight, budgetAtRiskInsight }: FinancialInsightsProps) => {
+    const { formatCurrency } = useUserPreferences()
+
     const unnecessaryCard = unnecessaryInsight
-        ? buildUnnecessaryInsight(unnecessaryInsight)
+        ? buildUnnecessaryInsight(unnecessaryInsight, formatCurrency)
         : FALLBACK_UNNECESSARY
 
     const highestSpendingCard = highestSpendingInsight
-        ? buildHighestSpendingInsight(highestSpendingInsight)
+        ? buildHighestSpendingInsight(highestSpendingInsight, formatCurrency)
         : FALLBACK_HIGHEST_SPENDING
 
     const budgetAtRiskCard = budgetAtRiskInsight
-        ? buildBudgetAtRiskInsight(budgetAtRiskInsight)
+        ? buildBudgetAtRiskInsight(budgetAtRiskInsight, formatCurrency)
         : FALLBACK_BUDGET_AT_RISK
 
     // const insights = [unnecessaryCard, highestSpendingCard, budgetAtRiskCard, ...HARDCODED_INSIGHTS]

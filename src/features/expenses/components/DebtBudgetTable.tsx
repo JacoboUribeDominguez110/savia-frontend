@@ -3,12 +3,12 @@ import { useNavigate } from 'react-router-dom'
 
 import { useDebts } from '../../debts/hooks/useDebts'
 import { CATEGORY_LABELS } from '../../debts/helpers/debts.helpers'
-
-const fmt = (n: number) => `$${n.toLocaleString('es-CO')}`
+import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 
 const DebtBudgetTable = () => {
     const { debts, monthlyPaymentTotal, isLoading } = useDebts()
     const navigate = useNavigate()
+    const { formatCurrency } = useUserPreferences()
 
     const activeDebts = debts.filter(d => d.monthly_payment > 0)
 
@@ -69,7 +69,7 @@ const DebtBudgetTable = () => {
                                         </span>
                                     </td>
                                     <td className="py-3 px-4 text-right text-sm font-semibold text-secondary-900">
-                                        {fmt(debt.monthly_payment)}
+                                        {formatCurrency(debt.monthly_payment)}
                                     </td>
                                 </tr>
                             ))
@@ -82,7 +82,7 @@ const DebtBudgetTable = () => {
                                     Total mensual deudas
                                 </td>
                                 <td className="py-3 px-4 text-right text-base font-bold text-red-600">
-                                    {fmt(monthlyPaymentTotal)}
+                                    {formatCurrency(monthlyPaymentTotal)}
                                 </td>
                             </tr>
                         </tfoot>

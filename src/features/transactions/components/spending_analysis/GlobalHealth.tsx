@@ -1,6 +1,6 @@
 import { AlertTriangle, TrendingUp, TrendingDown } from 'lucide-react'
 
-import { fmt } from '../../utils/spending-analysis.utils'
+import { useUserPreferences } from '../../../profile/context/UserPreferencesContext'
 import type { GlobalHealthData } from '../../types/spending-analysis.types'
 
 interface GlobalHealthProps {
@@ -8,6 +8,7 @@ interface GlobalHealthProps {
 }
 
 const GlobalHealth = ({ data }: GlobalHealthProps) => {
+    const { formatCurrency } = useUserPreferences()
     const { budget_total, spending_total, budget_used_percentage, over_budget_count } = data
     const remaining = budget_total - spending_total
     const isOver = remaining < 0
@@ -20,7 +21,7 @@ const GlobalHealth = ({ data }: GlobalHealthProps) => {
             <div className="flex items-start justify-between mb-4">
                 <div>
                     <p className="text-sm font-medium text-white/70 uppercase tracking-wide">Estado del presupuesto</p>
-                    <p className="text-3xl font-bold mt-1">{fmt(Math.abs(remaining))}</p>
+                    <p className="text-3xl font-bold mt-1">{formatCurrency(Math.abs(remaining))}</p>
                     <p className="text-sm text-white/70 mt-0.5">
                         {isOver ? 'excedido del total' : 'disponible este período'}
                     </p>
@@ -37,8 +38,8 @@ const GlobalHealth = ({ data }: GlobalHealthProps) => {
 
             <div className="mb-1">
                 <div className="flex justify-between text-xs text-white/60 mb-1.5">
-                    <span>{fmt(spending_total)} gastado</span>
-                    <span>{fmt(budget_total)} presupuestado</span>
+                    <span>{formatCurrency(spending_total)} gastado</span>
+                    <span>{formatCurrency(budget_total)} presupuestado</span>
                 </div>
                 <div className="h-2 bg-white/20 rounded-full overflow-hidden">
                     <div

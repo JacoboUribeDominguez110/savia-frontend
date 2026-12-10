@@ -1,5 +1,5 @@
 import { TrendingUp, TrendingDown, Wallet, Target } from 'lucide-react'
-import { copFormatter } from '../../../utils/format'
+import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 
 type StatColor = 'primary' | 'accent' | 'info' | 'warning'
 
@@ -40,38 +40,41 @@ interface StatsSummaryProps {
 const savingsColor = (rate: number): StatColor =>
   rate >= 20 ? 'primary' : rate >= 10 ? 'info' : 'warning'
 
-const StatsSummary = ({ baseIncome, baseExpenses, baseFree, savingsRate }: StatsSummaryProps) => (
-  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-    <StatCard
-      icon={TrendingUp}
-      label="Ingreso mensual"
-      value={copFormatter.format(baseIncome)}
-      color="primary"
-    />
-    <StatCard
-      icon={TrendingDown}
-      label="Gastos totales"
-      value={copFormatter.format(baseExpenses)}
-      color="accent"
-    />
-    <StatCard
-      icon={Wallet}
-      label="Dinero libre"
-      value={copFormatter.format(baseFree)}
-      sub={baseFree < 0 ? 'Déficit mensual' : undefined}
-      color={baseFree < 0 ? 'warning' : 'primary'}
-    />
-    <StatCard
-      icon={Target}
-      label="Tasa de ahorro"
-      value={`${savingsRate.toFixed(1)}%`}
-      sub={
-        savingsRate < 0  ? 'Gastas más de lo que ganas' :
-        savingsRate < 10 ? 'Margen bajo' : 'Buen ritmo'
-      }
-      color={savingsColor(savingsRate)}
-    />
-  </div>
-)
+const StatsSummary = ({ baseIncome, baseExpenses, baseFree, savingsRate }: StatsSummaryProps) => {
+  const { formatCurrency } = useUserPreferences()
+  return (
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <StatCard
+        icon={TrendingUp}
+        label="Ingreso mensual"
+        value={formatCurrency(baseIncome)}
+        color="primary"
+      />
+      <StatCard
+        icon={TrendingDown}
+        label="Gastos totales"
+        value={formatCurrency(baseExpenses)}
+        color="accent"
+      />
+      <StatCard
+        icon={Wallet}
+        label="Dinero libre"
+        value={formatCurrency(baseFree)}
+        sub={baseFree < 0 ? 'Déficit mensual' : undefined}
+        color={baseFree < 0 ? 'warning' : 'primary'}
+      />
+      <StatCard
+        icon={Target}
+        label="Tasa de ahorro"
+        value={`${savingsRate.toFixed(1)}%`}
+        sub={
+          savingsRate < 0  ? 'Gastas más de lo que ganas' :
+          savingsRate < 10 ? 'Margen bajo' : 'Buen ritmo'
+        }
+        color={savingsColor(savingsRate)}
+      />
+    </div>
+  )
+}
 
 export default StatsSummary

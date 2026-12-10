@@ -1,7 +1,7 @@
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip } from 'recharts'
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react'
 
-import { formatCurrency } from '../utils/dashboard.helpers'
+import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 
 import type { MonthlySpendingCardData } from '../types/dashboard.types'
 
@@ -11,6 +11,7 @@ interface MonthlySpendingCardProps {
 }
 
 const MonthlySpendingCard = ({ data, isLoading }: MonthlySpendingCardProps) => {
+    const { formatCurrency } = useUserPreferences()
     if (isLoading) {
         return (
             <div className="bg-white rounded-xl border border-secondary-200 shadow-sm p-6 space-y-4">

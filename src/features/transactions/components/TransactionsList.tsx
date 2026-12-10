@@ -1,5 +1,5 @@
 import { TrendingUp, TrendingDown, Search, ChevronLeft, ChevronRight, X } from 'lucide-react'
-import { copFormatter } from '../../../utils/format'
+import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import { useTransactionsList, PER_PAGE_OPTIONS } from '../hooks/useTransactionsList'
 import type { Transaction, TransactionType } from '../types/transactions.types'
 
@@ -27,6 +27,7 @@ const TransactionsList = ({ transactions, isLoading, error, onTransactionClick }
         filtered, paginated,
         totalPages, start, rangeEnd,
     } = useTransactionsList(transactions)
+    const { formatCurrency } = useUserPreferences()
 
     const renderList = () => {
         if (isLoading) return (
@@ -98,7 +99,7 @@ const TransactionsList = ({ transactions, isLoading, error, onTransactionClick }
 
                         <p className={`text-sm font-semibold shrink-0 ${transaction.type === 'income' ? 'text-emerald-600' : 'text-secondary-800'
                             }`}>
-                            {transaction.type === 'income' ? '+' : '-'}{copFormatter.format(transaction.value)}
+                            {transaction.type === 'income' ? '+' : '-'}{formatCurrency(transaction.value)}
                         </p>
                     </li>
                 ))}

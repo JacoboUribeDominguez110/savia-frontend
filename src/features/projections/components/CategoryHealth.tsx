@@ -1,5 +1,5 @@
 import { AlertTriangle, CheckCircle2 } from 'lucide-react'
-import { copFormatter } from '../../../utils/format'
+import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import type { CatHealthItem, CatStatus } from '../types'
 
 const STATUS_CONFIG: Record<CatStatus, {
@@ -20,7 +20,9 @@ interface CategoryHealthProps {
   items: CatHealthItem[]
 }
 
-const CategoryHealth = ({ items }: CategoryHealthProps) => (
+const CategoryHealth = ({ items }: CategoryHealthProps) => {
+  const { formatCurrency } = useUserPreferences()
+  return (
   <div className="bg-white rounded-xl border border-secondary-200 shadow-sm p-6 flex flex-col gap-4">
     <div>
       <h2 className="text-base font-semibold text-secondary-900">
@@ -45,7 +47,7 @@ const CategoryHealth = ({ items }: CategoryHealthProps) => (
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <span className="text-xs text-secondary-400">
-                      {copFormatter.format(total)}
+                      {formatCurrency(total)}
                     </span>
                     <span className={`text-xs font-semibold min-w-[3rem] text-right ${PCT_TEXT[status]}`}>
                       {pct.toFixed(1)}%
@@ -84,6 +86,7 @@ const CategoryHealth = ({ items }: CategoryHealthProps) => (
       </div>
     )}
   </div>
-)
+  )
+}
 
 export default CategoryHealth

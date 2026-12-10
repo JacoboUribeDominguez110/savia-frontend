@@ -1,5 +1,5 @@
 import { TrendingUp, TrendingDown, ArrowLeftRight } from 'lucide-react'
-import { copFormatter } from '../../../utils/format'
+import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 
 interface TransactionsSummaryProps {
     income: number
@@ -18,17 +18,20 @@ const SummaryCard = ({
     icon: React.ElementType
     colorClass: string
     amountClass: string
-}) => (
-    <div className="bg-white rounded-xl border border-secondary-200 shadow-sm p-5 flex items-center gap-4">
-        <div className={`p-3 rounded-xl ${colorClass}`}>
-            <Icon size={20} />
+}) => {
+    const { formatCurrency } = useUserPreferences()
+    return (
+        <div className="bg-white rounded-xl border border-secondary-200 shadow-sm p-5 flex items-center gap-4">
+            <div className={`p-3 rounded-xl ${colorClass}`}>
+                <Icon size={20} />
+            </div>
+            <div>
+                <p className="text-xs font-medium text-secondary-500 uppercase tracking-wide">{label}</p>
+                <p className={`text-xl font-bold mt-0.5 ${amountClass}`}>{formatCurrency(amount)}</p>
+            </div>
         </div>
-        <div>
-            <p className="text-xs font-medium text-secondary-500 uppercase tracking-wide">{label}</p>
-            <p className={`text-xl font-bold mt-0.5 ${amountClass}`}>{copFormatter.format(amount)}</p>
-        </div>
-    </div>
-)
+    )
+}
 
 const TransactionsSummary = ({ income, expenses }: TransactionsSummaryProps) => {
     const netFlow = income - expenses

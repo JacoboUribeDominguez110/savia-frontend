@@ -33,3 +33,53 @@ export interface ScheduledExpensesChartResponse {
   total: number
   expenses: ScheduledExpenseItem[]
 }
+
+export interface MonthlyTrendItem {
+  month_start: string
+  month: number
+  year: number
+  income: number
+  expenses: number
+}
+
+export interface MonthlyTrendResponse {
+  months: MonthlyTrendItem[]
+}
+
+export interface DailyHeatmapItem {
+  day: number
+  amount: number
+}
+
+export interface DailyHeatmapResponse {
+  days: DailyHeatmapItem[]
+  total: number
+  max_amount: number
+}
+
+export interface MonthlyExpenseCategory {
+  name: string
+  amount: number
+  color: string | null
+}
+
+export interface MonthlyExpensesResponse {
+  total: number
+  previous_total: number
+  top_category: string | null
+  categories: MonthlyExpenseCategory[]
+}
+
+export interface GoalProgressItem {
+  id: string
+  title: string
+  current_amount: number
+  target_amount: number
+  percentage: number
+  term: string
+  monthly_savings: number | null
+}
+
+export interface GoalsProgressResponse {
+  goals: GoalProgressItem[]
+}

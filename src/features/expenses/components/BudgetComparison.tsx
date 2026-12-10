@@ -1,6 +1,6 @@
 import { TrendingUp, TrendingDown, Minus, CreditCard, Target } from 'lucide-react'
 import { useComparison } from '../hooks/useComparison'
-import { copFormatter } from '../../../utils/format'
+import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import type { ComparisonItem } from '../api/expenses.api'
 
 type Status = 'over' | 'near' | 'ok' | 'unbudgeted' | 'unused'
@@ -47,6 +47,7 @@ function RowSkeleton() {
 }
 
 function ComparisonRow({ item }: { item: ComparisonItem }) {
+  const { formatCurrency } = useUserPreferences()
   const status = rowStatus(item)
   const cfg = STATUS[status]
   const pct = item.percentage_used !== null ? Math.min(item.percentage_used, 100) : 0
@@ -76,14 +77,14 @@ function ComparisonRow({ item }: { item: ComparisonItem }) {
       <div className="hidden sm:block w-24 text-right shrink-0">
         <p className="text-xs text-secondary-500">Presupuestado</p>
         <p className="text-sm font-medium text-secondary-700">
-          {item.budgeted > 0 ? copFormatter.format(item.budgeted) : '—'}
+          {item.budgeted > 0 ? formatCurrency(item.budgeted) : '—'}
         </p>
       </div>
 
       <div className="hidden sm:block w-24 text-right shrink-0">
         <p className="text-xs text-secondary-500">Gastado</p>
         <p className={`text-sm font-semibold ${status === 'over' ? 'text-red-600' : 'text-secondary-900'}`}>
-          {item.spent > 0 ? copFormatter.format(item.spent) : '—'}
+          {item.spent > 0 ? formatCurrency(item.spent) : '—'}
         </p>
       </div>
 
@@ -116,9 +117,10 @@ function ComparisonRow({ item }: { item: ComparisonItem }) {
 
 const BudgetComparison = () => {
   const { data, isLoading } = useComparison()
+  const { formatCurrency, formatDate } = useUserPreferences()
 
   const now = new Date()
-  const monthLabel = now.toLocaleString('es-CO', { month: 'long', year: 'numeric' })
+  const monthLabel = formatDate(now, { month: 'long', year: 'numeric' })
 
   const overBudgetCount = data?.rows.filter(r => rowStatus(r) === 'over').length ?? 0
   const totalDiff = data ? data.total_spent - data.total_budgeted : 0
@@ -136,12 +138,12 @@ const BudgetComparison = () => {
           <div className="flex items-center gap-4 text-right shrink-0">
             <div>
               <p className="text-xs text-secondary-500">Presupuestado</p>
-              <p className="text-sm font-semibold text-secondary-700">{copFormatter.format(data.total_budgeted)}</p>
+              <p className="text-sm font-semibold text-secondary-700">{formatCurrency(data.total_budgeted)}</p>
             </div>
             <div>
               <p className="text-xs text-secondary-500">Gastado</p>
               <p className={`text-sm font-bold ${totalDiff > 0 ? 'text-red-600' : 'text-primary-600'}`}>
-                {copFormatter.format(data.total_spent)}
+                {formatCurrency(data.total_spent)}
               </p>
             </div>
             {overBudgetCount > 0 && (

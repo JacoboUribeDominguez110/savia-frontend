@@ -7,8 +7,8 @@ import {
     ResponsiveContainer,
 } from 'recharts'
 
-import { formatCOP } from '../../utils/charts.helpers'
 import { useChartData } from '../../hooks/useCharts'
+import { useUserPreferences } from '../../../profile/context/UserPreferencesContext'
 
 import type { CategoryPieChartValue } from '../../../../types/charts.types'
 
@@ -18,6 +18,7 @@ interface ExpensesByCategoryChartProps {
 
 const ExpensesByCategoryChart = ({ chartId }: ExpensesByCategoryChartProps) => {
     const { data, details } = useChartData(chartId)
+    const { formatCurrency } = useUserPreferences()
 
     const categories = data as CategoryPieChartValue[]
     const total = (details.total as number) ?? 0
@@ -27,7 +28,7 @@ const ExpensesByCategoryChart = ({ chartId }: ExpensesByCategoryChartProps) => {
             <div className="mb-6">
                 <h2 className="text-xl font-semibold text-secondary-900">Distribución por categoría</h2>
                 <p className="text-sm text-secondary-500 mt-1">
-                    Total: <span className="font-medium text-secondary-700">{formatCOP(total)}</span>
+                    Total: <span className="font-medium text-secondary-700">{formatCurrency(total)}</span>
                 </p>
             </div>
 
@@ -87,7 +88,7 @@ const ExpensesByCategoryChart = ({ chartId }: ExpensesByCategoryChartProps) => {
                                         <span className="text-secondary-700">{item.name}</span>
                                     </td>
                                     <td className="py-2.5 text-right font-medium text-secondary-800">
-                                        {formatCOP(item.amount)}
+                                        {formatCurrency(item.amount)}
                                     </td>
                                     <td className="py-2.5 text-right text-secondary-500">
                                         {item.percentage.toFixed(1)}%

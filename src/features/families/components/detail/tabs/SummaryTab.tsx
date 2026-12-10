@@ -1,9 +1,10 @@
 import { TrendingUp, TrendingDown, Target, CreditCard, Wallet, ArrowUpRight, ArrowDownRight } from 'lucide-react'
 
-import { copFormatter } from '../../../../../utils/format'
+import { useUserPreferences } from '../../../../profile/context/UserPreferencesContext'
 import { MOCK_FINANCIALS } from '../../../data/families.data'
 
 const SummaryTab = () => {
+    const { formatCurrency } = useUserPreferences()
     const f = MOCK_FINANCIALS
     const balance = f.income - f.expenses
     const budgetPct = Math.round((f.budget_used / f.budget_total) * 100)
@@ -16,14 +17,14 @@ const SummaryTab = () => {
                         <TrendingUp size={15} className="text-primary-500" />
                         <span className="text-xs text-secondary-500">Ingresos</span>
                     </div>
-                    <p className="text-lg font-bold text-primary-700">{copFormatter.format(f.income)}</p>
+                    <p className="text-lg font-bold text-primary-700">{formatCurrency(f.income)}</p>
                 </div>
                 <div className="bg-accent-50 rounded-2xl p-4">
                     <div className="flex items-center gap-2 mb-2">
                         <TrendingDown size={15} className="text-accent-500" />
                         <span className="text-xs text-secondary-500">Gastos</span>
                     </div>
-                    <p className="text-lg font-bold text-accent-700">{copFormatter.format(f.expenses)}</p>
+                    <p className="text-lg font-bold text-accent-700">{formatCurrency(f.expenses)}</p>
                 </div>
             </div>
 
@@ -35,7 +36,7 @@ const SummaryTab = () => {
                         : <ArrowDownRight size={18} className="text-red-500" />
                     }
                     <p className={`text-xl font-bold ${balance >= 0 ? 'text-primary-700' : 'text-red-600'}`}>
-                        {copFormatter.format(Math.abs(balance))}
+                        {formatCurrency(Math.abs(balance))}
                     </p>
                 </div>
             </div>
@@ -61,7 +62,7 @@ const SummaryTab = () => {
                             <CreditCard size={15} className="text-accent-500" />
                             <span className="text-sm font-medium text-secondary-700">Deudas</span>
                         </div>
-                        <span className="text-sm font-semibold text-accent-600">{copFormatter.format(f.debts_total)}</span>
+                        <span className="text-sm font-semibold text-accent-600">{formatCurrency(f.debts_total)}</span>
                     </div>
                     <p className="text-xs text-secondary-500">Total pendiente de pago</p>
                 </div>
@@ -81,7 +82,7 @@ const SummaryTab = () => {
                         />
                     </div>
                     <p className="text-xs text-secondary-500">
-                        {copFormatter.format(f.budget_used)} de {copFormatter.format(f.budget_total)}
+                        {formatCurrency(f.budget_used)} de {formatCurrency(f.budget_total)}
                     </p>
                 </div>
             </div>
@@ -100,7 +101,7 @@ const SummaryTab = () => {
                                 <p className="text-xs text-secondary-400 mt-0.5">{a.date}</p>
                             </div>
                             {a.amount !== null && (
-                                <span className="text-sm font-semibold text-secondary-700">{copFormatter.format(a.amount)}</span>
+                                <span className="text-sm font-semibold text-secondary-700">{formatCurrency(a.amount)}</span>
                             )}
                         </div>
                     ))}

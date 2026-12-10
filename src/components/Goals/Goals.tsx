@@ -35,7 +35,7 @@ import {
 } from 'recharts'
 
 import Modal from '../shared/modal/Modal'
-import { copFormatter } from '../../utils/format'
+import { useUserPreferences } from '../../features/profile/context/UserPreferencesContext'
 import { useGoals } from '../../features/goals/hooks/useGoals'
 import type { Goal } from '../../features/goals/hooks/useGoals'
 
@@ -250,13 +250,14 @@ const generateChartData = (goal: Goal): { data: ChartPoint[]; todayLabel: string
 type TooltipEntry = { dataKey: string; color: string; name: string; value: number }
 
 const ChartTooltip = ({ active, payload, label }: { active?: boolean; payload?: TooltipEntry[]; label?: string }) => {
+  const { formatCurrency } = useUserPreferences()
   if (!active || !payload?.length) return null
   return (
     <div className="bg-white border border-secondary-200 rounded-lg shadow-lg px-3 py-2.5 text-xs">
       <p className="font-semibold text-secondary-700 mb-1.5">{label}</p>
       {payload.map((entry) => (
         <p key={entry.dataKey} style={{ color: entry.color }} className="leading-5">
-          {entry.name}: {copFormatter.format(entry.value ?? 0)}
+          {entry.name}: {formatCurrency(entry.value ?? 0)}
         </p>
       ))}
     </div>
@@ -371,6 +372,7 @@ const ProjectionChart = ({ goal }: { goal: Goal }) => {
 const GoalDetailModal = ({
   goal, term, onClose, onEdit,
 }: { goal: Goal; term: Term; onClose: () => void; onEdit: () => void }) => {
+  const { formatCurrency } = useUserPreferences()
   const cfg = TERM_CONFIG[term]
   const TermIcon = TERM_ICONS[term]
   const status = getGoalStatus(goal)
@@ -411,11 +413,11 @@ const GoalDetailModal = ({
           <div className="grid grid-cols-3 gap-3">
             <div className="bg-secondary-50 rounded-xl p-3 text-center">
               <p className="text-xs text-secondary-500 mb-1">Ahorrado</p>
-              <p className={`text-base font-bold ${cfg.text}`}>{copFormatter.format(current)}</p>
+              <p className={`text-base font-bold ${cfg.text}`}>{formatCurrency(current)}</p>
             </div>
             <div className="bg-secondary-50 rounded-xl p-3 text-center">
               <p className="text-xs text-secondary-500 mb-1">Objetivo</p>
-              <p className="text-base font-bold text-secondary-900">{copFormatter.format(goal.amount)}</p>
+              <p className="text-base font-bold text-secondary-900">{formatCurrency(goal.amount)}</p>
             </div>
             <div className="bg-secondary-50 rounded-xl p-3 text-center">
               <p className="text-xs text-secondary-500 mb-1">Progreso</p>
@@ -435,7 +437,7 @@ const GoalDetailModal = ({
             </div>
             <div className="flex justify-between mt-1.5 text-xs text-secondary-400">
               <span>{pct}% completado</span>
-              {goal.amount && <span>{copFormatter.format(goal.amount - current)} restantes</span>}
+              {goal.amount && <span>{formatCurrency(goal.amount - current)} restantes</span>}
             </div>
           </div>
         )}
@@ -467,14 +469,14 @@ const GoalDetailModal = ({
           {goal.monthlySavings && (
             <div className="bg-secondary-50 rounded-xl p-3">
               <p className="text-xs text-secondary-500 mb-1">Aporte mensual</p>
-              <p className="text-sm font-semibold text-secondary-800">{copFormatter.format(goal.monthlySavings)}</p>
+              <p className="text-sm font-semibold text-secondary-800">{formatCurrency(goal.monthlySavings)}</p>
             </div>
           )}
           {goal.amount && (
             <div className="bg-secondary-50 rounded-xl p-3">
               <p className="text-xs text-secondary-500 mb-1">Faltan</p>
               <p className="text-sm font-semibold text-secondary-800">
-                {copFormatter.format(Math.max(0, goal.amount - current))}
+                {formatCurrency(Math.max(0, goal.amount - current))}
               </p>
             </div>
           )}
@@ -513,6 +515,7 @@ interface GoalCardProps {
 }
 
 const GoalCard = ({ goal, term, onEdit, onDelete, onToggle, onMarkEmergencyFund }: GoalCardProps) => {
+  const { formatCurrency } = useUserPreferences()
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: goal.id })
   const cfg = TERM_CONFIG[term]
   const style = { transform: CSS.Transform.toString(transform), transition }
@@ -540,7 +543,7 @@ const GoalCard = ({ goal, term, onEdit, onDelete, onToggle, onMarkEmergencyFund 
           )}
           {goal.amount !== undefined && (
             <span className={`inline-block mt-2 text-xs font-semibold px-2 py-0.5 rounded-full ${cfg.badge}`}>
-              {copFormatter.format(goal.amount)}
+              {formatCurrency(goal.amount)}
             </span>
           )}
         </div>
@@ -614,7 +617,7 @@ const GoalCardOverlay = ({ goal, term }: { goal: Goal; term: Term }) => {
           )}
           {goal.amount !== undefined && (
             <span className={`inline-block mt-2 text-xs font-semibold px-2 py-0.5 rounded-full ${cfg.badge}`}>
-              {copFormatter.format(goal.amount)}
+              {formatCurrency(goal.amount)}
             </span>
           )}
         </div>
@@ -628,6 +631,7 @@ const GoalCardOverlay = ({ goal, term }: { goal: Goal; term: Term }) => {
 const GoalProgressCard = ({
   goal, term, onEdit, onDelete, onToggle, onClick, onMarkEmergencyFund,
 }: { goal: Goal; term: Term; onEdit: () => void; onDelete: () => void; onToggle: () => void; onClick: () => void; onMarkEmergencyFund: () => void }) => {
+  const { formatCurrency } = useUserPreferences()
   const cfg = TERM_CONFIG[term]
   const TermIcon = TERM_ICONS[term]
   const status = getGoalStatus(goal)
@@ -705,9 +709,9 @@ const GoalProgressCard = ({
           <div>
             <div className="flex items-end justify-between mb-1.5">
               <p className={`text-lg font-bold ${cfg.text}`}>
-                {copFormatter.format(goal.currentAmount!)}
+                {formatCurrency(goal.currentAmount!)}
               </p>
-              <p className="text-xs text-secondary-400">de {copFormatter.format(goal.amount!)}</p>
+              <p className="text-xs text-secondary-400">de {formatCurrency(goal.amount!)}</p>
             </div>
             <div className="w-full bg-secondary-100 rounded-full h-2 overflow-hidden">
               <div
@@ -718,14 +722,14 @@ const GoalProgressCard = ({
             <div className="flex justify-between mt-1.5">
               <span className="text-xs font-medium text-secondary-600">{pct}% completado</span>
               <span className="text-xs text-secondary-400">
-                {copFormatter.format(goal.amount! - goal.currentAmount!)} restantes
+                {formatCurrency(goal.amount! - goal.currentAmount!)} restantes
               </span>
             </div>
           </div>
         ) : goal.amount ? (
           <div>
             <p className="text-xs text-secondary-500 mb-1">Objetivo</p>
-            <p className={`text-lg font-bold ${cfg.text}`}>{copFormatter.format(goal.amount)}</p>
+            <p className={`text-lg font-bold ${cfg.text}`}>{formatCurrency(goal.amount)}</p>
             <p className="text-xs text-secondary-400 mt-1">Sin progreso registrado aún</p>
           </div>
         ) : (
@@ -775,6 +779,7 @@ interface GoalColumnProps {
 }
 
 const GoalColumn = ({ term, goals, isOver, onAdd, onEdit, onDelete, onToggle, onDetail: _onDetail, onMarkEmergencyFund }: GoalColumnProps) => {
+  const { formatCurrency } = useUserPreferences()
   const cfg = TERM_CONFIG[term]
   const goalIds = goals.map((g) => g.id)
   const activeGoals = goals.filter(g => g.isActive)
@@ -796,7 +801,7 @@ const GoalColumn = ({ term, goals, isOver, onAdd, onEdit, onDelete, onToggle, on
           <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${cfg.badge}`}>{activeGoals.length}</span>
         </div>
         {total > 0 && (
-          <p className={`text-xl font-bold ${cfg.text}`}>{copFormatter.format(total)}</p>
+          <p className={`text-xl font-bold ${cfg.text}`}>{formatCurrency(total)}</p>
         )}
       </div>
 
@@ -965,6 +970,7 @@ const GoalForm = ({ initialData, initialTerm, onConfirm, onCancel }: GoalFormPro
 // ─── Main view ────────────────────────────────────────────────────────────────
 
 const Goals = () => {
+  const { formatCurrency } = useUserPreferences()
   const { columns, setColumns, isLoading: goalsLoading, handleCreate, handleUpdate, handleDelete: deleteGoal, handleTermChange, handleToggleActive, handleMarkAsEmergencyFund } = useGoals()
   const [view, setView] = useState<ViewMode>('cards')
   const [activeItem, setActiveItem] = useState<{ goal: Goal; term: Term } | null>(null)
@@ -1091,8 +1097,8 @@ const Goals = () => {
           <h1 className="text-2xl font-bold text-secondary-900">Objetivos</h1>
           <p className="text-sm text-secondary-500 mt-0.5">
             {totalGoals} objetivo{totalGoals !== 1 ? 's' : ''}
-            {totalAmount > 0 && ` · ${copFormatter.format(totalAmount)} proyectados`}
-            {totalSaved > 0 && ` · ${copFormatter.format(totalSaved)} ahorrados`}
+            {totalAmount > 0 && ` · ${formatCurrency(totalAmount)} proyectados`}
+            {totalSaved > 0 && ` · ${formatCurrency(totalSaved)} ahorrados`}
           </p>
         </div>
 

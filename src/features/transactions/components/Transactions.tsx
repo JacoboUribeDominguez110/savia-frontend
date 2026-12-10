@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { LayoutList, BarChart2, Calendar, Upload, Tag } from 'lucide-react'
+import { LayoutList, BarChart2, Calendar, Upload, Tag, Download } from 'lucide-react'
 
 import TransactionsSummary from './TransactionsSummary'
 import TransactionsList from './TransactionsList'
@@ -9,6 +9,7 @@ import CategorizationReviewModal from './CategorizationReviewModal'
 import SpendingAnalysis from './spending_analysis/SpendingAnalysis'
 
 import { useTransactions } from '../hooks/useTransactions'
+import { exportTransactionsToCsv } from '../utils/export.utils'
 import { useUncategorizedBadge } from '../hooks/useUncategorizedBadge'
 
 import type { Transaction, TransactionPeriod } from '../types/transactions.types'
@@ -54,6 +55,15 @@ const Transactions = () => {
                             {uncategorizedCount} sin presupuesto
                         </button>
                     )}
+                    <button
+                        type="button"
+                        onClick={() => exportTransactionsToCsv(transactions, period)}
+                        disabled={transactions.length === 0}
+                        className="flex items-center gap-2 px-4 py-2 border border-secondary-200 text-secondary-700 text-sm font-medium rounded-xl hover:bg-secondary-50 active:bg-secondary-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    >
+                        <Download size={15} />
+                        Exportar
+                    </button>
                     <button
                         type="button"
                         onClick={() => setShowImport(true)}

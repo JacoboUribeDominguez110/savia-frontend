@@ -1,10 +1,10 @@
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, CartesianGrid } from 'recharts'
 
-import { formatCurrency } from '../utils/dashboard.helpers'
+import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import type { FinancialTrendChartData } from '../types/dashboard.types'
 
 const monthAbbr = (month: number) =>
-    new Intl.DateTimeFormat('es-ES', { month: 'short' }).format(new Date(2000, month - 1))
+    new Intl.DateTimeFormat('es-CO', { month: 'short' }).format(new Date(2000, month - 1))
 
 interface FinancialTrendChartProps {
     data: FinancialTrendChartData
@@ -12,6 +12,7 @@ interface FinancialTrendChartProps {
 }
 
 const CustomTooltip = ({ active, payload, label }: { active?: boolean; payload?: { value: number; name: string }[]; label?: string }) => {
+    const { formatCurrency } = useUserPreferences()
     if (!active || !payload?.length) return null
 
     return (

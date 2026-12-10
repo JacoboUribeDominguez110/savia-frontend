@@ -1,4 +1,5 @@
-import { fmt, resolveColor } from '../../utils/spending-analysis.utils'
+import { resolveColor } from '../../utils/spending-analysis.utils'
+import { useUserPreferences } from '../../../profile/context/UserPreferencesContext'
 import type { CategoryBreakdownItem } from '../../types/spending-analysis.types'
 
 interface CategoryBreakdownProps {
@@ -7,6 +8,7 @@ interface CategoryBreakdownProps {
 }
 
 const CategoryBreakdown = ({ categories, totalSpent }: CategoryBreakdownProps) => {
+    const { formatCurrency } = useUserPreferences()
     const sorted = [...categories].sort((a, b) => b.total - a.total)
     const total = sorted.reduce((sum, c) => sum + c.total, 0) || totalSpent || 1
 
@@ -14,7 +16,7 @@ const CategoryBreakdown = ({ categories, totalSpent }: CategoryBreakdownProps) =
         <div className="bg-white rounded-xl border border-secondary-200 shadow-sm p-5">
             <div className="flex items-center justify-between mb-4">
                 <h3 className="text-sm font-semibold text-secondary-900 uppercase tracking-wide">Por categoría</h3>
-                <span className="text-xs text-secondary-400">{fmt(totalSpent)} total gastado</span>
+                <span className="text-xs text-secondary-400">{formatCurrency(totalSpent)} total gastado</span>
             </div>
 
             <div className="relative h-3 rounded-full overflow-hidden mb-5 bg-secondary-100">
@@ -40,7 +42,7 @@ const CategoryBreakdown = ({ categories, totalSpent }: CategoryBreakdownProps) =
                             />
                             <span className="text-xs text-secondary-600 truncate">{cat.name}</span>
                         </div>
-                        <p className="text-sm font-semibold text-secondary-900 pl-4">{fmt(cat.total)}</p>
+                        <p className="text-sm font-semibold text-secondary-900 pl-4">{formatCurrency(cat.total)}</p>
                         <p className="text-xs font-medium pl-4" style={{ color: resolveColor(cat.color, i) }}>
                             {((cat.total / total) * 100).toFixed(1)}% del gasto
                         </p>

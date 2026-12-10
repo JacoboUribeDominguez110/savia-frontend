@@ -1,7 +1,7 @@
 import { ShieldCheck, ShieldAlert, ShieldX, Shield, ArrowRight } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useEmergencyFund } from '../hooks/useEmergencyFund'
-import { copFormatter } from '../../../utils/format'
+import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import type { EmergencyFundStatus } from '../../goals/api/goals.api'
 
 const STATUS_CONFIG: Record<EmergencyFundStatus, {
@@ -27,6 +27,7 @@ const BAR_COLOR: Record<EmergencyFundStatus, string> = {
 const EmergencyFundWidget = () => {
   const { data, isLoading } = useEmergencyFund()
   const navigate = useNavigate()
+  const { formatCurrency } = useUserPreferences()
 
   if (isLoading) {
     return (
@@ -41,7 +42,7 @@ const EmergencyFundWidget = () => {
   // No emergency fund configured
   if (!data || !data.goal) {
     const recommended = data?.monthly_fixed_expenses
-      ? copFormatter.format(data.monthly_fixed_expenses * 3)
+      ? formatCurrency(data.monthly_fixed_expenses * 3)
       : null
 
     return (
@@ -67,7 +68,7 @@ const EmergencyFundWidget = () => {
         {recommended && (
           <p className="mt-3 text-xs text-secondary-500 bg-secondary-50 rounded-lg px-3 py-2">
             Recomendado: <span className="font-semibold text-secondary-700">{recommended}</span>
-            {' '}(3 meses de gastos fijos · {data ? copFormatter.format(data.monthly_fixed_expenses) : ''}/mes)
+            {' '}(3 meses de gastos fijos · {data ? formatCurrency(data.monthly_fixed_expenses) : ''}/mes)
           </p>
         )}
       </div>
@@ -110,8 +111,8 @@ const EmergencyFundWidget = () => {
           />
         </div>
         <div className="flex justify-between mt-1.5 text-xs text-secondary-400">
-          <span>{copFormatter.format(data.goal.current_amount)}</span>
-          <span>Meta: {copFormatter.format(data.target_amount)}</span>
+          <span>{formatCurrency(data.goal.current_amount)}</span>
+          <span>Meta: {formatCurrency(data.target_amount)}</span>
         </div>
       </div>
 
@@ -123,7 +124,7 @@ const EmergencyFundWidget = () => {
         </span>
         {data.goal.monthly_savings && (
           <span className="font-medium text-secondary-600">
-            +{copFormatter.format(data.goal.monthly_savings)}/mes
+            +{formatCurrency(data.goal.monthly_savings)}/mes
           </span>
         )}
       </div>

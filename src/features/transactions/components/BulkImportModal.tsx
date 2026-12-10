@@ -1,19 +1,52 @@
-import { useRef, useState } from 'react'
-import { Upload, FileSpreadsheet, CheckCircle2, AlertCircle, Tag } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Upload, FileSpreadsheet, CheckCircle2, AlertCircle, Tag, Clock } from 'lucide-react'
+import { useSelector } from 'react-redux'
 
 import Modal from '../../../components/shared/modal/Modal'
 import CategorizationReviewModal from './CategorizationReviewModal'
 import { useBulkImport } from '../hooks/useBulkImport'
+import { getImportHint } from '../api/transactions.api'
+import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
+import type { RootState } from '../../../store'
+import type { ImportHint } from '../api/transactions.api'
 
 interface BulkImportModalProps {
     onClose: () => void
     onSuccess: () => void
 }
 
+
+const HintBanner = ({ h, formatDate }: { h: ImportHint; formatDate: (d: Date, opts: Intl.DateTimeFormatOptions) => string }) => {
+    if (!h.last_date || h.days_since === null || h.days_since <= 1) return null
+    const isUrgent = h.days_since > 7
+    return (
+        <div className={`flex items-start gap-3 rounded-xl p-3 border ${isUrgent ? 'bg-amber-50 border-amber-200' : 'bg-blue-50 border-blue-200'}`}>
+            <Clock size={16} className={`shrink-0 mt-0.5 ${isUrgent ? 'text-amber-500' : 'text-blue-400'}`} />
+            <div>
+                <p className={`text-sm font-medium ${isUrgent ? 'text-amber-700' : 'text-blue-700'}`}>
+                    Última transacción: {formatDate(new Date(h.last_date + 'T00:00:00'), { day: 'numeric', month: 'long', year: 'numeric' })}
+                </p>
+                <p className={`text-xs mt-0.5 ${isUrgent ? 'text-amber-600' : 'text-blue-500'}`}>
+                    Hace {h.days_since} días — importa desde esa fecha hasta hoy
+                </p>
+            </div>
+        </div>
+    )
+}
+
 const BulkImportModal = ({ onClose, onSuccess }: BulkImportModalProps) => {
     const inputRef = useRef<HTMLInputElement>(null)
     const { file, isLoading, result, error, handleFileChange, handleSubmit, reset } = useBulkImport(onSuccess)
     const [showReview, setShowReview] = useState(false)
+    const userId = useSelector((state: RootState) => state.shared.user_id)
+    const { formatDate } = useUserPreferences()
+    const [hint, setHint] = useState<ImportHint | null>(null)
+
+    useEffect(() => {
+        getImportHint(userId)
+            .then(res => setHint(res.data))
+            .catch(() => { /* silently ignore — hint is non-critical */ })
+    }, [userId])
 
     const handleClose = () => {
         reset()
@@ -39,6 +72,8 @@ const BulkImportModal = ({ onClose, onSuccess }: BulkImportModalProps) => {
                     Sube un archivo <span className="font-medium text-secondary-700">.xlsx</span> exportado desde Bancolombia.
                     Se importarán automáticamente como ingresos o gastos según el signo del valor.
                 </p>
+
+                {hint && <HintBanner h={hint} formatDate={formatDate} />}
 
                 <button
                     type="button"

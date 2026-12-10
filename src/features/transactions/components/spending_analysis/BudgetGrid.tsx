@@ -1,13 +1,15 @@
 import { AlertTriangle } from 'lucide-react'
 
-import { fmt, statusConfig } from '../../utils/spending-analysis.utils'
+import { statusConfig } from '../../utils/spending-analysis.utils'
 import type { BudgetGridItem } from '../../types/spending-analysis.types'
+import { useUserPreferences } from '../../../profile/context/UserPreferencesContext'
 
 interface BudgetGridProps {
     budgets: BudgetGridItem[]
 }
 
 const BudgetGrid = ({ budgets }: BudgetGridProps) => {
+    const { formatCurrency } = useUserPreferences()
     const sorted = [...budgets].sort((a, b) => b.percentage_used - a.percentage_used)
 
     return (
@@ -19,7 +21,7 @@ const BudgetGrid = ({ budgets }: BudgetGridProps) => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {sorted.map((budget, i) => {
-                    const status = statusConfig(budget)
+                    const status = statusConfig(budget, formatCurrency)
                     const isOver = budget.percentage_used > 100
                     const isClose = budget.percentage_used >= 75 && !isOver
 
@@ -50,8 +52,8 @@ const BudgetGrid = ({ budgets }: BudgetGridProps) => {
                             </div>
 
                             <div className="flex justify-between text-xs text-secondary-400">
-                                <span>{fmt(budget.spent)}</span>
-                                <span>de {fmt(budget.budget_total)}</span>
+                                <span>{formatCurrency(budget.spent)}</span>
+                                <span>de {formatCurrency(budget.budget_total)}</span>
                             </div>
                         </div>
                     )

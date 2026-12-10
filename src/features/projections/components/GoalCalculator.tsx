@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Target, AlertTriangle } from 'lucide-react'
 
-import { copFormatter } from '../../../utils/format'
+import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import { monthsLabel } from '../utils'
 
 interface GoalCalculatorProps {
@@ -11,6 +11,7 @@ interface GoalCalculatorProps {
 }
 
 const GoalCalculator = ({ baseFree, simFree, isModified }: GoalCalculatorProps) => {
+  const { formatCurrency } = useUserPreferences()
   const [goalAmount, setGoalAmount] = useState('')
 
   const goalNum = parseFloat(goalAmount) || 0
@@ -40,7 +41,7 @@ const GoalCalculator = ({ baseFree, simFree, isModified }: GoalCalculatorProps) 
           className="w-full border border-secondary-200 rounded-lg px-3 py-2.5 text-sm text-secondary-900 outline-none focus:ring-2 focus:ring-primary-300"
         />
         {goalNum > 0 && (
-          <p className="text-xs text-secondary-400 mt-1">{copFormatter.format(goalNum)}</p>
+          <p className="text-xs text-secondary-400 mt-1">{formatCurrency(goalNum)}</p>
         )}
       </div>
 
@@ -55,7 +56,7 @@ const GoalCalculator = ({ baseFree, simFree, isModified }: GoalCalculatorProps) 
               <>
                 <p className="text-2xl font-bold text-secondary-900">{monthsLabel(baseMonths)}</p>
                 <p className="text-xs text-secondary-400 mt-0.5">
-                  {copFormatter.format(baseFree)} libres al mes
+                  {formatCurrency(baseFree)} libres al mes
                 </p>
               </>
             ) : (
@@ -83,7 +84,7 @@ const GoalCalculator = ({ baseFree, simFree, isModified }: GoalCalculatorProps) 
                     {monthsLabel(simMonths)}
                   </p>
                   <p className="text-xs text-secondary-400 mt-0.5">
-                    {copFormatter.format(simFree)} libres al mes
+                    {formatCurrency(simFree)} libres al mes
                   </p>
                 </>
               ) : (

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { AlertCircle, RefreshCw, ChevronRight, ChevronDown, Calendar } from 'lucide-react'
 
 import { useExpenses } from '../../../expenses/hooks/useExpenses'
-import { copFormatter } from '../../../../utils/format'
+import { useUserPreferences } from '../../../profile/context/UserPreferencesContext'
 
 import type { PaymentItem } from './PaymentCard'
 
@@ -15,15 +15,15 @@ const sortByDueDate = (payments: PaymentItem[]): PaymentItem[] =>
 
 const PaymentSchedule = () => {
     const { scheduledExpenses, variableExpenses } = useExpenses()
+    const { formatCurrency, formatDate } = useUserPreferences()
 
     const today = new Date()
     const day = today.getDate()
     const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate()
     const isFirstHalf = day < 15
 
-    const monthName = today.toLocaleDateString('es-ES', { month: 'long' })
-    const nextMonthName = new Date(today.getFullYear(), today.getMonth() + 1, 1)
-        .toLocaleDateString('es-ES', { month: 'long' })
+    const monthName = formatDate(today, { month: 'long' })
+    const nextMonthName = formatDate(new Date(today.getFullYear(), today.getMonth() + 1, 1), { month: 'long' })
 
     const currentLabel = isFirstHalf
         ? `1–15 de ${monthName}`
@@ -108,7 +108,7 @@ const PaymentSchedule = () => {
 
                 {/* Amount + progress */}
                 <div className="px-5 py-4 border-b border-white/10">
-                    <p className="text-2xl font-bold text-white">{copFormatter.format(totalCurrent)}</p>
+                    <p className="text-2xl font-bold text-white">{formatCurrency(totalCurrent)}</p>
                     <p className="text-xs text-white/40 mt-0.5 mb-3">
                         {current.length} pago{current.length !== 1 ? 's' : ''} estimados
                         {pastCount > 0 && (
@@ -136,7 +136,7 @@ const PaymentSchedule = () => {
                             <span className="font-semibold">{nextDue.name}</span>
                             {' '}vence{' '}
                             {daysUntilNext === 0 ? 'hoy' : `en ${daysUntilNext} día${daysUntilNext > 1 ? 's' : ''}`}
-                            {' · '}{copFormatter.format(nextDue.amount)}
+                            {' · '}{formatCurrency(nextDue.amount)}
                         </p>
                     </div>
                 )}
@@ -203,7 +203,7 @@ const PaymentSchedule = () => {
                                     {/* Amount + today label */}
                                     <div className="text-right shrink-0">
                                         <p className="text-sm font-semibold text-secondary-800">
-                                            {copFormatter.format(p.amount)}
+                                            {formatCurrency(p.amount)}
                                         </p>
                                         {isToday && (
                                             <span className="text-xs font-medium text-amber-500">Hoy</span>
@@ -232,7 +232,7 @@ const PaymentSchedule = () => {
                         </div>
                     </div>
                     <div className="flex items-center gap-2">
-                        <p className="text-sm font-semibold text-white/60">{copFormatter.format(totalNext)}</p>
+                        <p className="text-sm font-semibold text-white/60">{formatCurrency(totalNext)}</p>
                         <ChevronRight
                             size={13}
                             className={`text-white/30 transition-transform duration-200 ${openSection === 'next' ? 'rotate-90' : ''}`}
@@ -258,7 +258,7 @@ const PaymentSchedule = () => {
                                     )}
                                 </div>
                                 <p className="text-sm font-semibold text-secondary-500 shrink-0">
-                                    {copFormatter.format(p.amount)}
+                                    {formatCurrency(p.amount)}
                                 </p>
                             </div>
                         ))}

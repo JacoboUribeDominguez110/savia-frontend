@@ -1,6 +1,6 @@
 import { Users, TrendingUp, Crown, ArrowRight, Bell } from 'lucide-react'
 
-import { copFormatter } from '../../../../utils/format'
+import { useUserPreferences } from '../../../profile/context/UserPreferencesContext'
 import type { Family } from '../../types/families.types'
 
 interface FamilyCardProps {
@@ -9,6 +9,7 @@ interface FamilyCardProps {
 }
 
 const FamilyCard = ({ family, onEnter }: FamilyCardProps) => {
+    const { formatCurrency } = useUserPreferences()
     const isAdmin = family.role === 'admin'
 
     return (
@@ -55,7 +56,7 @@ const FamilyCard = ({ family, onEnter }: FamilyCardProps) => {
                         <TrendingUp size={11} className="text-primary-500" />
                         <p className="text-xs text-secondary-500">Ingresos mes</p>
                     </div>
-                    <p className="text-sm font-semibold text-primary-700">{copFormatter.format(family.monthly_income)}</p>
+                    <p className="text-sm font-semibold text-primary-700">{formatCurrency(family.monthly_income)}</p>
                 </div>
             </div>
 

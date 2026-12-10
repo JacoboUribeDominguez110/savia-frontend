@@ -2,6 +2,7 @@ import { X, Repeat, Calendar, DollarSign } from 'lucide-react'
 
 import type { CategoryDisplayItem } from '../api/expenses.adapter'
 import type { CategoryExpenseItem } from '../../../types/expenses'
+import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 
 const TYPE_CONFIG: Record<CategoryExpenseItem['type'], {
     icon: typeof Calendar
@@ -19,6 +20,7 @@ interface CategoryExpensesModalProps {
 }
 
 const CategoryExpensesModal = ({ category, onClose }: CategoryExpensesModalProps) => {
+    const { formatCurrency } = useUserPreferences()
     const Icon = category.icon
     const { expenses } = category
 
@@ -55,7 +57,7 @@ const CategoryExpensesModal = ({ category, onClose }: CategoryExpensesModalProps
                         <div className="flex-1 bg-white/60 rounded-xl px-4 py-2.5">
                             <p className="text-xs text-secondary-500 mb-0.5">Total mensual</p>
                             <p className="text-base font-bold text-secondary-900">
-                                ${category.total.toLocaleString('es-CO')}
+                                {formatCurrency(category.total)}
                             </p>
                         </div>
                         <div className="flex-1 bg-white/60 rounded-xl px-4 py-2.5">
@@ -91,7 +93,7 @@ const CategoryExpensesModal = ({ category, onClose }: CategoryExpensesModalProps
                                         {config.label}
                                     </span>
                                     <p className="text-sm font-semibold text-secondary-800 flex-shrink-0">
-                                        ${expense.value.toLocaleString('es-CO')}
+                                        {formatCurrency(expense.value)}
                                     </p>
                                 </div>
                             )

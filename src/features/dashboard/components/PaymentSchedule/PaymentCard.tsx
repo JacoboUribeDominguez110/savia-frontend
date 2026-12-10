@@ -1,5 +1,5 @@
 import { Home, Zap, Coffee, Car, RefreshCw, AlertTriangle } from 'lucide-react'
-import { copFormatter } from '../../../../utils/format'
+import { useUserPreferences } from '../../../profile/context/UserPreferencesContext'
 
 // Type definitions for colors
 export type ColorKey = 'blue' | 'purple' | 'orange' | 'emerald'
@@ -60,6 +60,7 @@ interface PaymentCardProps {
 }
 
 const PaymentCard = ({ payment }: PaymentCardProps) => {
+  const { formatCurrency } = useUserPreferences()
   const isRecurring = payment.type === 'recurring'
   const isNonRecurring = !isRecurring
   const colorKey = getValidColor(payment.category_color)
@@ -99,7 +100,7 @@ const PaymentCard = ({ payment }: PaymentCardProps) => {
       </div>
 
       <div className="shrink-0 text-right">
-        <p className="text-sm font-semibold text-secondary-900">{copFormatter.format(payment.amount)}</p>
+        <p className="text-sm font-semibold text-secondary-900">{formatCurrency(payment.amount)}</p>
         <span className={`text-xs font-medium px-1.5 py-0.5 rounded-full ${TYPE_BADGE[payment.type]}`}>
           {TYPE_LABEL[payment.type]}
         </span>

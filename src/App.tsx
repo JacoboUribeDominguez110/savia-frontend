@@ -22,6 +22,7 @@ import Login from './features/auth/components/Login'
 import ProtectedRoute from './features/auth/components/ProtectedRoute'
 import { tokenStorage } from './features/auth/utils/token.storage'
 import webServices from './utils/webservices'
+import { UserPreferencesProvider } from './features/profile/context/UserPreferencesContext'
 
 function App() {
   const dispatch = useDispatch<AppDispatch>()
@@ -42,6 +43,7 @@ function App() {
 
       <Route element={<ProtectedRoute />}>
         <Route path="/*" element={
+          <UserPreferencesProvider>
           <div className="min-h-screen bg-gradient-to-br from-secondary-50 to-primary-50">
             <Header />
             <QuickTransactionFAB />
@@ -62,6 +64,7 @@ function App() {
               </Routes>
             </main>
           </div>
+          </UserPreferencesProvider>
         } />
       </Route>
     </Routes>

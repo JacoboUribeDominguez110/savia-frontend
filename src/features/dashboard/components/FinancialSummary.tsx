@@ -1,7 +1,7 @@
 import { DollarSign, Wallet, TrendingDown, TrendingUp } from 'lucide-react'
 
 import FinancialSummaryLoader from './loaders/FinancialSummaryLoader'
-import { formatCurrency } from '../utils/dashboard.helpers'
+import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import { useExpenses } from '../../expenses/hooks/useExpenses'
 
 import type { FinancialSummaryData } from '../types/dashboard.types'
@@ -13,6 +13,7 @@ interface FinancialSummaryProps {
 
 const FinancialSummary = ({ data, isLoading }: FinancialSummaryProps) => {
     const { scheduledExpenses, variableExpenses } = useExpenses()
+    const { formatCurrency } = useUserPreferences()
 
     const monthlySalary = data?.salary ?? 0
     const biweeklySalary = monthlySalary / 2

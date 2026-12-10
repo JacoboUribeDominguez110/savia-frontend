@@ -3,7 +3,7 @@ import {
   Tooltip, ResponsiveContainer,
 } from 'recharts'
 
-import { copFormatter } from '../../../utils/format'
+import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import { fmtShort } from '../utils'
 import type { ProjectionPoint } from '../types'
 
@@ -14,13 +14,14 @@ interface TooltipEntry { dataKey: string; color: string; name: string; value: nu
 const ChartTip = ({ active, payload, label }: {
   active?: boolean; payload?: TooltipEntry[]; label?: string
 }) => {
+  const { formatCurrency } = useUserPreferences()
   if (!active || !payload?.length) return null
   return (
     <div className="bg-white border border-secondary-200 rounded-lg shadow-lg px-3 py-2.5 text-xs">
       <p className="font-semibold text-secondary-700 mb-1.5">{label}</p>
       {payload.map((e) => (
         <p key={e.dataKey} style={{ color: e.color }} className="leading-5">
-          {e.name}: {copFormatter.format(e.value)}
+          {e.name}: {formatCurrency(e.value)}
         </p>
       ))}
     </div>
@@ -39,6 +40,7 @@ interface ProjectionChartProps {
 }
 
 const ProjectionChart = ({ data, baseFree, simFree, isModified, at6Months, at12Months }: ProjectionChartProps) => {
+  const { formatCurrency } = useUserPreferences()
   const sim6  = at6Months  + (simFree - baseFree) * 6
   const sim12 = at12Months + (simFree - baseFree) * 12
 
@@ -114,22 +116,22 @@ const ProjectionChart = ({ data, baseFree, simFree, isModified, at6Months, at12M
       <div className="bg-secondary-50 rounded-lg p-3 text-center">
         <p className="text-xs text-secondary-500 mb-0.5">Acumulado en 6 meses</p>
         <p className="text-sm font-bold text-secondary-800">
-          {copFormatter.format(at6Months)}
+          {formatCurrency(at6Months)}
         </p>
         {isModified && simFree > baseFree && (
           <p className="text-xs text-accent-600 mt-0.5">
-            {copFormatter.format(Math.max(0, sim6))} simulado
+            {formatCurrency(Math.max(0, sim6))} simulado
           </p>
         )}
       </div>
       <div className="bg-secondary-50 rounded-lg p-3 text-center">
         <p className="text-xs text-secondary-500 mb-0.5">Acumulado en 12 meses</p>
         <p className="text-sm font-bold text-secondary-800">
-          {copFormatter.format(at12Months)}
+          {formatCurrency(at12Months)}
         </p>
         {isModified && simFree > baseFree && (
           <p className="text-xs text-accent-600 mt-0.5">
-            {copFormatter.format(Math.max(0, sim12))} simulado
+            {formatCurrency(Math.max(0, sim12))} simulado
           </p>
         )}
       </div>

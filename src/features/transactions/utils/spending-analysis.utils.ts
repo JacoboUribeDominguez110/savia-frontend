@@ -1,6 +1,5 @@
 import type { BudgetGridItem } from '../types/spending-analysis.types'
 
-export const fmt = (n: number) => `$${n.toLocaleString('es-CO')}`
 
 const COLOR_MAP: Record<string, string> = {
     info:           '#3b82f6',
@@ -47,12 +46,12 @@ export const resolveColor = (raw: string | null | undefined, index = 0): string 
     return COLOR_MAP[raw] ?? FALLBACK_COLORS[index % FALLBACK_COLORS.length]
 }
 
-export const statusConfig = (item: BudgetGridItem) => {
+export const statusConfig = (item: BudgetGridItem, formatFn: (n: number) => string) => {
     const p = item.percentage_used
     const overAmount = item.over_budget_amount ?? (item.spent - item.budget_total)
 
     if (p > 100) return {
-        text: `+${fmt(overAmount)}`,
+        text: `+${formatFn(overAmount)}`,
         badge: 'text-red-600 bg-red-50 border-red-200',
         bar: 'bg-red-500',
     }

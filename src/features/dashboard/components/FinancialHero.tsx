@@ -1,6 +1,6 @@
 import { TrendingUp, TrendingDown } from 'lucide-react'
 
-import { formatCurrency } from '../utils/dashboard.helpers'
+import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import type { FinancialHeroData } from '../types/dashboard.types'
 
 interface FinancialHeroProps {
@@ -9,7 +9,7 @@ interface FinancialHeroProps {
 }
 
 const FinancialHero = ({ data, isLoading }: FinancialHeroProps) => {
-
+    const { formatCurrency } = useUserPreferences()
     const remaining = data?.balance ?? 0
     const income = data?.incomesTotal ?? 0
     const usedPercent = income > 0 ? Math.min(((income - remaining) / income) * 100, 100) : 0

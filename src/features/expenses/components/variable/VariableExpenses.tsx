@@ -2,6 +2,7 @@ import { Plus, Edit2, Trash2, Save, X, TrendingUp } from 'lucide-react'
 
 import { useVariableExpenses } from '../../hooks/useVariableExpenses'
 import { decimalFormatter } from '../../../../utils/format'
+import { useUserPreferences } from '../../../profile/context/UserPreferencesContext'
 
 import type { VariableExpense } from '../../../../types/expenses'
 
@@ -18,6 +19,7 @@ const VariableExpenses = ({ expenses, setExpenses }: VariableExpensesProps) => {
         handleEdit, handleCancel, handleAddNew,
         handleSubmit, handleEditSubmit, handleDelete,
     } = useVariableExpenses({ expenses, setExpenses })
+    const { formatCurrency } = useUserPreferences()
 
     return (
         <div className="bg-white rounded-xl shadow-sm border border-secondary-200 p-6">
@@ -89,7 +91,7 @@ const VariableExpenses = ({ expenses, setExpenses }: VariableExpensesProps) => {
                                     </td>
                                     <td className="py-3 px-4">
                                         <div className="px-3 py-2 bg-accent-50 rounded-lg text-accent-700 text-sm font-medium">
-                                            ${previewTotal.toLocaleString()}
+                                            {formatCurrency(previewTotal)}
                                         </div>
                                     </td>
                                     <td className="py-3 px-4">
@@ -112,7 +114,7 @@ const VariableExpenses = ({ expenses, setExpenses }: VariableExpensesProps) => {
                                             : <span className="text-secondary-400 text-sm">—</span>
                                         }
                                     </td>
-                                    <td className="py-3 px-4 text-secondary-700">${parseFloat(expense.unit_value).toLocaleString()}</td>
+                                    <td className="py-3 px-4 text-secondary-700">{formatCurrency(parseFloat(expense.unit_value))}</td>
                                     <td className="py-3 px-4 text-secondary-700">{expense.quantity || 0}</td>
                                     <td className="py-3 px-4 text-accent-600 font-semibold">
                                         ${decimalFormatter.format((expense.quantity || 0) * Number(expense.unit_value))}
@@ -167,7 +169,7 @@ const VariableExpenses = ({ expenses, setExpenses }: VariableExpensesProps) => {
                                 </td>
                                 <td className="py-3 px-4">
                                     <div className="px-3 py-2 bg-accent-50 rounded-lg text-accent-700 text-sm font-medium">
-                                        ${previewTotal.toLocaleString()}
+                                        {formatCurrency(previewTotal)}
                                     </div>
                                 </td>
                                 <td className="py-3 px-4">

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { BarChart3 } from 'lucide-react'
 import { useSelector } from 'react-redux'
+import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 
 import { useExpenses } from '../hooks/useExpenses'
 import CategoryExpensesModal from './CategoryExpensesModal'
@@ -18,6 +19,7 @@ const CategoryBreakdown = ({ debtCategory, goalsCategory }: CategoryBreakdownPro
     const [selected, setSelected] = useState<CategoryDisplayItem | null>(null)
     const salary = useSelector((state: RootState) => state.salary.salary)
     const salaryAmount = salary ? parseFloat(salary.amount) : 0
+    const { formatCurrency } = useUserPreferences()
 
     const baseCategories = [
         ...expensesByCategory,
@@ -75,7 +77,7 @@ const CategoryBreakdown = ({ debtCategory, goalsCategory }: CategoryBreakdownPro
 
                                 <div className="flex items-center justify-between text-sm">
                                     <span className="font-semibold text-secondary-800">
-                                        ${category.total.toLocaleString('es-CO')}
+                                        {formatCurrency(category.total)}
                                     </span>
                                     <span className={`text-xs font-medium ${category.color}`}>
                                         {category.percentage.toFixed(1)}%

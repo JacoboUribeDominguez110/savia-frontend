@@ -6,6 +6,7 @@ import { NavLink } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { AccountDrawer, UserAvatar } from '../../account'
 import { getDrawerUserInfo } from '../../account/api/account.api'
+import NotificationsBell from '../../../features/notifications/components/NotificationsBell'
 import webServices from '../../../utils/webservices'
 
 const NavItem = ({ to, icon: Icon, label }: { to: string; icon: LucideIcon; label: string }) => (
@@ -68,6 +69,7 @@ const Header = () => {
                             </h1>
                         </div>
                         <div className="flex items-center gap-2">
+                        <NotificationsBell />
                         <button
                             onClick={handleCopySnapshot}
                             disabled={copyState === 'loading'}

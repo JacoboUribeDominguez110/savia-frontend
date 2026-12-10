@@ -6,7 +6,7 @@ import PocketCard from './PocketCard'
 import UnassignedExpenses from './UnassignedExpenses'
 
 import { usePockets } from '../../hooks/pockets/usePockets'
-import { copFormatter } from '../../utils/format'
+import { useUserPreferences } from '../../features/profile/context/UserPreferencesContext'
 
 const Pockets = () => {
   const {
@@ -24,6 +24,7 @@ const Pockets = () => {
     handleRemoveExpense,
     refetchPockets,
   } = usePockets()
+  const { formatCurrency } = useUserPreferences()
 
   return (
     <div className="flex flex-col gap-6">
@@ -49,7 +50,7 @@ const Pockets = () => {
               <Wallet size={18} className="text-primary-600" />
             </div>
           </div>
-          <p className="text-3xl font-bold text-primary-600">{copFormatter.format(totalAll)}</p>
+          <p className="text-3xl font-bold text-primary-600">{formatCurrency(totalAll)}</p>
         </div>
 
         <div className="bg-white rounded-xl shadow-sm border border-secondary-200 p-5">

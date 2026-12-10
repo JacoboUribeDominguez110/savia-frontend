@@ -5,7 +5,7 @@ import { Pencil, X, Check } from 'lucide-react'
 import Modal from '../../../components/shared/modal/Modal'
 import UserAvatar from './UserAvatar'
 import { updateSalary } from '../../../store/slices/salarySlice'
-import { copFormatter } from '../../../utils/format'
+import { useUserPreferences } from '../../../features/profile/context/UserPreferencesContext'
 import type { AppDispatch, RootState } from '../../../store'
 import type { DrawerUser } from '../types/account.types'
 
@@ -23,6 +23,7 @@ const ProfileModal = ({ isOpen, onClose, user }: ProfileModalProps) => {
     const [inputValue, setInputValue] = useState('')
     const [inputError, setInputError] = useState('')
 
+    const { formatCurrency } = useUserPreferences()
     const currentAmount = salary ? parseFloat(salary.amount) : 0
 
     const handleEditClick = () => {
@@ -73,7 +74,7 @@ const ProfileModal = ({ isOpen, onClose, user }: ProfileModalProps) => {
                     {!editing ? (
                         <div className="flex items-center justify-between">
                             <span className="text-xl font-bold text-primary-600">
-                                {currentAmount > 0 ? copFormatter.format(currentAmount) : '—'}
+                                {currentAmount > 0 ? formatCurrency(currentAmount) : '—'}
                             </span>
                             <button
                                 onClick={handleEditClick}

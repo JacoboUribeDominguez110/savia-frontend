@@ -2,11 +2,12 @@ import { useNavigate } from 'react-router-dom'
 import { Wallet, ArrowRight } from 'lucide-react'
 
 import { usePocketsSummary } from '../hooks/usePocketsSummary'
-import { copFormatter } from '../../../utils/format'
+import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 
 const PocketsSummary = () => {
     const navigate = useNavigate()
     const { pockets, isLoading } = usePocketsSummary()
+    const { formatCurrency } = useUserPreferences()
 
     return (
         <div className="space-y-3">
@@ -51,7 +52,7 @@ const PocketsSummary = () => {
                             <div>
                                 <p className="text-xs text-white/40 truncate mb-0.5">{pocket.pocket_name}</p>
                                 <p className="text-base font-bold text-white truncate">
-                                    {copFormatter.format(Number(pocket.total_value) / 2)}
+                                    {formatCurrency(Number(pocket.total_value) / 2)}
                                 </p>
                             </div>
                         </div>

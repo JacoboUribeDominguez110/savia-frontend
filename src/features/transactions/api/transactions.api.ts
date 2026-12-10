@@ -66,3 +66,14 @@ export const bulkCategorizeTransactions = (userId: string, assignments: BulkCate
         endpoint: `/api/transactions/bulk-categorize/${userId}`,
         data: { assignments },
     })
+
+export interface ImportHint {
+    last_date: string | null
+    last_date_count: number
+    days_since: number | null
+}
+
+export const getImportHint = (userId: string) =>
+    webServices.GetData<ApiResponse<ImportHint>>({
+        endpoint: `/api/transactions/import-hint/${userId}`,
+    })

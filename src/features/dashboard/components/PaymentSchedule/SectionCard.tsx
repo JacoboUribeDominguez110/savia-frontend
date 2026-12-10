@@ -1,7 +1,7 @@
 import { Calendar } from 'lucide-react'
 import PaymentCard from './PaymentCard'
 import type { PaymentItem } from './PaymentCard'
-import { copFormatter } from '../../../../utils/format'
+import { useUserPreferences } from '../../../profile/context/UserPreferencesContext'
 
 interface SectionCardProps {
   title: string
@@ -17,6 +17,7 @@ const sortByDueDate = (payments: PaymentItem[]): PaymentItem[] =>
   })
 
 const SectionCard = ({ title, payments, period }: SectionCardProps) => {
+  const { formatCurrency } = useUserPreferences()
   const total = payments.reduce((sum, p) => sum + p.amount, 0)
   const sorted = sortByDueDate(payments)
 
@@ -34,7 +35,7 @@ const SectionCard = ({ title, payments, period }: SectionCardProps) => {
         </div>
         <div className="text-right">
           <p className="text-xs font-semibold text-secondary-500 uppercase tracking-wide">Total</p>
-          <p className="text-xl font-bold text-accent-600">{copFormatter.format(total)}</p>
+          <p className="text-xl font-bold text-accent-600">{formatCurrency(total)}</p>
         </div>
       </div>
 

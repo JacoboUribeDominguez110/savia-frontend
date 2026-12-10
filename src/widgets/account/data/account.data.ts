@@ -16,7 +16,7 @@ export const ACCOUNT = {
 
 export const MENU_ITEMS_CONFIG: MenuItemConfig[] = [
     { icon: User,          label: 'Mi perfil',              description: 'Información personal',                               route: '/profile' },
-    { icon: Bell,          label: 'Notificaciones',          description: '3 sin leer',                        badge: 3,       route: null },
+    { icon: Bell,          label: 'Notificaciones',          description: 'Alertas y recordatorios',                               route: null },
     { icon: Wallet,        label: 'Bolsillos',               description: 'Organiza tus gastos por categoría',                 route: '/pockets' },
     { icon: Flag,          label: 'Objetivos',               description: 'Planifica tus metas a corto, mediano y largo plazo', route: '/goals' },
     { icon: ArrowLeftRight, label: 'Deudas',                 description: 'Controla lo que te deben y lo que debes',           route: '/debts' },

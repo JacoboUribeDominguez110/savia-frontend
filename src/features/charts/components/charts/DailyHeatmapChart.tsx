@@ -1,0 +1,140 @@
+import { useChartData } from '../../hooks/useCharts'
+import { useUserPreferences } from '../../../profile/context/UserPreferencesContext'
+import type { DailyHeatmapItem } from '../../../../types/charts.types'
+
+interface DailyHeatmapChartProps {
+    chartId: string
+}
+
+function getDaysInCurrentMonth(): number {
+    const now = new Date()
+    return new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
+}
+
+function getFirstDayOfWeek(): number {
+    const now = new Date()
+    // 0=Sun..6=Sat, convert to Mon=0..Sun=6
+    const day = new Date(now.getFullYear(), now.getMonth(), 1).getDay()
+    return (day + 6) % 7
+}
+
+function intensityColor(amount: number, max: number): string {
+    if (amount === 0 || max === 0) return 'bg-secondary-100'
+    const ratio = amount / max
+    if (ratio < 0.2) return 'bg-primary-100'
+    if (ratio < 0.4) return 'bg-primary-200'
+    if (ratio < 0.6) return 'bg-amber-200'
+    if (ratio < 0.8) return 'bg-orange-300'
+    return 'bg-red-400'
+}
+
+function intensityTextColor(amount: number, max: number): string {
+    if (amount === 0 || max === 0) return 'text-secondary-400'
+    const ratio = amount / max
+    if (ratio < 0.6) return 'text-secondary-700'
+    return 'text-white'
+}
+
+const DailyHeatmapChart = ({ chartId }: DailyHeatmapChartProps) => {
+    const { data, details, isLoading } = useChartData(chartId)
+    const { formatCurrency, formatDate } = useUserPreferences()
+
+    const days = data as DailyHeatmapItem[]
+    const total = (details.total as number) ?? 0
+    const maxAmount = (details.max_amount as number) ?? 0
+
+    const daysInMonth = getDaysInCurrentMonth()
+    const firstDayOffset = getFirstDayOfWeek()
+    const numRows = Math.ceil((daysInMonth + firstDayOffset) / 7)
+    const totalCells = numRows * 7
+
+    const amountByDay: Record<number, number> = {}
+    for (const item of days) {
+        amountByDay[item.day] = item.amount
+    }
+
+    const now = new Date()
+    const monthLabel = formatDate(now, { month: 'long', year: 'numeric' })
+
+    if (isLoading) {
+        return (
+            <div className="flex flex-col h-full">
+                <div className="mb-6">
+                    <div className="h-6 w-56 bg-secondary-100 rounded animate-pulse" />
+                    <div className="h-4 w-40 bg-secondary-100 rounded animate-pulse mt-2" />
+                </div>
+                <div className="flex-1 min-h-0">
+                    <div className="grid grid-cols-7 gap-1 h-full" style={{ gridTemplateRows: 'repeat(5, 1fr)' }}>
+                        {Array.from({ length: 35 }).map((_, i) => (
+                            <div key={i} className="bg-secondary-100 rounded animate-pulse" />
+                        ))}
+                    </div>
+                </div>
+            </div>
+        )
+    }
+
+    return (
+        <div className="flex flex-col h-full">
+            <div className="mb-4 flex items-start justify-between">
+                <div>
+                    <h2 className="text-xl font-semibold text-secondary-900">Heatmap de gastos</h2>
+                    <p className="text-sm text-secondary-500 mt-1 capitalize">{monthLabel}</p>
+                </div>
+                <div className="text-right">
+                    <p className="text-xs text-secondary-500">Total del mes</p>
+                    <p className="text-base font-semibold text-secondary-800">{formatCurrency(total)}</p>
+                </div>
+            </div>
+
+            <div className="grid grid-cols-7 gap-1 text-center mb-2">
+                {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map(d => (
+                    <div key={d} className="text-xs font-medium text-secondary-400">{d}</div>
+                ))}
+            </div>
+
+            <div className="flex-1 min-h-0">
+                <div
+                    className="grid grid-cols-7 gap-1 h-full"
+                    style={{ gridTemplateRows: `repeat(${numRows}, 1fr)` }}
+                >
+                    {Array.from({ length: totalCells }).map((_, i) => {
+                        const dayNum = i - firstDayOffset + 1
+                        if (dayNum < 1 || dayNum > daysInMonth) {
+                            return <div key={i} className="rounded-lg" />
+                        }
+                        const amount = amountByDay[dayNum] ?? 0
+                        const bgClass = intensityColor(amount, maxAmount)
+                        const textClass = intensityTextColor(amount, maxAmount)
+                        const isToday = dayNum === now.getDate()
+
+                        return (
+                            <div
+                                key={i}
+                                title={amount > 0 ? `Día ${dayNum}: ${formatCurrency(amount)}` : `Día ${dayNum}: sin gastos`}
+                                className={`rounded-lg flex flex-col items-center justify-center cursor-default transition-opacity hover:opacity-80 ${bgClass} ${isToday ? 'ring-2 ring-primary-500 ring-offset-1' : ''}`}
+                            >
+                                <span className={`text-xs font-medium ${textClass}`}>{dayNum}</span>
+                                {amount > 0 && (
+                                    <span className={`text-[9px] font-medium ${textClass} leading-none mt-0.5`}>
+                                        {formatCurrency(amount).replace(/[^0-9.,kmKM]/g, '').slice(0, 6)}
+                                    </span>
+                                )}
+                            </div>
+                        )
+                    })}
+                </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 mt-3">
+                <span className="text-xs text-secondary-400">Menos</span>
+                {['bg-secondary-100', 'bg-primary-100', 'bg-primary-200', 'bg-amber-200', 'bg-orange-300', 'bg-red-400'].map((cls, i) => (
+                    <div key={i} className={`w-4 h-4 rounded ${cls}`} />
+                ))}
+                <span className="text-xs text-secondary-400">Más</span>
+            </div>
+        </div>
+    )
+}
+
+export default DailyHeatmapChart

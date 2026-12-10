@@ -16,12 +16,34 @@ const SectionCard = ({ icon: Icon, title, children }: { icon: typeof User; title
     </div>
 )
 
-const FieldRow = ({ label, children }: { label: string; children: React.ReactNode }) => (
+const FieldRow = ({ label, error, children }: { label: string; error?: string | null; children: React.ReactNode }) => (
     <div className="flex flex-col gap-1.5">
         <label className="text-sm font-medium text-secondary-700">{label}</label>
         {children}
+        {error && <p className="text-xs text-red-500">{error}</p>}
     </div>
 )
+
+const validateFullName = (v: string): string | null => {
+    const t = v.trim()
+    if (!t) return 'El nombre no puede estar vacío'
+    if (!/[a-záéíóúüñA-ZÁÉÍÓÚÜÑA-Za-z]/i.test(t)) return 'El nombre debe contener al menos una letra'
+    return null
+}
+
+const validateEmail = (v: string): string | null => {
+    const t = v.trim()
+    if (!t) return 'El correo no puede estar vacío'
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t)) return 'Ingresa un correo válido'
+    return null
+}
+
+const validateNewPassword = (v: string): string | null => {
+    if (v.length < 8) return 'Mínimo 8 caracteres'
+    if (!/[A-Z]/.test(v)) return 'Debe contener al menos una mayúscula'
+    if (!/[0-9]/.test(v)) return 'Debe contener al menos un número'
+    return null
+}
 
 const inputClass = 'w-full px-3 py-2 text-sm border border-secondary-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-transparent bg-white text-secondary-900 placeholder:text-secondary-400'
 const selectClass = inputClass
@@ -34,12 +56,16 @@ const Profile = () => {
     const [currency, setCurrency] = useState('COP')
     const [timezone, setTimezone] = useState('America/Bogota')
 
+    const [nameError, setNameError] = useState<string | null>(null)
+    const [emailError, setEmailError] = useState<string | null>(null)
+
     const [currentPassword, setCurrentPassword] = useState('')
     const [newPassword, setNewPassword] = useState('')
     const [confirmPassword, setConfirmPassword] = useState('')
     const [showCurrent, setShowCurrent] = useState(false)
     const [showNew, setShowNew] = useState(false)
     const [confirmError, setConfirmError] = useState<string | null>(null)
+    const [newPasswordError, setNewPasswordError] = useState<string | null>(null)
 
     useEffect(() => {
         if (!profile) return
@@ -51,22 +77,26 @@ const Profile = () => {
 
     const handleProfileSubmit = (e: React.FormEvent) => {
         e.preventDefault()
+        const nErr = validateFullName(fullName)
+        const eErr = validateEmail(email)
+        setNameError(nErr)
+        setEmailError(eErr)
+        if (nErr || eErr) return
         updateProfile({ full_name: fullName.trim(), email: email.trim(), default_currency: currency, timezone })
     }
 
     const handlePasswordSubmit = (e: React.FormEvent) => {
         e.preventDefault()
         setConfirmError(null)
+        setNewPasswordError(null)
+        const pErr = validateNewPassword(newPassword)
+        setNewPasswordError(pErr)
+        if (pErr) return
         if (newPassword !== confirmPassword) {
             setConfirmError('Las contraseñas nuevas no coinciden')
             return
         }
         changePassword({ currentPassword, newPassword })
-        if (passwordSuccess) {
-            setCurrentPassword('')
-            setNewPassword('')
-            setConfirmPassword('')
-        }
     }
 
     useEffect(() => {
@@ -101,23 +131,21 @@ const Profile = () => {
                 <form onSubmit={handleProfileSubmit}>
                     <SectionCard icon={User} title="Información personal">
                         <div className="space-y-4">
-                            <FieldRow label="Nombre completo">
+                            <FieldRow label="Nombre completo" error={nameError}>
                                 <input
                                     className={inputClass}
                                     value={fullName}
-                                    onChange={e => setFullName(e.target.value)}
+                                    onChange={e => { setFullName(e.target.value); setNameError(null) }}
                                     placeholder="Tu nombre"
-                                    required
                                 />
                             </FieldRow>
-                            <FieldRow label="Correo electrónico">
+                            <FieldRow label="Correo electrónico" error={emailError}>
                                 <input
                                     className={inputClass}
                                     type="email"
                                     value={email}
-                                    onChange={e => setEmail(e.target.value)}
+                                    onChange={e => { setEmail(e.target.value); setEmailError(null) }}
                                     placeholder="tu@email.com"
-                                    required
                                 />
                             </FieldRow>
 
@@ -197,15 +225,14 @@ const Profile = () => {
                                 </button>
                             </div>
                         </FieldRow>
-                        <FieldRow label="Nueva contraseña">
+                        <FieldRow label="Nueva contraseña" error={newPasswordError}>
                             <div className="relative">
                                 <input
                                     className={inputClass}
                                     type={showNew ? 'text' : 'password'}
                                     value={newPassword}
-                                    onChange={e => setNewPassword(e.target.value)}
-                                    placeholder="Mínimo 6 caracteres"
-                                    minLength={6}
+                                    onChange={e => { setNewPassword(e.target.value); setNewPasswordError(null) }}
+                                    placeholder="Mínimo 8 caracteres, una mayúscula y un número"
                                     required
                                     autoComplete="new-password"
                                 />
