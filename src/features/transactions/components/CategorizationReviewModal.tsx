@@ -1,18 +1,28 @@
-import { ChevronDown, ChevronUp, Rows3 } from 'lucide-react'
+import { useState } from 'react'
+import { ChevronDown, ChevronUp, Rows3, Split, X, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useSelector } from 'react-redux'
 
 import Modal from '../../../components/shared/modal/Modal'
 import { useCategorizationReview } from '../hooks/useCategorizationReview'
-import type { MerchantGroup } from '../types/transactions.types'
+import { updateTransaction, bulkCategorizeTransactions, splitTransaction } from '../api/transactions.api'
+import { useToast } from '../../../hooks/useToast'
+import type { MerchantGroup, AnonymousTransfer } from '../types/transactions.types'
+import type { RootState } from '../../../store'
 
 interface Props {
     groups: MerchantGroup[]
+    anonymousTransfers?: AnonymousTransfer[]
     onClose: () => void
     onComplete: () => void
 }
 
 const formatCOP = (value: number) =>
     new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(value)
+
+const parseBudget = (v: string) => v.startsWith('budget:') ? Number(v.slice(7)) : null
+const parseDebt   = (v: string) => v.startsWith('debt:')   ? v.slice(5) : null
+const parseGoal   = (v: string) => v.startsWith('goal:')   ? v.slice(5) : null
 
 const AssignSelect = ({
     value,
@@ -74,106 +84,378 @@ const AssignSelect = ({
     </select>
 )
 
-const CategorizationReviewModal = ({ groups, onClose, onComplete }: Props) => {
+interface TransferPart {
+    name: string
+    valueStr: string
+    assignValue: string
+}
+
+interface TransferForm {
+    name: string
+    assignValue: string
+    isSplit: boolean
+    parts: TransferPart[]
+}
+
+const initTransferForms = (transfers: AnonymousTransfer[]): Record<string, TransferForm> =>
+    Object.fromEntries(transfers.map(t => [t.id, {
+        name: '',
+        assignValue: '',
+        isSplit: false,
+        parts: [
+            { name: '', valueStr: String(t.value), assignValue: '' },
+            { name: '', valueStr: '0', assignValue: '' },
+        ],
+    }]))
+
+const CategorizationReviewModal = ({ groups, anonymousTransfers = [], onClose, onComplete }: Props) => {
     const { t } = useTranslation()
+    const userId = useSelector((state: RootState) => state.shared.user_id)
+    const { showSuccess, showError } = useToast()
+
     const { budgets, debts, activeGoals, archivedBudgets, assignments, setAssignment, desglosados, toggleDesglose, assignedCount, isLoading, handleApply } =
         useCategorizationReview(groups, () => { onComplete(); onClose() })
 
+    const [transferForms, setTransferForms] = useState<Record<string, TransferForm>>(
+        () => initTransferForms(anonymousTransfers)
+    )
+    const [isSaving, setIsSaving] = useState(false)
+
+    const setTransferField = (id: string, field: keyof Pick<TransferForm, 'name' | 'assignValue'>, value: string) => {
+        setTransferForms(prev => ({ ...prev, [id]: { ...prev[id], [field]: value } }))
+    }
+
+    const toggleSplit = (id: string, transfer: AnonymousTransfer) => {
+        setTransferForms(prev => {
+            const form = prev[id]
+            if (form.isSplit) {
+                return { ...prev, [id]: { ...form, isSplit: false, parts: [
+                    { name: '', valueStr: String(transfer.value), assignValue: '' },
+                    { name: '', valueStr: '0', assignValue: '' },
+                ]}}
+            }
+            return { ...prev, [id]: { ...form, isSplit: true, parts: [
+                { name: '', valueStr: String(transfer.value), assignValue: '' },
+                { name: '', valueStr: '0', assignValue: '' },
+            ]}}
+        })
+    }
+
+    const updatePart = (id: string, partIdx: number, field: keyof TransferPart, value: string) => {
+        setTransferForms(prev => {
+            const parts = [...prev[id].parts]
+            parts[partIdx] = { ...parts[partIdx], [field]: value }
+            return { ...prev, [id]: { ...prev[id], parts } }
+        })
+    }
+
+    const addPart = (id: string) => {
+        setTransferForms(prev => ({
+            ...prev,
+            [id]: { ...prev[id], parts: [...prev[id].parts, { name: '', valueStr: '0', assignValue: '' }] },
+        }))
+    }
+
+    const removePart = (id: string, partIdx: number) => {
+        setTransferForms(prev => {
+            const parts = prev[id].parts.filter((_, i) => i !== partIdx)
+            return { ...prev, [id]: { ...prev[id], parts } }
+        })
+    }
+
+    const getRemaining = (transfer: AnonymousTransfer, parts: TransferPart[]) => {
+        const used = parts.reduce((s, p) => s + (parseFloat(p.valueStr) || 0), 0)
+        return transfer.value - used
+    }
+
+    const isSplitValid = (transfer: AnonymousTransfer, parts: TransferPart[]) => {
+        const allFilled = parts.every(p => p.name.trim() && p.assignValue && (parseFloat(p.valueStr) || 0) > 0)
+        const remaining = Math.abs(getRemaining(transfer, parts))
+        return allFilled && remaining < 1
+    }
+
+    const transferReadyCount = anonymousTransfers.filter(t => {
+        const form = transferForms[t.id]
+        if (!form) return false
+        if (form.isSplit) return isSplitValid(t, form.parts)
+        return form.name.trim() !== '' && form.assignValue !== ''
+    }).length
+
+    const totalCount = transferReadyCount + assignedCount
+
+    const handleSaveAll = async () => {
+        if (isSaving || isLoading) return
+        setIsSaving(true)
+        let anonymousOk = true
+        try {
+            for (const transfer of anonymousTransfers) {
+                const form = transferForms[transfer.id]
+                if (!form) continue
+
+                if (form.isSplit) {
+                    if (!isSplitValid(transfer, form.parts)) continue
+                    await splitTransaction(transfer.id, form.parts.map(p => ({
+                        name: p.name.trim(),
+                        value: parseFloat(p.valueStr),
+                        budget_id: parseBudget(p.assignValue),
+                    })))
+                } else {
+                    const name = form.name.trim()
+                    if (!name || !form.assignValue) continue
+                    await updateTransaction(transfer.id, {
+                        name,
+                        budget_id: parseBudget(form.assignValue),
+                        debt_id: parseDebt(form.assignValue),
+                        goal_id: parseGoal(form.assignValue),
+                    })
+                }
+            }
+            if (transferReadyCount > 0) showSuccess('Guardado', `${transferReadyCount} transferencias identificadas`)
+        } catch {
+            showError('Error', 'No se pudieron guardar las transferencias')
+            anonymousOk = false
+        } finally {
+            setIsSaving(false)
+        }
+
+        if (!anonymousOk) return
+        await handleApply()
+    }
+
     const totalTransactions = groups.reduce((s, g) => s + g.count, 0)
+    const hasAnonymous = anonymousTransfers.length > 0
+    const hasGroups = groups.length > 0
 
     return (
-        <Modal isOpen title="Categorizar sin presupuesto" onClose={onClose} size="lg">
-            <div className="space-y-4">
-                <p className="text-sm text-secondary-500">
-                    {totalTransactions} {totalTransactions === 1 ? 'transacción' : 'transacciones'} de{' '}
-                    {groups.length} {groups.length === 1 ? 'comercio' : 'comercios'} sin presupuesto asignado.
-                </p>
+        <Modal isOpen title="Revisar importación" onClose={onClose} size="lg">
+            <div className="flex flex-col max-h-[72vh] overflow-hidden gap-4">
 
-                <div className="space-y-3 max-h-[55vh] overflow-y-auto pr-1">
-                    {groups.map(group => {
-                        const isDesglosado = desglosados.has(group.merchant_name)
-                        const groupTotal = group.transactions.reduce((s, t) => s + t.value, 0)
+                <div className="flex flex-col gap-4 flex-1 min-h-0">
 
-                        return (
-                            <div key={group.merchant_name} className="border border-secondary-100 dark:border-secondary-700 rounded-xl overflow-hidden">
-                                {/* Header del grupo */}
-                                <div className="p-3 space-y-2">
-                                    <div className="flex items-center justify-between gap-2">
-                                        <div className="min-w-0">
-                                            <p className="text-sm font-medium text-secondary-800 dark:text-secondary-200 truncate">{group.merchant_name}</p>
-                                            <p className="text-xs text-secondary-400 dark:text-secondary-500 mt-0.5">
-                                                {formatCOP(groupTotal)} · {group.count} {group.count === 1 ? 'transacción' : 'transacciones'}
-                                            </p>
+                {hasAnonymous && (
+                    <div className="flex flex-col gap-2 shrink-0">
+                        <div className="flex items-center gap-2">
+                            <Split size={14} className="text-amber-500" />
+                            <p className="text-sm font-medium text-secondary-700 dark:text-secondary-300">
+                                Transferencias sin identificar ({anonymousTransfers.length})
+                            </p>
+                        </div>
+
+                        <div className="space-y-3 max-h-[28vh] overflow-y-auto pr-1">
+                            {anonymousTransfers.map(transfer => {
+                                const form = transferForms[transfer.id]
+                                const dateLabel = new Date(transfer.date + 'T00:00:00').toLocaleDateString('es-CO', { day: '2-digit', month: 'short' })
+                                const remaining = form?.isSplit ? getRemaining(transfer, form.parts) : 0
+                                const splitOk = form?.isSplit ? isSplitValid(transfer, form.parts) : false
+
+                                return (
+                                    <div key={transfer.id} className="border border-amber-200 dark:border-amber-800/50 rounded-xl overflow-hidden">
+                                        <div className="px-3 pt-3 pb-2 space-y-2">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <p className="text-xs text-secondary-500 dark:text-secondary-400">
+                                                    {dateLabel} · <span className="font-medium text-secondary-700 dark:text-secondary-200">{formatCOP(transfer.value)}</span>
+                                                </p>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => toggleSplit(transfer.id, transfer)}
+                                                    className={`flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-lg border transition-colors ${
+                                                        form?.isSplit
+                                                            ? 'border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-700 dark:bg-amber-900/20 dark:text-amber-400'
+                                                            : 'border-secondary-200 dark:border-secondary-600 text-secondary-500 dark:text-secondary-400 hover:border-secondary-300 dark:hover:border-secondary-500'
+                                                    }`}
+                                                >
+                                                    <Split size={11} />
+                                                    {form?.isSplit ? 'Cancelar split' : 'Dividir'}
+                                                </button>
+                                            </div>
+
+                                            {!form?.isSplit && (
+                                                <>
+                                                    <input
+                                                        type="text"
+                                                        placeholder="¿Qué fue esto?"
+                                                        value={form?.name ?? ''}
+                                                        onChange={e => setTransferField(transfer.id, 'name', e.target.value)}
+                                                        className="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg text-sm bg-white dark:bg-secondary-700 text-secondary-800 dark:text-secondary-200 placeholder-secondary-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                                                    />
+                                                    <AssignSelect
+                                                        value={form?.assignValue ?? ''}
+                                                        budgets={budgets}
+                                                        debts={debts}
+                                                        activeGoals={activeGoals}
+                                                        archivedBudgets={archivedBudgets}
+                                                        onChange={v => setTransferField(transfer.id, 'assignValue', v)}
+                                                    />
+                                                </>
+                                            )}
                                         </div>
-                                        {group.count > 1 && (
-                                            <button
-                                                type="button"
-                                                onClick={() => toggleDesglose(group.merchant_name)}
-                                                title={isDesglosado ? 'Agrupar' : 'Desglosar'}
-                                                className="shrink-0 flex items-center gap-1 px-2 py-1 text-xs text-secondary-500 dark:text-secondary-400 border border-secondary-200 dark:border-secondary-600 rounded-lg hover:bg-secondary-50 dark:hover:bg-secondary-700 transition-colors"
-                                            >
-                                                <Rows3 size={12} />
-                                                {isDesglosado ? (
-                                                    <><ChevronUp size={12} /> Agrupar</>
-                                                ) : (
-                                                    <><ChevronDown size={12} /> Desglosar</>
-                                                )}
-                                            </button>
+
+                                        {form?.isSplit && (
+                                            <div className="border-t border-amber-100 dark:border-amber-800/30 px-3 py-2 space-y-2 bg-amber-50/40 dark:bg-amber-900/10">
+                                                {form.parts.map((part, idx) => (
+                                                    <div key={idx} className="flex items-center gap-2">
+                                                        <input
+                                                            type="text"
+                                                            placeholder="¿Qué fue?"
+                                                            value={part.name}
+                                                            onChange={e => updatePart(transfer.id, idx, 'name', e.target.value)}
+                                                            className="flex-1 px-2 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg text-xs bg-white dark:bg-secondary-700 text-secondary-800 dark:text-secondary-200 placeholder-secondary-400 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                                                        />
+                                                        <input
+                                                            type="number"
+                                                            value={part.valueStr}
+                                                            onChange={e => updatePart(transfer.id, idx, 'valueStr', e.target.value)}
+                                                            className="w-24 px-2 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg text-xs bg-white dark:bg-secondary-700 text-secondary-800 dark:text-secondary-200 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                                                        />
+                                                        <select
+                                                            value={part.assignValue}
+                                                            onChange={e => updatePart(transfer.id, idx, 'assignValue', e.target.value)}
+                                                            className="flex-1 px-2 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg text-xs bg-white dark:bg-secondary-700 text-secondary-700 dark:text-secondary-200 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                                                        >
+                                                            <option value="">Sin asignación</option>
+                                                            {budgets.map(b => (
+                                                                <option key={`budget:${b.id}`} value={`budget:${b.id}`}>{b.name}</option>
+                                                            ))}
+                                                            {archivedBudgets.map(b => (
+                                                                <option key={`budget:${b.id}`} value={`budget:${b.id}`}>{b.name}</option>
+                                                            ))}
+                                                        </select>
+                                                        {form.parts.length > 2 && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => removePart(transfer.id, idx)}
+                                                                className="p-1 text-secondary-400 hover:text-red-500 transition-colors"
+                                                            >
+                                                                <X size={14} />
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                ))}
+
+                                                <div className="flex items-center justify-between pt-1">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => addPart(transfer.id)}
+                                                        className="flex items-center gap-1 text-xs text-primary-600 dark:text-primary-400 hover:text-primary-700 transition-colors"
+                                                    >
+                                                        <Plus size={12} />
+                                                        Agregar parte
+                                                    </button>
+                                                    <span className={`text-xs font-medium ${splitOk ? 'text-primary-600 dark:text-primary-400' : Math.abs(remaining) < 1 ? 'text-primary-600' : 'text-amber-600 dark:text-amber-400'}`}>
+                                                        {splitOk ? '✓ Listo' : `Restante: ${formatCOP(remaining)}`}
+                                                    </span>
+                                                </div>
+                                            </div>
                                         )}
                                     </div>
+                                )
+                            })}
+                        </div>
+                    </div>
+                )}
 
-                                    {!isDesglosado && (
-                                        <>
-                                            <AssignSelect
-                                                value={assignments[group.merchant_name]?.value ?? ''}
-                                                budgets={budgets}
-                                                debts={debts}
-                                                activeGoals={activeGoals}
-                                                archivedBudgets={archivedBudgets}
-                                                onChange={v => setAssignment(group.merchant_name, 'value', v)}
-                                            />
-                                            {assignments[group.merchant_name]?.value.startsWith('budget:') && (
-                                                <label className="flex items-center gap-2 cursor-pointer select-none">
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={assignments[group.merchant_name].save_rule}
-                                                        onChange={e => setAssignment(group.merchant_name, 'save_rule', e.target.checked)}
-                                                        className="rounded accent-primary-500"
-                                                    />
-                                                    <span className="text-xs text-secondary-500 dark:text-secondary-400">Recordar para próximas importaciones</span>
-                                                </label>
+                {hasAnonymous && hasGroups && (
+                    <div className="border-t border-secondary-100 dark:border-secondary-700 pt-3">
+                        <p className="text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-3">
+                            Sin presupuesto ({totalTransactions} {totalTransactions === 1 ? 'transacción' : 'transacciones'})
+                        </p>
+                    </div>
+                )}
+
+                {!hasAnonymous && hasGroups && (
+                    <p className="text-sm text-secondary-500">
+                        {totalTransactions} {totalTransactions === 1 ? 'transacción' : 'transacciones'} de{' '}
+                        {groups.length} {groups.length === 1 ? 'comercio' : 'comercios'} sin presupuesto asignado.
+                    </p>
+                )}
+
+                {hasGroups && (
+                    <div className="space-y-3 max-h-[28vh] overflow-y-auto pr-1">
+                        {groups.map(group => {
+                            const isDesglosado = desglosados.has(group.merchant_name)
+                            const groupTotal = group.transactions.reduce((s, t) => s + t.value, 0)
+
+                            return (
+                                <div key={group.merchant_name} className="border border-secondary-100 dark:border-secondary-700 rounded-xl overflow-hidden">
+                                    <div className="p-3 space-y-2">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <div className="min-w-0">
+                                                <p className="text-sm font-medium text-secondary-800 dark:text-secondary-200 truncate">{group.merchant_name}</p>
+                                                <p className="text-xs text-secondary-400 dark:text-secondary-500 mt-0.5">
+                                                    {formatCOP(groupTotal)} · {group.count} {group.count === 1 ? 'transacción' : 'transacciones'}
+                                                </p>
+                                            </div>
+                                            {group.count > 1 && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => toggleDesglose(group.merchant_name)}
+                                                    title={isDesglosado ? 'Agrupar' : 'Desglosar'}
+                                                    className="shrink-0 flex items-center gap-1 px-2 py-1 text-xs text-secondary-500 dark:text-secondary-400 border border-secondary-200 dark:border-secondary-600 rounded-lg hover:bg-secondary-50 dark:hover:bg-secondary-700 transition-colors"
+                                                >
+                                                    <Rows3 size={12} />
+                                                    {isDesglosado ? (
+                                                        <><ChevronUp size={12} /> Agrupar</>
+                                                    ) : (
+                                                        <><ChevronDown size={12} /> Desglosar</>
+                                                    )}
+                                                </button>
                                             )}
-                                        </>
-                                    )}
-                                </div>
+                                        </div>
 
-                                {/* Filas individuales al desglosar */}
-                                {isDesglosado && (
-                                    <div className="border-t border-secondary-100 dark:border-secondary-700 divide-y divide-secondary-50 dark:divide-secondary-700">
-                                        {group.transactions.map(t => (
-                                            <div key={t.id} className="px-3 py-2 space-y-1.5 bg-secondary-50/40 dark:bg-secondary-700/30">
-                                                <div className="flex items-center justify-between text-xs text-secondary-500 dark:text-secondary-400">
-                                                    <span>{new Date(t.date + 'T00:00:00').toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
-                                                    <span className="font-medium text-secondary-700 dark:text-secondary-300">{formatCOP(t.value)}</span>
-                                                </div>
+                                        {!isDesglosado && (
+                                            <>
                                                 <AssignSelect
-                                                    value={assignments[t.id]?.value ?? ''}
+                                                    value={assignments[group.merchant_name]?.value ?? ''}
                                                     budgets={budgets}
                                                     debts={debts}
                                                     activeGoals={activeGoals}
                                                     archivedBudgets={archivedBudgets}
-                                                    onChange={v => setAssignment(t.id, 'value', v)}
+                                                    onChange={v => setAssignment(group.merchant_name, 'value', v)}
                                                 />
-                                            </div>
-                                        ))}
+                                                {assignments[group.merchant_name]?.value.startsWith('budget:') && (
+                                                    <label className="flex items-center gap-2 cursor-pointer select-none">
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={assignments[group.merchant_name].save_rule}
+                                                            onChange={e => setAssignment(group.merchant_name, 'save_rule', e.target.checked)}
+                                                            className="rounded accent-primary-500"
+                                                        />
+                                                        <span className="text-xs text-secondary-500 dark:text-secondary-400">Recordar para próximas importaciones</span>
+                                                    </label>
+                                                )}
+                                            </>
+                                        )}
                                     </div>
-                                )}
-                            </div>
-                        )
-                    })}
+
+                                    {isDesglosado && (
+                                        <div className="border-t border-secondary-100 dark:border-secondary-700 divide-y divide-secondary-50 dark:divide-secondary-700">
+                                            {group.transactions.map(t => (
+                                                <div key={t.id} className="px-3 py-2 space-y-1.5 bg-secondary-50/40 dark:bg-secondary-700/30">
+                                                    <div className="flex items-center justify-between text-xs text-secondary-500 dark:text-secondary-400">
+                                                        <span>{new Date(t.date + 'T00:00:00').toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+                                                        <span className="font-medium text-secondary-700 dark:text-secondary-300">{formatCOP(t.value)}</span>
+                                                    </div>
+                                                    <AssignSelect
+                                                        value={assignments[t.id]?.value ?? ''}
+                                                        budgets={budgets}
+                                                        debts={debts}
+                                                        activeGoals={activeGoals}
+                                                        archivedBudgets={archivedBudgets}
+                                                        onChange={v => setAssignment(t.id, 'value', v)}
+                                                    />
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            )
+                        })}
+                    </div>
+                )}
+
                 </div>
 
-                <div className="flex gap-3 pt-1">
+                <div className="shrink-0 flex gap-3 pt-3 border-t border-secondary-100 dark:border-secondary-700">
                     <button
                         type="button"
                         onClick={onClose}
@@ -183,11 +465,11 @@ const CategorizationReviewModal = ({ groups, onClose, onComplete }: Props) => {
                     </button>
                     <button
                         type="button"
-                        onClick={handleApply}
-                        disabled={assignedCount === 0 || isLoading}
+                        onClick={handleSaveAll}
+                        disabled={totalCount === 0 || isSaving || isLoading}
                         className="flex-1 py-2.5 bg-primary-500 text-white font-medium rounded-xl hover:bg-primary-600 active:bg-primary-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors text-sm"
                     >
-                        {isLoading ? 'Aplicando...' : `Aplicar${assignedCount > 0 ? ` (${assignedCount})` : ''}`}
+                        {isSaving || isLoading ? 'Guardando...' : `Guardar${totalCount > 0 ? ` (${totalCount})` : ''}`}
                     </button>
                 </div>
             </div>

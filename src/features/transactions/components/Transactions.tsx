@@ -35,7 +35,7 @@ const Transactions = () => {
 
     const { formatCurrency } = useUserPreferences()
     const { transactions, isLoading, error, refetch } = useTransactions(period)
-    const { groups: uncategorizedGroups, count: uncategorizedCount, refetch: refetchBadge } = useUncategorizedBadge()
+    const { groups: uncategorizedGroups, anonymousTransfers, count: uncategorizedCount, refetch: refetchBadge } = useUncategorizedBadge()
 
     const { income, totalExpenses } = useMemo(() => ({
         income: transactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.value, 0),
@@ -153,9 +153,10 @@ const Transactions = () => {
                 />
             )}
 
-            {showReview && uncategorizedGroups.length > 0 && (
+            {showReview && (uncategorizedGroups.length > 0 || anonymousTransfers.length > 0) && (
                 <CategorizationReviewModal
                     groups={uncategorizedGroups}
+                    anonymousTransfers={anonymousTransfers}
                     onClose={() => setShowReview(false)}
                     onComplete={() => { refetch(); refetchBadge() }}
                 />

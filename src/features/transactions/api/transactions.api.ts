@@ -1,6 +1,6 @@
 import webServices from '../../../utils/webservices'
 import type { ApiResponse } from '../../../types/api'
-import type { Transaction, TransactionPeriod, BulkImportResult, MerchantGroup } from '../types/transactions.types'
+import type { Transaction, TransactionPeriod, BulkImportResult, MerchantGroup, AnonymousTransfer } from '../types/transactions.types'
 import type { SpendingAnalysisResponse } from '../types/spending-analysis.types'
 
 export const getTransactions = (userId: string, period?: TransactionPeriod) =>
@@ -82,4 +82,21 @@ export const getTransactionsByDate = (userId: string, date: string) =>
     webServices.GetData<ApiResponse<Transaction[]>>({
         endpoint: `/api/transactions/${userId}`,
         params: { date },
+    })
+
+export interface SplitPart {
+    name: string
+    value: number
+    budget_id: number | null
+}
+
+export const getAnonymousTransfers = (userId: string) =>
+    webServices.GetData<ApiResponse<AnonymousTransfer[]>>({
+        endpoint: `/api/transactions/anonymous/${userId}`,
+    })
+
+export const splitTransaction = (id: string, parts: SplitPart[]) =>
+    webServices.SetData<ApiResponse<null>>({
+        endpoint: `/api/transactions/${id}/split`,
+        data: { parts },
     })

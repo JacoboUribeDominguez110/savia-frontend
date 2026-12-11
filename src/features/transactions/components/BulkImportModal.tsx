@@ -55,17 +55,21 @@ const BulkImportModal = ({ onClose, onSuccess }: BulkImportModalProps) => {
         onClose()
     }
 
-    if (showReview && result?.uncategorized_groups.length) {
+    const hasReviewItems = (result?.uncategorized_groups?.length ?? 0) > 0 || (result?.anonymous_transfers?.length ?? 0) > 0
+
+    if (showReview && hasReviewItems) {
         return (
             <CategorizationReviewModal
-                groups={result.uncategorized_groups}
+                groups={result!.uncategorized_groups ?? []}
+                anonymousTransfers={result!.anonymous_transfers ?? []}
                 onClose={handleClose}
                 onComplete={() => { onSuccess(); handleClose() }}
             />
         )
     }
 
-    const uncategorizedCount = result?.uncategorized_groups.reduce((s, g) => s + g.count, 0) ?? 0
+    const uncategorizedCount = result?.uncategorized_groups?.reduce((s, g) => s + g.count, 0) ?? 0
+    const anonymousCount = result?.anonymous_transfers?.length ?? 0
 
     return (
         <Modal isOpen title="Importar transacciones" onClose={handleClose}>
@@ -134,6 +138,11 @@ const BulkImportModal = ({ onClose, onSuccess }: BulkImportModalProps) => {
                                 {uncategorizedCount} sin presupuesto asignado
                             </p>
                         )}
+                        {anonymousCount > 0 && (
+                            <p className="text-xs text-secondary-500 pl-7">
+                                {anonymousCount} transferencias sin identificar
+                            </p>
+                        )}
                     </div>
                 )}
 
@@ -162,14 +171,14 @@ const BulkImportModal = ({ onClose, onSuccess }: BulkImportModalProps) => {
                         >
                             {isLoading ? 'Importando...' : t('common.import')}
                         </button>
-                    ) : uncategorizedCount > 0 ? (
+                    ) : hasReviewItems ? (
                         <button
                             type="button"
                             onClick={() => setShowReview(true)}
                             className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-primary-500 text-white font-medium rounded-xl hover:bg-primary-600 active:bg-primary-700 transition-colors text-sm"
                         >
                             <Tag size={14} />
-                            Categorizar ({uncategorizedCount})
+                            Revisar ({uncategorizedCount + anonymousCount})
                         </button>
                     ) : null}
                 </div>

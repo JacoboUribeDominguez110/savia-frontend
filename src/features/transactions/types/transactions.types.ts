@@ -34,10 +34,18 @@ export interface MerchantGroup {
     transactions: MerchantTransaction[]
 }
 
+export interface AnonymousTransfer {
+    id: string
+    name: string
+    value: number
+    date: string
+}
+
 export interface BulkImportResult {
     inserted: number
     categorized: number
     uncategorized_groups: MerchantGroup[]
+    anonymous_transfers: AnonymousTransfer[]
 }
 
 export interface Transaction {
