@@ -3,9 +3,12 @@ import type { DebtCategory, PaymentFrequency, LoanEstimate } from '../types/debt
 export const formatCOP = (value: number) =>
     new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(value)
 
-export const formatDate = (dateStr: string | null) => {
+export const formatDate = (dateStr: string | null | undefined) => {
     if (!dateStr) return '—'
-    return new Date(dateStr + 'T00:00:00').toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' })
+    const normalized = dateStr.includes('T') ? dateStr : dateStr + 'T00:00:00'
+    const date = new Date(normalized)
+    if (isNaN(date.getTime())) return '—'
+    return date.toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
 export const getInitials = (name: string) =>

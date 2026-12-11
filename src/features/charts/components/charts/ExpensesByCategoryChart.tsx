@@ -61,7 +61,7 @@ const ExpensesByCategoryChart = ({ chartId }: ExpensesByCategoryChartProps) => {
                                 iconType="circle"
                                 iconSize={8}
                                 formatter={(value) => (
-                                    <span className="text-sm text-secondary-700">{value}</span>
+                                    <span className="text-sm text-secondary-700 dark:text-secondary-200">{value}</span>
                                 )}
                             />
                         </PieChart>

@@ -21,9 +21,12 @@ const ProtectedRoute = () => {
 
         verifyToken()
             .then(() => setStatus('valid'))
-            .catch(() => {
-                tokenStorage.remove()
-                webServices.clearAuthToken()
+            .catch((error: Error) => {
+                const isAuthError = /HTTP 40[13]/.test(error?.message ?? '')
+                if (isAuthError) {
+                    tokenStorage.remove()
+                    webServices.clearAuthToken()
+                }
                 navigate('/login', { replace: true })
             })
     }, [navigate])

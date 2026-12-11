@@ -380,6 +380,9 @@ const CategorizationReviewModal = ({ groups, anonymousTransfers = [], onClose, o
                                                 <p className="text-sm font-medium text-secondary-800 dark:text-secondary-200 truncate">{group.merchant_name}</p>
                                                 <p className="text-xs text-secondary-400 dark:text-secondary-500 mt-0.5">
                                                     {formatCOP(groupTotal)} · {group.count} {group.count === 1 ? 'transacción' : 'transacciones'}
+                                                    {group.count === 1 && group.transactions[0] && (
+                                                        <> · {new Date(group.transactions[0].date + 'T00:00:00').toLocaleDateString('es-CO', { day: '2-digit', month: 'short' })}</>
+                                                    )}
                                                 </p>
                                             </div>
                                             {group.count > 1 && (

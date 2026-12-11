@@ -1,11 +1,18 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { DollarSign, Mail, Lock, Eye, EyeOff, ArrowRight, AlertCircle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 import { useLogin } from '../hooks/useLogin'
+import { tokenStorage } from '../utils/token.storage'
 
 const Login = () => {
     const { email, setEmail, password, setPassword, remember, setRemember, isLoading, error, isValid, handleSubmit } = useLogin()
     const { t } = useTranslation()
+    const navigate = useNavigate()
+
+    useEffect(() => {
+        if (tokenStorage.get()) navigate('/dashboard', { replace: true })
+    }, [navigate])
     const [showPassword, setShowPassword] = useState(false)
 
     return (
