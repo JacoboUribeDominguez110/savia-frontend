@@ -11,7 +11,9 @@ import SpendingAnalysis from './spending_analysis/SpendingAnalysis'
 
 import { useTransactions } from '../hooks/useTransactions'
 import { exportTransactionsToCsv } from '../utils/export.utils'
+import { exportMonthlySummaryToPdf } from '../utils/pdf.utils'
 import { useUncategorizedBadge } from '../hooks/useUncategorizedBadge'
+import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 
 import type { Transaction, TransactionPeriod } from '../types/transactions.types'
 import { PERIOD_OPTIONS } from '../types/transactions.types'
@@ -31,6 +33,7 @@ const Transactions = () => {
     const [showImport, setShowImport] = useState(false)
     const [showReview, setShowReview] = useState(false)
 
+    const { formatCurrency } = useUserPreferences()
     const { transactions, isLoading, error, refetch } = useTransactions(period)
     const { groups: uncategorizedGroups, count: uncategorizedCount, refetch: refetchBadge } = useUncategorizedBadge()
 
@@ -65,6 +68,15 @@ const Transactions = () => {
                     >
                         <Download size={15} />
                         {t('transactions.export')}
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => exportMonthlySummaryToPdf(transactions, period, formatCurrency)}
+                        disabled={transactions.length === 0}
+                        className="flex items-center gap-2 px-4 py-2 border border-secondary-200 dark:border-secondary-700 text-secondary-700 dark:text-secondary-200 text-sm font-medium rounded-xl hover:bg-secondary-50 dark:hover:bg-secondary-700 active:bg-secondary-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    >
+                        <Download size={15} />
+                        PDF
                     </button>
                     <button
                         type="button"

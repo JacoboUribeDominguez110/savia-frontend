@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import {
     BarChart,
     Bar,
@@ -6,10 +7,12 @@ import {
     Tooltip,
     ResponsiveContainer,
     CartesianGrid,
+    Cell,
 } from 'recharts'
 
 import { useChartData } from '../../hooks/useCharts'
 import { useUserPreferences } from '../../../profile/context/UserPreferencesContext'
+import { resolveColor } from '../../../transactions/utils/spending-analysis.utils'
 
 import type { ScheduledExpenseItem } from '../../../../types/charts.types'
 
@@ -62,22 +65,45 @@ const MirroredYAxisTick = ({ x, y, payload, formatFn }: YAxisTickProps) => {
 const ScheduledExpensesChart = ({ chartId }: ScheduledExpensesChartProps) => {
     const { data, details } = useChartData(chartId)
     const { formatCurrency } = useUserPreferences()
+    const [hiddenIds, setHiddenIds] = useState<Set<number>>(new Set())
 
     const expenses = data as ScheduledExpenseItem[]
     const total = (details.total as number) ?? 0
 
+    const toggle = (id: number) => {
+        setHiddenIds(prev => {
+            const next = new Set(prev)
+            if (next.has(id)) next.delete(id)
+            else next.add(id)
+            return next
+        })
+    }
+
+    const visibleExpenses = expenses.filter(e => !hiddenIds.has(e.id))
+    const visibleTotal = visibleExpenses.reduce((sum, e) => sum + e.amount, 0)
+    const isFiltered = hiddenIds.size > 0
+
     return (
         <div className="flex flex-col h-full">
-            <div className="mb-6">
+            <div className="mb-4">
                 <h2 className="text-xl font-semibold text-secondary-900 dark:text-white">Gastos programados</h2>
                 <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-1">
-                    Total: <span className="font-medium text-secondary-700 dark:text-secondary-300">{formatCurrency(total)}</span>
+                    {isFiltered ? (
+                        <>
+                            Mostrando{' '}
+                            <span className="font-medium text-secondary-700 dark:text-secondary-300">{formatCurrency(visibleTotal)}</span>
+                            {' '}de{' '}
+                            <span className="font-medium text-secondary-700 dark:text-secondary-300">{formatCurrency(total)}</span>
+                        </>
+                    ) : (
+                        <>Total: <span className="font-medium text-secondary-700 dark:text-secondary-300">{formatCurrency(total)}</span></>
+                    )}
                 </p>
             </div>
 
             <div className="flex-1 min-h-0">
                 <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={expenses} margin={{ top: 4, right: 16, left: 16, bottom: 48 }}>
+                    <BarChart data={visibleExpenses} margin={{ top: 4, right: 16, left: 16, bottom: 48 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
                         <XAxis
                             dataKey="name"
@@ -101,10 +127,43 @@ const ScheduledExpensesChart = ({ chartId }: ScheduledExpensesChartProps) => {
                                 boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
                             }}
                         />
-                        <Bar dataKey="amount" radius={[4, 4, 0, 0]} fill="#22c55e" maxBarSize={28} />
+                        <Bar dataKey="amount" radius={[4, 4, 0, 0]} maxBarSize={28}>
+                            {visibleExpenses.map((entry, index) => (
+                                <Cell
+                                    key={`cell-${entry.id}`}
+                                    fill={resolveColor(entry.category_color, index)}
+                                />
+                            ))}
+                        </Bar>
                     </BarChart>
                 </ResponsiveContainer>
             </div>
+
+            {expenses.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                    {expenses.map((expense, index) => {
+                        const isHidden = hiddenIds.has(expense.id)
+                        const color = resolveColor(expense.category_color, index)
+                        return (
+                            <button
+                                key={expense.id}
+                                onClick={() => toggle(expense.id)}
+                                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-medium transition-all ${
+                                    isHidden
+                                        ? 'opacity-40 border-secondary-200 dark:border-secondary-700 text-secondary-400 dark:text-secondary-500'
+                                        : 'border-secondary-200 dark:border-secondary-700 text-secondary-700 dark:text-secondary-300 hover:border-secondary-300 dark:hover:border-secondary-600'
+                                }`}
+                            >
+                                <span
+                                    className="w-2 h-2 rounded-full shrink-0"
+                                    style={{ backgroundColor: isHidden ? '#94a3b8' : color }}
+                                />
+                                <span className={isHidden ? 'line-through' : ''}>{expense.name}</span>
+                            </button>
+                        )
+                    })}
+                </div>
+            )}
         </div>
     )
 }

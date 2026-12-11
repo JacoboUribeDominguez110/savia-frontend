@@ -22,19 +22,19 @@ function getFirstDayOfWeek(): number {
 }
 
 function intensityColor(amount: number, max: number): string {
-    if (amount === 0 || max === 0) return 'bg-secondary-100'
+    if (amount === 0 || max === 0) return 'bg-secondary-100 dark:bg-secondary-700'
     const ratio = amount / max
-    if (ratio < 0.2) return 'bg-primary-100'
-    if (ratio < 0.4) return 'bg-primary-200'
-    if (ratio < 0.6) return 'bg-amber-200'
-    if (ratio < 0.8) return 'bg-orange-300'
-    return 'bg-red-400'
+    if (ratio < 0.2) return 'bg-primary-100 dark:bg-primary-900'
+    if (ratio < 0.4) return 'bg-primary-200 dark:bg-primary-800'
+    if (ratio < 0.6) return 'bg-amber-200 dark:bg-amber-700'
+    if (ratio < 0.8) return 'bg-orange-300 dark:bg-orange-600'
+    return 'bg-red-400 dark:bg-red-600'
 }
 
 function intensityTextColor(amount: number, max: number): string {
-    if (amount === 0 || max === 0) return 'text-secondary-400'
+    if (amount === 0 || max === 0) return 'text-secondary-400 dark:text-secondary-500'
     const ratio = amount / max
-    if (ratio < 0.6) return 'text-secondary-700'
+    if (ratio < 0.6) return 'text-secondary-700 dark:text-secondary-200'
     return 'text-white'
 }
 
@@ -141,7 +141,14 @@ const DailyHeatmapChart = ({ chartId }: DailyHeatmapChartProps) => {
 
             <div className="flex items-center gap-1.5 mt-3">
                 <span className="text-xs text-secondary-400 dark:text-secondary-500">Menos</span>
-                {['bg-secondary-100', 'bg-primary-100', 'bg-primary-200', 'bg-amber-200', 'bg-orange-300', 'bg-red-400'].map((cls, i) => (
+                {[
+                    'bg-secondary-100 dark:bg-secondary-700',
+                    'bg-primary-100 dark:bg-primary-900',
+                    'bg-primary-200 dark:bg-primary-800',
+                    'bg-amber-200 dark:bg-amber-700',
+                    'bg-orange-300 dark:bg-orange-600',
+                    'bg-red-400 dark:bg-red-600',
+                ].map((cls, i) => (
                     <div key={i} className={`w-4 h-4 rounded ${cls}`} />
                 ))}
                 <span className="text-xs text-secondary-400 dark:text-secondary-500">Más</span>

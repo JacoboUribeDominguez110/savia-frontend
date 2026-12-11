@@ -55,3 +55,12 @@
 
 @import "./base.css";
 @import "./components.css";
+
+@media print {
+  body > * {
+    display: none !important;
+  }
+  #savia-print-summary {
+    display: block !important;
+  }
+}

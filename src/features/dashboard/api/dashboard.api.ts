@@ -18,3 +18,8 @@ export const getMonthlySpending = (userId: string) =>
         endpoint: `/api/charts/monthly-expenses/${userId}`,
     })
 
+export const getStreak = (userId: string) =>
+    webServices.GetData<ApiResponse<{ streak: number; last_variable_date: string | null }>>({
+        endpoint: `/api/dashboard/${userId}/streak`,
+    })
+

@@ -5,6 +5,7 @@ import PaymentSchedule from './PaymentSchedule/PaymentSchedule'
 import FinancialTrendChart from './FinancialTrendChart'
 import FinancialInsights from './FinancialInsights'
 import EmergencyFundWidget from './EmergencyFundWidget'
+import SavingsStreakWidget from './SavingsStreakWidget'
 
 import { useDashboard } from '../hooks/useDashboard'
 
@@ -18,8 +19,12 @@ const Dashboard = () => {
                 <FinancialHero data={financialHero} isLoading={isLoading} />
             </div>
 
-            <div className="lg:col-span-3">
+            <div className="lg:col-span-2">
                 <EmergencyFundWidget />
+            </div>
+
+            <div className="lg:col-span-1">
+                <SavingsStreakWidget />
             </div>
 
             <div className="lg:col-span-3">
