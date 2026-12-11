@@ -1,14 +1,12 @@
 import { useState } from 'react'
 import { ChevronDown, ChevronUp, Rows3, Split, X, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useSelector } from 'react-redux'
 
 import Modal from '../../../components/shared/modal/Modal'
 import { useCategorizationReview } from '../hooks/useCategorizationReview'
-import { updateTransaction, bulkCategorizeTransactions, splitTransaction } from '../api/transactions.api'
+import { updateTransaction, splitTransaction } from '../api/transactions.api'
 import { useToast } from '../../../hooks/useToast'
 import type { MerchantGroup, AnonymousTransfer } from '../types/transactions.types'
-import type { RootState } from '../../../store'
 
 interface Props {
     groups: MerchantGroup[]
@@ -110,7 +108,6 @@ const initTransferForms = (transfers: AnonymousTransfer[]): Record<string, Trans
 
 const CategorizationReviewModal = ({ groups, anonymousTransfers = [], onClose, onComplete }: Props) => {
     const { t } = useTranslation()
-    const userId = useSelector((state: RootState) => state.shared.user_id)
     const { showSuccess, showError } = useToast()
 
     const { budgets, debts, activeGoals, archivedBudgets, assignments, setAssignment, desglosados, toggleDesglose, assignedCount, isLoading, handleApply } =

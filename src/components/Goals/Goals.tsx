@@ -608,6 +608,7 @@ const GoalCard = ({ goal, term, onEdit, onDelete, onToggle, onMarkEmergencyFund 
 
 const GoalCardOverlay = ({ goal, term }: { goal: Goal; term: Term }) => {
   const cfg = TERM_CONFIG[term]
+  const { formatCurrency } = useUserPreferences()
   return (
     <div className={`bg-white dark:bg-secondary-800 border-2 ${cfg.border} rounded-xl p-4 shadow-2xl rotate-1 cursor-grabbing`}>
       <div className="flex items-start gap-2.5">
