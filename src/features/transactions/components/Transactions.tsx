@@ -44,12 +44,12 @@ const Transactions = () => {
 
     return (
         <div>
-            <div className="flex items-start justify-between mb-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between mb-6">
                 <div>
                     <h1 className="text-2xl font-bold text-secondary-900 dark:text-white">{t('transactions.title')}</h1>
                     <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-1">{t('transactions.subtitle')}</p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                     {uncategorizedCount > 0 && (
                         <button
                             type="button"
@@ -64,7 +64,7 @@ const Transactions = () => {
                         type="button"
                         onClick={() => exportTransactionsToCsv(transactions, period)}
                         disabled={transactions.length === 0}
-                        className="flex items-center gap-2 px-4 py-2 border border-secondary-200 dark:border-secondary-700 text-secondary-700 dark:text-secondary-200 text-sm font-medium rounded-xl hover:bg-secondary-50 dark:hover:bg-secondary-700 active:bg-secondary-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                        className="hidden sm:flex items-center gap-2 px-4 py-2 border border-secondary-200 dark:border-secondary-700 text-secondary-700 dark:text-secondary-200 text-sm font-medium rounded-xl hover:bg-secondary-50 dark:hover:bg-secondary-700 active:bg-secondary-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                     >
                         <Download size={15} />
                         {t('transactions.export')}
@@ -73,7 +73,7 @@ const Transactions = () => {
                         type="button"
                         onClick={() => exportMonthlySummaryToPdf(transactions, period, formatCurrency)}
                         disabled={transactions.length === 0}
-                        className="flex items-center gap-2 px-4 py-2 border border-secondary-200 dark:border-secondary-700 text-secondary-700 dark:text-secondary-200 text-sm font-medium rounded-xl hover:bg-secondary-50 dark:hover:bg-secondary-700 active:bg-secondary-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                        className="hidden sm:flex items-center gap-2 px-4 py-2 border border-secondary-200 dark:border-secondary-700 text-secondary-700 dark:text-secondary-200 text-sm font-medium rounded-xl hover:bg-secondary-50 dark:hover:bg-secondary-700 active:bg-secondary-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                     >
                         <Download size={15} />
                         PDF
@@ -89,7 +89,7 @@ const Transactions = () => {
                 </div>
             </div>
 
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
                 <div className="flex gap-1 bg-secondary-100 dark:bg-secondary-800 p-1 rounded-xl w-fit">
                     {TABS.map(tab => {
                         const Icon = tab.icon

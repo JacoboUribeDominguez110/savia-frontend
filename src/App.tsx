@@ -53,7 +53,7 @@ function App() {
           <div className="min-h-screen bg-gradient-to-br from-secondary-50 to-primary-50 dark:from-secondary-900 dark:to-secondary-800">
             <Header />
             <QuickTransactionFAB />
-            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-[calc(2rem+env(safe-area-inset-bottom))]">
               <Routes>
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/families" element={<Families />} />
