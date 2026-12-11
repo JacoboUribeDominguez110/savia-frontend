@@ -1,5 +1,8 @@
+import { useState } from 'react'
+
 import { useChartData } from '../../hooks/useCharts'
 import { useUserPreferences } from '../../../profile/context/UserPreferencesContext'
+import DayTransactionsModal from './DayTransactionsModal'
 import type { DailyHeatmapItem } from '../../../../types/charts.types'
 
 interface DailyHeatmapChartProps {
@@ -38,6 +41,7 @@ function intensityTextColor(amount: number, max: number): string {
 const DailyHeatmapChart = ({ chartId }: DailyHeatmapChartProps) => {
     const { data, details, isLoading } = useChartData(chartId)
     const { formatCurrency, formatDate } = useUserPreferences()
+    const [selectedDate, setSelectedDate] = useState<string | null>(null)
 
     const days = data as DailyHeatmapItem[]
     const total = (details.total as number) ?? 0
@@ -55,6 +59,13 @@ const DailyHeatmapChart = ({ chartId }: DailyHeatmapChartProps) => {
 
     const now = new Date()
     const monthLabel = formatDate(now, { month: 'long', year: 'numeric' })
+
+    const toDateString = (dayNum: number) => {
+        const y = now.getFullYear()
+        const m = String(now.getMonth() + 1).padStart(2, '0')
+        const d = String(dayNum).padStart(2, '0')
+        return `${y}-${m}-${d}`
+    }
 
     if (isLoading) {
         return (
@@ -109,10 +120,12 @@ const DailyHeatmapChart = ({ chartId }: DailyHeatmapChartProps) => {
                         const isToday = dayNum === now.getDate()
 
                         return (
-                            <div
+                            <button
                                 key={i}
+                                type="button"
                                 title={amount > 0 ? `Día ${dayNum}: ${formatCurrency(amount)}` : `Día ${dayNum}: sin gastos`}
-                                className={`rounded-lg flex flex-col items-center justify-center cursor-default transition-opacity hover:opacity-80 ${bgClass} ${isToday ? 'ring-2 ring-primary-500 ring-offset-1' : ''}`}
+                                onClick={() => setSelectedDate(toDateString(dayNum))}
+                                className={`rounded-lg flex flex-col items-center justify-center cursor-pointer transition-opacity hover:opacity-75 active:scale-95 ${bgClass} ${isToday ? 'ring-2 ring-primary-500 ring-offset-1' : ''}`}
                             >
                                 <span className={`text-xs font-medium ${textClass}`}>{dayNum}</span>
                                 {amount > 0 && (
@@ -120,7 +133,7 @@ const DailyHeatmapChart = ({ chartId }: DailyHeatmapChartProps) => {
                                         {formatCurrency(amount).replace(/[^0-9.,kmKM]/g, '').slice(0, 6)}
                                     </span>
                                 )}
-                            </div>
+                            </button>
                         )
                     })}
                 </div>
@@ -133,6 +146,11 @@ const DailyHeatmapChart = ({ chartId }: DailyHeatmapChartProps) => {
                 ))}
                 <span className="text-xs text-secondary-400 dark:text-secondary-500">Más</span>
             </div>
+
+            <DayTransactionsModal
+                date={selectedDate}
+                onClose={() => setSelectedDate(null)}
+            />
         </div>
     )
 }

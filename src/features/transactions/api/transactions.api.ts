@@ -77,3 +77,9 @@ export const getImportHint = (userId: string) =>
     webServices.GetData<ApiResponse<ImportHint>>({
         endpoint: `/api/transactions/import-hint/${userId}`,
     })
+
+export const getTransactionsByDate = (userId: string, date: string) =>
+    webServices.GetData<ApiResponse<Transaction[]>>({
+        endpoint: `/api/transactions/${userId}`,
+        params: { date },
+    })
