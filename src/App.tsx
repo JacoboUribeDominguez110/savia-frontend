@@ -21,6 +21,7 @@ import Settings from './features/settings/components/Settings'
 import QuickTransactionFAB from './features/quick_transaction/components/QuickTransactionFAB'
 import Login from './features/auth/components/Login'
 import ProtectedRoute from './features/auth/components/ProtectedRoute'
+import InstallPrompt from './components/InstallPrompt'
 import { tokenStorage } from './features/auth/utils/token.storage'
 import webServices from './utils/webservices'
 import { UserPreferencesProvider } from './features/profile/context/UserPreferencesContext'
@@ -40,6 +41,8 @@ function App() {
   }, [dispatch])
 
   return (
+    <>
+    <InstallPrompt />
     <Routes>
       <Route path="/login" element={<Login />} />
 
@@ -73,6 +76,7 @@ function App() {
         } />
       </Route>
     </Routes>
+    </>
   )
 }
 
