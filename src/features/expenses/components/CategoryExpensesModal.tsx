@@ -1,4 +1,5 @@
 import { X, Repeat, Calendar, DollarSign } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import type { CategoryDisplayItem } from '../api/expenses.adapter'
 import type { CategoryExpenseItem } from '../../../types/expenses'
@@ -20,6 +21,7 @@ interface CategoryExpensesModalProps {
 }
 
 const CategoryExpensesModal = ({ category, onClose }: CategoryExpensesModalProps) => {
+    const { t } = useTranslation()
     const { formatCurrency } = useUserPreferences()
     const Icon = category.icon
     const { expenses } = category
@@ -106,7 +108,7 @@ const CategoryExpensesModal = ({ category, onClose }: CategoryExpensesModalProps
                         onClick={onClose}
                         className="px-4 py-2 text-sm font-medium text-secondary-600 dark:text-secondary-300 hover:text-secondary-900 dark:hover:text-white hover:bg-secondary-100 dark:hover:bg-secondary-700 rounded-xl transition-colors"
                     >
-                        Cerrar
+                        {t('common.close')}
                     </button>
                 </div>
             </div>

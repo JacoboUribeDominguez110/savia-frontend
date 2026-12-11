@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Bell, Calendar, PieChart, AlertTriangle, Info, AlertCircle } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useNotifications } from '../hooks/useNotifications'
 import type { AppNotification } from '../api/notifications.api'
 
@@ -37,6 +38,7 @@ const NotificationItem = ({ n }: { n: AppNotification }) => {
 
 const NotificationsBell = () => {
     const { notifications, count } = useNotifications()
+    const { t } = useTranslation()
     const [open, setOpen] = useState(false)
     const ref = useRef<HTMLDivElement>(null)
 
@@ -58,7 +60,7 @@ const NotificationsBell = () => {
             <button
                 onClick={() => setOpen(v => !v)}
                 className="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-secondary-200 dark:border-secondary-700 hover:border-secondary-300 hover:bg-secondary-50 dark:hover:bg-secondary-700 transition-all duration-200"
-                title="Notificaciones"
+                title={t('notifications.title')}
             >
                 <Bell size={14} className={count > 0 ? 'text-secondary-700' : 'text-secondary-400'} />
                 {count > 0 && (
@@ -71,9 +73,9 @@ const NotificationsBell = () => {
             {open && (
                 <div className="absolute right-0 top-full mt-2 w-80 bg-white dark:bg-secondary-800 rounded-2xl shadow-lg border border-secondary-100 dark:border-secondary-700 z-50 overflow-hidden">
                     <div className="flex items-center justify-between px-4 py-3 border-b border-secondary-100 dark:border-secondary-700">
-                        <span className="text-sm font-semibold text-secondary-800 dark:text-white">Notificaciones</span>
+                        <span className="text-sm font-semibold text-secondary-800 dark:text-white">{t('notifications.title')}</span>
                         {count > 0 && (
-                            <span className="text-xs text-secondary-400 dark:text-secondary-500">{count} {count === 1 ? 'alerta' : 'alertas'}</span>
+                            <span className="text-xs text-secondary-400 dark:text-secondary-500">{t('notifications.alert', { count })}</span>
                         )}
                     </div>
 
@@ -81,7 +83,7 @@ const NotificationsBell = () => {
                         {notifications.length === 0 ? (
                             <div className="flex flex-col items-center justify-center py-8 text-secondary-400 dark:text-secondary-500 gap-2">
                                 <Bell size={24} className="opacity-30" />
-                                <p className="text-sm">Sin alertas por ahora</p>
+                                <p className="text-sm">{t('notifications.empty')}</p>
                             </div>
                         ) : (
                             notifications.map(n => <NotificationItem key={n.id} n={n} />)

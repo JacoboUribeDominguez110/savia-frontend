@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Camera, ImageOff, Shield, LogOut, Trash2 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import type { Family } from '../../../types/families.types'
 
@@ -11,6 +12,7 @@ const SettingsTab = ({ family }: SettingsTabProps) => {
     const [name, setName] = useState(family.name)
     const [description, setDescription] = useState(family.description ?? '')
     const isOwner = family.role === 'admin'
+    const { t } = useTranslation()
 
     return (
         <div className="space-y-6">
@@ -29,14 +31,14 @@ const SettingsTab = ({ family }: SettingsTabProps) => {
                     {isOwner && (
                         <button className="mt-2 flex items-center gap-1.5 text-xs text-primary-600 hover:text-primary-700 font-medium transition-colors">
                             <Camera size={12} />
-                            {family.photo_url ? 'Cambiar foto' : 'Agregar foto'}
+                            {family.photo_url ? t('families.createModal.changePhoto') : t('families.createModal.addPhoto')}
                         </button>
                     )}
                 </div>
 
                 <div className="space-y-3">
                     <div>
-                        <label className="text-xs font-medium text-secondary-600 dark:text-secondary-300 mb-1 block">Nombre</label>
+                        <label className="text-xs font-medium text-secondary-600 dark:text-secondary-300 mb-1 block">{t('common.name')}</label>
                         <input
                             value={name}
                             onChange={e => setName(e.target.value)}
@@ -45,19 +47,19 @@ const SettingsTab = ({ family }: SettingsTabProps) => {
                         />
                     </div>
                     <div>
-                        <label className="text-xs font-medium text-secondary-600 dark:text-secondary-300 mb-1 block">Descripción</label>
+                        <label className="text-xs font-medium text-secondary-600 dark:text-secondary-300 mb-1 block">{t('common.description')}</label>
                         <textarea
                             value={description}
                             onChange={e => setDescription(e.target.value)}
                             disabled={!isOwner}
                             rows={3}
-                            placeholder="Describe el propósito de este grupo..."
+                            placeholder={t('families.createModal.descriptionPlaceholder')}
                             className="w-full px-3 py-2.5 rounded-xl border border-secondary-200 dark:border-secondary-700 text-sm text-secondary-900 dark:text-white bg-white dark:bg-secondary-700 placeholder-secondary-400 focus:outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 disabled:bg-secondary-50 dark:disabled:bg-secondary-700/50 disabled:text-secondary-400 resize-none transition-all"
                         />
                     </div>
                     {isOwner && (
                         <button className="w-full py-2.5 rounded-xl bg-primary-500 hover:bg-primary-600 text-white text-sm font-medium transition-colors">
-                            Guardar cambios
+                            {t('common.saveChanges')}
                         </button>
                     )}
                 </div>

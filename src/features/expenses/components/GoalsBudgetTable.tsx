@@ -1,17 +1,19 @@
 import { Target, ExternalLink } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 
 import { useGoals } from '../../goals/hooks/useGoals'
 
 const fmt = (n: number) => `$${n.toLocaleString('es-CO')}`
 
-const TERM_LABELS = {
-  short: { label: 'Corto plazo', badge: 'bg-primary-100 text-primary-700' },
-  medium: { label: 'Mediano plazo', badge: 'bg-accent-100 text-accent-700' },
-  long: { label: 'Largo plazo', badge: 'bg-blue-100 text-blue-700' },
+const TERM_BADGES = {
+  short: 'bg-primary-100 text-primary-700',
+  medium: 'bg-accent-100 text-accent-700',
+  long: 'bg-blue-100 text-blue-700',
 }
 
 const GoalsBudgetTable = () => {
+  const { t } = useTranslation()
   const { columns, isLoading } = useGoals()
   const navigate = useNavigate()
 
@@ -78,8 +80,8 @@ const GoalsBudgetTable = () => {
                     )}
                   </td>
                   <td className="py-3 px-4">
-                    <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${TERM_LABELS[goal.term].badge}`}>
-                      {TERM_LABELS[goal.term].label}
+                    <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${TERM_BADGES[goal.term]}`}>
+                      {goal.term === 'short' ? t('goals.shortTerm') : goal.term === 'medium' ? t('goals.mediumTerm') : t('goals.longTerm')}
                     </span>
                   </td>
                   <td className="py-3 px-4 text-right text-sm font-semibold text-secondary-900 dark:text-white">

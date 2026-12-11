@@ -17,12 +17,14 @@ import Transactions from './features/transactions/components/Transactions'
 import Families from './features/families/components/list/Families'
 import FamilyDetail from './features/families/components/detail/FamilyDetail'
 import Profile from './features/profile/components/Profile'
+import Settings from './features/settings/components/Settings'
 import QuickTransactionFAB from './features/quick_transaction/components/QuickTransactionFAB'
 import Login from './features/auth/components/Login'
 import ProtectedRoute from './features/auth/components/ProtectedRoute'
 import { tokenStorage } from './features/auth/utils/token.storage'
 import webServices from './utils/webservices'
 import { UserPreferencesProvider } from './features/profile/context/UserPreferencesContext'
+import { ThemeProvider } from './features/settings/context/ThemeContext'
 
 function App() {
   const dispatch = useDispatch<AppDispatch>()
@@ -43,8 +45,9 @@ function App() {
 
       <Route element={<ProtectedRoute />}>
         <Route path="/*" element={
+          <ThemeProvider>
           <UserPreferencesProvider>
-          <div className="min-h-screen bg-gradient-to-br from-secondary-50 to-primary-50">
+          <div className="min-h-screen bg-gradient-to-br from-secondary-50 to-primary-50 dark:from-secondary-900 dark:to-secondary-800">
             <Header />
             <QuickTransactionFAB />
             <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -60,11 +63,13 @@ function App() {
                 <Route path="/goals" element={<Goals />} />
                 <Route path="/projections" element={<Projections />} />
                 <Route path="/profile" element={<Profile />} />
+                <Route path="/settings" element={<Settings />} />
                 <Route path="*" element={<Navigate to="/dashboard" replace />} />
               </Routes>
             </main>
           </div>
           </UserPreferencesProvider>
+          </ThemeProvider>
         } />
       </Route>
     </Routes>

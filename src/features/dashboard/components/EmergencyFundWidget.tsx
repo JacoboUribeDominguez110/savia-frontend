@@ -1,5 +1,6 @@
 import { ShieldCheck, ShieldAlert, ShieldX, Shield, ArrowRight } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useEmergencyFund } from '../hooks/useEmergencyFund'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import type { EmergencyFundStatus } from '../../goals/api/goals.api'
@@ -25,6 +26,7 @@ const BAR_COLOR: Record<EmergencyFundStatus, string> = {
 }
 
 const EmergencyFundWidget = () => {
+  const { t } = useTranslation()
   const { data, isLoading } = useEmergencyFund()
   const navigate = useNavigate()
   const { formatCurrency } = useUserPreferences()
@@ -53,7 +55,7 @@ const EmergencyFundWidget = () => {
               <Shield size={18} className="text-secondary-400" />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-secondary-900 dark:text-white">Fondo de Emergencia</h3>
+              <h3 className="text-sm font-semibold text-secondary-900 dark:text-white">{t('goals.emergencyFund')}</h3>
               <p className="text-xs text-secondary-500 dark:text-secondary-400 mt-0.5">Sin configurar</p>
             </div>
           </div>
@@ -87,7 +89,7 @@ const EmergencyFundWidget = () => {
             <StatusIcon size={18} className={cfg.color} />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-secondary-900 dark:text-white">Fondo de Emergencia</h3>
+            <h3 className="text-sm font-semibold text-secondary-900 dark:text-white">{t('goals.emergencyFund')}</h3>
             <p className="text-xs text-secondary-500 dark:text-secondary-400 mt-0.5 truncate max-w-[180px]">{data.goal.title}</p>
           </div>
         </div>
@@ -112,7 +114,7 @@ const EmergencyFundWidget = () => {
         </div>
         <div className="flex justify-between mt-1.5 text-xs text-secondary-400 dark:text-secondary-500">
           <span>{formatCurrency(data.goal.current_amount)}</span>
-          <span>Meta: {formatCurrency(data.target_amount)}</span>
+          <span>{t('goals.targetLabel')} {formatCurrency(data.target_amount)}</span>
         </div>
       </div>
 

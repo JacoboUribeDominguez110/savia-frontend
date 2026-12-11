@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { DollarSign, Mail, Lock, Eye, EyeOff, ArrowRight, AlertCircle } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useLogin } from '../hooks/useLogin'
 
 const Login = () => {
     const { email, setEmail, password, setPassword, remember, setRemember, isLoading, error, isValid, handleSubmit } = useLogin()
+    const { t } = useTranslation()
     const [showPassword, setShowPassword] = useState(false)
 
     return (
@@ -28,10 +30,10 @@ const Login = () => {
                             </div>
 
                             <p className="text-white text-xl font-semibold leading-tight">
-                                Bienvenido de nuevo
+                                {t('auth.login.title')}
                             </p>
                             <p className="text-secondary-400 text-sm mt-1">
-                                Inicia sesión para continuar
+                                {t('auth.login.subtitle')}
                             </p>
                         </div>
                     </div>
@@ -39,7 +41,7 @@ const Login = () => {
                     <form onSubmit={handleSubmit} className="px-8 py-7 space-y-5">
                         <div>
                             <label className="block text-xs font-semibold text-secondary-600 dark:text-secondary-400 uppercase tracking-wide mb-2">
-                                Correo electrónico
+                                {t('auth.login.emailLabel')}
                             </label>
                             <div className="relative">
                                 <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary-400 pointer-events-none" />
@@ -47,7 +49,7 @@ const Login = () => {
                                     type="email"
                                     value={email}
                                     onChange={e => setEmail(e.target.value)}
-                                    placeholder="tucorreo@email.com"
+                                    placeholder={t('auth.login.emailPlaceholder')}
                                     autoComplete="email"
                                     disabled={isLoading}
                                     className="w-full pl-10 pr-4 py-2.5 border border-secondary-200 dark:border-secondary-600 rounded-xl text-sm bg-white dark:bg-secondary-700 text-secondary-800 dark:text-white placeholder:text-secondary-300 dark:placeholder:text-secondary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:opacity-60 transition-all"
@@ -57,7 +59,7 @@ const Login = () => {
 
                         <div>
                             <label className="block text-xs font-semibold text-secondary-600 dark:text-secondary-400 uppercase tracking-wide mb-2">
-                                Contraseña
+                                {t('auth.login.passwordLabel')}
                             </label>
                             <div className="relative">
                                 <Lock size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary-400 pointer-events-none" />
@@ -101,14 +103,14 @@ const Login = () => {
                                         )}
                                     </div>
                                 </div>
-                                <span className="text-sm text-secondary-600 dark:text-secondary-300">Recordarme</span>
+                                <span className="text-sm text-secondary-600 dark:text-secondary-300">{t('auth.login.rememberMe')}</span>
                             </label>
 
                             <button
                                 type="button"
                                 className="text-sm text-primary-600 hover:text-primary-700 font-medium transition-colors"
                             >
-                                ¿Olvidaste tu contraseña?
+                                {t('auth.login.forgotPassword')}
                             </button>
                         </div>
 
@@ -124,14 +126,14 @@ const Login = () => {
                             disabled={!isValid || isLoading}
                             className="w-full flex items-center justify-center gap-2 py-3 bg-gradient-to-r from-primary-500 to-primary-600 text-white font-semibold rounded-xl hover:from-primary-600 hover:to-primary-700 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-lg shadow-primary-500/25 text-sm"
                         >
-                            {isLoading ? 'Iniciando sesión...' : 'Iniciar sesión'}
+                            {isLoading ? t('auth.login.submitting') : t('auth.login.submit')}
                             {!isLoading && <ArrowRight size={15} />}
                         </button>
                     </form>
                 </div>
 
                 <p className="text-center text-xs text-secondary-400 dark:text-secondary-500 mt-5">
-                    Tus datos están protegidos con cifrado de extremo a extremo
+                    {t('auth.login.securityNote')}
                 </p>
             </div>
         </div>

@@ -1,4 +1,5 @@
 import { Plus, Edit2, Trash2, Save, X, TrendingUp } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { useVariableExpenses } from '../../hooks/useVariableExpenses'
 import { decimalFormatter } from '../../../../utils/format'
@@ -12,6 +13,7 @@ interface VariableExpensesProps {
 }
 
 const VariableExpenses = ({ expenses, setExpenses }: VariableExpensesProps) => {
+    const { t } = useTranslation()
     const {
         isLoading, isAddingNew, editingId,
         formData, setFormData, errors,
@@ -29,7 +31,7 @@ const VariableExpenses = ({ expenses, setExpenses }: VariableExpensesProps) => {
                         <TrendingUp size={20} className="text-accent-600" />
                     </div>
                     <div>
-                        <h3 className="text-lg font-semibold text-secondary-900 dark:text-white">Presupuestos Variables</h3>
+                        <h3 className="text-lg font-semibold text-secondary-900 dark:text-white">{t('expenses.variableBudgets')}</h3>
                         <p className="text-sm text-secondary-600 dark:text-secondary-400">Presupuestos que varían según cantidad</p>
                     </div>
                 </div>
@@ -39,7 +41,7 @@ const VariableExpenses = ({ expenses, setExpenses }: VariableExpensesProps) => {
                     className="flex items-center space-x-2 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors disabled:bg-secondary-300 disabled:cursor-not-allowed"
                 >
                     <Plus size={16} />
-                    <span>Agregar</span>
+                    <span>{t('common.add')}</span>
                 </button>
             </div>
 
@@ -47,7 +49,7 @@ const VariableExpenses = ({ expenses, setExpenses }: VariableExpensesProps) => {
                 <table className="w-full">
                     <thead>
                         <tr className="border-b border-secondary-200 dark:border-secondary-700">
-                            <th className="text-left py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Nombre</th>
+                            <th className="text-left py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">{t('common.name')}</th>
                             <th className="text-left py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Categoría</th>
                             <th className="text-left py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Valor Unidad</th>
                             <th className="text-left py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Cantidad</th>

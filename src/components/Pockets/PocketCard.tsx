@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Wallet, Trash2, Pencil, Check, X, ShoppingBag, Settings2, Target } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { type Pocket, POCKET_COLOR_CONFIG } from '../../data/pockets'
 import PocketAssignModal from './PocketAssignModal'
@@ -23,6 +24,7 @@ const PocketCard = ({ pocket, userId, onDelete, onRename, onRemoveExpense, onRef
   const [isEditingName, setIsEditingName] = useState(false)
   const [nameInput, setNameInput] = useState(pocket.name)
   const [isAssignOpen, setIsAssignOpen] = useState(false)
+  const { t } = useTranslation()
 
   const colors = COLOR_CONFIG[pocket.color]
   const total = pocket.expenses.reduce((sum, e) => sum + e.amount, 0)
@@ -98,14 +100,14 @@ const PocketCard = ({ pocket, userId, onDelete, onRename, onRemoveExpense, onRef
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-secondary-600 dark:text-secondary-300 bg-white/70 dark:bg-secondary-700/70 hover:bg-white dark:hover:bg-secondary-700 rounded-lg border border-secondary-200 dark:border-secondary-600 transition-colors"
           >
             <Settings2 size={13} />
-            Gestionar
+            {t('pockets.manage')}
           </button>
         </div>
       </div>
 
       <div className="flex-1 px-5 py-4 space-y-2">
         {pocket.expenses.length === 0 && (
-          <p className="text-sm text-secondary-400 text-center py-4">Sin gastos aún</p>
+          <p className="text-sm text-secondary-400 text-center py-4">{t('pockets.noExpenses')}</p>
         )}
 
         {pocket.expenses.map((expense) => (

@@ -1,5 +1,6 @@
 import { useRef, useEffect } from 'react'
 import { ChevronDown } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { useTransactionForm } from '../hooks/useTransactionForm'
 
@@ -8,6 +9,7 @@ interface ExpenseFormProps {
 }
 
 const ExpenseForm = ({ onSuccess }: ExpenseFormProps) => {
+    const { t } = useTranslation()
     const { form, setForm, showAdvanced, toggleAdvanced, isLoading, isValid, handleSubmit, budgets } =
         useTransactionForm('expense', { onSuccess })
 
@@ -20,7 +22,7 @@ const ExpenseForm = ({ onSuccess }: ExpenseFormProps) => {
     return (
         <div className="space-y-4">
             <div>
-                <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">Monto</label>
+                <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">{t('common.amount')}</label>
                 <div className="relative">
                     <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary-400 font-medium text-lg">$</span>
                     <input
@@ -37,7 +39,7 @@ const ExpenseForm = ({ onSuccess }: ExpenseFormProps) => {
             </div>
 
             <div>
-                <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">Nombre</label>
+                <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">{t('common.name')}</label>
                 <input
                     type="text"
                     value={form.name}
@@ -63,7 +65,7 @@ const ExpenseForm = ({ onSuccess }: ExpenseFormProps) => {
             {showAdvanced && (
                 <div className="space-y-4 pt-1">
                     <div>
-                        <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">Presupuesto</label>
+                        <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">{t('nav.expenses')}</label>
                         <select
                             value={form.budget_id}
                             onChange={e => setForm(f => ({ ...f, budget_id: e.target.value }))}
@@ -79,7 +81,7 @@ const ExpenseForm = ({ onSuccess }: ExpenseFormProps) => {
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">Fecha</label>
+                        <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">{t('common.date')}</label>
                         <input
                             type="date"
                             value={form.date}

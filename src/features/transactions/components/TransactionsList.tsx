@@ -1,4 +1,5 @@
 import { TrendingUp, TrendingDown, Search, ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import { useTransactionsList, PER_PAGE_OPTIONS } from '../hooks/useTransactionsList'
 import type { Transaction, TransactionType } from '../types/transactions.types'
@@ -19,6 +20,7 @@ const FILTERS: { value: Filter; label: string }[] = [
 ]
 
 const TransactionsList = ({ transactions, isLoading, error, onTransactionClick }: TransactionsListProps) => {
+    const { t } = useTranslation()
     const {
         filter, setFilter,
         search, setSearch,
@@ -134,7 +136,7 @@ const TransactionsList = ({ transactions, isLoading, error, onTransactionClick }
                     type="text"
                     value={search}
                     onChange={e => setSearch(e.target.value)}
-                    placeholder="Buscar movimiento..."
+                    placeholder={`${t('common.search')}...`}
                     className="w-full pl-10 pr-10 py-2.5 text-sm bg-transparent text-secondary-700 dark:text-secondary-200 placeholder:text-secondary-300 dark:placeholder:text-secondary-600 focus:outline-none"
                 />
                 {search && (

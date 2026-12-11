@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { DollarSign, TrendingUp, ArrowLeftRight, Receipt, Sparkles, Check, Moon, Sun } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 
 import { useQuery } from '@tanstack/react-query'
 import { AccountDrawer, UserAvatar } from '../../account'
@@ -33,6 +34,7 @@ const Header = () => {
     const [isDrawerOpen, setIsDrawerOpen] = useState(false)
     const [copyState, setCopyState] = useState<'idle' | 'loading' | 'copied'>('idle')
     const { theme, toggleTheme } = useTheme()
+    const { t } = useTranslation()
 
     const handleCopySnapshot = async () => {
         if (copyState !== 'idle') return
@@ -75,7 +77,7 @@ const Header = () => {
                         <button
                             onClick={toggleTheme}
                             className="flex items-center justify-center w-8 h-8 rounded-full border border-secondary-200 dark:border-secondary-700 hover:border-secondary-300 hover:bg-secondary-50 dark:hover:bg-secondary-700 transition-all duration-200"
-                            title={theme === 'dark' ? 'Cambiar a claro' : 'Cambiar a oscuro'}
+                            title={theme === 'dark' ? t('header.toggleLight') : t('header.toggleDark')}
                         >
                             {theme === 'dark'
                                 ? <Sun size={14} className="text-amber-400" />
@@ -86,20 +88,20 @@ const Header = () => {
                             onClick={handleCopySnapshot}
                             disabled={copyState === 'loading'}
                             className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-secondary-200 dark:border-secondary-700 hover:border-violet-300 hover:bg-violet-50 dark:hover:bg-secondary-700 transition-all duration-200 disabled:opacity-60"
-                            title="Copiar resumen financiero para IA"
+                            title={t('header.copyAiSummary')}
                         >
                             {copyState === 'copied'
                                 ? <Check size={14} className="text-green-600" />
                                 : <Sparkles size={14} className={copyState === 'loading' ? 'text-violet-400 animate-pulse' : 'text-violet-500'} />
                             }
                             <span className="text-xs font-medium hidden sm:block" style={{ color: copyState === 'copied' ? '#16a34a' : '#7c3aed' }}>
-                                {copyState === 'copied' ? 'Copiado' : copyState === 'loading' ? 'Cargando…' : 'Resumen IA'}
+                                {copyState === 'copied' ? t('header.aiSummaryCopied') : copyState === 'loading' ? t('header.aiSummaryCopying') : t('header.aiSummary')}
                             </span>
                         </button>
                         <button
                             onClick={() => setIsDrawerOpen(true)}
                             className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-secondary-200 dark:border-secondary-700 hover:border-primary-300 hover:bg-primary-50 dark:hover:bg-secondary-700 transition-all duration-200"
-                            title="Mi cuenta"
+                            title={t('header.myAccount')}
                         >
                             <span className="text-secondary-700 dark:text-secondary-200 text-sm font-medium hidden sm:block">
                                 {profile?.full_name.split(' ')[0] ?? ''}
@@ -112,9 +114,9 @@ const Header = () => {
                 <div className="border-t border-secondary-100 dark:border-secondary-700">
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                         <div className="flex">
-                            <NavItem to="/dashboard" icon={TrendingUp} label="Dashboard" />
-                            <NavItem to="/expenses" icon={Receipt} label="Presupuesto" />
-                            <NavItem to="/transactions" icon={ArrowLeftRight} label="Transacciones" />
+                            <NavItem to="/dashboard" icon={TrendingUp} label={t('nav.dashboard')} />
+                            <NavItem to="/expenses" icon={Receipt} label={t('nav.expenses')} />
+                            <NavItem to="/transactions" icon={ArrowLeftRight} label={t('nav.transactions')} />
                         </div>
                     </div>
                 </div>

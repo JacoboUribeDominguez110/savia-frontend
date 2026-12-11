@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { User, Lock, Settings, Check, Eye, EyeOff } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useProfile } from '../hooks/useProfile'
 import { SUPPORTED_CURRENCIES, SUPPORTED_TIMEZONES } from '../types/profile.types'
 import UserAvatar from '../../../widgets/account/components/UserAvatar'
@@ -24,24 +25,26 @@ const FieldRow = ({ label, error, children }: { label: string; error?: string | 
     </div>
 )
 
-const validateFullName = (v: string): string | null => {
-    const t = v.trim()
-    if (!t) return 'El nombre no puede estar vacío'
-    if (!/[a-záéíóúüñA-ZÁÉÍÓÚÜÑA-Za-z]/i.test(t)) return 'El nombre debe contener al menos una letra'
+type TFn = (key: string) => string
+
+const validateFullName = (v: string, t: TFn): string | null => {
+    const trimmed = v.trim()
+    if (!trimmed) return t('profile.validation.nameEmpty')
+    if (!/[a-záéíóúüñA-ZÁÉÍÓÚÜÑA-Za-z]/i.test(trimmed)) return t('profile.validation.nameInvalid')
     return null
 }
 
-const validateEmail = (v: string): string | null => {
-    const t = v.trim()
-    if (!t) return 'El correo no puede estar vacío'
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t)) return 'Ingresa un correo válido'
+const validateEmail = (v: string, t: TFn): string | null => {
+    const trimmed = v.trim()
+    if (!trimmed) return t('profile.validation.emailEmpty')
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed)) return t('profile.validation.emailInvalid')
     return null
 }
 
-const validateNewPassword = (v: string): string | null => {
-    if (v.length < 8) return 'Mínimo 8 caracteres'
-    if (!/[A-Z]/.test(v)) return 'Debe contener al menos una mayúscula'
-    if (!/[0-9]/.test(v)) return 'Debe contener al menos un número'
+const validateNewPassword = (v: string, t: TFn): string | null => {
+    if (v.length < 8) return t('profile.validation.passwordMinLength')
+    if (!/[A-Z]/.test(v)) return t('profile.validation.passwordNeedsUppercase')
+    if (!/[0-9]/.test(v)) return t('profile.validation.passwordNeedsNumber')
     return null
 }
 
@@ -50,6 +53,7 @@ const selectClass = inputClass
 
 const Profile = () => {
     const { profile, isLoading, updateProfile, isUpdatingProfile, profileError, profileSuccess, changePassword, isChangingPassword, passwordError, passwordSuccess } = useProfile()
+    const { t } = useTranslation()
 
     const [fullName, setFullName] = useState('')
     const [email, setEmail] = useState('')
@@ -77,8 +81,8 @@ const Profile = () => {
 
     const handleProfileSubmit = (e: React.FormEvent) => {
         e.preventDefault()
-        const nErr = validateFullName(fullName)
-        const eErr = validateEmail(email)
+        const nErr = validateFullName(fullName, t)
+        const eErr = validateEmail(email, t)
         setNameError(nErr)
         setEmailError(eErr)
         if (nErr || eErr) return
@@ -89,11 +93,11 @@ const Profile = () => {
         e.preventDefault()
         setConfirmError(null)
         setNewPasswordError(null)
-        const pErr = validateNewPassword(newPassword)
+        const pErr = validateNewPassword(newPassword, t)
         setNewPasswordError(pErr)
         if (pErr) return
         if (newPassword !== confirmPassword) {
-            setConfirmError('Las contraseñas nuevas no coinciden')
+            setConfirmError(t('profile.validation.passwordsMismatch'))
             return
         }
         changePassword({ currentPassword, newPassword })
@@ -129,23 +133,23 @@ const Profile = () => {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <form onSubmit={handleProfileSubmit}>
-                    <SectionCard icon={User} title="Información personal">
+                    <SectionCard icon={User} title={t('profile.personalInfo')}>
                         <div className="space-y-4">
-                            <FieldRow label="Nombre completo" error={nameError}>
+                            <FieldRow label={t('profile.fullName')} error={nameError}>
                                 <input
                                     className={inputClass}
                                     value={fullName}
                                     onChange={e => { setFullName(e.target.value); setNameError(null) }}
-                                    placeholder="Tu nombre"
+                                    placeholder={t('profile.fullNamePlaceholder')}
                                 />
                             </FieldRow>
-                            <FieldRow label="Correo electrónico" error={emailError}>
+                            <FieldRow label={t('profile.email')} error={emailError}>
                                 <input
                                     className={inputClass}
                                     type="email"
                                     value={email}
                                     onChange={e => { setEmail(e.target.value); setEmailError(null) }}
-                                    placeholder="tu@email.com"
+                                    placeholder={t('profile.emailPlaceholder')}
                                 />
                             </FieldRow>
 
@@ -153,7 +157,7 @@ const Profile = () => {
                                 {profileError && <p className="text-xs text-red-500">{profileError}</p>}
                                 {profileSuccess && (
                                     <span className="flex items-center gap-1 text-xs text-primary-600 font-medium">
-                                        <Check size={13} /> Guardado
+                                        <Check size={13} /> {t('common.saved')}
                                     </span>
                                 )}
                                 {!profileError && !profileSuccess && <span />}
@@ -162,7 +166,7 @@ const Profile = () => {
                                     disabled={isUpdatingProfile}
                                     className="px-4 py-2 text-sm font-medium bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                                 >
-                                    {isUpdatingProfile ? 'Guardando…' : 'Guardar cambios'}
+                                    {isUpdatingProfile ? t('common.saving') : t('common.saveChanges')}
                                 </button>
                             </div>
                         </div>
@@ -170,16 +174,16 @@ const Profile = () => {
                 </form>
 
                 <form onSubmit={handleProfileSubmit}>
-                    <SectionCard icon={Settings} title="Preferencias">
+                    <SectionCard icon={Settings} title={t('profile.preferences')}>
                         <div className="space-y-4">
-                            <FieldRow label="Moneda">
+                            <FieldRow label={t('profile.currency')}>
                                 <select className={selectClass} value={currency} onChange={e => setCurrency(e.target.value)}>
                                     {SUPPORTED_CURRENCIES.map(c => (
                                         <option key={c.value} value={c.value}>{c.label}</option>
                                     ))}
                                 </select>
                             </FieldRow>
-                            <FieldRow label="Zona horaria">
+                            <FieldRow label={t('profile.timezone')}>
                                 <select className={selectClass} value={timezone} onChange={e => setTimezone(e.target.value)}>
                                     {SUPPORTED_TIMEZONES.map(tz => (
                                         <option key={tz.value} value={tz.value}>{tz.label}</option>
@@ -194,7 +198,7 @@ const Profile = () => {
                                     disabled={isUpdatingProfile}
                                     className="px-4 py-2 text-sm font-medium bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                                 >
-                                    {isUpdatingProfile ? 'Guardando…' : 'Guardar cambios'}
+                                    {isUpdatingProfile ? t('common.saving') : t('common.saveChanges')}
                                 </button>
                             </div>
                         </div>
@@ -203,9 +207,9 @@ const Profile = () => {
             </div>
 
             <form onSubmit={handlePasswordSubmit}>
-                <SectionCard icon={Lock} title="Cambiar contraseña">
+                <SectionCard icon={Lock} title={t('profile.changePassword')}>
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                        <FieldRow label="Contraseña actual">
+                        <FieldRow label={t('profile.currentPassword')}>
                             <div className="relative">
                                 <input
                                     className={inputClass}
@@ -225,14 +229,14 @@ const Profile = () => {
                                 </button>
                             </div>
                         </FieldRow>
-                        <FieldRow label="Nueva contraseña" error={newPasswordError}>
+                        <FieldRow label={t('profile.newPassword')} error={newPasswordError}>
                             <div className="relative">
                                 <input
                                     className={inputClass}
                                     type={showNew ? 'text' : 'password'}
                                     value={newPassword}
                                     onChange={e => { setNewPassword(e.target.value); setNewPasswordError(null) }}
-                                    placeholder="Mínimo 8 caracteres, una mayúscula y un número"
+                                    placeholder={t('profile.newPasswordPlaceholder')}
                                     required
                                     autoComplete="new-password"
                                 />
@@ -245,13 +249,13 @@ const Profile = () => {
                                 </button>
                             </div>
                         </FieldRow>
-                        <FieldRow label="Confirmar contraseña">
+                        <FieldRow label={t('profile.confirmPassword')}>
                             <input
                                 className={inputClass}
                                 type="password"
                                 value={confirmPassword}
                                 onChange={e => { setConfirmPassword(e.target.value); setConfirmError(null) }}
-                                placeholder="Repite la nueva contraseña"
+                                placeholder={t('profile.confirmPasswordPlaceholder')}
                                 required
                                 autoComplete="new-password"
                             />
@@ -264,7 +268,7 @@ const Profile = () => {
                             )}
                             {passwordSuccess && (
                                 <span className="flex items-center gap-1 text-xs text-primary-600 font-medium">
-                                    <Check size={13} /> Contraseña actualizada
+                                    <Check size={13} /> {t('profile.passwordUpdated')}
                                 </span>
                             )}
                         </div>
@@ -273,7 +277,7 @@ const Profile = () => {
                             disabled={isChangingPassword}
                             className="px-4 py-2 text-sm font-medium bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                         >
-                            {isChangingPassword ? 'Cambiando…' : 'Cambiar contraseña'}
+                            {isChangingPassword ? t('profile.changingPassword') : t('profile.changePasswordButton')}
                         </button>
                     </div>
                 </SectionCard>

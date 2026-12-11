@@ -1,4 +1,5 @@
 import { ChevronDown, ChevronUp, Rows3 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import Modal from '../../../components/shared/modal/Modal'
 import { useCategorizationReview } from '../hooks/useCategorizationReview'
@@ -74,6 +75,7 @@ const AssignSelect = ({
 )
 
 const CategorizationReviewModal = ({ groups, onClose, onComplete }: Props) => {
+    const { t } = useTranslation()
     const { budgets, debts, activeGoals, archivedBudgets, assignments, setAssignment, desglosados, toggleDesglose, assignedCount, isLoading, handleApply } =
         useCategorizationReview(groups, () => { onComplete(); onClose() })
 
@@ -177,7 +179,7 @@ const CategorizationReviewModal = ({ groups, onClose, onComplete }: Props) => {
                         onClick={onClose}
                         className="flex-1 py-2.5 border border-secondary-200 dark:border-secondary-600 text-secondary-700 dark:text-secondary-300 font-medium rounded-xl hover:bg-secondary-50 dark:hover:bg-secondary-700 transition-colors text-sm"
                     >
-                        Omitir
+                        {t('common.cancel')}
                     </button>
                     <button
                         type="button"

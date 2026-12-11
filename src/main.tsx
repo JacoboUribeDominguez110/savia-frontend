@@ -7,6 +7,7 @@ import 'primereact/resources/themes/lara-light-cyan/theme.css'
 import 'primereact/resources/primereact.min.css'
 
 import './styles/index.css'
+import './i18n'
 
 import App from './App.tsx'
 import { store } from './store'

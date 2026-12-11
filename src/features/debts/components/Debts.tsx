@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { useDebts } from '../hooks/useDebts'
 import type { Debt, OwedItem, DrawerMode } from '../types/debts.types'
@@ -10,6 +11,7 @@ import DebtInsights from './DebtInsights'
 import DebtDrawer from './DebtDrawer'
 
 const Debts = () => {
+    const { t } = useTranslation()
     const {
         debts, owedItems,
         addDebt, updateDebt, removeDebt,
@@ -44,8 +46,8 @@ const Debts = () => {
         <div className="flex flex-col gap-8">
             {/* Page header */}
             <div>
-                <h1 className="text-2xl font-bold text-secondary-900 dark:text-white">Deudas</h1>
-                <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-0.5">Controla lo que debes y lo que te deben</p>
+                <h1 className="text-2xl font-bold text-secondary-900 dark:text-white">{t('debts.title')}</h1>
+                <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-0.5">{t('debts.subtitle')}</p>
             </div>
 
             {/* Hero */}

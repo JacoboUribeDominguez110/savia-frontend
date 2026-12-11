@@ -31,7 +31,7 @@ export const useAccountDrawer = ({ isOpen, onClose }: AccountDrawerProps) => {
 
     const menuItems: MenuItem[] = MENU_ITEMS_CONFIG.map(item => ({
         ...item,
-        onClick: item.route ? () => { navigate(item.route!); onClose() } : () => {},
+        onClick: item.route !== null ? () => { navigate(item.route!); onClose() } : () => {},
     }))
 
     const goToCreateFamily = () => {

@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom'
 import { X, TrendingUp, TrendingDown, ChevronRight, LogOut, Users, Plus, Crown, Bell, Calendar, PieChart, AlertCircle, AlertTriangle, Info, ArrowLeft } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { useAccountDrawer } from '../hooks/useAccountDrawer'
 import { ACCOUNT } from '../data/account.data'
@@ -46,6 +47,7 @@ const AccountDrawer = ({ isOpen, onClose }: AccountDrawerProps) => {
     const { user, financialSummary, families, logout, menuItems, goToCreateFamily, navigate } = useAccountDrawer({ isOpen, onClose })
     const { notifications, count } = useNotifications()
     const { formatCurrency } = useUserPreferences()
+    const { t } = useTranslation()
     const [showNotifications, setShowNotifications] = useState(false)
 
     const displayName = user?.full_name ?? ACCOUNT.name
@@ -55,7 +57,7 @@ const AccountDrawer = ({ isOpen, onClose }: AccountDrawerProps) => {
     const badgeColor = hasDanger ? 'bg-red-500' : 'bg-amber-400'
 
     const resolvedMenuItems = menuItems.map(item =>
-        item.label === 'Notificaciones'
+        item.labelKey === 'account.notifications'
             ? { ...item, badge: count > 0 ? count : undefined, onClick: () => setShowNotifications(true) }
             : item
     )
@@ -78,10 +80,10 @@ const AccountDrawer = ({ isOpen, onClose }: AccountDrawerProps) => {
                                 className="flex items-center gap-1.5 text-secondary-400 hover:text-white transition-colors text-xs font-medium"
                             >
                                 <ArrowLeft size={14} />
-                                Volver
+                                {t('common.back')}
                             </button>
                         ) : (
-                            <span className="text-secondary-400 text-xs font-semibold uppercase tracking-widest">Mi cuenta</span>
+                            <span className="text-secondary-400 text-xs font-semibold uppercase tracking-widest">{t('header.myAccount')}</span>
                         )}
                         <button
                             onClick={onClose}
@@ -97,9 +99,9 @@ const AccountDrawer = ({ isOpen, onClose }: AccountDrawerProps) => {
                                 <Bell size={16} className="text-white" />
                             </div>
                             <div>
-                                <p className="text-white font-semibold text-base leading-tight">Notificaciones</p>
+                                <p className="text-white font-semibold text-base leading-tight">{t('notifications.title')}</p>
                                 <p className="text-secondary-400 text-xs mt-0.5">
-                                    {count > 0 ? `${count} ${count === 1 ? 'alerta activa' : 'alertas activas'}` : 'Sin alertas'}
+                                    {count > 0 ? t('notifications.alert', { count }) : t('notifications.empty')}
                                 </p>
                             </div>
                             {count > 0 && (
@@ -124,7 +126,7 @@ const AccountDrawer = ({ isOpen, onClose }: AccountDrawerProps) => {
                         {notifications.length === 0 ? (
                             <div className="flex flex-col items-center justify-center py-12 text-secondary-400 gap-3">
                                 <Bell size={28} className="opacity-30" />
-                                <p className="text-sm">Sin alertas por ahora</p>
+                                <p className="text-sm">{t('notifications.empty')}</p>
                             </div>
                         ) : (
                             notifications.map(n => <NotificationItem key={n.id} n={n} />)
@@ -229,9 +231,9 @@ const AccountDrawer = ({ isOpen, onClose }: AccountDrawerProps) => {
                                 Opciones
                             </p>
                             <div className="space-y-0.5">
-                                {resolvedMenuItems.map(({ icon: Icon, label, description, badge, onClick }) => (
+                                {resolvedMenuItems.map(({ icon: Icon, labelKey, descriptionKey, badge, onClick }) => (
                                     <button
-                                        key={label}
+                                        key={labelKey}
                                         onClick={onClick}
                                         className="w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-secondary-50 dark:hover:bg-secondary-800 transition-colors group text-left"
                                     >
@@ -239,11 +241,11 @@ const AccountDrawer = ({ isOpen, onClose }: AccountDrawerProps) => {
                                             <Icon size={16} className="text-secondary-600 dark:text-secondary-400" />
                                         </div>
                                         <div className="flex-1 min-w-0">
-                                            <p className="text-sm font-medium text-secondary-900 dark:text-white">{label}</p>
-                                            <p className="text-xs text-secondary-500 dark:text-secondary-400 truncate">{description}</p>
+                                            <p className="text-sm font-medium text-secondary-900 dark:text-white">{t(labelKey)}</p>
+                                            <p className="text-xs text-secondary-500 dark:text-secondary-400 truncate">{t(descriptionKey)}</p>
                                         </div>
                                         {badge ? (
-                                            <span className={`shrink-0 text-xs font-bold px-1.5 py-0.5 rounded-full text-white ${label === 'Notificaciones' ? badgeColor : 'bg-accent-500'}`}>
+                                            <span className={`shrink-0 text-xs font-bold px-1.5 py-0.5 rounded-full text-white ${labelKey === 'account.notifications' ? badgeColor : 'bg-accent-500'}`}>
                                                 {badge}
                                             </span>
                                         ) : (

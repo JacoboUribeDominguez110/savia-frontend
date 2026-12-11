@@ -15,13 +15,13 @@ export const ACCOUNT = {
 }
 
 export const MENU_ITEMS_CONFIG: MenuItemConfig[] = [
-    { icon: User,          label: 'Mi perfil',              description: 'Información personal',                               route: '/profile' },
-    { icon: Bell,          label: 'Notificaciones',          description: 'Alertas y recordatorios',                               route: null },
-    { icon: Wallet,        label: 'Bolsillos',               description: 'Organiza tus gastos por categoría',                 route: '/pockets' },
-    { icon: Flag,          label: 'Objetivos',               description: 'Planifica tus metas a corto, mediano y largo plazo', route: '/goals' },
-    { icon: ArrowLeftRight, label: 'Deudas',                 description: 'Controla lo que te deben y lo que debes',           route: '/debts' },
-    { icon: LineChart,     label: 'Gráficas',                description: 'Visualiza tus finanzas con gráficas interactivas',  route: '/charts' },
-    { icon: Calculator,    label: 'Proyecciones',            description: 'Simula escenarios y calcula tu capacidad de ahorro', route: '/projections' },
-    { icon: Settings,      label: 'Configuración',           description: 'Preferencias de la app',                           route: '/profile' },
-    { icon: Shield,        label: 'Privacidad y seguridad',  description: 'Contraseña y acceso',                               route: '/profile' },
+    { icon: User,          labelKey: 'account.myProfile',         descriptionKey: 'account.myProfileDescription',         route: '/profile' },
+    { icon: Bell,          labelKey: 'account.notifications',     descriptionKey: 'account.notificationsDescription',     route: null },
+    { icon: Wallet,        labelKey: 'account.pockets',           descriptionKey: 'account.pocketsDescription',           route: '/pockets' },
+    { icon: Flag,          labelKey: 'account.goals',             descriptionKey: 'account.goalsDescription',             route: '/goals' },
+    { icon: ArrowLeftRight, labelKey: 'account.debts',            descriptionKey: 'account.debtsDescription',             route: '/debts' },
+    { icon: LineChart,     labelKey: 'account.charts',            descriptionKey: 'account.chartsDescription',            route: '/charts' },
+    { icon: Calculator,    labelKey: 'account.projections',       descriptionKey: 'account.projectionsDescription',       route: '/projections' },
+    { icon: Settings,      labelKey: 'common.settings',           descriptionKey: 'account.settingsDescription',          route: '/settings' },
+    { icon: Shield,        labelKey: 'account.privacyAndSecurity', descriptionKey: 'account.privacyAndSecurityDescription', route: '/profile' },
 ]

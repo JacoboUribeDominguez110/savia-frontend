@@ -1,4 +1,5 @@
 import { TrendingUp, TrendingDown } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import type { FinancialHeroData } from '../types/dashboard.types'
@@ -9,6 +10,7 @@ interface FinancialHeroProps {
 }
 
 const FinancialHero = ({ data, isLoading }: FinancialHeroProps) => {
+    const { t } = useTranslation()
     const { formatCurrency } = useUserPreferences()
     const remaining = data?.balance ?? 0
     const income = data?.incomesTotal ?? 0
@@ -31,10 +33,10 @@ const FinancialHero = ({ data, isLoading }: FinancialHeroProps) => {
 
             <div className="relative">
                 <div className="flex items-start justify-between mb-1">
-                    <p className="text-sm font-medium text-white/70 uppercase tracking-wide">Dinero Sobrante</p>
+                    <p className="text-sm font-medium text-white/70 uppercase tracking-wide">{t('dashboard.remainingMoney')}</p>
                     <span className="flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full bg-white/15">
                         {isPositive ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
-                        {isPositive ? 'Positivo' : 'Déficit'}
+                        {isPositive ? t('dashboard.positive') : t('dashboard.deficit')}
                     </span>
                 </div>
 
@@ -44,8 +46,8 @@ const FinancialHero = ({ data, isLoading }: FinancialHeroProps) => {
 
                 <div className="mb-2">
                     <div className="flex justify-between text-xs text-white/60 mb-1.5">
-                        <span>{usedPercent.toFixed(0)}% de los ingresos utilizado</span>
-                        <span>{(100 - usedPercent).toFixed(0)}% disponible</span>
+                        <span>{t('dashboard.incomeUsed', { pct: usedPercent.toFixed(0) })}</span>
+                        <span>{t('dashboard.available', { pct: (100 - usedPercent).toFixed(0) })}</span>
                     </div>
                     <div className="h-2 bg-white/20 rounded-full overflow-hidden">
                         <div
@@ -58,13 +60,13 @@ const FinancialHero = ({ data, isLoading }: FinancialHeroProps) => {
 
                 <div className="flex justify-between mt-4 pt-4 border-t border-white/15">
                     <div>
-                        <p className="text-xs text-white/60">Gastos del mes</p>
+                        <p className="text-xs text-white/60">{t('dashboard.monthlyExpenses')}</p>
                         <p className="text-sm font-semibold">
                             {data ? formatCurrency(data.expensesTotal) : '—'}
                         </p>
                     </div>
                     <div className="text-right">
-                        <p className="text-xs text-white/60">Ingresos del mes</p>
+                        <p className="text-xs text-white/60">{t('dashboard.monthlyIncome')}</p>
                         <p className="text-sm font-semibold">{formatCurrency(income)}</p>
                     </div>
                 </div>

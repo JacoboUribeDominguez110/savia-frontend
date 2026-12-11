@@ -1,10 +1,12 @@
 import { useNavigate } from 'react-router-dom'
 import { Wallet, ArrowRight } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { usePocketsSummary } from '../hooks/usePocketsSummary'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 
 const PocketsSummary = () => {
+    const { t } = useTranslation()
     const navigate = useNavigate()
     const { pockets, isLoading } = usePocketsSummary()
     const { formatCurrency } = useUserPreferences()
@@ -12,7 +14,7 @@ const PocketsSummary = () => {
     return (
         <div className="space-y-3">
             <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide">Bolsillos</p>
+                <p className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide">{t('pockets.title')}</p>
                 <button
                     onClick={() => navigate('/pockets')}
                     className="flex items-center gap-1 text-xs font-medium text-primary-600 hover:text-primary-500 transition-colors"

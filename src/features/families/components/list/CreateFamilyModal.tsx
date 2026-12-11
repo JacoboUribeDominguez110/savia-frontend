@@ -2,6 +2,7 @@ import { useState, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { X, Camera, ImageOff, Loader2 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { createFamily } from '../../api/families.api'
 
@@ -16,6 +17,7 @@ const CreateFamilyModal = ({ isOpen, onClose }: CreateFamilyModalProps) => {
     const [description, setDescription] = useState('')
     const [photoPreview, setPhotoPreview] = useState<string | null>(null)
     const fileRef = useRef<HTMLInputElement>(null)
+    const { t } = useTranslation()
 
     const { mutate, isPending, error, reset } = useMutation({
         mutationFn: () => createFamily({
@@ -70,7 +72,7 @@ const CreateFamilyModal = ({ isOpen, onClose }: CreateFamilyModalProps) => {
                     className={`bg-white dark:bg-secondary-800 rounded-2xl shadow-2xl w-full max-w-md pointer-events-auto transition-transform duration-200 ${isOpen ? 'scale-100' : 'scale-95'}`}
                 >
                     <div className="flex items-center justify-between px-6 py-4 border-b border-secondary-100 dark:border-secondary-700">
-                        <h2 className="text-base font-semibold text-secondary-900 dark:text-white">Nueva familia</h2>
+                        <h2 className="text-base font-semibold text-secondary-900 dark:text-white">{t('families.createModal.title')}</h2>
                         <button
                             onClick={handleClose}
                             className="p-1.5 rounded-lg text-secondary-400 hover:text-secondary-600 hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors"
@@ -101,13 +103,13 @@ const CreateFamilyModal = ({ isOpen, onClose }: CreateFamilyModalProps) => {
                             </div>
                             <div className="flex items-center gap-3 text-xs text-secondary-400">
                                 <button type="button" onClick={() => fileRef.current?.click()} className="text-primary-600 font-medium hover:underline">
-                                    {photoPreview ? 'Cambiar foto' : 'Agregar foto'}
+                                    {photoPreview ? t('families.createModal.changePhoto') : t('families.createModal.addPhoto')}
                                 </button>
                                 {photoPreview && (
                                     <>
                                         <span>·</span>
                                         <button type="button" onClick={handleRemovePhoto} className="hover:text-secondary-600 transition-colors">
-                                            Eliminar
+                                            {t('families.createModal.removePhoto')}
                                         </button>
                                     </>
                                 )}
@@ -123,31 +125,31 @@ const CreateFamilyModal = ({ isOpen, onClose }: CreateFamilyModalProps) => {
 
                         <div>
                             <label className="text-xs font-medium text-secondary-600 dark:text-secondary-300 mb-1.5 block">
-                                Nombre <span className="text-accent-500">*</span>
+                                {t('common.name')} <span className="text-accent-500">*</span>
                             </label>
                             <input
                                 type="text"
                                 value={name}
                                 onChange={e => setName(e.target.value)}
-                                placeholder="Ej. Familia García"
+                                placeholder={t('families.createModal.namePlaceholder')}
                                 autoFocus
                                 className="w-full px-3 py-2.5 rounded-xl border border-secondary-200 dark:border-secondary-700 text-sm text-secondary-900 dark:text-white bg-white dark:bg-secondary-700 placeholder-secondary-400 focus:outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 transition-all"
                             />
                         </div>
 
                         <div>
-                            <label className="text-xs font-medium text-secondary-600 dark:text-secondary-300 mb-1.5 block">Descripción</label>
+                            <label className="text-xs font-medium text-secondary-600 dark:text-secondary-300 mb-1.5 block">{t('common.description')}</label>
                             <textarea
                                 value={description}
                                 onChange={e => setDescription(e.target.value)}
-                                placeholder="Describe el propósito de este grupo..."
+                                placeholder={t('families.createModal.descriptionPlaceholder')}
                                 rows={3}
                                 className="w-full px-3 py-2.5 rounded-xl border border-secondary-200 dark:border-secondary-700 text-sm text-secondary-900 dark:text-white bg-white dark:bg-secondary-700 placeholder-secondary-400 focus:outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 resize-none transition-all"
                             />
                         </div>
 
                         {error && (
-                            <p className="text-xs text-accent-600">Ocurrió un error al crear la familia. Intenta de nuevo.</p>
+                            <p className="text-xs text-accent-600">{t('families.createModal.errorCreating')}</p>
                         )}
 
                         <div className="flex gap-3 pt-1">
@@ -157,7 +159,7 @@ const CreateFamilyModal = ({ isOpen, onClose }: CreateFamilyModalProps) => {
                                 disabled={isPending}
                                 className="flex-1 py-2.5 rounded-xl border border-secondary-200 dark:border-secondary-700 text-sm font-medium text-secondary-600 dark:text-secondary-300 hover:bg-secondary-50 dark:hover:bg-secondary-700 disabled:opacity-40 transition-colors"
                             >
-                                Cancelar
+                                {t('common.cancel')}
                             </button>
                             <button
                                 type="submit"
@@ -165,7 +167,7 @@ const CreateFamilyModal = ({ isOpen, onClose }: CreateFamilyModalProps) => {
                                 className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-medium transition-all"
                             >
                                 {isPending && <Loader2 size={13} className="animate-spin" />}
-                                Crear familia
+                                {t('families.createModal.createFamily')}
                             </button>
                         </div>
                     </form>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { X, Check, Plus, ArrowRightLeft, Calendar, TrendingUp, CreditCard, Target, Loader2 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { usePocketExpenses } from '../../hooks/pockets/usePocketExpenses'
 import type { Pocket } from '../../data/pockets'
@@ -10,11 +11,11 @@ const fmt = (n: number) =>
 
 type Tab = 'scheduled' | 'variable' | 'debt' | 'goal'
 
-const TAB_CONFIG: { key: Tab; label: string; icon: React.ElementType }[] = [
-  { key: 'scheduled', label: 'Programados', icon: Calendar },
-  { key: 'variable', label: 'Variables', icon: TrendingUp },
-  { key: 'debt', label: 'Deudas', icon: CreditCard },
-  { key: 'goal', label: 'Objetivos', icon: Target },
+const TAB_CONFIG: { key: Tab; labelKey: string; icon: React.ElementType }[] = [
+  { key: 'scheduled', labelKey: 'pockets.assignModal.tabScheduled', icon: Calendar },
+  { key: 'variable', labelKey: 'pockets.assignModal.tabVariable', icon: TrendingUp },
+  { key: 'debt', labelKey: 'pockets.assignModal.tabDebts', icon: CreditCard },
+  { key: 'goal', labelKey: 'pockets.assignModal.tabGoals', icon: Target },
 ]
 
 interface Props {
@@ -27,6 +28,7 @@ interface Props {
 const PocketAssignModal = ({ pocket, userId, onClose, onAssigned }: Props) => {
   const [activeTab, setActiveTab] = useState<Tab>('scheduled')
   const { allExpenses, isLoading, assign, isAssigning } = usePocketExpenses(userId, onAssigned)
+  const { t } = useTranslation()
 
   const tabItems: Record<Tab, PocketExpenseItem[]> = {
     scheduled: allExpenses?.scheduled ?? [],
@@ -56,8 +58,8 @@ const PocketAssignModal = ({ pocket, userId, onClose, onAssigned }: Props) => {
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-secondary-200 dark:border-secondary-700">
           <div>
-            <h2 className="text-base font-semibold text-secondary-900 dark:text-white">Gestionar gastos</h2>
-            <p className="text-xs text-secondary-500 dark:text-secondary-400 mt-0.5">Bolsillo: <span className="font-medium">{pocket.name}</span></p>
+            <h2 className="text-base font-semibold text-secondary-900 dark:text-white">{t('pockets.assignModal.title')}</h2>
+            <p className="text-xs text-secondary-500 dark:text-secondary-400 mt-0.5">{t('pockets.assignModal.pocketLabel')} <span className="font-medium">{pocket.name}</span></p>
           </div>
           <button
             onClick={onClose}
@@ -68,7 +70,7 @@ const PocketAssignModal = ({ pocket, userId, onClose, onAssigned }: Props) => {
         </div>
 
         <div className="flex gap-1 px-6 pt-4 pb-0">
-          {TAB_CONFIG.map(({ key, label, icon: Icon }) => {
+          {TAB_CONFIG.map(({ key, labelKey, icon: Icon }) => {
             const count = countInPocket(key)
             return (
               <button
@@ -81,7 +83,7 @@ const PocketAssignModal = ({ pocket, userId, onClose, onAssigned }: Props) => {
                 }`}
               >
                 <Icon size={13} />
-                {label}
+                {t(labelKey)}
                 {count > 0 && (
                   <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${
                     activeTab === key ? 'bg-primary-100 dark:bg-primary-900/30 text-primary-700' : 'bg-secondary-100 dark:bg-secondary-700 text-secondary-600 dark:text-secondary-300'
@@ -158,7 +160,7 @@ const PocketAssignModal = ({ pocket, userId, onClose, onAssigned }: Props) => {
             onClick={onClose}
             className="w-full px-4 py-2 text-sm font-medium text-secondary-700 dark:text-secondary-200 bg-secondary-100 dark:bg-secondary-700 rounded-xl hover:bg-secondary-200 dark:hover:bg-secondary-600 transition-colors"
           >
-            Cerrar
+            {t('common.close')}
           </button>
         </div>
       </div>

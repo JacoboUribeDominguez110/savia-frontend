@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Upload, FileSpreadsheet, CheckCircle2, AlertCircle, Tag, Clock } from 'lucide-react'
 import { useSelector } from 'react-redux'
+import { useTranslation } from 'react-i18next'
 
 import Modal from '../../../components/shared/modal/Modal'
 import CategorizationReviewModal from './CategorizationReviewModal'
@@ -35,6 +36,7 @@ const HintBanner = ({ h, formatDate }: { h: ImportHint; formatDate: (d: Date, op
 }
 
 const BulkImportModal = ({ onClose, onSuccess }: BulkImportModalProps) => {
+    const { t } = useTranslation()
     const inputRef = useRef<HTMLInputElement>(null)
     const { file, isLoading, result, error, handleFileChange, handleSubmit, reset } = useBulkImport(onSuccess)
     const [showReview, setShowReview] = useState(false)
@@ -148,7 +150,7 @@ const BulkImportModal = ({ onClose, onSuccess }: BulkImportModalProps) => {
                         onClick={handleClose}
                         className="flex-1 py-2.5 border border-secondary-200 dark:border-secondary-600 text-secondary-700 dark:text-secondary-300 font-medium rounded-xl hover:bg-secondary-50 dark:hover:bg-secondary-700 transition-colors text-sm"
                     >
-                        {result !== null ? 'Cerrar' : 'Cancelar'}
+                        {result !== null ? t('common.close') : t('common.cancel')}
                     </button>
 
                     {result === null ? (
@@ -158,7 +160,7 @@ const BulkImportModal = ({ onClose, onSuccess }: BulkImportModalProps) => {
                             disabled={!file || isLoading}
                             className="flex-1 py-2.5 bg-primary-500 text-white font-medium rounded-xl hover:bg-primary-600 active:bg-primary-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors text-sm"
                         >
-                            {isLoading ? 'Importando...' : 'Importar'}
+                            {isLoading ? 'Importando...' : t('common.import')}
                         </button>
                     ) : uncategorizedCount > 0 ? (
                         <button

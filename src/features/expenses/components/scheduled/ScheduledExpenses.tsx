@@ -1,4 +1,5 @@
 import { Plus, Calendar } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { useScheduledExpenses } from '../../hooks/useScheduledExpenses'
 import ScheduledExpenseFormRow from './ScheduledExpenseFormRow'
@@ -12,6 +13,7 @@ interface ScheduledExpensesProps {
 }
 
 const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) => {
+    const { t } = useTranslation()
     const {
         isAddingNew, editingId, formData, setFormData, errors,
         isLoading, apiError, filteredExpenses, uniqueCategories,
@@ -29,7 +31,7 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
                         <Calendar size={20} className="text-info" />
                     </div>
                     <div>
-                        <h3 className="text-lg font-semibold text-secondary-900 dark:text-white">Presupuestos Programados</h3>
+                        <h3 className="text-lg font-semibold text-secondary-900 dark:text-white">{t('expenses.scheduledBudgets')}</h3>
                         <p className="text-sm text-secondary-600 dark:text-secondary-400">Presupuestos fijos con fechas de vencimiento</p>
                     </div>
                 </div>
@@ -39,7 +41,7 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
                     className="flex items-center space-x-2 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors disabled:bg-secondary-300 disabled:cursor-not-allowed"
                 >
                     <Plus size={16} />
-                    <span>Agregar</span>
+                    <span>{t('common.add')}</span>
                 </button>
             </div>
 
@@ -81,7 +83,7 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
                 <table className="w-full">
                     <thead>
                         <tr className="border-b border-secondary-200 dark:border-secondary-700">
-                            <th className="text-left py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Nombre</th>
+                            <th className="text-left py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">{t('common.name')}</th>
                             <th className="text-left py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Valor</th>
                             <th className="text-left py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Vencimiento</th>
                             <th className="text-left py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Categoría</th>

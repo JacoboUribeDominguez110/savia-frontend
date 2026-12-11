@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Trash2 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import Modal from '../../../components/shared/modal/Modal'
 import { useTransactionDetail } from '../hooks/useTransactionDetail'
@@ -31,6 +32,7 @@ interface FormProps {
 }
 
 const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) => {
+    const { t } = useTranslation()
     const { form, setForm, isLoading, isDeleting, isValid, handleSubmit, handleDelete, budgets, debts } =
         useTransactionDetail(transaction, {
             onSuccess: () => { onSuccess(); onClose() },
@@ -44,7 +46,7 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
         <Modal isOpen title={title} onClose={onClose}>
             <div className="space-y-4">
                 <div>
-                    <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">Nombre</label>
+                    <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">{t('common.name')}</label>
                     <input
                         type="text"
                         value={form.name}
@@ -54,7 +56,7 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
                 </div>
 
                 <div>
-                    <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">Monto</label>
+                    <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">{t('common.amount')}</label>
                     <div className="relative">
                         <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary-400 font-medium text-lg">$</span>
                         <input
@@ -143,14 +145,14 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
                         onClick={onClose}
                         className="flex-1 py-2.5 border border-secondary-200 dark:border-secondary-600 text-secondary-700 dark:text-secondary-200 font-medium rounded-xl hover:bg-secondary-50 dark:hover:bg-secondary-700 transition-colors text-sm"
                     >
-                        Cancelar
+                        {t('common.cancel')}
                     </button>
                     <button
                         onClick={handleSubmit}
                         disabled={!isValid || isLoading || isDeleting}
                         className="flex-1 py-2.5 bg-primary-500 text-white font-medium rounded-xl hover:bg-primary-600 active:bg-primary-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors text-sm"
                     >
-                        {isLoading ? 'Guardando...' : 'Guardar cambios'}
+                        {isLoading ? t('common.saving') : t('common.saveChanges')}
                     </button>
                 </div>
 

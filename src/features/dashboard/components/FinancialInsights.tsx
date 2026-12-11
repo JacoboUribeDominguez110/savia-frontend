@@ -1,8 +1,11 @@
 import type { ReactNode } from 'react'
 import { TrendingUp, AlertTriangle, ShieldAlert } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import type { UnnecessaryInsightData, HighestSpendingInsightData, BudgetAtRiskInsightData } from '../types/dashboard.types'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
+
+type TFn = (key: string, opts?: Record<string, unknown>) => string
 
 type InsightType = 'warning' | 'caution' | 'info' | 'positive'
 
@@ -70,31 +73,31 @@ const InsightCard = ({ insight }: { insight: Insight }) => {
     )
 }
 
-const buildUnnecessaryInsight = (data: UnnecessaryInsightData, fmt: (n: number) => string): Insight => ({
+const buildUnnecessaryInsight = (data: UnnecessaryInsightData, fmt: (n: number) => string, tFn: TFn): Insight => ({
     id: 'unnecessary',
     type: 'warning',
     icon: AlertTriangle,
-    tag: 'Gasto innecesario',
+    tag: tFn('dashboard.unnecessaryExpense'),
     title: data.title,
     detail: data.found
         ? <><b>{data.expenseName}</b> es un gasto recurrente cada {data.frequencyDays} días. Representa el {data.percentageOfIncome}% de tus ingresos.</>
-        : '¡Buen trabajo! No detectamos gastos recurrentes no esenciales en los últimos 6 meses.',
+        : tFn('dashboard.noUnnecessaryExpenses'),
     value: data.found && data.totalSpent > 0
-        ? `${fmt(data.totalSpent)} evitables`
+        ? `${fmt(data.totalSpent)} ${tFn('dashboard.avoidable')}`
         : undefined,
 })
 
-const buildHighestSpendingInsight = (data: HighestSpendingInsightData, fmt: (n: number) => string): Insight => ({
+const buildHighestSpendingInsight = (data: HighestSpendingInsightData, fmt: (n: number) => string, tFn: TFn): Insight => ({
     id: 'increase',
     type: 'caution',
     icon: TrendingUp,
-    tag: 'Incremento',
+    tag: tFn('dashboard.increase'),
     title: data.title,
     detail: data.found
         ? <><b>{data.budgetName}</b> subió un {data.percentageAboveAverage}% sobre el promedio.</>
-        : 'Ningún presupuesto presenta un incremento significativo este mes.',
+        : tFn('dashboard.noIncreases'),
     value: data.found && data.differenceVsPrevious > 0
-        ? `+${fmt(data.differenceVsPrevious)} vs mes ant.`
+        ? `+${fmt(data.differenceVsPrevious)} ${tFn('dashboard.vsLastMonth')}`
         : undefined,
 })
 
@@ -108,17 +111,17 @@ const FALLBACK_UNNECESSARY: Insight = {
     value: '+$15,900 evitables',
 }
 
-const buildBudgetAtRiskInsight = (data: BudgetAtRiskInsightData, fmt: (n: number) => string): Insight => ({
+const buildBudgetAtRiskInsight = (data: BudgetAtRiskInsightData, fmt: (n: number) => string, tFn: TFn): Insight => ({
     id: 'budget_risk',
     type: 'caution',
     icon: ShieldAlert,
-    tag: 'En riesgo',
+    tag: tFn('dashboard.atRisk'),
     title: data.title,
     detail: data.found
         ? data.isOverspent
             ? <><b>{data.name}</b> superó el presupuesto. Gastaste {fmt(data.spent)} de {fmt(data.budget)}.</>
             : <><b>{data.name}</b> está al {data.percentageUsed}% del presupuesto. Solo quedan {fmt(data.remaining)}.</>
-        : 'Todos los presupuestos están bajo control este mes.',
+        : tFn('dashboard.noBudgetAtRisk'),
     value: data.found
         ? data.isOverspent
             ? `-${fmt(Math.abs(data.remaining))} sobre el límite`
@@ -151,18 +154,19 @@ interface FinancialInsightsProps {
 }
 
 const FinancialInsights = ({ unnecessaryInsight, highestSpendingInsight, budgetAtRiskInsight }: FinancialInsightsProps) => {
+    const { t } = useTranslation()
     const { formatCurrency } = useUserPreferences()
 
     const unnecessaryCard = unnecessaryInsight
-        ? buildUnnecessaryInsight(unnecessaryInsight, formatCurrency)
+        ? buildUnnecessaryInsight(unnecessaryInsight, formatCurrency, t)
         : FALLBACK_UNNECESSARY
 
     const highestSpendingCard = highestSpendingInsight
-        ? buildHighestSpendingInsight(highestSpendingInsight, formatCurrency)
+        ? buildHighestSpendingInsight(highestSpendingInsight, formatCurrency, t)
         : FALLBACK_HIGHEST_SPENDING
 
     const budgetAtRiskCard = budgetAtRiskInsight
-        ? buildBudgetAtRiskInsight(budgetAtRiskInsight, formatCurrency)
+        ? buildBudgetAtRiskInsight(budgetAtRiskInsight, formatCurrency, t)
         : FALLBACK_BUDGET_AT_RISK
 
     // const insights = [unnecessaryCard, highestSpendingCard, budgetAtRiskCard, ...HARDCODED_INSIGHTS]
@@ -170,7 +174,7 @@ const FinancialInsights = ({ unnecessaryInsight, highestSpendingInsight, budgetA
 
     return (
         <div className="space-y-3">
-            <p className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide">Insights</p>
+            <p className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide">{t('dashboard.insights')}</p>
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
                 {insights.map(insight => (
                     <InsightCard key={insight.id} insight={insight} />

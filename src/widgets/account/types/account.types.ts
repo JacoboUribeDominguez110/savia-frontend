@@ -36,8 +36,8 @@ export interface AccountDrawerProps {
 
 export interface MenuItemConfig {
     icon: LucideIcon
-    label: string
-    description: string
+    labelKey: string
+    descriptionKey: string
     badge?: number
     route: string | null
 }

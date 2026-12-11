@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { LayoutList, BarChart2, Calendar, Upload, Tag, Download } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import TransactionsSummary from './TransactionsSummary'
 import TransactionsList from './TransactionsList'
@@ -17,12 +18,13 @@ import { PERIOD_OPTIONS } from '../types/transactions.types'
 
 type Tab = 'transactions' | 'analysis'
 
-const TABS: { id: Tab; label: string; icon: typeof LayoutList }[] = [
-    { id: 'transactions', label: 'Transacciones', icon: LayoutList },
-    { id: 'analysis', label: 'Análisis', icon: BarChart2 },
-]
-
 const Transactions = () => {
+    const { t } = useTranslation()
+    const TABS: { id: Tab; label: string; icon: typeof LayoutList }[] = [
+        { id: 'transactions', label: t('transactions.tabList'), icon: LayoutList },
+        { id: 'analysis', label: t('transactions.tabAnalysis'), icon: BarChart2 },
+    ]
+
     const [activeTab, setActiveTab] = useState<Tab>('transactions')
     const [period, setPeriod] = useState<TransactionPeriod>('this_month')
     const [selected, setSelected] = useState<Transaction | null>(null)
@@ -41,8 +43,8 @@ const Transactions = () => {
         <div>
             <div className="flex items-start justify-between mb-6">
                 <div>
-                    <h1 className="text-2xl font-bold text-secondary-900 dark:text-white">Transacciones</h1>
-                    <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-1">Resumen de ingresos, gastos y flujo de dinero</p>
+                    <h1 className="text-2xl font-bold text-secondary-900 dark:text-white">{t('transactions.title')}</h1>
+                    <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-1">{t('transactions.subtitle')}</p>
                 </div>
                 <div className="flex items-center gap-2">
                     {uncategorizedCount > 0 && (
@@ -52,7 +54,7 @@ const Transactions = () => {
                             className="flex items-center gap-2 px-3 py-2 bg-warning-50 border border-warning-200 text-warning-700 text-sm font-medium rounded-xl hover:bg-warning-100 transition-colors"
                         >
                             <Tag size={14} />
-                            {uncategorizedCount} sin presupuesto
+                            {t('transactions.withoutBudget', { count: uncategorizedCount })}
                         </button>
                     )}
                     <button
@@ -62,7 +64,7 @@ const Transactions = () => {
                         className="flex items-center gap-2 px-4 py-2 border border-secondary-200 dark:border-secondary-700 text-secondary-700 dark:text-secondary-200 text-sm font-medium rounded-xl hover:bg-secondary-50 dark:hover:bg-secondary-700 active:bg-secondary-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                     >
                         <Download size={15} />
-                        Exportar
+                        {t('transactions.export')}
                     </button>
                     <button
                         type="button"
@@ -70,7 +72,7 @@ const Transactions = () => {
                         className="flex items-center gap-2 px-4 py-2 bg-primary-500 text-white text-sm font-medium rounded-xl hover:bg-primary-600 active:bg-primary-700 transition-colors"
                     >
                         <Upload size={15} />
-                        Importar
+                        {t('transactions.import')}
                     </button>
                 </div>
             </div>

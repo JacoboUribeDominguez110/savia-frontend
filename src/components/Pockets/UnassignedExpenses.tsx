@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Inbox, ChevronDown, ChevronUp, Calendar, TrendingUp, CreditCard } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { usePocketExpenses } from '../../hooks/pockets/usePocketExpenses'
 import type { PocketExpenseItem } from '../../services/pockets.services'
@@ -8,20 +9,21 @@ const fmt = (n: number) =>
   new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(n)
 
 const GROUP_CONFIG = [
-  { key: 'scheduled' as const, label: 'Programados', Icon: Calendar, color: 'text-info', bg: 'bg-info/10' },
-  { key: 'variable' as const, label: 'Variables', Icon: TrendingUp, color: 'text-accent-600', bg: 'bg-accent/10' },
-  { key: 'debts' as const, label: 'Deudas', Icon: CreditCard, color: 'text-red-500', bg: 'bg-red-50' },
+  { key: 'scheduled' as const, labelKey: 'pockets.assignModal.tabScheduled', Icon: Calendar, color: 'text-info', bg: 'bg-info/10' },
+  { key: 'variable' as const, labelKey: 'pockets.assignModal.tabVariable', Icon: TrendingUp, color: 'text-accent-600', bg: 'bg-accent/10' },
+  { key: 'debts' as const, labelKey: 'pockets.assignModal.tabDebts', Icon: CreditCard, color: 'text-red-500', bg: 'bg-red-50' },
 ]
 
 interface GroupProps {
-  label: string
+  labelKey: string
   Icon: React.ElementType
   color: string
   bg: string
   items: PocketExpenseItem[]
 }
 
-const Group = ({ label, Icon, color, bg, items }: GroupProps) => {
+const Group = ({ labelKey, Icon, color, bg, items }: GroupProps) => {
+  const { t } = useTranslation()
   if (items.length === 0) return null
   return (
     <div>
@@ -29,7 +31,7 @@ const Group = ({ label, Icon, color, bg, items }: GroupProps) => {
         <div className={`p-1.5 rounded-lg ${bg}`}>
           <Icon size={13} className={color} />
         </div>
-        <span className="text-xs font-semibold text-secondary-600 dark:text-secondary-300 uppercase tracking-wide">{label}</span>
+        <span className="text-xs font-semibold text-secondary-600 dark:text-secondary-300 uppercase tracking-wide">{t(labelKey)}</span>
         <span className="text-xs text-secondary-400">({items.length})</span>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mb-4">
@@ -54,6 +56,7 @@ interface Props {
 const UnassignedExpenses = ({ userId }: Props) => {
   const [expanded, setExpanded] = useState(false)
   const { allExpenses, isLoading } = usePocketExpenses(userId)
+  const { t } = useTranslation()
 
   if (isLoading) return null
 
@@ -78,7 +81,7 @@ const UnassignedExpenses = ({ userId }: Props) => {
             <Inbox size={18} className="text-amber-500" />
           </div>
           <div className="text-left">
-            <p className="text-sm font-semibold text-secondary-900 dark:text-white">Gastos sin bolsillo</p>
+            <p className="text-sm font-semibold text-secondary-900 dark:text-white">{t('pockets.unassigned.title')}</p>
             <p className="text-xs text-secondary-500 dark:text-secondary-400">
               {totalUnassigned} gasto{totalUnassigned !== 1 ? 's' : ''} aún no asignado{totalUnassigned !== 1 ? 's' : ''}
             </p>
@@ -97,10 +100,10 @@ const UnassignedExpenses = ({ userId }: Props) => {
           <p className="text-xs text-secondary-400 mb-4 mt-3">
             Abre el modal "Gestionar" de un bolsillo para asignar estos gastos.
           </p>
-          {GROUP_CONFIG.map(({ key, label, Icon, color, bg }) => (
+          {GROUP_CONFIG.map(({ key, labelKey, Icon, color, bg }) => (
             <Group
               key={key}
-              label={label}
+              labelKey={labelKey}
               Icon={Icon}
               color={color}
               bg={bg}

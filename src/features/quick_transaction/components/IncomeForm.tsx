@@ -1,5 +1,6 @@
 import { useRef, useEffect } from 'react'
 import { ChevronDown } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { useTransactionForm } from '../hooks/useTransactionForm'
 
@@ -8,6 +9,7 @@ interface IncomeFormProps {
 }
 
 const IncomeForm = ({ onSuccess }: IncomeFormProps) => {
+    const { t } = useTranslation()
     const { form, setForm, showAdvanced, toggleAdvanced, isLoading, isValid, handleSubmit } =
         useTransactionForm('income', { onSuccess })
 
@@ -20,7 +22,7 @@ const IncomeForm = ({ onSuccess }: IncomeFormProps) => {
     return (
         <div className="space-y-4">
             <div>
-                <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">Monto</label>
+                <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">{t('common.amount')}</label>
                 <div className="relative">
                     <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary-400 font-medium text-lg">$</span>
                     <input
@@ -37,7 +39,7 @@ const IncomeForm = ({ onSuccess }: IncomeFormProps) => {
             </div>
 
             <div>
-                <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">Descripción</label>
+                <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">{t('common.description')}</label>
                 <input
                     type="text"
                     value={form.name}

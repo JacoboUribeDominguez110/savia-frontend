@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useSelector, useDispatch } from 'react-redux'
 
 import type { AppDispatch, RootState } from '../../../store'
@@ -12,14 +13,18 @@ import ProjectionChart from './ProjectionChart'
 import GoalCalculator from './GoalCalculator'
 import CategoryHealth from './CategoryHealth'
 
-const PageHeader = ({ subtitle }: { subtitle?: string }) => (
-  <div>
-    <h1 className="text-2xl font-bold text-secondary-900 dark:text-white">Proyecciones Financieras</h1>
-    {subtitle && <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-0.5">{subtitle}</p>}
-  </div>
-)
+const PageHeader = ({ subtitle }: { subtitle?: string }) => {
+  const { t } = useTranslation()
+  return (
+    <div>
+      <h1 className="text-2xl font-bold text-secondary-900 dark:text-white">{t('projections.title')}</h1>
+      {subtitle && <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-0.5">{subtitle}</p>}
+    </div>
+  )
+}
 
 const Projections = () => {
+  const { t } = useTranslation()
   const dispatch = useDispatch<AppDispatch>()
   const { data, loading, error } = useSelector((s: RootState) => s.projections)
 
@@ -65,13 +70,13 @@ const Projections = () => {
     <div className="flex flex-col gap-6">
       <PageHeader />
       <div className="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-200 dark:border-secondary-700 shadow-sm p-8 text-center">
-        <p className="text-sm font-medium text-secondary-700 dark:text-secondary-200 mb-1">No se pudo cargar la información</p>
+        <p className="text-sm font-medium text-secondary-700 dark:text-secondary-200 mb-1">{t('projections.errorLoading')}</p>
         <p className="text-xs text-secondary-400 mb-4">{error}</p>
         <button
           onClick={() => dispatch(fetchProjections())}
           className="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700 transition-colors"
         >
-          Reintentar
+          {t('projections.retry')}
         </button>
       </div>
     </div>
@@ -79,7 +84,7 @@ const Projections = () => {
 
   if (loading || !data) return (
     <div className="flex flex-col gap-6">
-      <PageHeader subtitle="Cargando tu información..." />
+      <PageHeader subtitle={t('projections.loadingSubtitle')} />
       <div className="flex items-center justify-center py-24">
         <div className="animate-spin rounded-full h-8 w-8 border-2 border-primary-500 border-t-transparent" />
       </div>
@@ -88,7 +93,7 @@ const Projections = () => {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader subtitle="Simula escenarios y descubre tu capacidad real de ahorro" />
+      <PageHeader subtitle={t('projections.subtitle')} />
 
       <StatsSummary
         baseIncome={baseIncome}
