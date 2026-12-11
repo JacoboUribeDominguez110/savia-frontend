@@ -158,15 +158,15 @@ const FinancialInsights = ({ unnecessaryInsight, highestSpendingInsight, budgetA
     const { formatCurrency } = useUserPreferences()
 
     const unnecessaryCard = unnecessaryInsight
-        ? buildUnnecessaryInsight(unnecessaryInsight, formatCurrency, t as TFn)
+        ? buildUnnecessaryInsight(unnecessaryInsight, formatCurrency, t as unknown as TFn)
         : FALLBACK_UNNECESSARY
 
     const highestSpendingCard = highestSpendingInsight
-        ? buildHighestSpendingInsight(highestSpendingInsight, formatCurrency, t as TFn)
+        ? buildHighestSpendingInsight(highestSpendingInsight, formatCurrency, t as unknown as TFn)
         : FALLBACK_HIGHEST_SPENDING
 
     const budgetAtRiskCard = budgetAtRiskInsight
-        ? buildBudgetAtRiskInsight(budgetAtRiskInsight, formatCurrency, t as TFn)
+        ? buildBudgetAtRiskInsight(budgetAtRiskInsight, formatCurrency, t as unknown as TFn)
         : FALLBACK_BUDGET_AT_RISK
 
     // const insights = [unnecessaryCard, highestSpendingCard, budgetAtRiskCard, ...HARDCODED_INSIGHTS]
