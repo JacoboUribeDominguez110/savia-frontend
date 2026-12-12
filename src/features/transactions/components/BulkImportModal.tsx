@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom'
 
 import Modal from '../../../components/shared/modal/Modal'
 import CategorizationReviewModal from './CategorizationReviewModal'
+import ColumnMappingStep from './ColumnMappingStep'
 import { useBulkImport } from '../hooks/useBulkImport'
 import { getImportHint } from '../api/transactions.api'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
@@ -51,7 +52,7 @@ const BulkImportModal = ({ onClose, onSuccess }: BulkImportModalProps) => {
     const { t } = useTranslation()
     const navigate = useNavigate()
     const inputRef = useRef<HTMLInputElement>(null)
-    const { file, isLoading, result, error, isBlocked, handleFileChange, handleSubmit, reset } = useBulkImport(onSuccess)
+    const { file, isLoading, isDetecting, result, error, isBlocked, columnDetection, needsMapping, handleFileChange, handleSubmit, reset } = useBulkImport(onSuccess)
     const [showReview, setShowReview] = useState(false)
     const userId = useSelector((state: RootState) => state.shared.user_id)
     const { formatDate } = useUserPreferences()
@@ -115,6 +116,19 @@ const BulkImportModal = ({ onClose, onSuccess }: BulkImportModalProps) => {
         )
     }
 
+    if (needsMapping && columnDetection) {
+        return (
+            <Modal isOpen title="Mapear columnas" onClose={handleClose}>
+                <ColumnMappingStep
+                    headers={columnDetection.headers}
+                    initialMapping={columnDetection.mapping}
+                    onConfirm={mapping => handleSubmit(mapping)}
+                    isLoading={isLoading}
+                />
+            </Modal>
+        )
+    }
+
     const uncategorizedCount = result?.uncategorized_groups?.reduce((s, g) => s + g.count, 0) ?? 0
     const anonymousCount = result?.anonymous_transfers?.length ?? 0
 
@@ -127,6 +141,13 @@ const BulkImportModal = ({ onClose, onSuccess }: BulkImportModalProps) => {
                 </p>
 
                 {hint && <HintBanner h={hint} formatDate={formatDate} />}
+
+                {columnDetection?.is_known && (
+                    <div className="flex items-center gap-2 px-3 py-2 bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-xl">
+                        <CheckCircle2 size={14} className="text-primary-500 shrink-0" />
+                        <p className="text-xs text-primary-700 dark:text-primary-400">Formato guardado — columnas detectadas automáticamente</p>
+                    </div>
+                )}
 
                 <button
                     type="button"
@@ -212,11 +233,11 @@ const BulkImportModal = ({ onClose, onSuccess }: BulkImportModalProps) => {
                     {result === null ? (
                         <button
                             type="button"
-                            onClick={handleSubmit}
-                            disabled={!file || isLoading}
+                            onClick={() => handleSubmit()}
+                            disabled={!file || isLoading || isDetecting}
                             className="flex-1 py-2.5 bg-primary-500 text-white font-medium rounded-xl hover:bg-primary-600 active:bg-primary-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors text-sm"
                         >
-                            {isLoading ? 'Importando...' : t('common.import')}
+                            {isDetecting ? 'Detectando...' : isLoading ? 'Importando...' : t('common.import')}
                         </button>
                     ) : hasReviewItems ? (
                         <button

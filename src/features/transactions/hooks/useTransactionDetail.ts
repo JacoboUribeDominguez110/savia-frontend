@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSelector } from 'react-redux'
 
 import { updateTransaction, deleteTransaction, markTransactionAsLoan, unmarkTransactionAsLoan, linkPaymentToOwedItem } from '../api/transactions.api'
+import { fetchArchivedBudgets } from '../../expenses/api/expenses.api'
 import { useToast } from '../../../hooks/useToast'
 import { useExpenses } from '../../expenses/hooks/useExpenses'
 import { useDebts } from '../../debts/hooks/useDebts'
@@ -20,10 +21,23 @@ export const useTransactionDetail = (transaction: Transaction, { onSuccess }: Us
     const queryClient = useQueryClient()
     const userId = useSelector((state: RootState) => state.shared.user_id)
 
-    const budgets = [
+    const { data: archivedBudgetsData } = useQuery({
+        queryKey: ['expenses', 'archived', userId],
+        queryFn: () => fetchArchivedBudgets(userId),
+        select: res => res.data,
+        staleTime: 5 * 60 * 1000,
+    })
+
+    const activeBudgets = [
         ...scheduledExpenses.map(e => ({ id: e.id, name: e.name, type: 'Programado' as const })),
         ...variableExpenses.map(e => ({ id: e.id, name: e.name, type: 'Variable' as const })),
     ]
+
+    const archivedBudgets = (archivedBudgetsData ?? []).map(e => ({
+        id: e.id,
+        name: e.name,
+        type: e.type === 'scheduled' ? 'Programado' as const : 'Variable' as const,
+    }))
 
     const [form, setForm] = useState({
         name: transaction.name,
@@ -132,7 +146,7 @@ export const useTransactionDetail = (transaction: Transaction, { onSuccess }: Us
     }
 
     return {
-        form, setForm, isLoading, isDeleting, isValid, handleSubmit, handleDelete, budgets, debts, owedItems,
+        form, setForm, isLoading, isDeleting, isValid, handleSubmit, handleDelete, activeBudgets, archivedBudgets, debts, owedItems,
         loanName, setLoanName, loanDirection, setLoanDirection,
         isMarkingLoan, isUnmarkingLoan, handleMarkAsLoan, handleUnmarkLoan,
         selectedOwedItemId, setSelectedOwedItemId, markPaidOnLink, setMarkPaidOnLink,

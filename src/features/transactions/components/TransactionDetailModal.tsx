@@ -1,9 +1,11 @@
 import { useState } from 'react'
-import { Trash2, Handshake, X } from 'lucide-react'
+import { Trash2, Handshake, X, ArrowDownLeft, Plus, Loader2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import Modal from '../../../components/shared/modal/Modal'
 import { useTransactionDetail } from '../hooks/useTransactionDetail'
+import { useReimbursements } from '../hooks/useReimbursements'
+import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 
 import type { Transaction } from '../types/transactions.types'
 
@@ -11,6 +13,113 @@ interface TransactionDetailModalProps {
     transaction: Transaction | null
     onClose: () => void
     onSuccess: () => void
+}
+
+interface ReimbursementsSectionProps {
+    expenseId: string
+    expenseValue: number
+}
+
+const ReimbursementsSection = ({ expenseId, expenseValue }: ReimbursementsSectionProps) => {
+    const { formatCurrency } = useUserPreferences()
+    const { reimbursements, linkableIncomes, isLoading, isLoadingLinkable, link, unlink, totalReimbursed } = useReimbursements(expenseId)
+    const [showPicker, setShowPicker] = useState(false)
+
+    const netAmount = Math.max(expenseValue - totalReimbursed, 0)
+
+    return (
+        <div className="border border-secondary-100 dark:border-secondary-600 rounded-xl p-4 space-y-3">
+            <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                    <ArrowDownLeft size={15} className="text-secondary-400 dark:text-secondary-500 shrink-0" />
+                    <span className="text-sm font-medium text-secondary-700 dark:text-secondary-300">Reembolsos</span>
+                </div>
+                {totalReimbursed > 0 && (
+                    <span className="text-xs text-secondary-400 dark:text-secondary-500">
+                        Neto: <span className="font-semibold text-secondary-700 dark:text-secondary-200">{formatCurrency(netAmount)}</span>
+                    </span>
+                )}
+            </div>
+
+            {isLoading ? (
+                <div className="flex justify-center py-2">
+                    <Loader2 size={16} className="animate-spin text-secondary-400" />
+                </div>
+            ) : (
+                <>
+                    {reimbursements.length > 0 && (
+                        <div className="space-y-1.5">
+                            {reimbursements.map(r => (
+                                <div key={r.income_id} className="flex items-center justify-between py-1 px-2 bg-primary-50 dark:bg-primary-900/10 rounded-lg">
+                                    <div className="min-w-0">
+                                        <p className="text-xs font-medium text-secondary-800 dark:text-secondary-200 truncate">{r.name}</p>
+                                        <p className="text-[10px] text-secondary-400 dark:text-secondary-500">{r.date}</p>
+                                    </div>
+                                    <div className="flex items-center gap-2 shrink-0 ml-2">
+                                        <span className="text-xs font-semibold text-primary-600 dark:text-primary-400">{formatCurrency(r.value)}</span>
+                                        <button
+                                            type="button"
+                                            onClick={() => unlink.mutate(r.income_id)}
+                                            disabled={unlink.isPending}
+                                            className="text-red-400 hover:text-red-600 transition-colors disabled:opacity-40"
+                                        >
+                                            <X size={12} />
+                                        </button>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+
+                    {!showPicker ? (
+                        <button
+                            type="button"
+                            onClick={() => setShowPicker(true)}
+                            className="flex items-center gap-1.5 text-xs text-primary-600 dark:text-primary-400 hover:text-primary-700 transition-colors"
+                        >
+                            <Plus size={12} />
+                            Agregar reembolso
+                        </button>
+                    ) : (
+                        <div className="space-y-2">
+                            {isLoadingLinkable ? (
+                                <div className="flex justify-center py-2">
+                                    <Loader2 size={14} className="animate-spin text-secondary-400" />
+                                </div>
+                            ) : linkableIncomes.length === 0 ? (
+                                <p className="text-xs text-secondary-400 dark:text-secondary-500 text-center py-1">Sin ingresos disponibles</p>
+                            ) : (
+                                <div className="max-h-40 overflow-y-auto space-y-1 pr-0.5">
+                                    {linkableIncomes.map(income => (
+                                        <button
+                                            key={income.income_id}
+                                            type="button"
+                                            onClick={() => { link.mutate(income.income_id); setShowPicker(false) }}
+                                            disabled={link.isPending}
+                                            className="w-full flex items-center justify-between px-3 py-2 rounded-lg border border-secondary-100 dark:border-secondary-600 hover:border-primary-300 hover:bg-primary-50 dark:hover:bg-primary-900/10 transition-colors text-left disabled:opacity-40"
+                                        >
+                                            <div className="min-w-0">
+                                                <p className="text-xs font-medium text-secondary-800 dark:text-secondary-200 truncate">{income.name}</p>
+                                                <p className="text-[10px] text-secondary-400 dark:text-secondary-500">{income.date}</p>
+                                            </div>
+                                            <span className="text-xs font-semibold text-primary-600 dark:text-primary-400 shrink-0 ml-2">{formatCurrency(income.value)}</span>
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                            <button
+                                type="button"
+                                onClick={() => setShowPicker(false)}
+                                className="text-xs text-secondary-400 hover:text-secondary-600 transition-colors"
+                            >
+                                Cancelar
+                            </button>
+                        </div>
+                    )}
+                </>
+            )}
+        </div>
+    )
 }
 
 const TransactionDetailModal = ({ transaction, onClose, onSuccess }: TransactionDetailModalProps) => {
@@ -34,7 +143,7 @@ interface FormProps {
 const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) => {
     const { t } = useTranslation()
     const {
-        form, setForm, isLoading, isDeleting, isValid, handleSubmit, handleDelete, budgets, debts, owedItems,
+        form, setForm, isLoading, isDeleting, isValid, handleSubmit, handleDelete, activeBudgets, archivedBudgets, debts, owedItems,
         loanName, setLoanName, loanDirection, setLoanDirection,
         isMarkingLoan, isUnmarkingLoan, handleMarkAsLoan, handleUnmarkLoan,
         selectedOwedItemId, setSelectedOwedItemId, markPaidOnLink, setMarkPaidOnLink,
@@ -108,11 +217,20 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
                                 className="w-full px-4 py-2.5 border border-secondary-200 dark:border-secondary-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm bg-white dark:bg-secondary-700 text-secondary-700 dark:text-secondary-200"
                             >
                                 <option value="">Sin presupuesto</option>
-                                {budgets.map(budget => (
+                                {activeBudgets.map(budget => (
                                     <option key={`${budget.type}-${budget.id}`} value={budget.id}>
                                         {budget.name} ({budget.type})
                                     </option>
                                 ))}
+                                {archivedBudgets.length > 0 && (
+                                    <optgroup label="Anteriores">
+                                        {archivedBudgets.map(budget => (
+                                            <option key={`archived-${budget.id}`} value={budget.id}>
+                                                {budget.name} ({budget.type})
+                                            </option>
+                                        ))}
+                                    </optgroup>
+                                )}
                             </select>
                         </div>
                         {debts.length > 0 && (
@@ -216,6 +334,13 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
                             </>
                         )}
                     </div>
+                )}
+
+                {transaction.type === 'expense' && (
+                    <ReimbursementsSection
+                        expenseId={transaction.id}
+                        expenseValue={transaction.value}
+                    />
                 )}
 
                 {transaction.type === 'income' && pendingLentItems.length > 0 && (

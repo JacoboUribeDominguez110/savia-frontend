@@ -9,6 +9,7 @@ import Header from './widgets/header/components/Header'
 import Dashboard from './features/dashboard/components/Dashboard'
 import Expenses from './features/expenses/components/Expenses'
 import ChartsProvider from './features/charts/components/ChartsProvider'
+import SpendingHistory from './features/charts/components/SpendingHistory'
 import Pockets from './components/Pockets/Pockets'
 import Debts from './features/debts/components/Debts'
 import Goals from './components/Goals/Goals'
@@ -61,6 +62,7 @@ function App() {
                 <Route path="/expenses" element={<Expenses />} />
                 <Route path="/transactions" element={<Transactions />} />
                 <Route path="/charts" element={<ChartsProvider />} />
+                <Route path="/history" element={<SpendingHistory />} />
                 <Route path="/pockets" element={<Pockets />} />
                 <Route path="/debts" element={<Debts />} />
                 <Route path="/goals" element={<Goals />} />

@@ -25,10 +25,12 @@ export const getMonthlyTrendChart = (userId: string) =>
     endpoint: `/api/charts/monthly-trend/${userId}`,
   })
 
-export const getDailyHeatmapChart = (userId: string) =>
-  webServices.GetData<ApiResponse<DailyHeatmapResponse>>({
-    endpoint: `/api/charts/daily-heatmap/${userId}`,
+export const getDailyHeatmapChart = (userId: string, year?: number, month?: number) => {
+  const params = year && month ? `?year=${year}&month=${month}` : ''
+  return webServices.GetData<ApiResponse<DailyHeatmapResponse>>({
+    endpoint: `/api/charts/daily-heatmap/${userId}${params}`,
   })
+}
 
 export const getMonthlyExpensesChart = (userId: string) =>
   webServices.GetData<ApiResponse<MonthlyExpensesResponse>>({

@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { History } from 'lucide-react'
 
 import { useChartData } from '../../hooks/useCharts'
 import { useUserPreferences } from '../../../profile/context/UserPreferencesContext'
@@ -7,6 +9,12 @@ import type { DailyHeatmapItem } from '../../../../types/charts.types'
 
 interface DailyHeatmapChartProps {
     chartId: string
+}
+
+function compactAmount(amount: number): string {
+    if (amount >= 1_000_000) return `${+(amount / 1_000_000).toFixed(1)}M`
+    if (amount >= 1_000)     return `${+(amount / 1_000).toFixed(1)}k`
+    return String(Math.round(amount))
 }
 
 function getDaysInCurrentMonth(): number {
@@ -91,6 +99,13 @@ const DailyHeatmapChart = ({ chartId }: DailyHeatmapChartProps) => {
                 <div>
                     <h2 className="text-xl font-semibold text-secondary-900 dark:text-white">Heatmap de gastos</h2>
                     <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-1 capitalize">{monthLabel}</p>
+                    <Link
+                        to="/history"
+                        className="inline-flex items-center gap-1 text-xs text-primary-600 dark:text-primary-400 hover:underline mt-1"
+                    >
+                        <History size={12} />
+                        Ver historial
+                    </Link>
                 </div>
                 <div className="text-right">
                     <p className="text-xs text-secondary-500 dark:text-secondary-400">Total del mes</p>
@@ -130,7 +145,7 @@ const DailyHeatmapChart = ({ chartId }: DailyHeatmapChartProps) => {
                                 <span className={`text-xs font-medium ${textClass}`}>{dayNum}</span>
                                 {amount > 0 && (
                                     <span className={`text-[9px] font-medium ${textClass} leading-none mt-0.5`}>
-                                        {formatCurrency(amount).replace(/[^0-9.,kmKM]/g, '').slice(0, 6)}
+                                        {compactAmount(amount)}
                                     </span>
                                 )}
                             </button>

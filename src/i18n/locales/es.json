@@ -39,6 +39,7 @@
     "dashboard": "Dashboard",
     "expenses": "Presupuesto",
     "transactions": "Transacciones",
+    "history": "Historial",
     "appName": "Finanzas Personales"
   },
   "auth": {

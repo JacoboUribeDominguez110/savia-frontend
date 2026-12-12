@@ -38,9 +38,28 @@ export const fetchSpendingAnalysis = (userId: string, period?: TransactionPeriod
         params: period && period !== 'all_time' ? { period } : undefined,
     })
 
-export const bulkImportTransactions = (userId: string, file: File) => {
+export interface ColumnDetectionResult {
+    headers: string[]
+    fingerprint: string
+    mapping: { date_col: number | null; name_col: number | null; value_col: number | null }
+    is_known: boolean
+}
+
+export const detectImportColumns = (userId: string, file: File) => {
     const formData = new FormData()
     formData.append('file', file)
+    return webServices.SetData<ApiResponse<ColumnDetectionResult>>({
+        endpoint: `/api/transactions/detect-columns/${userId}`,
+        data: formData,
+    })
+}
+
+export const bulkImportTransactions = (userId: string, file: File, columnMapping?: { date_col: number; name_col: number; value_col: number }) => {
+    const formData = new FormData()
+    formData.append('file', file)
+    if (columnMapping) {
+        formData.append('column_mapping', JSON.stringify(columnMapping))
+    }
     return webServices.SetData<ApiResponse<BulkImportResult>>({
         endpoint: `/api/transactions/bulk-import/${userId}`,
         data: formData,
@@ -123,4 +142,35 @@ export const linkPaymentToOwedItem = (id: string, data: { owed_item_id: string; 
     webServices.SetData<ApiResponse<null>>({
         endpoint: `/api/transactions/${id}/link-payment`,
         data,
+    })
+
+export interface ReimbursementItem {
+    income_id: string
+    name: string
+    value: number
+    date: string
+}
+
+export const getReimbursements = (expenseId: string) =>
+    webServices.GetData<ApiResponse<ReimbursementItem[]>>({
+        endpoint: `/api/transactions/${expenseId}/reimbursements`,
+    })
+
+export const getLinkableIncomes = (expenseId: string, userId: string) =>
+    webServices.GetData<ApiResponse<ReimbursementItem[]>>({
+        endpoint: `/api/transactions/${expenseId}/linkable-incomes`,
+        params: { userId },
+    })
+
+export const linkReimbursement = (expenseId: string, incomeId: string, userId: string) =>
+    webServices.SetData<ApiResponse<null>>({
+        endpoint: `/api/transactions/${expenseId}/reimbursements`,
+        data: { income_id: incomeId, user_id: userId },
+    })
+
+export const unlinkReimbursement = (expenseId: string, incomeId: string, userId: string) =>
+    webServices.SetData<ApiResponse<null>>({
+        endpoint: `/api/transactions/${expenseId}/reimbursements/${incomeId}`,
+        method: 'DELETE',
+        data: { user_id: userId },
     })

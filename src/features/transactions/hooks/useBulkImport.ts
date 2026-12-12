@@ -1,18 +1,24 @@
 import { useState } from 'react'
 import { useSelector } from 'react-redux'
 
-import { bulkImportTransactions } from '../api/transactions.api'
+import { bulkImportTransactions, detectImportColumns } from '../api/transactions.api'
 import type { RootState } from '../../../store'
 import type { BulkImportResult } from '../types/transactions.types'
+import type { ColumnDetectionResult } from '../api/transactions.api'
+
+type ConfirmedMapping = { date_col: number; name_col: number; value_col: number }
 
 interface UseBulkImportResult {
     file: File | null
     isLoading: boolean
+    isDetecting: boolean
     result: BulkImportResult | null
     error: string | null
     isBlocked: boolean
+    columnDetection: ColumnDetectionResult | null
+    needsMapping: boolean
     handleFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void
-    handleSubmit: () => Promise<void>
+    handleSubmit: (mapping?: ConfirmedMapping) => Promise<void>
     reset: () => void
 }
 
@@ -21,31 +27,59 @@ export const useBulkImport = (onSuccess: () => void): UseBulkImportResult => {
 
     const [file, setFile] = useState<File | null>(null)
     const [isLoading, setIsLoading] = useState(false)
+    const [isDetecting, setIsDetecting] = useState(false)
     const [result, setResult] = useState<BulkImportResult | null>(null)
     const [error, setError] = useState<string | null>(null)
     const [isBlocked, setIsBlocked] = useState(false)
+    const [columnDetection, setColumnDetection] = useState<ColumnDetectionResult | null>(null)
+    const [needsMapping, setNeedsMapping] = useState(false)
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const selected = e.target.files?.[0] ?? null
         setFile(selected)
         setResult(null)
         setError(null)
+        setColumnDetection(null)
+        setNeedsMapping(false)
+
+        if (!selected) return
+
+        setIsDetecting(true)
+        try {
+            const res = await detectImportColumns(userId, selected)
+            if (res.success) {
+                setColumnDetection(res.data)
+                setNeedsMapping(!res.data.is_known)
+            }
+        } catch {
+            // Silent fallback: no mapping UI, will use Bancolombia defaults on import
+        } finally {
+            setIsDetecting(false)
+        }
     }
 
-    const handleSubmit = async () => {
+    const handleSubmit = async (mapping?: ConfirmedMapping) => {
         if (!file) return
         setIsLoading(true)
         setError(null)
         try {
-            const response = await bulkImportTransactions(userId, file)
+            // Use provided mapping, or the saved one if known, or nothing (Bancolombia defaults)
+            const resolvedMapping: ConfirmedMapping | undefined =
+                mapping ??
+                (columnDetection?.is_known && isCompleteMapping(columnDetection.mapping)
+                    ? (columnDetection.mapping as ConfirmedMapping)
+                    : undefined)
+
+            const response = await bulkImportTransactions(userId, file, resolvedMapping)
             setResult(response.data)
+            setNeedsMapping(false)
             onSuccess()
         } catch (err) {
             const msg = err instanceof Error ? err.message : ''
             if (msg.includes('HTTP 409')) {
                 setIsBlocked(true)
             } else {
-                setError('Error al importar el archivo. Verifica que sea un .xlsx de Bancolombia.')
+                setError('Error al importar el archivo. Verifica que sea un .xlsx válido.')
             }
         } finally {
             setIsLoading(false)
@@ -57,7 +91,13 @@ export const useBulkImport = (onSuccess: () => void): UseBulkImportResult => {
         setResult(null)
         setError(null)
         setIsBlocked(false)
+        setColumnDetection(null)
+        setNeedsMapping(false)
     }
 
-    return { file, isLoading, result, error, isBlocked, handleFileChange, handleSubmit, reset }
+    return { file, isLoading, isDetecting, result, error, isBlocked, columnDetection, needsMapping, handleFileChange, handleSubmit, reset }
+}
+
+function isCompleteMapping(m: { date_col: number | null; name_col: number | null; value_col: number | null }): boolean {
+    return m.date_col !== null && m.name_col !== null && m.value_col !== null
 }
