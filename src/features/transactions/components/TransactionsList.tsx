@@ -73,6 +73,11 @@ const TransactionsList = ({ transactions, isLoading, error, onTransactionClick }
                                 {transaction.category_name && (
                                     <span className="text-xs text-secondary-400 dark:text-secondary-500">{transaction.category_name}</span>
                                 )}
+                                {transaction.owed_item_id && (
+                                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-teal-100 dark:bg-teal-900/30 text-teal-700 dark:text-teal-400">
+                                        Préstamo
+                                    </span>
+                                )}
                                 {(transaction.budget_name || transaction.category_name) && transaction.date && (
                                     <span className="text-xs text-secondary-300 dark:text-secondary-600">·</span>
                                 )}

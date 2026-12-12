@@ -1,10 +1,13 @@
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { useSelector } from 'react-redux'
 
-import { updateTransaction, deleteTransaction } from '../api/transactions.api'
+import { updateTransaction, deleteTransaction, markTransactionAsLoan, unmarkTransactionAsLoan, linkPaymentToOwedItem } from '../api/transactions.api'
 import { useToast } from '../../../hooks/useToast'
 import { useExpenses } from '../../expenses/hooks/useExpenses'
 import { useDebts } from '../../debts/hooks/useDebts'
 
+import type { RootState } from '../../../store'
 import type { Transaction } from '../types/transactions.types'
 
 interface UseTransactionDetailOptions {
@@ -13,7 +16,9 @@ interface UseTransactionDetailOptions {
 
 export const useTransactionDetail = (transaction: Transaction, { onSuccess }: UseTransactionDetailOptions) => {
     const { scheduledExpenses, variableExpenses } = useExpenses()
-    const { debts } = useDebts()
+    const { debts, owedItems } = useDebts()
+    const queryClient = useQueryClient()
+    const userId = useSelector((state: RootState) => state.shared.user_id)
 
     const budgets = [
         ...scheduledExpenses.map(e => ({ id: e.id, name: e.name, type: 'Programado' as const })),
@@ -31,10 +36,19 @@ export const useTransactionDetail = (transaction: Transaction, { onSuccess }: Us
     })
     const [isLoading, setIsLoading] = useState(false)
     const [isDeleting, setIsDeleting] = useState(false)
+    const [loanName, setLoanName] = useState('')
+    const [loanDirection, setLoanDirection] = useState<'lent' | 'borrowed'>('lent')
+    const [isMarkingLoan, setIsMarkingLoan] = useState(false)
+    const [isUnmarkingLoan, setIsUnmarkingLoan] = useState(false)
+    const [selectedOwedItemId, setSelectedOwedItemId] = useState('')
+    const [markPaidOnLink, setMarkPaidOnLink] = useState(false)
+    const [isLinkingPayment, setIsLinkingPayment] = useState(false)
 
     const { showSuccess, showError } = useToast()
 
     const isValid = form.name.trim() !== '' && form.value.trim() !== '' && Number(form.value) > 0
+
+    const invalidateDebts = () => queryClient.invalidateQueries({ queryKey: ['debts', userId] })
 
     const handleSubmit = async () => {
         if (!isValid) return
@@ -73,5 +87,55 @@ export const useTransactionDetail = (transaction: Transaction, { onSuccess }: Us
         }
     }
 
-    return { form, setForm, isLoading, isDeleting, isValid, handleSubmit, handleDelete, budgets, debts }
+    const handleMarkAsLoan = async () => {
+        if (!loanName.trim()) return
+        try {
+            setIsMarkingLoan(true)
+            await markTransactionAsLoan(transaction.id, { name: loanName.trim(), direction: loanDirection })
+            await invalidateDebts()
+            showSuccess('Préstamo registrado', `Vinculado a ${loanName.trim()}`)
+            onSuccess()
+        } catch {
+            showError('Error', 'No se pudo marcar la transacción como préstamo')
+        } finally {
+            setIsMarkingLoan(false)
+        }
+    }
+
+    const handleUnmarkLoan = async () => {
+        try {
+            setIsUnmarkingLoan(true)
+            await unmarkTransactionAsLoan(transaction.id)
+            await invalidateDebts()
+            showSuccess('Préstamo eliminado', 'La transacción ya no está marcada como préstamo')
+            onSuccess()
+        } catch {
+            showError('Error', 'No se pudo desmarcar el préstamo')
+        } finally {
+            setIsUnmarkingLoan(false)
+        }
+    }
+
+    const handleLinkPayment = async () => {
+        if (!selectedOwedItemId) return
+        try {
+            setIsLinkingPayment(true)
+            await linkPaymentToOwedItem(transaction.id, { owed_item_id: selectedOwedItemId, mark_paid: markPaidOnLink })
+            await invalidateDebts()
+            showSuccess('Pago vinculado', markPaidOnLink ? 'Vinculado y marcado como pagado' : 'Pago vinculado correctamente')
+            onSuccess()
+        } catch {
+            showError('Error', 'No se pudo vincular el pago')
+        } finally {
+            setIsLinkingPayment(false)
+        }
+    }
+
+    return {
+        form, setForm, isLoading, isDeleting, isValid, handleSubmit, handleDelete, budgets, debts, owedItems,
+        loanName, setLoanName, loanDirection, setLoanDirection,
+        isMarkingLoan, isUnmarkingLoan, handleMarkAsLoan, handleUnmarkLoan,
+        selectedOwedItemId, setSelectedOwedItemId, markPaidOnLink, setMarkPaidOnLink,
+        isLinkingPayment, handleLinkPayment,
+    }
 }

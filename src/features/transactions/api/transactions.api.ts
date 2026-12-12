@@ -101,3 +101,26 @@ export const splitTransaction = (id: string, parts: SplitPart[]) =>
         endpoint: `/api/transactions/${id}/split`,
         data: { parts },
     })
+
+export interface MarkAsLoanPayload {
+    name: string
+    direction: 'lent' | 'borrowed'
+}
+
+export const markTransactionAsLoan = (id: string, data: MarkAsLoanPayload) =>
+    webServices.SetData<ApiResponse<null>>({
+        endpoint: `/api/transactions/${id}/mark-as-loan`,
+        data,
+    })
+
+export const unmarkTransactionAsLoan = (id: string) =>
+    webServices.SetData<ApiResponse<null>>({
+        endpoint: `/api/transactions/${id}/unmark-loan`,
+        method: 'DELETE',
+    })
+
+export const linkPaymentToOwedItem = (id: string, data: { owed_item_id: string; mark_paid: boolean }) =>
+    webServices.SetData<ApiResponse<null>>({
+        endpoint: `/api/transactions/${id}/link-payment`,
+        data,
+    })

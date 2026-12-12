@@ -30,6 +30,13 @@ const OwedCard = ({ item, onEdit, onDelete, onMarkPaid }: OwedCardProps) => {
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-sm font-semibold text-secondary-900 dark:text-white">{item.name}</span>
+                        <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                            item.direction === 'lent'
+                                ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400'
+                                : 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400'
+                        }`}>
+                            {item.direction === 'lent' ? 'Presté' : 'Me prestaron'}
+                        </span>
                         {isPaid && (
                             <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary-100 text-primary-700">Pagado</span>
                         )}
