@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { LayoutList, BarChart2, Calendar, Upload, Tag, Download } from 'lucide-react'
+import { LayoutList, BarChart2, Calendar, Upload, Tag, Download, Wallet } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import TransactionsSummary from './TransactionsSummary'
@@ -29,6 +29,7 @@ const Transactions = () => {
 
     const [activeTab, setActiveTab] = useState<Tab>('transactions')
     const [period, setPeriod] = useState<TransactionPeriod>('this_month')
+    const [budgetFilter, setBudgetFilter] = useState<string>('')
     const [selected, setSelected] = useState<Transaction | null>(null)
     const [showImport, setShowImport] = useState(false)
     const [showReview, setShowReview] = useState(false)
@@ -37,10 +38,31 @@ const Transactions = () => {
     const { transactions, isLoading, error, refetch } = useTransactions(period)
     const { groups: uncategorizedGroups, anonymousTransfers, count: uncategorizedCount, refetch: refetchBadge } = useUncategorizedBadge()
 
+    const budgetOptions = useMemo(() => {
+        const seen = new Set<string>()
+        const options: { id: string; name: string }[] = []
+        for (const t of transactions) {
+            if (t.budget_id !== null && t.budget_name) {
+                const key = String(t.budget_id)
+                if (!seen.has(key)) {
+                    seen.add(key)
+                    options.push({ id: key, name: t.budget_name })
+                }
+            }
+        }
+        return options.sort((a, b) => a.name.localeCompare(b.name, 'es'))
+    }, [transactions])
+
+    const filteredTransactions = useMemo(() =>
+        budgetFilter
+            ? transactions.filter(t => String(t.budget_id) === budgetFilter)
+            : transactions
+    , [transactions, budgetFilter])
+
     const { income, totalExpenses } = useMemo(() => ({
-        income: transactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.value, 0),
-        totalExpenses: transactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.value, 0),
-    }), [transactions])
+        income: filteredTransactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.value, 0),
+        totalExpenses: filteredTransactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.value, 0),
+    }), [filteredTransactions])
 
     return (
         <div>
@@ -111,17 +133,34 @@ const Transactions = () => {
                 </div>
 
                 {activeTab === 'transactions' && (
-                    <div className="flex items-center gap-2">
-                        <Calendar size={14} className="text-secondary-400" />
-                        <select
-                            value={period}
-                            onChange={e => setPeriod(e.target.value as TransactionPeriod)}
-                            className="text-sm border border-secondary-200 dark:border-secondary-700 rounded-lg px-3 py-1.5 bg-white dark:bg-secondary-800 text-secondary-700 dark:text-secondary-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent cursor-pointer"
-                        >
-                            {PERIOD_OPTIONS.map(opt => (
-                                <option key={opt.value} value={opt.value}>{opt.label}</option>
-                            ))}
-                        </select>
+                    <div className="flex items-center gap-2 flex-wrap">
+                        <div className="flex items-center gap-2">
+                            <Calendar size={14} className="text-secondary-400" />
+                            <select
+                                value={period}
+                                onChange={e => { setPeriod(e.target.value as TransactionPeriod); setBudgetFilter('') }}
+                                className="text-sm border border-secondary-200 dark:border-secondary-700 rounded-lg px-3 py-1.5 bg-white dark:bg-secondary-800 text-secondary-700 dark:text-secondary-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent cursor-pointer"
+                            >
+                                {PERIOD_OPTIONS.map(opt => (
+                                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                ))}
+                            </select>
+                        </div>
+                        {budgetOptions.length > 0 && (
+                            <div className="flex items-center gap-2">
+                                <Wallet size={14} className="text-secondary-400" />
+                                <select
+                                    value={budgetFilter}
+                                    onChange={e => setBudgetFilter(e.target.value)}
+                                    className={`text-sm border rounded-lg px-3 py-1.5 bg-white dark:bg-secondary-800 text-secondary-700 dark:text-secondary-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent cursor-pointer ${budgetFilter ? 'border-primary-400 dark:border-primary-500' : 'border-secondary-200 dark:border-secondary-700'}`}
+                                >
+                                    <option value="">Todos los presupuestos</option>
+                                    {budgetOptions.map(b => (
+                                        <option key={b.id} value={b.id}>{b.name}</option>
+                                    ))}
+                                </select>
+                            </div>
+                        )}
                     </div>
                 )}
             </div>
@@ -130,7 +169,7 @@ const Transactions = () => {
                 <>
                     <TransactionsSummary income={income} expenses={totalExpenses} />
                     <TransactionsList
-                        transactions={transactions}
+                        transactions={filteredTransactions}
                         isLoading={isLoading}
                         error={error}
                         onTransactionClick={setSelected}

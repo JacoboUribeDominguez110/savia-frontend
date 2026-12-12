@@ -134,6 +134,66 @@ const CategorizationReviewModal = ({ groups, anonymousTransfers = [], onClose, o
     const [drafts, setDrafts] = useState<DraftItem[]>([])
     const [matchedDrafts, setMatchedDrafts] = useState<Record<string, string>>({})
 
+    // Split state for individual transactions in desglose mode
+    const [groupSplits, setGroupSplits] = useState<Record<string, { isSplit: boolean; parts: TransferPart[] }>>({})
+
+    const toggleGroupSplit = (transactionId: string, value: number, groupKey?: string) => {
+        setGroupSplits(prev => {
+            const current = prev[transactionId]
+            if (current?.isSplit) {
+                return { ...prev, [transactionId]: { isSplit: false, parts: [] } }
+            }
+            return {
+                ...prev,
+                [transactionId]: {
+                    isSplit: true,
+                    parts: [
+                        { name: '', valueStr: String(value), assignValue: '' },
+                        { name: '', valueStr: '0', assignValue: '' },
+                    ],
+                },
+            }
+        })
+        setAssignment(transactionId, 'value', '')
+        if (groupKey) setAssignment(groupKey, 'value', '')
+    }
+
+    const updateGroupSplitPart = (tId: string, partIdx: number, field: keyof TransferPart, value: string) => {
+        setGroupSplits(prev => {
+            const parts = [...prev[tId].parts]
+            parts[partIdx] = { ...parts[partIdx], [field]: value }
+            return { ...prev, [tId]: { ...prev[tId], parts } }
+        })
+    }
+
+    const addGroupSplitPart = (tId: string) => {
+        setGroupSplits(prev => ({
+            ...prev,
+            [tId]: { ...prev[tId], parts: [...prev[tId].parts, { name: '', valueStr: '0', assignValue: '' }] },
+        }))
+    }
+
+    const removeGroupSplitPart = (tId: string, partIdx: number) => {
+        setGroupSplits(prev => {
+            const parts = prev[tId].parts.filter((_, i) => i !== partIdx)
+            return { ...prev, [tId]: { ...prev[tId], parts } }
+        })
+    }
+
+    const isGroupSplitValid = (value: number, parts: TransferPart[]) => {
+        const allFilled = parts.every(p => p.name.trim() && p.assignValue && (parseFloat(p.valueStr) || 0) > 0)
+        const used = parts.reduce((s, p) => s + (parseFloat(p.valueStr) || 0), 0)
+        return allFilled && Math.abs(value - used) < 1
+    }
+
+    const groupSplitReadyCount = Object.entries(groupSplits)
+        .filter(([tId, s]) => {
+            if (!s.isSplit) return false
+            const group = groups.find(g => g.transactions.some(t => t.id === tId))
+            const t = group?.transactions.find(tr => tr.id === tId)
+            return t ? isGroupSplitValid(t.value, s.parts) : false
+        }).length
+
     useEffect(() => {
         if (!userId || anonymousTransfers.length === 0) return
         getDrafts(userId).then(r => setDrafts(r.data)).catch(() => {})
@@ -204,7 +264,7 @@ const CategorizationReviewModal = ({ groups, anonymousTransfers = [], onClose, o
         return form.name.trim() !== '' && form.assignValue !== ''
     }).length
 
-    const totalCount = transferReadyCount + assignedCount
+    const totalCount = transferReadyCount + assignedCount + groupSplitReadyCount
 
     const handleSaveAll = async () => {
         if (isSaving || isLoading) return
@@ -245,6 +305,31 @@ const CategorizationReviewModal = ({ groups, anonymousTransfers = [], onClose, o
         }
 
         if (!anonymousOk) return
+
+        // Process splits for individual desglosed group transactions
+        let groupSplitCount = 0
+        try {
+            setIsSaving(true)
+            for (const group of groups) {
+                for (const t of group.transactions) {
+                    const splitState = groupSplits[t.id]
+                    if (!splitState?.isSplit) continue
+                    if (!isGroupSplitValid(t.value, splitState.parts)) continue
+                    await splitTransaction(t.id, splitState.parts.map(p => ({
+                        name: p.name.trim(),
+                        value: parseFloat(p.valueStr),
+                        budget_id: parseBudget(p.assignValue),
+                    })))
+                    groupSplitCount++
+                }
+            }
+            if (groupSplitCount > 0) showSuccess('Guardado', `${groupSplitCount} ${groupSplitCount === 1 ? 'transacción dividida' : 'transacciones divididas'}`)
+        } catch {
+            showError('Error', 'No se pudieron dividir algunas transacciones')
+        } finally {
+            setIsSaving(false)
+        }
+
         await handleApply()
     }
 
@@ -427,6 +512,9 @@ const CategorizationReviewModal = ({ groups, anonymousTransfers = [], onClose, o
                         {groups.map(group => {
                             const isDesglosado = desglosados.has(group.merchant_name)
                             const groupTotal = group.transactions.reduce((s, t) => s + t.value, 0)
+                            const singleTx = group.count === 1 ? group.transactions[0] : null
+                            const singleTxSplit = singleTx ? (groupSplits[singleTx.id] ?? null) : null
+                            const isSingleSplit = singleTxSplit?.isSplit ?? false
 
                             return (
                                 <div key={group.merchant_name} className="border border-secondary-100 dark:border-secondary-700 rounded-xl overflow-hidden">
@@ -441,7 +529,7 @@ const CategorizationReviewModal = ({ groups, anonymousTransfers = [], onClose, o
                                                     )}
                                                 </p>
                                             </div>
-                                            {group.count > 1 && (
+                                            {group.count > 1 ? (
                                                 <button
                                                     type="button"
                                                     onClick={() => toggleDesglose(group.merchant_name)}
@@ -455,10 +543,23 @@ const CategorizationReviewModal = ({ groups, anonymousTransfers = [], onClose, o
                                                         <><ChevronDown size={12} /> Desglosar</>
                                                     )}
                                                 </button>
+                                            ) : (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => toggleGroupSplit(singleTx!.id, singleTx!.value, group.merchant_name)}
+                                                    className={`shrink-0 flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-lg border transition-colors ${
+                                                        isSingleSplit
+                                                            ? 'border-primary-300 bg-primary-50 text-primary-700 dark:border-primary-700 dark:bg-primary-900/20 dark:text-primary-400'
+                                                            : 'border-secondary-200 dark:border-secondary-600 text-secondary-500 dark:text-secondary-400 hover:border-secondary-300 dark:hover:border-secondary-500'
+                                                    }`}
+                                                >
+                                                    <Split size={11} />
+                                                    {isSingleSplit ? 'Cancelar' : 'Dividir'}
+                                                </button>
                                             )}
                                         </div>
 
-                                        {!isDesglosado && (
+                                        {!isDesglosado && !isSingleSplit && (
                                             <>
                                                 <AssignSelect
                                                     value={assignments[group.merchant_name]?.value ?? ''}
@@ -481,26 +582,171 @@ const CategorizationReviewModal = ({ groups, anonymousTransfers = [], onClose, o
                                                 )}
                                             </>
                                         )}
+
+                                        {!isDesglosado && isSingleSplit && singleTxSplit && singleTx && (() => {
+                                            const splitOk = isGroupSplitValid(singleTx.value, singleTxSplit.parts)
+                                            const remaining = singleTx.value - singleTxSplit.parts.reduce((s, p) => s + (parseFloat(p.valueStr) || 0), 0)
+                                            return (
+                                                <div className="space-y-2">
+                                                    {singleTxSplit.parts.map((part, idx) => (
+                                                        <div key={idx} className="flex items-center gap-2">
+                                                            <input
+                                                                type="text"
+                                                                placeholder="¿Qué fue?"
+                                                                value={part.name}
+                                                                onChange={e => updateGroupSplitPart(singleTx.id, idx, 'name', e.target.value)}
+                                                                className="flex-1 px-2 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg text-xs bg-white dark:bg-secondary-700 text-secondary-800 dark:text-secondary-200 placeholder-secondary-400 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                                                            />
+                                                            <input
+                                                                type="number"
+                                                                value={part.valueStr}
+                                                                onChange={e => updateGroupSplitPart(singleTx.id, idx, 'valueStr', e.target.value)}
+                                                                className="w-24 px-2 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg text-xs bg-white dark:bg-secondary-700 text-secondary-800 dark:text-secondary-200 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                                                            />
+                                                            <select
+                                                                value={part.assignValue}
+                                                                onChange={e => updateGroupSplitPart(singleTx.id, idx, 'assignValue', e.target.value)}
+                                                                className="flex-1 px-2 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg text-xs bg-white dark:bg-secondary-700 text-secondary-700 dark:text-secondary-200 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                                                            >
+                                                                <option value="">Sin asignación</option>
+                                                                {budgets.map(b => (
+                                                                    <option key={`budget:${b.id}`} value={`budget:${b.id}`}>{b.name}</option>
+                                                                ))}
+                                                                {archivedBudgets.map(b => (
+                                                                    <option key={`budget:${b.id}`} value={`budget:${b.id}`}>{b.name}</option>
+                                                                ))}
+                                                            </select>
+                                                            {singleTxSplit.parts.length > 2 && (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => removeGroupSplitPart(singleTx.id, idx)}
+                                                                    className="p-1 text-secondary-400 hover:text-red-500 transition-colors"
+                                                                >
+                                                                    <X size={14} />
+                                                                </button>
+                                                            )}
+                                                        </div>
+                                                    ))}
+                                                    <div className="flex items-center justify-between pt-1">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => addGroupSplitPart(singleTx.id)}
+                                                            className="flex items-center gap-1 text-xs text-primary-600 dark:text-primary-400 hover:text-primary-700 transition-colors"
+                                                        >
+                                                            <Plus size={12} />
+                                                            Agregar parte
+                                                        </button>
+                                                        <span className={`text-xs font-medium ${splitOk ? 'text-primary-600 dark:text-primary-400' : 'text-secondary-500 dark:text-secondary-400'}`}>
+                                                            {splitOk ? '✓ Listo' : `Restante: ${formatCOP(remaining)}`}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            )
+                                        })()}
                                     </div>
 
                                     {isDesglosado && (
                                         <div className="border-t border-secondary-100 dark:border-secondary-700 divide-y divide-secondary-50 dark:divide-secondary-700">
-                                            {group.transactions.map(t => (
-                                                <div key={t.id} className="px-3 py-2 space-y-1.5 bg-secondary-50/40 dark:bg-secondary-700/30">
-                                                    <div className="flex items-center justify-between text-xs text-secondary-500 dark:text-secondary-400">
-                                                        <span>{new Date(t.date + 'T00:00:00').toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
-                                                        <span className="font-medium text-secondary-700 dark:text-secondary-300">{formatCOP(t.value)}</span>
+                                            {group.transactions.map(t => {
+                                                const splitState = groupSplits[t.id]
+                                                const isSplitMode = splitState?.isSplit ?? false
+                                                const splitOk = isSplitMode ? isGroupSplitValid(t.value, splitState.parts) : false
+                                                const remaining = isSplitMode
+                                                    ? t.value - splitState.parts.reduce((s, p) => s + (parseFloat(p.valueStr) || 0), 0)
+                                                    : 0
+
+                                                return (
+                                                    <div key={t.id} className="bg-secondary-50/40 dark:bg-secondary-700/30">
+                                                        <div className="px-3 py-2 space-y-1.5">
+                                                            <div className="flex items-center justify-between gap-2 text-xs text-secondary-500 dark:text-secondary-400">
+                                                                <span>{new Date(t.date + 'T00:00:00').toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+                                                                <div className="flex items-center gap-2">
+                                                                    <span className="font-medium text-secondary-700 dark:text-secondary-300">{formatCOP(t.value)}</span>
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => toggleGroupSplit(t.id, t.value)}
+                                                                        className={`flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-lg border transition-colors ${
+                                                                            isSplitMode
+                                                                                ? 'border-primary-300 bg-primary-50 text-primary-700 dark:border-primary-700 dark:bg-primary-900/20 dark:text-primary-400'
+                                                                                : 'border-secondary-200 dark:border-secondary-600 text-secondary-500 dark:text-secondary-400 hover:border-secondary-300 dark:hover:border-secondary-500'
+                                                                        }`}
+                                                                    >
+                                                                        <Split size={11} />
+                                                                        {isSplitMode ? 'Cancelar' : 'Dividir'}
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                            {!isSplitMode && (
+                                                                <AssignSelect
+                                                                    value={assignments[t.id]?.value ?? ''}
+                                                                    budgets={budgets}
+                                                                    debts={debts}
+                                                                    activeGoals={activeGoals}
+                                                                    archivedBudgets={archivedBudgets}
+                                                                    onChange={v => setAssignment(t.id, 'value', v)}
+                                                                />
+                                                            )}
+                                                        </div>
+
+                                                        {isSplitMode && (
+                                                            <div className="border-t border-secondary-100 dark:border-secondary-700/50 px-3 py-2 space-y-2 bg-primary-50/30 dark:bg-primary-900/10">
+                                                                {splitState.parts.map((part, idx) => (
+                                                                    <div key={idx} className="flex items-center gap-2">
+                                                                        <input
+                                                                            type="text"
+                                                                            placeholder="¿Qué fue?"
+                                                                            value={part.name}
+                                                                            onChange={e => updateGroupSplitPart(t.id, idx, 'name', e.target.value)}
+                                                                            className="flex-1 px-2 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg text-xs bg-white dark:bg-secondary-700 text-secondary-800 dark:text-secondary-200 placeholder-secondary-400 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                                                                        />
+                                                                        <input
+                                                                            type="number"
+                                                                            value={part.valueStr}
+                                                                            onChange={e => updateGroupSplitPart(t.id, idx, 'valueStr', e.target.value)}
+                                                                            className="w-24 px-2 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg text-xs bg-white dark:bg-secondary-700 text-secondary-800 dark:text-secondary-200 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                                                                        />
+                                                                        <select
+                                                                            value={part.assignValue}
+                                                                            onChange={e => updateGroupSplitPart(t.id, idx, 'assignValue', e.target.value)}
+                                                                            className="flex-1 px-2 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg text-xs bg-white dark:bg-secondary-700 text-secondary-700 dark:text-secondary-200 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                                                                        >
+                                                                            <option value="">Sin asignación</option>
+                                                                            {budgets.map(b => (
+                                                                                <option key={`budget:${b.id}`} value={`budget:${b.id}`}>{b.name}</option>
+                                                                            ))}
+                                                                            {archivedBudgets.map(b => (
+                                                                                <option key={`budget:${b.id}`} value={`budget:${b.id}`}>{b.name}</option>
+                                                                            ))}
+                                                                        </select>
+                                                                        {splitState.parts.length > 2 && (
+                                                                            <button
+                                                                                type="button"
+                                                                                onClick={() => removeGroupSplitPart(t.id, idx)}
+                                                                                className="p-1 text-secondary-400 hover:text-red-500 transition-colors"
+                                                                            >
+                                                                                <X size={14} />
+                                                                            </button>
+                                                                        )}
+                                                                    </div>
+                                                                ))}
+                                                                <div className="flex items-center justify-between pt-1">
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => addGroupSplitPart(t.id)}
+                                                                        className="flex items-center gap-1 text-xs text-primary-600 dark:text-primary-400 hover:text-primary-700 transition-colors"
+                                                                    >
+                                                                        <Plus size={12} />
+                                                                        Agregar parte
+                                                                    </button>
+                                                                    <span className={`text-xs font-medium ${splitOk ? 'text-primary-600 dark:text-primary-400' : 'text-secondary-500 dark:text-secondary-400'}`}>
+                                                                        {splitOk ? '✓ Listo' : `Restante: ${formatCOP(remaining)}`}
+                                                                    </span>
+                                                                </div>
+                                                            </div>
+                                                        )}
                                                     </div>
-                                                    <AssignSelect
-                                                        value={assignments[t.id]?.value ?? ''}
-                                                        budgets={budgets}
-                                                        debts={debts}
-                                                        activeGoals={activeGoals}
-                                                        archivedBudgets={archivedBudgets}
-                                                        onChange={v => setAssignment(t.id, 'value', v)}
-                                                    />
-                                                </div>
-                                            ))}
+                                                )
+                                            })}
                                         </div>
                                     )}
                                 </div>

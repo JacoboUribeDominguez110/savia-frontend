@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useDispatch } from 'react-redux'
 import { Routes, Route, Navigate } from 'react-router-dom'
 
@@ -23,6 +23,7 @@ import OutingsFAB from './features/outings/components/OutingsFAB'
 import Login from './features/auth/components/Login'
 import ProtectedRoute from './features/auth/components/ProtectedRoute'
 import InstallPrompt from './components/InstallPrompt'
+import ServerWakeupOverlay from './components/ServerWakeupOverlay'
 import { tokenStorage } from './features/auth/utils/token.storage'
 import webServices from './utils/webservices'
 import { UserPreferencesProvider } from './features/profile/context/UserPreferencesContext'
@@ -30,6 +31,7 @@ import { ThemeProvider } from './features/settings/context/ThemeContext'
 
 function App() {
   const dispatch = useDispatch<AppDispatch>()
+  const [isServerWakingUp, setIsServerWakingUp] = useState(false)
 
   useEffect(() => {
     webServices.setUnauthorizedHandler(() => {
@@ -38,11 +40,15 @@ function App() {
       window.location.replace('/login')
     })
 
+    webServices.setSlowRequestHandler(() => setIsServerWakingUp(true))
+    webServices.setRequestResumedHandler(() => setIsServerWakingUp(false))
+
     dispatch(fetchSalary())
   }, [dispatch])
 
   return (
     <>
+    <ServerWakeupOverlay visible={isServerWakingUp} />
     <InstallPrompt />
     <Routes>
       <Route path="/login" element={<Login />} />

@@ -125,3 +125,26 @@ export const deleteVariableExpense = (id: number) =>
         endpoint: `/api/expenses/variable/${id}`,
         method: 'DELETE',
     })
+
+export interface BudgetTransactionItem {
+    id:          string
+    name:        string
+    value:       number
+    date:        string
+    budget_name: string | null
+}
+
+export const fetchCategoryTransactions = (
+    userId: string,
+    categoryId: string | null,
+    year: number,
+    month: number,
+) =>
+    webServices.GetData<ApiResponse<BudgetTransactionItem[]>>({
+        endpoint: `/api/expenses/category-transactions/${userId}`,
+        params: {
+            year:        String(year),
+            month:       String(month),
+            ...(categoryId ? { category_id: categoryId } : {}),
+        },
+    })

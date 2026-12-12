@@ -22,6 +22,9 @@ class WebServices {
   private defaultTimeout: number;
 
   private unauthorizedHandler: (() => void) | null = null;
+  private slowRequestHandler: (() => void) | null = null;
+  private requestResumedHandler: (() => void) | null = null;
+  private readonly SLOW_REQUEST_THRESHOLD_MS = 4000;
 
   constructor(baseURL: string = '', defaultHeaders: Record<string, string> = {}) {
     this.baseURL = baseURL;
@@ -34,6 +37,14 @@ class WebServices {
 
   setUnauthorizedHandler(handler: () => void): void {
     this.unauthorizedHandler = handler;
+  }
+
+  setSlowRequestHandler(handler: () => void): void {
+    this.slowRequestHandler = handler;
+  }
+
+  setRequestResumedHandler(handler: () => void): void {
+    this.requestResumedHandler = handler;
   }
 
   private buildURL(endpoint: string): string {
@@ -69,6 +80,9 @@ class WebServices {
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), timeout);
+    const slowTimer = this.slowRequestHandler
+      ? setTimeout(() => this.slowRequestHandler!(), this.SLOW_REQUEST_THRESHOLD_MS)
+      : null;
 
     try {
       const response = await fetch(url, {
@@ -78,9 +92,13 @@ class WebServices {
       });
 
       clearTimeout(timeoutId);
+      if (slowTimer) clearTimeout(slowTimer);
+      this.requestResumedHandler?.();
       return this.handleResponse<T>(response);
     } catch (error) {
       clearTimeout(timeoutId);
+      if (slowTimer) clearTimeout(slowTimer);
+      this.requestResumedHandler?.();
       if (error instanceof Error && error.name === 'AbortError') {
         throw new Error('Request timeout');
       }
@@ -100,14 +118,17 @@ class WebServices {
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), timeout);
+    const slowTimer = this.slowRequestHandler
+      ? setTimeout(() => this.slowRequestHandler!(), this.SLOW_REQUEST_THRESHOLD_MS)
+      : null;
 
     try {
-      const isFormData = data instanceof FormData
-    if (isFormData) {
-      delete headers['Content-Type']
-    }
+      const isFormData = data instanceof FormData;
+      if (isFormData) {
+        delete headers['Content-Type'];
+      }
 
-    const response = await fetch(url, {
+      const response = await fetch(url, {
         method,
         headers,
         body: data instanceof FormData ? data : data ? JSON.stringify(data) : undefined,
@@ -115,9 +136,13 @@ class WebServices {
       });
 
       clearTimeout(timeoutId);
+      if (slowTimer) clearTimeout(slowTimer);
+      this.requestResumedHandler?.();
       return this.handleResponse<T>(response);
     } catch (error) {
       clearTimeout(timeoutId);
+      if (slowTimer) clearTimeout(slowTimer);
+      this.requestResumedHandler?.();
       if (error instanceof Error && error.name === 'AbortError') {
         throw new Error('Request timeout');
       }

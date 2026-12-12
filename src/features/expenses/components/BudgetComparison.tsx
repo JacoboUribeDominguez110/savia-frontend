@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { TrendingUp, TrendingDown, Minus, CreditCard, Target } from 'lucide-react'
 import { useComparison } from '../hooks/useComparison'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
+import BudgetTransactionsModal from './BudgetTransactionsModal'
 import type { ComparisonItem } from '../api/expenses.api'
 
 type Status = 'over' | 'near' | 'ok' | 'unbudgeted' | 'unused'
@@ -46,15 +48,20 @@ function RowSkeleton() {
   )
 }
 
-function ComparisonRow({ item }: { item: ComparisonItem }) {
+function ComparisonRow({ item, onClick }: { item: ComparisonItem; onClick?: () => void }) {
   const { formatCurrency } = useUserPreferences()
   const status = rowStatus(item)
   const cfg = STATUS[status]
   const pct = item.percentage_used !== null ? Math.min(item.percentage_used, 100) : 0
   const SpecialIcon = SPECIAL_ICONS[item.category_name]
 
+  const isClickable = !!onClick
+
   return (
-    <div className="flex items-center gap-3 py-3 border-b border-secondary-100 dark:border-secondary-700 last:border-0">
+    <div
+      className={`flex items-center gap-3 py-3 border-b border-secondary-100 dark:border-secondary-700 last:border-0 ${isClickable ? 'cursor-pointer hover:bg-secondary-50 dark:hover:bg-secondary-700/40 -mx-6 px-6 transition-colors' : ''}`}
+      onClick={onClick}
+    >
       <div className="shrink-0">
         {SpecialIcon
           ? <SpecialIcon size={12} className="text-secondary-400 dark:text-secondary-500" />
@@ -118,6 +125,7 @@ function ComparisonRow({ item }: { item: ComparisonItem }) {
 const BudgetComparison = () => {
   const { data, isLoading } = useComparison()
   const { formatCurrency, formatDate } = useUserPreferences()
+  const [selectedCategory, setSelectedCategory] = useState<ComparisonItem | null>(null)
 
   const now = new Date()
   const monthLabel = formatDate(now, { month: 'long', year: 'numeric' })
@@ -126,6 +134,7 @@ const BudgetComparison = () => {
   const totalDiff = data ? data.total_spent - data.total_budgeted : 0
 
   return (
+    <>
     <div className="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-200 dark:border-secondary-700 shadow-sm overflow-hidden">
       {/* Header */}
       <div className="px-6 py-4 border-b border-secondary-100 dark:border-secondary-700 flex items-center justify-between gap-4">
@@ -174,10 +183,26 @@ const BudgetComparison = () => {
             No hay datos de presupuesto para este mes
           </p>
         ) : (
-          data.rows.map((row, i) => <ComparisonRow key={row.category_id ?? `special-${i}`} item={row} />)
+          data.rows.map((row, i) => (
+            <ComparisonRow
+              key={row.category_id ?? `special-${i}`}
+              item={row}
+              onClick={row.category_id !== null ? () => setSelectedCategory(row) : undefined}
+            />
+          ))
         )}
       </div>
     </div>
+
+    {selectedCategory && (
+      <BudgetTransactionsModal
+        categoryId={selectedCategory.category_id}
+        categoryName={selectedCategory.category_name}
+        categoryColor={selectedCategory.category_color}
+        onClose={() => setSelectedCategory(null)}
+      />
+    )}
+    </>
   )
 }
 
