@@ -71,6 +71,7 @@ export interface ImportHint {
     last_date: string | null
     last_date_count: number
     days_since: number | null
+    last_imported_at: string | null
 }
 
 export const getImportHint = (userId: string) =>

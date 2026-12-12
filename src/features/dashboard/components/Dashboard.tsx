@@ -6,6 +6,7 @@ import FinancialTrendChart from './FinancialTrendChart'
 import FinancialInsights from './FinancialInsights'
 import EmergencyFundWidget from './EmergencyFundWidget'
 import SavingsStreakWidget from './SavingsStreakWidget'
+import OutingReminder from '../../outings/components/OutingReminder'
 
 import { useDashboard } from '../hooks/useDashboard'
 
@@ -14,6 +15,10 @@ const Dashboard = () => {
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+            <div className="lg:col-span-3">
+                <OutingReminder />
+            </div>
 
             <div className="lg:col-span-3">
                 <FinancialHero data={financialHero} isLoading={isLoading} />

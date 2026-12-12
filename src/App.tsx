@@ -18,7 +18,7 @@ import Families from './features/families/components/list/Families'
 import FamilyDetail from './features/families/components/detail/FamilyDetail'
 import Profile from './features/profile/components/Profile'
 import Settings from './features/settings/components/Settings'
-import QuickTransactionFAB from './features/quick_transaction/components/QuickTransactionFAB'
+import OutingsFAB from './features/outings/components/OutingsFAB'
 import Login from './features/auth/components/Login'
 import ProtectedRoute from './features/auth/components/ProtectedRoute'
 import InstallPrompt from './components/InstallPrompt'
@@ -52,7 +52,7 @@ function App() {
           <UserPreferencesProvider>
           <div className="min-h-screen bg-gradient-to-br from-secondary-50 to-primary-50 dark:from-secondary-900 dark:to-secondary-800">
             <Header />
-            <QuickTransactionFAB />
+            <OutingsFAB />
             <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-[calc(2rem+env(safe-area-inset-bottom))]">
               <Routes>
                 <Route path="/dashboard" element={<Dashboard />} />

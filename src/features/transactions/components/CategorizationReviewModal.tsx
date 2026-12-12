@@ -1,12 +1,16 @@
-import { useState } from 'react'
-import { ChevronDown, ChevronUp, Rows3, Split, X, Plus } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { ChevronDown, ChevronUp, Rows3, Split, X, Plus, Zap } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useSelector } from 'react-redux'
 
 import Modal from '../../../components/shared/modal/Modal'
 import { useCategorizationReview } from '../hooks/useCategorizationReview'
 import { updateTransaction, splitTransaction } from '../api/transactions.api'
 import { useToast } from '../../../hooks/useToast'
+import { getDrafts, matchDraftItem } from '../../outings/api/outings.api'
 import type { MerchantGroup, AnonymousTransfer } from '../types/transactions.types'
+import type { DraftItem } from '../../outings/types/outings.types'
+import type { RootState } from '../../../store'
 
 interface Props {
     groups: MerchantGroup[]
@@ -106,9 +110,19 @@ const initTransferForms = (transfers: AnonymousTransfer[]): Record<string, Trans
         ],
     }]))
 
+const TOLERANCE = 0.1
+
+const findSuggestion = (transfer: AnonymousTransfer, drafts: DraftItem[]): DraftItem | null =>
+    drafts.find(d =>
+        d.date === transfer.date &&
+        d.value !== null &&
+        Math.abs(d.value - transfer.value) / (transfer.value || 1) <= TOLERANCE
+    ) ?? null
+
 const CategorizationReviewModal = ({ groups, anonymousTransfers = [], onClose, onComplete }: Props) => {
     const { t } = useTranslation()
     const { showSuccess, showError } = useToast()
+    const userId = useSelector((state: RootState) => state.shared.user_id)
 
     const { budgets, debts, activeGoals, archivedBudgets, assignments, setAssignment, desglosados, toggleDesglose, assignedCount, isLoading, handleApply } =
         useCategorizationReview(groups, () => { onComplete(); onClose() })
@@ -117,6 +131,18 @@ const CategorizationReviewModal = ({ groups, anonymousTransfers = [], onClose, o
         () => initTransferForms(anonymousTransfers)
     )
     const [isSaving, setIsSaving] = useState(false)
+    const [drafts, setDrafts] = useState<DraftItem[]>([])
+    const [matchedDrafts, setMatchedDrafts] = useState<Record<string, string>>({})
+
+    useEffect(() => {
+        if (!userId || anonymousTransfers.length === 0) return
+        getDrafts(userId).then(r => setDrafts(r.data)).catch(() => {})
+    }, [userId, anonymousTransfers.length])
+
+    const applyDraftSuggestion = (transferId: string, draft: DraftItem) => {
+        setTransferField(transferId, 'name', draft.name)
+        setMatchedDrafts(prev => ({ ...prev, [transferId]: draft.id }))
+    }
 
     const setTransferField = (id: string, field: keyof Pick<TransferForm, 'name' | 'assignValue'>, value: string) => {
         setTransferForms(prev => ({ ...prev, [id]: { ...prev[id], [field]: value } }))
@@ -205,6 +231,9 @@ const CategorizationReviewModal = ({ groups, anonymousTransfers = [], onClose, o
                         debt_id: parseDebt(form.assignValue),
                         goal_id: parseGoal(form.assignValue),
                     })
+                    if (matchedDrafts[transfer.id]) {
+                        await matchDraftItem(matchedDrafts[transfer.id], transfer.id).catch(() => {})
+                    }
                 }
             }
             if (transferReadyCount > 0) showSuccess('Guardado', `${transferReadyCount} transferencias identificadas`)
@@ -266,8 +295,34 @@ const CategorizationReviewModal = ({ groups, anonymousTransfers = [], onClose, o
                                                 </button>
                                             </div>
 
-                                            {!form?.isSplit && (
+                                            {!form?.isSplit && (() => {
+                                                const suggestion = findSuggestion(transfer, drafts)
+                                                const isApplied = !!matchedDrafts[transfer.id]
+                                                return (
                                                 <>
+                                                    {suggestion && !isApplied && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => applyDraftSuggestion(transfer.id, suggestion)}
+                                                            className="w-full flex items-center gap-2 px-3 py-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700/50 rounded-lg text-xs text-amber-700 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-900/30 transition-colors text-left"
+                                                        >
+                                                            <Zap size={12} className="shrink-0 text-amber-500" />
+                                                            <span className="flex-1 truncate">¿Fue esto? → <span className="font-medium">{suggestion.name}</span>{suggestion.value !== null ? ` · ${formatCOP(suggestion.value)}` : ''}</span>
+                                                        </button>
+                                                    )}
+                                                    {isApplied && (
+                                                        <div className="flex items-center gap-2 px-3 py-1.5 bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-700/50 rounded-lg text-xs text-primary-700 dark:text-primary-400">
+                                                            <Zap size={12} className="text-primary-500" />
+                                                            <span>Borrador vinculado</span>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => setMatchedDrafts(prev => { const n = { ...prev }; delete n[transfer.id]; return n })}
+                                                                className="ml-auto text-secondary-400 hover:text-secondary-600"
+                                                            >
+                                                                <X size={12} />
+                                                            </button>
+                                                        </div>
+                                                    )}
                                                     <input
                                                         type="text"
                                                         placeholder="¿Qué fue esto?"
@@ -284,7 +339,8 @@ const CategorizationReviewModal = ({ groups, anonymousTransfers = [], onClose, o
                                                         onChange={v => setTransferField(transfer.id, 'assignValue', v)}
                                                     />
                                                 </>
-                                            )}
+                                                )
+                                            })()}
                                         </div>
 
                                         {form?.isSplit && (

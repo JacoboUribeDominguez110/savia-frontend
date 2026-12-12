@@ -146,3 +146,12 @@ input[type="range"]::-moz-range-thumb {
 .p-toast-icon-close:hover {
   opacity: 1;
 }
+
+@keyframes slide-up {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+
+.animate-slide-up {
+  animation: slide-up 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+}

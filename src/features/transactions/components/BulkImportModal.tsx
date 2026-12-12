@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Upload, FileSpreadsheet, CheckCircle2, AlertCircle, Tag, Clock } from 'lucide-react'
+import { Upload, FileSpreadsheet, CheckCircle2, AlertCircle, Tag, Clock, MapPin } from 'lucide-react'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 
 import Modal from '../../../components/shared/modal/Modal'
 import CategorizationReviewModal from './CategorizationReviewModal'
@@ -18,17 +19,28 @@ interface BulkImportModalProps {
 
 
 const HintBanner = ({ h, formatDate }: { h: ImportHint; formatDate: (d: Date, opts: Intl.DateTimeFormatOptions) => string }) => {
+    const importedAt = h.last_imported_at ? new Date(h.last_imported_at) : null
+    const daysSinceImport = importedAt
+        ? Math.floor((Date.now() - importedAt.getTime()) / 86_400_000)
+        : null
+
     if (!h.last_date || h.days_since === null || h.days_since <= 1) return null
     const isUrgent = h.days_since > 7
     return (
         <div className={`flex items-start gap-3 rounded-xl p-3 border ${isUrgent ? 'bg-amber-50 border-amber-200' : 'bg-blue-50 border-blue-200'}`}>
             <Clock size={16} className={`shrink-0 mt-0.5 ${isUrgent ? 'text-amber-500' : 'text-blue-400'}`} />
             <div>
-                <p className={`text-sm font-medium ${isUrgent ? 'text-amber-700' : 'text-blue-700'}`}>
-                    Última transacción: {formatDate(new Date(h.last_date + 'T00:00:00'), { day: 'numeric', month: 'long', year: 'numeric' })}
-                </p>
+                {importedAt && daysSinceImport !== null ? (
+                    <p className={`text-sm font-medium ${isUrgent ? 'text-amber-700' : 'text-blue-700'}`}>
+                        Último import: hace {daysSinceImport === 0 ? 'hoy' : `${daysSinceImport} día${daysSinceImport !== 1 ? 's' : ''}`}
+                    </p>
+                ) : (
+                    <p className={`text-sm font-medium ${isUrgent ? 'text-amber-700' : 'text-blue-700'}`}>
+                        Última transacción: {formatDate(new Date(h.last_date + 'T00:00:00'), { day: 'numeric', month: 'long', year: 'numeric' })}
+                    </p>
+                )}
                 <p className={`text-xs mt-0.5 ${isUrgent ? 'text-amber-600' : 'text-blue-500'}`}>
-                    Hace {h.days_since} días — importa desde esa fecha hasta hoy
+                    Importa desde {formatDate(new Date(h.last_date + 'T00:00:00'), { day: 'numeric', month: 'short' })} hasta hoy
                 </p>
             </div>
         </div>
@@ -37,8 +49,9 @@ const HintBanner = ({ h, formatDate }: { h: ImportHint; formatDate: (d: Date, op
 
 const BulkImportModal = ({ onClose, onSuccess }: BulkImportModalProps) => {
     const { t } = useTranslation()
+    const navigate = useNavigate()
     const inputRef = useRef<HTMLInputElement>(null)
-    const { file, isLoading, result, error, handleFileChange, handleSubmit, reset } = useBulkImport(onSuccess)
+    const { file, isLoading, result, error, isBlocked, handleFileChange, handleSubmit, reset } = useBulkImport(onSuccess)
     const [showReview, setShowReview] = useState(false)
     const userId = useSelector((state: RootState) => state.shared.user_id)
     const { formatDate } = useUserPreferences()
@@ -56,6 +69,40 @@ const BulkImportModal = ({ onClose, onSuccess }: BulkImportModalProps) => {
     }
 
     const hasReviewItems = (result?.uncategorized_groups?.length ?? 0) > 0 || (result?.anonymous_transfers?.length ?? 0) > 0
+
+    if (isBlocked) {
+        return (
+            <Modal isOpen title="Importar transacciones" onClose={handleClose}>
+                <div className="space-y-4">
+                    <div className="flex items-start gap-3 p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700/50 rounded-xl">
+                        <MapPin size={18} className="text-amber-500 shrink-0 mt-0.5" />
+                        <div>
+                            <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
+                                Tienes salidas abiertas
+                            </p>
+                            <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
+                                Cierra todas tus salidas antes de importar el extracto bancario, para evitar duplicados.
+                            </p>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => { handleClose(); navigate('/dashboard') }}
+                        className="w-full py-2.5 bg-primary-500 text-white font-medium rounded-xl hover:bg-primary-600 transition-colors text-sm"
+                    >
+                        Ver salidas abiertas
+                    </button>
+                    <button
+                        type="button"
+                        onClick={handleClose}
+                        className="w-full py-2.5 border border-secondary-200 dark:border-secondary-600 text-secondary-700 dark:text-secondary-300 font-medium rounded-xl hover:bg-secondary-50 dark:hover:bg-secondary-700 transition-colors text-sm"
+                    >
+                        Cancelar
+                    </button>
+                </div>
+            </Modal>
+        )
+    }
 
     if (showReview && hasReviewItems) {
         return (

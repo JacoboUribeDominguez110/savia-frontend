@@ -10,6 +10,7 @@ interface UseBulkImportResult {
     isLoading: boolean
     result: BulkImportResult | null
     error: string | null
+    isBlocked: boolean
     handleFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void
     handleSubmit: () => Promise<void>
     reset: () => void
@@ -22,6 +23,7 @@ export const useBulkImport = (onSuccess: () => void): UseBulkImportResult => {
     const [isLoading, setIsLoading] = useState(false)
     const [result, setResult] = useState<BulkImportResult | null>(null)
     const [error, setError] = useState<string | null>(null)
+    const [isBlocked, setIsBlocked] = useState(false)
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const selected = e.target.files?.[0] ?? null
@@ -38,8 +40,13 @@ export const useBulkImport = (onSuccess: () => void): UseBulkImportResult => {
             const response = await bulkImportTransactions(userId, file)
             setResult(response.data)
             onSuccess()
-        } catch {
-            setError('Error al importar el archivo. Verifica que sea un .xlsx de Bancolombia.')
+        } catch (err) {
+            const msg = err instanceof Error ? err.message : ''
+            if (msg.includes('HTTP 409')) {
+                setIsBlocked(true)
+            } else {
+                setError('Error al importar el archivo. Verifica que sea un .xlsx de Bancolombia.')
+            }
         } finally {
             setIsLoading(false)
         }
@@ -49,7 +56,8 @@ export const useBulkImport = (onSuccess: () => void): UseBulkImportResult => {
         setFile(null)
         setResult(null)
         setError(null)
+        setIsBlocked(false)
     }
 
-    return { file, isLoading, result, error, handleFileChange, handleSubmit, reset }
+    return { file, isLoading, result, error, isBlocked, handleFileChange, handleSubmit, reset }
 }
