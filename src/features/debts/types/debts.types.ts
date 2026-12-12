@@ -32,8 +32,8 @@ export interface OwedItem {
     id: string
     name: string
     amount: number
-    direction: 'lent' | 'borrowed'
-    transaction_id: string | null
+    direction?: 'lent' | 'borrowed'
+    transaction_id?: string | null
     last_payment_date: string | null
     expected_payment_date: string | null
     notes: string | null
