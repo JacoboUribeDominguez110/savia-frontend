@@ -70,35 +70,35 @@ const GoalCalculator = ({ baseFree, simFree, isModified }: GoalCalculatorProps) 
                 </p>
               </>
             ) : (
-              <p className="text-base font-semibold text-amber-700">Sin capacidad de ahorro</p>
+              <p className="text-base font-semibold text-amber-700 dark:text-amber-400">Sin capacidad de ahorro</p>
             )}
           </div>
 
           {isModified && (
             <div className={`rounded-xl border p-4 ${
               simFree > baseFree
-                ? 'bg-primary-50 border-primary-200'
-                : 'bg-amber-50 border-amber-200'
+                ? 'bg-primary-50 dark:bg-primary-900/20 border-primary-200 dark:border-primary-800'
+                : 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800'
             }`}>
               <div className="flex items-center justify-between mb-1">
-                <p className="text-xs text-secondary-500">Con el escenario simulado</p>
+                <p className="text-xs text-secondary-500 dark:text-secondary-400">Con el escenario simulado</p>
                 {monthsGained > 0 && (
-                  <span className="text-xs font-bold text-primary-600 bg-primary-100 px-2 py-0.5 rounded-full">
+                  <span className="text-xs font-bold text-primary-600 dark:text-primary-400 bg-primary-100 dark:bg-primary-900/30 px-2 py-0.5 rounded-full">
                     -{monthsGained} mes{monthsGained !== 1 ? 'es' : ''}
                   </span>
                 )}
               </div>
               {simFree > 0 ? (
                 <>
-                  <p className={`text-2xl font-bold ${simFree > baseFree ? 'text-primary-700' : 'text-secondary-900'}`}>
+                  <p className={`text-2xl font-bold ${simFree > baseFree ? 'text-primary-700 dark:text-primary-400' : 'text-secondary-900 dark:text-white'}`}>
                     {monthsLabel(simMonths)}
                   </p>
-                  <p className="text-xs text-secondary-400 mt-0.5">
+                  <p className="text-xs text-secondary-400 dark:text-secondary-500 mt-0.5">
                     {formatCurrency(simFree)} libres al mes
                   </p>
                 </>
               ) : (
-                <p className="text-base font-semibold text-amber-700">Sin capacidad de ahorro</p>
+                <p className="text-base font-semibold text-amber-700 dark:text-amber-400">Sin capacidad de ahorro</p>
               )}
             </div>
           )}

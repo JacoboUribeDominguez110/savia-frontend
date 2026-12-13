@@ -48,31 +48,31 @@ const Pockets = () => {
         <div className="bg-white dark:bg-secondary-800 rounded-xl shadow-sm border border-secondary-200 dark:border-secondary-700 p-5">
           <div className="flex items-center justify-between mb-3">
             <p className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide">{t('pockets.totalInPockets')}</p>
-            <div className="bg-primary-100 p-2 rounded-lg">
-              <Wallet size={18} className="text-primary-600" />
+            <div className="bg-primary-100 dark:bg-primary-900/30 p-2 rounded-lg">
+              <Wallet size={18} className="text-primary-600 dark:text-primary-400" />
             </div>
           </div>
-          <p className="text-3xl font-bold text-primary-600">{formatCurrency(totalAll)}</p>
+          <p className="text-3xl font-bold text-primary-600 dark:text-primary-400">{formatCurrency(totalAll)}</p>
         </div>
 
         <div className="bg-white dark:bg-secondary-800 rounded-xl shadow-sm border border-secondary-200 dark:border-secondary-700 p-5">
           <div className="flex items-center justify-between mb-3">
             <p className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide">{t('pockets.activePockets')}</p>
-            <div className="bg-accent-100 p-2 rounded-lg">
-              <Wallet size={18} className="text-accent-600" />
+            <div className="bg-accent-100 dark:bg-accent-900/30 p-2 rounded-lg">
+              <Wallet size={18} className="text-accent-600 dark:text-accent-400" />
             </div>
           </div>
-          <p className="text-3xl font-bold text-accent-600">{pockets.length}</p>
+          <p className="text-3xl font-bold text-accent-600 dark:text-accent-400">{pockets.length}</p>
         </div>
 
         <div className="bg-white dark:bg-secondary-800 rounded-xl shadow-sm border border-secondary-200 dark:border-secondary-700 p-5">
           <div className="flex items-center justify-between mb-3">
             <p className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide">{t('pockets.registeredExpenses')}</p>
-            <div className="bg-blue-100 p-2 rounded-lg">
-              <ShoppingBag size={18} className="text-blue-600" />
+            <div className="bg-blue-100 dark:bg-blue-900/30 p-2 rounded-lg">
+              <ShoppingBag size={18} className="text-blue-600 dark:text-blue-400" />
             </div>
           </div>
-          <p className="text-3xl font-bold text-blue-600">{totalExpenses}</p>
+          <p className="text-3xl font-bold text-blue-600 dark:text-blue-400">{totalExpenses}</p>
         </div>
       </div>
 

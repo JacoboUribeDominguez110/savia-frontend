@@ -45,7 +45,7 @@ const CategoryHealth = ({ items }: CategoryHealthProps) => {
                 <div className="flex items-center justify-between mb-1">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <Icon size={13} className={cls} />
-                    <span className="text-sm text-secondary-700 truncate">{name}</span>
+                    <span className="text-sm text-secondary-700 dark:text-secondary-200 truncate">{name}</span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <span className="text-xs text-secondary-400">
@@ -56,7 +56,7 @@ const CategoryHealth = ({ items }: CategoryHealthProps) => {
                     </span>
                   </div>
                 </div>
-                <div className="w-full bg-secondary-100 rounded-full h-1.5 overflow-hidden">
+                <div className="w-full bg-secondary-100 dark:bg-secondary-700 rounded-full h-1.5 overflow-hidden">
                   <div
                     className="h-1.5 rounded-full transition-all duration-500"
                     style={{ width: `${Math.min(pct, 100)}%`, backgroundColor: bar }}
@@ -67,7 +67,7 @@ const CategoryHealth = ({ items }: CategoryHealthProps) => {
           })}
         </div>
 
-        <div className="border-t border-secondary-100 pt-3 flex items-center gap-5 text-xs text-secondary-400">
+        <div className="border-t border-secondary-100 dark:border-secondary-700 pt-3 flex items-center gap-5 text-xs text-secondary-400 dark:text-secondary-500">
           <span className="flex items-center gap-1">
             <CheckCircle2 size={11} className="text-primary-500" />
             Bajo 20%
