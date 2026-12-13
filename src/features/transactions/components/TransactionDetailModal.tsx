@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { Trash2, Handshake, X, ArrowDownLeft, Plus, Loader2 } from 'lucide-react'
+import { Trash2, Handshake, X, ArrowDownLeft, Plus, Loader2, Scissors } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import Modal from '../../../components/shared/modal/Modal'
 import { useTransactionDetail } from '../hooks/useTransactionDetail'
 import { useReimbursements } from '../hooks/useReimbursements'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
+import SplitTransactionModal from './SplitTransactionModal'
 
 import type { Transaction } from '../types/transactions.types'
 
@@ -155,6 +156,7 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
     const pendingLentItems = owedItems.filter(o => o.status === 'pending' && o.direction === 'lent')
 
     const [confirmDelete, setConfirmDelete] = useState(false)
+    const [showSplit, setShowSplit] = useState(false)
 
     const title = transaction.type === 'expense' ? 'Editar gasto' : 'Editar ingreso'
 
@@ -418,15 +420,28 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
 
                 <div className="border-t border-secondary-100 dark:border-secondary-700 pt-3">
                     {!confirmDelete ? (
-                        <button
-                            type="button"
-                            onClick={() => setConfirmDelete(true)}
-                            disabled={isLoading || isDeleting}
-                            className="flex items-center gap-2 text-sm text-red-400 hover:text-red-600 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-                        >
-                            <Trash2 size={14} />
-                            Eliminar transacción
-                        </button>
+                        <div className="flex items-center justify-between">
+                            <button
+                                type="button"
+                                onClick={() => setConfirmDelete(true)}
+                                disabled={isLoading || isDeleting}
+                                className="flex items-center gap-2 text-sm text-red-400 hover:text-red-600 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                            >
+                                <Trash2 size={14} />
+                                Eliminar transacción
+                            </button>
+                            {transaction.type === 'expense' && (
+                                <button
+                                    type="button"
+                                    onClick={() => setShowSplit(true)}
+                                    disabled={isLoading || isDeleting}
+                                    className="flex items-center gap-1.5 text-sm text-secondary-400 dark:text-secondary-500 hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                                >
+                                    <Scissors size={14} />
+                                    Dividir
+                                </button>
+                            )}
+                        </div>
                     ) : (
                         <div className="flex items-center justify-between">
                             <span className="text-sm text-secondary-500 dark:text-secondary-400">¿Estás seguro?</span>
@@ -451,6 +466,15 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
                     )}
                 </div>
             </div>
+
+            {showSplit && (
+                <SplitTransactionModal
+                    transaction={transaction}
+                    budgets={[...activeBudgets, ...archivedBudgets]}
+                    onSuccess={() => { onSuccess(); onClose() }}
+                    onClose={() => setShowSplit(false)}
+                />
+            )}
         </Modal>
     )
 }
