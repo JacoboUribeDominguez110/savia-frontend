@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, CreditCard } from 'lucide-react'
 
 import { useMonthHeatmap } from '../hooks/useMonthHeatmap'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
@@ -86,7 +86,12 @@ const SpendingHistory = () => {
                 <div className="flex items-center justify-between mb-6">
                     <div>
                         <h1 className="text-xl font-semibold text-secondary-900 dark:text-white">Historial de gastos</h1>
-                        <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-0.5 capitalize">{monthLabel}</p>
+                        <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-0.5 capitalize">
+                            {monthLabel}
+                            <span className="inline-flex items-center gap-0.5 ml-1.5 text-[10px] font-medium text-purple-500 dark:text-purple-400 cursor-default" title="Incluye gastos de TC cuando se importa el extracto">
+                                <CreditCard size={9} />TC
+                            </span>
+                        </p>
                     </div>
                     <div className="flex items-center gap-3">
                         <div className="text-right">

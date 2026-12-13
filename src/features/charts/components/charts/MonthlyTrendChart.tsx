@@ -8,6 +8,7 @@ import {
     ResponsiveContainer,
     CartesianGrid,
 } from 'recharts'
+import { CreditCard } from 'lucide-react'
 
 import { useChartData } from '../../hooks/useCharts'
 import { useUserPreferences } from '../../../profile/context/UserPreferencesContext'
@@ -49,7 +50,12 @@ const MonthlyTrendChart = ({ chartId }: MonthlyTrendChartProps) => {
         <div className="flex flex-col h-full">
             <div className="mb-6">
                 <h2 className="text-xl font-semibold text-secondary-900 dark:text-white">Ingresos vs gastos</h2>
-                <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-1">Últimos 12 meses</p>
+                <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-1">
+                    Últimos 12 meses
+                    <span className="inline-flex items-center gap-0.5 ml-1.5 text-[10px] font-medium text-purple-500 dark:text-purple-400 cursor-default" title="Incluye gastos de TC cuando se importa el extracto">
+                        <CreditCard size={9} />TC
+                    </span>
+                </p>
             </div>
 
             <div className="flex-1 min-h-0">

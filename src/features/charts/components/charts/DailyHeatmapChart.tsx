@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { History } from 'lucide-react'
+import { History, CreditCard } from 'lucide-react'
 
 import { useChartData } from '../../hooks/useCharts'
 import { useUserPreferences } from '../../../profile/context/UserPreferencesContext'
@@ -98,7 +98,12 @@ const DailyHeatmapChart = ({ chartId }: DailyHeatmapChartProps) => {
             <div className="mb-4 flex items-start justify-between">
                 <div>
                     <h2 className="text-xl font-semibold text-secondary-900 dark:text-white">Heatmap de gastos</h2>
-                    <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-1 capitalize">{monthLabel}</p>
+                    <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-1 capitalize">
+                        {monthLabel}
+                        <span className="inline-flex items-center gap-0.5 ml-1.5 text-[10px] font-medium text-purple-500 dark:text-purple-400 cursor-default" title="Incluye gastos de TC cuando se importa el extracto">
+                            <CreditCard size={9} />TC
+                        </span>
+                    </p>
                     <Link
                         to="/history"
                         className="inline-flex items-center gap-1 text-xs text-primary-600 dark:text-primary-400 hover:underline mt-1"

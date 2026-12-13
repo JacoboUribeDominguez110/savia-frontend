@@ -1,4 +1,4 @@
-import { TrendingUp, TrendingDown, Minus } from 'lucide-react'
+import { TrendingUp, TrendingDown, Minus, CreditCard } from 'lucide-react'
 import { useChartData } from '../../hooks/useCharts'
 import { useUserPreferences } from '../../../profile/context/UserPreferencesContext'
 import { resolveColor } from '../../../transactions/utils/spending-analysis.utils'
@@ -39,7 +39,12 @@ const MonthlyComparisonChart = ({ chartId }: MonthlyComparisonChartProps) => {
         <div className="flex flex-col h-full overflow-y-auto">
             <div className="mb-5">
                 <h2 className="text-xl font-semibold text-secondary-900 dark:text-white">Comparativa mensual</h2>
-                <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-1 capitalize">{currentLabel} vs {previousLabel}</p>
+                <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-1 capitalize">
+                    {currentLabel} vs {previousLabel}
+                    <span className="inline-flex items-center gap-0.5 ml-1.5 text-[10px] font-medium text-purple-500 dark:text-purple-400 cursor-default" title="Incluye gastos de TC cuando se importa el extracto">
+                        <CreditCard size={9} />TC
+                    </span>
+                </p>
             </div>
 
             <div className="grid grid-cols-2 gap-4 mb-6">
