@@ -264,7 +264,7 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
                     />
                 </div>
 
-                {transaction.type === 'expense' && (
+                {transaction.type === 'expense' && transaction.payment_source !== 'tc' && (
                     <div className="border border-secondary-100 dark:border-secondary-600 rounded-xl p-4 space-y-3">
                         <div className="flex items-center gap-2">
                             <Handshake size={15} className="text-secondary-400 dark:text-secondary-500 shrink-0" />

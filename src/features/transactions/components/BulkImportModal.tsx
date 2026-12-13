@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Upload, FileSpreadsheet, CheckCircle2, AlertCircle, Tag, Clock, MapPin } from 'lucide-react'
+import { Upload, FileSpreadsheet, CheckCircle2, AlertCircle, Tag, Clock, MapPin, CreditCard } from 'lucide-react'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
@@ -52,7 +52,7 @@ const BulkImportModal = ({ onClose, onSuccess }: BulkImportModalProps) => {
     const { t } = useTranslation()
     const navigate = useNavigate()
     const inputRef = useRef<HTMLInputElement>(null)
-    const { file, isLoading, isDetecting, result, error, isBlocked, columnDetection, needsMapping, handleFileChange, handleSubmit, reset } = useBulkImport(onSuccess)
+    const { file, isLoading, isDetecting, result, error, isBlocked, columnDetection, needsMapping, sourceType, setSourceType, handleFileChange, handleSubmit, reset } = useBulkImport(onSuccess)
     const [showReview, setShowReview] = useState(false)
     const userId = useSelector((state: RootState) => state.shared.user_id)
     const { formatDate } = useUserPreferences()
@@ -135,14 +135,31 @@ const BulkImportModal = ({ onClose, onSuccess }: BulkImportModalProps) => {
     return (
         <Modal isOpen title="Importar transacciones" onClose={handleClose}>
             <div className="space-y-4">
-                <p className="text-sm text-secondary-500">
-                    Sube un archivo <span className="font-medium text-secondary-700">.xlsx</span> exportado desde Bancolombia.
-                    Se importarán automáticamente como ingresos o gastos según el signo del valor.
-                </p>
+                <div className="space-y-1.5">
+                    <p className="text-xs font-medium text-secondary-600 dark:text-secondary-400">Tipo de extracto</p>
+                    <div className="grid grid-cols-2 gap-2">
+                        <button
+                            type="button"
+                            onClick={() => { setSourceType('bancolombia'); reset() }}
+                            className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-sm font-medium transition-colors ${sourceType === 'bancolombia' ? 'border-primary-400 bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-400' : 'border-secondary-200 dark:border-secondary-600 text-secondary-600 dark:text-secondary-300 hover:bg-secondary-50 dark:hover:bg-secondary-700'}`}
+                        >
+                            <Upload size={14} className="shrink-0" />
+                            Cuenta / ahorros
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => { setSourceType('bancolombia_tc'); reset() }}
+                            className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-sm font-medium transition-colors ${sourceType === 'bancolombia_tc' ? 'border-primary-400 bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-400' : 'border-secondary-200 dark:border-secondary-600 text-secondary-600 dark:text-secondary-300 hover:bg-secondary-50 dark:hover:bg-secondary-700'}`}
+                        >
+                            <CreditCard size={14} className="shrink-0" />
+                            Tarjeta de crédito
+                        </button>
+                    </div>
+                </div>
 
-                {hint && <HintBanner h={hint} formatDate={formatDate} />}
+                {hint && sourceType === 'bancolombia' && <HintBanner h={hint} formatDate={formatDate} />}
 
-                {columnDetection?.is_known && (
+                {columnDetection?.is_known && sourceType === 'bancolombia' && (
                     <div className="flex items-center gap-2 px-3 py-2 bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-xl">
                         <CheckCircle2 size={14} className="text-primary-500 shrink-0" />
                         <p className="text-xs text-primary-700 dark:text-primary-400">Formato guardado — columnas detectadas automáticamente</p>

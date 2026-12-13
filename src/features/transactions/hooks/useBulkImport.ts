@@ -8,6 +8,8 @@ import type { ColumnDetectionResult } from '../api/transactions.api'
 
 type ConfirmedMapping = { date_col: number; name_col: number; value_col: number }
 
+export type ImportSourceType = 'bancolombia' | 'bancolombia_tc'
+
 interface UseBulkImportResult {
     file: File | null
     isLoading: boolean
@@ -17,6 +19,8 @@ interface UseBulkImportResult {
     isBlocked: boolean
     columnDetection: ColumnDetectionResult | null
     needsMapping: boolean
+    sourceType: ImportSourceType
+    setSourceType: (s: ImportSourceType) => void
     handleFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void
     handleSubmit: (mapping?: ConfirmedMapping) => Promise<void>
     reset: () => void
@@ -33,6 +37,7 @@ export const useBulkImport = (onSuccess: () => void): UseBulkImportResult => {
     const [isBlocked, setIsBlocked] = useState(false)
     const [columnDetection, setColumnDetection] = useState<ColumnDetectionResult | null>(null)
     const [needsMapping, setNeedsMapping] = useState(false)
+    const [sourceType, setSourceType] = useState<ImportSourceType>('bancolombia')
 
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const selected = e.target.files?.[0] ?? null
@@ -43,6 +48,9 @@ export const useBulkImport = (onSuccess: () => void): UseBulkImportResult => {
         setNeedsMapping(false)
 
         if (!selected) return
+
+        // Skip column detection for TC — format is fixed and well-known
+        if (sourceType === 'bancolombia_tc') return
 
         setIsDetecting(true)
         try {
@@ -63,14 +71,18 @@ export const useBulkImport = (onSuccess: () => void): UseBulkImportResult => {
         setIsLoading(true)
         setError(null)
         try {
-            // Use provided mapping, or the saved one if known, or nothing (Bancolombia defaults)
-            const resolvedMapping: ConfirmedMapping | undefined =
-                mapping ??
-                (columnDetection?.is_known && isCompleteMapping(columnDetection.mapping)
-                    ? (columnDetection.mapping as ConfirmedMapping)
-                    : undefined)
+            const paymentSource = sourceType !== 'bancolombia' ? sourceType : undefined
 
-            const response = await bulkImportTransactions(userId, file, resolvedMapping)
+            // Use provided mapping, or the saved one if known, or nothing (Bancolombia defaults)
+            // TC skips column mapping entirely
+            const resolvedMapping: ConfirmedMapping | undefined = sourceType === 'bancolombia_tc'
+                ? undefined
+                : (mapping ??
+                    (columnDetection?.is_known && isCompleteMapping(columnDetection.mapping)
+                        ? (columnDetection.mapping as ConfirmedMapping)
+                        : undefined))
+
+            const response = await bulkImportTransactions(userId, file, resolvedMapping, paymentSource)
             setResult(response.data)
             setNeedsMapping(false)
             onSuccess()
@@ -95,7 +107,7 @@ export const useBulkImport = (onSuccess: () => void): UseBulkImportResult => {
         setNeedsMapping(false)
     }
 
-    return { file, isLoading, isDetecting, result, error, isBlocked, columnDetection, needsMapping, handleFileChange, handleSubmit, reset }
+    return { file, isLoading, isDetecting, result, error, isBlocked, columnDetection, needsMapping, sourceType, setSourceType, handleFileChange, handleSubmit, reset }
 }
 
 function isCompleteMapping(m: { date_col: number | null; name_col: number | null; value_col: number | null }): boolean {

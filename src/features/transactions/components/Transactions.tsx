@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { LayoutList, BarChart2, Calendar, Upload, Tag, Download, Wallet } from 'lucide-react'
+import { LayoutList, BarChart2, Calendar, Upload, Tag, Download, Wallet, CreditCard } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import TransactionsSummary from './TransactionsSummary'
@@ -30,6 +30,7 @@ const Transactions = () => {
     const [activeTab, setActiveTab] = useState<Tab>('transactions')
     const [period, setPeriod] = useState<TransactionPeriod>('this_month')
     const [budgetFilter, setBudgetFilter] = useState<string>('')
+    const [tcOnly, setTcOnly] = useState(false)
     const [selected, setSelected] = useState<Transaction | null>(null)
     const [showImport, setShowImport] = useState(false)
     const [showReview, setShowReview] = useState(false)
@@ -53,11 +54,14 @@ const Transactions = () => {
         return options.sort((a, b) => a.name.localeCompare(b.name, 'es'))
     }, [transactions])
 
-    const filteredTransactions = useMemo(() =>
-        budgetFilter
-            ? transactions.filter(t => String(t.budget_id) === budgetFilter)
-            : transactions
-    , [transactions, budgetFilter])
+    const hasTcTransactions = useMemo(() => transactions.some(t => t.payment_source === 'tc'), [transactions])
+
+    const filteredTransactions = useMemo(() => {
+        let result = transactions
+        if (tcOnly) result = result.filter(t => t.payment_source === 'tc')
+        if (budgetFilter) result = result.filter(t => String(t.budget_id) === budgetFilter)
+        return result
+    }, [transactions, budgetFilter, tcOnly])
 
     const { income, totalExpenses } = useMemo(() => ({
         income: filteredTransactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.value, 0),
@@ -138,7 +142,7 @@ const Transactions = () => {
                             <Calendar size={14} className="text-secondary-400" />
                             <select
                                 value={period}
-                                onChange={e => { setPeriod(e.target.value as TransactionPeriod); setBudgetFilter('') }}
+                                onChange={e => { setPeriod(e.target.value as TransactionPeriod); setBudgetFilter(''); setTcOnly(false) }}
                                 className="text-sm border border-secondary-200 dark:border-secondary-700 rounded-lg px-3 py-1.5 bg-white dark:bg-secondary-800 text-secondary-700 dark:text-secondary-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent cursor-pointer"
                             >
                                 {PERIOD_OPTIONS.map(opt => (
@@ -146,6 +150,16 @@ const Transactions = () => {
                                 ))}
                             </select>
                         </div>
+                        {hasTcTransactions && (
+                            <button
+                                type="button"
+                                onClick={() => setTcOnly(v => !v)}
+                                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm font-medium transition-colors ${tcOnly ? 'border-purple-400 bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-400' : 'border-secondary-200 dark:border-secondary-700 text-secondary-600 dark:text-secondary-300 hover:bg-secondary-50 dark:hover:bg-secondary-700'}`}
+                            >
+                                <CreditCard size={13} />
+                                TC
+                            </button>
+                        )}
                         {budgetOptions.length > 0 && (
                             <div className="flex items-center gap-2">
                                 <Wallet size={14} className="text-secondary-400" />

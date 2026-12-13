@@ -73,6 +73,11 @@ const TransactionsList = ({ transactions, isLoading, error, onTransactionClick }
                                 {transaction.category_name && (
                                     <span className="text-xs text-secondary-400 dark:text-secondary-500">{transaction.category_name}</span>
                                 )}
+                                {transaction.payment_source === 'tc' && (
+                                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400">
+                                        TC
+                                    </span>
+                                )}
                                 {transaction.owed_item_id && (
                                     <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-teal-100 dark:bg-teal-900/30 text-teal-700 dark:text-teal-400">
                                         Préstamo

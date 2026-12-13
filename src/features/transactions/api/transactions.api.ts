@@ -54,11 +54,14 @@ export const detectImportColumns = (userId: string, file: File) => {
     })
 }
 
-export const bulkImportTransactions = (userId: string, file: File, columnMapping?: { date_col: number; name_col: number; value_col: number }) => {
+export const bulkImportTransactions = (userId: string, file: File, columnMapping?: { date_col: number; name_col: number; value_col: number }, paymentSource?: string) => {
     const formData = new FormData()
     formData.append('file', file)
     if (columnMapping) {
         formData.append('column_mapping', JSON.stringify(columnMapping))
+    }
+    if (paymentSource) {
+        formData.append('payment_source', paymentSource)
     }
     return webServices.SetData<ApiResponse<BulkImportResult>>({
         endpoint: `/api/transactions/bulk-import/${userId}`,

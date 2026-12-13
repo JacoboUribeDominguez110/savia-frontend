@@ -59,6 +59,7 @@ export interface Transaction {
     goal_id: string | null
     owed_item_id: string | null
     owed_person_name: string | null
+    payment_source: string | null
     budget_name: string | null
     category_id: number | null
     category_name: string | null
