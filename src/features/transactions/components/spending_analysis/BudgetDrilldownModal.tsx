@@ -262,7 +262,7 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
                                                                 key={t.id}
                                                                 disabled={transferring}
                                                                 onClick={() => handleTransfer(tx, t)}
-                                                                className="text-xs px-2.5 py-1 rounded-full border border-secondary-200 dark:border-secondary-600 bg-white dark:bg-secondary-800 hover:border-primary-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors disabled:opacity-50"
+                                                                className="text-xs px-2.5 py-1 rounded-full border border-secondary-200 dark:border-secondary-600 bg-white dark:bg-secondary-800 text-secondary-700 dark:text-secondary-200 hover:border-primary-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors disabled:opacity-50"
                                                             >
                                                                 {t.name}
                                                             </button>
@@ -279,7 +279,7 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
                                                                 key={t.id}
                                                                 disabled={transferring}
                                                                 onClick={() => handleTransfer(tx, t)}
-                                                                className="text-xs px-2.5 py-1 rounded-full border border-secondary-200 dark:border-secondary-600 bg-white dark:bg-secondary-800 hover:border-orange-400 hover:text-orange-600 dark:hover:text-orange-400 transition-colors disabled:opacity-50"
+                                                                className="text-xs px-2.5 py-1 rounded-full border border-secondary-200 dark:border-secondary-600 bg-white dark:bg-secondary-800 text-secondary-700 dark:text-secondary-200 hover:border-orange-400 hover:text-orange-600 dark:hover:text-orange-400 transition-colors disabled:opacity-50"
                                                             >
                                                                 {t.name}
                                                             </button>
@@ -296,7 +296,7 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
                                                                 key={t.id}
                                                                 disabled={transferring}
                                                                 onClick={() => handleTransfer(tx, t)}
-                                                                className="text-xs px-2.5 py-1 rounded-full border border-secondary-200 dark:border-secondary-600 bg-white dark:bg-secondary-800 hover:border-emerald-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors disabled:opacity-50"
+                                                                className="text-xs px-2.5 py-1 rounded-full border border-secondary-200 dark:border-secondary-600 bg-white dark:bg-secondary-800 text-secondary-700 dark:text-secondary-200 hover:border-emerald-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors disabled:opacity-50"
                                                             >
                                                                 {t.name}
                                                             </button>
