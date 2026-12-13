@@ -19,6 +19,7 @@ interface UseBulkImportResult {
     isBlocked: boolean
     columnDetection: ColumnDetectionResult | null
     needsMapping: boolean
+    isTcMismatch: boolean
     sourceType: ImportSourceType
     setSourceType: (s: ImportSourceType) => void
     handleFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void
@@ -57,7 +58,7 @@ export const useBulkImport = (onSuccess: () => void): UseBulkImportResult => {
             const res = await detectImportColumns(userId, selected)
             if (res.success) {
                 setColumnDetection(res.data)
-                setNeedsMapping(!res.data.is_known)
+                if (!res.data.is_tc_format) setNeedsMapping(!res.data.is_known)
             }
         } catch {
             // Silent fallback: no mapping UI, will use Bancolombia defaults on import
@@ -107,7 +108,9 @@ export const useBulkImport = (onSuccess: () => void): UseBulkImportResult => {
         setNeedsMapping(false)
     }
 
-    return { file, isLoading, isDetecting, result, error, isBlocked, columnDetection, needsMapping, sourceType, setSourceType, handleFileChange, handleSubmit, reset }
+    const isTcMismatch = sourceType === 'bancolombia' && (columnDetection?.is_tc_format ?? false)
+
+    return { file, isLoading, isDetecting, result, error, isBlocked, columnDetection, needsMapping, isTcMismatch, sourceType, setSourceType, handleFileChange, handleSubmit, reset }
 }
 
 function isCompleteMapping(m: { date_col: number | null; name_col: number | null; value_col: number | null }): boolean {

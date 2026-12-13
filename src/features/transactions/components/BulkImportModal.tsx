@@ -52,7 +52,7 @@ const BulkImportModal = ({ onClose, onSuccess }: BulkImportModalProps) => {
     const { t } = useTranslation()
     const navigate = useNavigate()
     const inputRef = useRef<HTMLInputElement>(null)
-    const { file, isLoading, isDetecting, result, error, isBlocked, columnDetection, needsMapping, sourceType, setSourceType, handleFileChange, handleSubmit, reset } = useBulkImport(onSuccess)
+    const { file, isLoading, isDetecting, result, error, isBlocked, columnDetection, needsMapping, isTcMismatch, sourceType, setSourceType, handleFileChange, handleSubmit, reset } = useBulkImport(onSuccess)
     const [showReview, setShowReview] = useState(false)
     const userId = useSelector((state: RootState) => state.shared.user_id)
     const { formatDate } = useUserPreferences()
@@ -157,7 +157,25 @@ const BulkImportModal = ({ onClose, onSuccess }: BulkImportModalProps) => {
                     </div>
                 </div>
 
-                {hint && sourceType === 'bancolombia' && <HintBanner h={hint} formatDate={formatDate} />}
+                {isTcMismatch && (
+                    <div className="flex items-start justify-between gap-3 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700/50 rounded-xl">
+                        <div className="flex items-start gap-2 min-w-0">
+                            <CreditCard size={15} className="text-amber-500 shrink-0 mt-0.5" />
+                            <p className="text-sm text-amber-700 dark:text-amber-400">
+                                Este archivo parece ser un extracto de tarjeta de crédito.
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => setSourceType('bancolombia_tc')}
+                            className="shrink-0 text-xs font-semibold text-amber-700 dark:text-amber-400 underline underline-offset-2 hover:text-amber-900 transition-colors"
+                        >
+                            Cambiar a TC
+                        </button>
+                    </div>
+                )}
+
+                {hint && sourceType === 'bancolombia' && !isTcMismatch && <HintBanner h={hint} formatDate={formatDate} />}
 
                 {columnDetection?.is_known && sourceType === 'bancolombia' && (
                     <div className="flex items-center gap-2 px-3 py-2 bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-xl">

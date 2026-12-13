@@ -43,6 +43,7 @@ export interface ColumnDetectionResult {
     fingerprint: string
     mapping: { date_col: number | null; name_col: number | null; value_col: number | null }
     is_known: boolean
+    is_tc_format: boolean
 }
 
 export const detectImportColumns = (userId: string, file: File) => {
