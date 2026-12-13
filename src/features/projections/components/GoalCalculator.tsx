@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Target, AlertTriangle } from 'lucide-react'
+import { Target, AlertTriangle, ArrowRight } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import { monthsLabel } from '../utils'
@@ -12,6 +13,7 @@ interface GoalCalculatorProps {
 
 const GoalCalculator = ({ baseFree, simFree, isModified }: GoalCalculatorProps) => {
   const { formatCurrency } = useUserPreferences()
+  const navigate = useNavigate()
   const [goalAmount, setGoalAmount] = useState('')
 
   const goalNum = parseFloat(goalAmount) || 0
@@ -47,6 +49,14 @@ const GoalCalculator = ({ baseFree, simFree, isModified }: GoalCalculatorProps) 
 
       {goalNum > 0 ? (
         <div className="flex flex-col gap-3">
+          <button
+            onClick={() => navigate('/goals')}
+            className="flex items-center justify-center gap-2 w-full py-2.5 bg-primary-500 hover:bg-primary-600 text-white text-sm font-medium rounded-xl transition-colors"
+          >
+            <Target size={14} />
+            Crear esta meta en Objetivos
+            <ArrowRight size={14} />
+          </button>
           <div className={`rounded-xl p-4 ${baseFree > 0 ? 'bg-secondary-50 dark:bg-secondary-700' : 'bg-amber-50 dark:bg-amber-900/20'}`}>
             <div className="flex items-center justify-between mb-1">
               <p className="text-xs text-secondary-500 dark:text-secondary-400">Situación actual</p>

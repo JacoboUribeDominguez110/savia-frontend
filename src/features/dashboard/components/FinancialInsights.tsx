@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { TrendingUp, AlertTriangle, ShieldAlert } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 import type { UnnecessaryInsightData, HighestSpendingInsightData, BudgetAtRiskInsightData } from '../types/dashboard.types'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 
@@ -39,12 +40,15 @@ const TYPE_STYLES: Record<InsightType, { gradient: string; glow: string }> = {
     },
 }
 
-const InsightCard = ({ insight }: { insight: Insight }) => {
+const InsightCard = ({ insight, onClick }: { insight: Insight; onClick?: () => void }) => {
     const s = TYPE_STYLES[insight.type]
     const Icon = insight.icon
 
     return (
-        <div className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${s.gradient} shadow-lg ${s.glow} p-4 flex flex-col justify-between min-h-[140px]`}>
+        <div
+            onClick={onClick}
+            className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${s.gradient} shadow-lg ${s.glow} p-4 flex flex-col justify-between min-h-[140px] ${onClick ? 'cursor-pointer hover:opacity-90 transition-opacity' : ''}`}
+        >
             {/* Background decoration */}
             <div className="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-white/10" />
             <div className="absolute -bottom-8 -right-2 w-32 h-32 rounded-full bg-white/5" />
@@ -156,6 +160,7 @@ interface FinancialInsightsProps {
 const FinancialInsights = ({ unnecessaryInsight, highestSpendingInsight, budgetAtRiskInsight }: FinancialInsightsProps) => {
     const { t } = useTranslation()
     const { formatCurrency } = useUserPreferences()
+    const navigate = useNavigate()
 
     const unnecessaryCard = unnecessaryInsight
         ? buildUnnecessaryInsight(unnecessaryInsight, formatCurrency, t as unknown as TFn)
@@ -169,16 +174,13 @@ const FinancialInsights = ({ unnecessaryInsight, highestSpendingInsight, budgetA
         ? buildBudgetAtRiskInsight(budgetAtRiskInsight, formatCurrency, t as unknown as TFn)
         : FALLBACK_BUDGET_AT_RISK
 
-    // const insights = [unnecessaryCard, highestSpendingCard, budgetAtRiskCard, ...HARDCODED_INSIGHTS]
-    const insights = [unnecessaryCard, highestSpendingCard, budgetAtRiskCard]
-
     return (
         <div className="space-y-3">
             <p className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide">{t('dashboard.insights')}</p>
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
-                {insights.map(insight => (
-                    <InsightCard key={insight.id} insight={insight} />
-                ))}
+                <InsightCard insight={unnecessaryCard} onClick={() => navigate('/transactions')} />
+                <InsightCard insight={highestSpendingCard} onClick={() => navigate('/transactions')} />
+                <InsightCard insight={budgetAtRiskCard} onClick={() => navigate('/transactions')} />
             </div>
         </div>
     )

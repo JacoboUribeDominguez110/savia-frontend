@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { LayoutList, BarChart2, Calendar, Upload, Tag, Download, Wallet, CreditCard } from 'lucide-react'
+import { LayoutList, BarChart2, Calendar, Upload, Tag, Download, Wallet, CreditCard, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router-dom'
 
 import TransactionsSummary from './TransactionsSummary'
 import TransactionsList from './TransactionsList'
@@ -29,16 +30,29 @@ const Transactions = () => {
         { id: 'analysis', label: t('transactions.tabAnalysis'), icon: BarChart2 },
     ]
 
+    const [searchParams, setSearchParams] = useSearchParams()
+
     const [activeTab, setActiveTab] = useState<Tab>(() => {
         try { return (sessionStorage.getItem(TAB_KEY) as Tab) ?? 'transactions' } catch { return 'transactions' }
     })
-    const [period, setPeriod] = useState<TransactionPeriod>('this_month')
-    const [budgetFilter, setBudgetFilter] = useState<string>('')
+    const [period, setPeriod] = useState<TransactionPeriod>(() => {
+        return searchParams.has('goal_id') || searchParams.has('date') ? 'all_time' : 'this_month'
+    })
+    const [budgetFilter, setBudgetFilter] = useState<string>(() => searchParams.get('budget_id') ?? '')
+    const [goalFilter, setGoalFilter] = useState<string>(() => searchParams.get('goal_id') ?? '')
+    const [dateFilter, setDateFilter] = useState<string>(() => searchParams.get('date') ?? '')
     const [tcOnly, setTcOnly] = useState(false)
 
     useEffect(() => {
         try { sessionStorage.setItem(TAB_KEY, activeTab) } catch { /* noop */ }
     }, [activeTab])
+
+    const clearDeepFilter = (key: 'goal_id' | 'date' | 'budget_id') => {
+        setSearchParams(prev => { prev.delete(key); return prev })
+        if (key === 'goal_id') setGoalFilter('')
+        if (key === 'date') { setDateFilter(''); setPeriod('this_month') }
+        if (key === 'budget_id') setBudgetFilter('')
+    }
 
     const [selected, setSelected] = useState<Transaction | null>(null)
     const [showImport, setShowImport] = useState(false)
@@ -69,8 +83,10 @@ const Transactions = () => {
         let result = transactions
         if (tcOnly) result = result.filter(t => t.payment_source === 'tc')
         if (budgetFilter) result = result.filter(t => String(t.budget_id) === budgetFilter)
+        if (goalFilter) result = result.filter(t => t.goal_id === goalFilter)
+        if (dateFilter) result = result.filter(t => t.date.startsWith(dateFilter))
         return result
-    }, [transactions, budgetFilter, tcOnly])
+    }, [transactions, budgetFilter, goalFilter, dateFilter, tcOnly])
 
     const { income, totalExpenses } = useMemo(() => ({
         income: filteredTransactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.value, 0),
@@ -187,6 +203,27 @@ const Transactions = () => {
                     </div>
                 )}
             </div>
+
+            {(goalFilter || dateFilter) && (
+                <div className="flex flex-wrap gap-2 mb-4">
+                    {goalFilter && (
+                        <span className="flex items-center gap-1.5 px-3 py-1 bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 text-primary-700 dark:text-primary-300 text-xs font-medium rounded-full">
+                            Meta activa
+                            <button onClick={() => clearDeepFilter('goal_id')} className="hover:text-primary-900 dark:hover:text-primary-100">
+                                <X size={11} />
+                            </button>
+                        </span>
+                    )}
+                    {dateFilter && (
+                        <span className="flex items-center gap-1.5 px-3 py-1 bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 text-primary-700 dark:text-primary-300 text-xs font-medium rounded-full">
+                            Día: {dateFilter}
+                            <button onClick={() => clearDeepFilter('date')} className="hover:text-primary-900 dark:hover:text-primary-100">
+                                <X size={11} />
+                            </button>
+                        </span>
+                    )}
+                </div>
+            )}
 
             {activeTab === 'transactions' ? (
                 <>

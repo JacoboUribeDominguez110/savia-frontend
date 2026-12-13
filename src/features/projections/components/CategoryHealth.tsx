@@ -1,4 +1,5 @@
 import { AlertTriangle, CheckCircle2 } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import type { CatHealthItem, CatStatus } from '../types'
 
@@ -22,6 +23,7 @@ interface CategoryHealthProps {
 
 const CategoryHealth = ({ items }: CategoryHealthProps) => {
   const { formatCurrency } = useUserPreferences()
+  const navigate = useNavigate()
   return (
   <div className="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-200 dark:border-secondary-700 shadow-sm p-6 flex flex-col gap-4">
     <div>
@@ -39,7 +41,7 @@ const CategoryHealth = ({ items }: CategoryHealthProps) => {
           {items.map(({ id, name, total, pct, status }) => {
             const { Icon, cls, bar } = STATUS_CONFIG[status]
             return (
-              <div key={id}>
+              <div key={id} onClick={() => navigate('/expenses')} className="cursor-pointer hover:opacity-80 transition-opacity">
                 <div className="flex items-center justify-between mb-1">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <Icon size={13} className={cls} />

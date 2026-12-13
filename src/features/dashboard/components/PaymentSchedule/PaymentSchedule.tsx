@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { AlertCircle, RefreshCw, ChevronRight, ChevronDown, Calendar } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 
 import { useExpenses } from '../../../expenses/hooks/useExpenses'
 import { useUserPreferences } from '../../../profile/context/UserPreferencesContext'
@@ -79,6 +80,7 @@ const PaymentSchedule = () => {
     const daysUntilNext = nextDue?.dueDate != null ? nextDue.dueDate - day : null
     const isUrgent = daysRemaining <= 3
     const [openSection, setOpenSection] = useState<'current' | 'next'>('current')
+    const navigate = useNavigate()
 
     const toggleSection = (section: 'current' | 'next') =>
         setOpenSection(prev => prev === section ? 'current' : section)
@@ -167,9 +169,10 @@ const PaymentSchedule = () => {
                             const isToday = isVariable && p.dueDate === day
 
                             return (
-                                <div
+                                <button
                                     key={`${p.type}-${p.id}`}
-                                    className={`flex items-center gap-3 px-5 py-3 border-b border-secondary-50 dark:border-secondary-700 transition-opacity ${isPast ? 'opacity-35' : ''}`}
+                                    onClick={() => navigate('/expenses')}
+                                    className={`w-full flex items-center gap-3 px-5 py-3 border-b border-secondary-50 dark:border-secondary-700 transition-opacity hover:bg-secondary-50 dark:hover:bg-secondary-700/50 text-left ${isPast ? 'opacity-35' : ''}`}
                                 >
                                     {/* Status indicator */}
                                     <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${
@@ -209,7 +212,7 @@ const PaymentSchedule = () => {
                                             <span className="text-xs font-medium text-amber-500">Hoy</span>
                                         )}
                                     </div>
-                                </div>
+                                </button>
                             )
                         })}
                     </div>

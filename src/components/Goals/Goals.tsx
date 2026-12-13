@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 import {
   DndContext,
   DragOverlay,
@@ -22,7 +23,7 @@ import {
 import { CSS } from '@dnd-kit/utilities'
 import {
   GripVertical, Plus, Edit2, Trash2, Target, Clock, Compass,
-  LayoutGrid, Columns, TrendingUp, TrendingDown, Minus, CheckCircle2, Power, Shield,
+  LayoutGrid, Columns, TrendingUp, TrendingDown, Minus, CheckCircle2, Power, Shield, ArrowRight,
 } from 'lucide-react'
 import {
   LineChart,
@@ -642,6 +643,7 @@ const GoalProgressCard = ({
 }: { goal: Goal; term: Term; isNew?: boolean; onEdit: () => void; onDelete: () => void; onToggle: () => void; onClick: () => void; onMarkEmergencyFund: () => void }) => {
   const { t } = useTranslation()
   const { formatCurrency } = useUserPreferences()
+  const navigate = useNavigate()
   const cfg = TERM_CONFIG[term]
   const TermIcon = TERM_ICONS[term]
   const status = getGoalStatus(goal)
@@ -772,6 +774,15 @@ const GoalProgressCard = ({
             )}
           </div>
         )}
+
+        {/* Deep link to transactions filtered by this goal */}
+        <button
+          onClick={(e) => { e.stopPropagation(); navigate(`/transactions?goal_id=${goal.id}`) }}
+          className="flex items-center gap-1 self-start text-xs font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors"
+        >
+          Ver aportes
+          <ArrowRight size={11} />
+        </button>
       </div>
     </div>
   )

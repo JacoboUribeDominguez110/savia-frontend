@@ -1,5 +1,6 @@
 import { AlertTriangle, TrendingDown, Lightbulb } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import type { Debt } from '../types/debts.types'
 import { formatCOP } from '../helpers/debts.helpers'
 
@@ -10,6 +11,7 @@ interface InsightCardProps {
     title: string
     detail: string
     value?: string
+    onClick?: () => void
 }
 
 const STYLES = {
@@ -18,10 +20,13 @@ const STYLES = {
     positive: { gradient: 'from-emerald-400 to-green-600', glow: 'shadow-emerald-200' },
 }
 
-const InsightCard = ({ type, icon: Icon, tag, title, detail, value }: InsightCardProps) => {
+const InsightCard = ({ type, icon: Icon, tag, title, detail, value, onClick }: InsightCardProps) => {
     const s = STYLES[type]
     return (
-        <div className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${s.gradient} shadow-lg ${s.glow} p-4 flex flex-col justify-between min-h-[140px]`}>
+        <div
+            onClick={onClick}
+            className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${s.gradient} shadow-lg ${s.glow} p-4 flex flex-col justify-between min-h-[140px] ${onClick ? 'cursor-pointer hover:opacity-90 transition-opacity' : ''}`}
+        >
             <div className="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-white/10" />
             <div className="absolute -bottom-8 -right-2 w-32 h-32 rounded-full bg-white/5" />
             <div className="relative flex items-start justify-between">
@@ -51,6 +56,7 @@ interface DebtInsightsProps {
 }
 
 const DebtInsights = ({ debts, monthlyPaymentTotal }: DebtInsightsProps) => {
+    const navigate = useNavigate()
     const highestInterest = debts.length > 0
         ? debts.reduce((max, d) => d.interest_rate > max.interest_rate ? d : max, debts[0])
         : null
@@ -80,6 +86,7 @@ const DebtInsights = ({ debts, monthlyPaymentTotal }: DebtInsightsProps) => {
                         ? `${highestInterest.creditor_name} cobra el ${highestInterest.interest_rate}% EA. Considera refinanciar.`
                         : 'No tienes deudas activas.'}
                     value={highestInterest ? `${highestInterest.interest_rate}% EA` : undefined}
+                    onClick={() => navigate('/projections')}
                 />
                 <InsightCard
                     type="caution"
@@ -87,6 +94,7 @@ const DebtInsights = ({ debts, monthlyPaymentTotal }: DebtInsightsProps) => {
                     tag="Carga mensual"
                     title={`${formatCOP(monthlyPaymentTotal)} en cuotas`}
                     detail="Tu compromiso mensual en deudas. Mantenerlo bajo el 30% del ingreso es saludable."
+                    onClick={() => navigate('/expenses')}
                 />
                 <InsightCard
                     type="positive"
@@ -97,6 +105,7 @@ const DebtInsights = ({ debts, monthlyPaymentTotal }: DebtInsightsProps) => {
                         ? `A ritmo actual puedes liquidarla en aproximadamente ${monthsToPayoff} mes${monthsToPayoff !== 1 ? 'es' : ''}.`
                         : 'No tienes deudas activas.'}
                     value={nearestPayoff ? `~${monthsToPayoff} meses` : undefined}
+                    onClick={() => navigate('/projections')}
                 />
             </div>
         </div>

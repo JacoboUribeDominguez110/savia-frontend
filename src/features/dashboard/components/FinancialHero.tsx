@@ -1,5 +1,6 @@
 import { TrendingUp, TrendingDown } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import type { FinancialHeroData } from '../types/dashboard.types'
@@ -12,6 +13,7 @@ interface FinancialHeroProps {
 const FinancialHero = ({ data, isLoading }: FinancialHeroProps) => {
     const { t } = useTranslation()
     const { formatCurrency } = useUserPreferences()
+    const navigate = useNavigate()
     const remaining = data?.balance ?? 0
     const income = data?.incomesTotal ?? 0
     const usedPercent = income > 0 ? Math.min(((income - remaining) / income) * 100, 100) : 0
@@ -59,17 +61,22 @@ const FinancialHero = ({ data, isLoading }: FinancialHeroProps) => {
                 </div>
 
                 <div className="flex justify-between mt-4 pt-4 border-t border-white/15">
-                    <div>
+                    <button
+                        onClick={() => navigate('/transactions')}
+                        className="text-left hover:opacity-80 transition-opacity"
+                        title="Ver transacciones"
+                    >
                         <p className="text-xs text-white/60">{t('dashboard.monthlyExpenses')}</p>
-                        <p className="text-sm font-semibold">
+                        <p className="text-sm font-semibold underline decoration-white/30 underline-offset-2">
                             {data ? formatCurrency(data.expensesTotal) : '—'}
                         </p>
-                    </div>
+                    </button>
                     <div className="text-right">
                         <p className="text-xs text-white/60">{t('dashboard.monthlyIncome')}</p>
                         <p className="text-sm font-semibold">{formatCurrency(income)}</p>
                     </div>
                 </div>
+
             </div>
         </div>
     )

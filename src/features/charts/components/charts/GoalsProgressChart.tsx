@@ -1,4 +1,5 @@
-import { Target } from 'lucide-react'
+import { Target, ArrowRight } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { useChartData } from '../../hooks/useCharts'
 import { useUserPreferences } from '../../../profile/context/UserPreferencesContext'
 import type { GoalProgressItem } from '../../../../types/charts.types'
@@ -23,6 +24,7 @@ function goalColor(pct: number): string {
 const GoalsProgressChart = ({ chartId }: GoalsProgressChartProps) => {
     const { data, isLoading } = useChartData(chartId)
     const { formatCurrency } = useUserPreferences()
+    const navigate = useNavigate()
 
     const goals = data as GoalProgressItem[]
 
@@ -55,9 +57,18 @@ const GoalsProgressChart = ({ chartId }: GoalsProgressChartProps) => {
 
     return (
         <div className="flex flex-col h-full overflow-y-auto">
-            <div className="mb-5">
-                <h2 className="text-xl font-semibold text-secondary-900 dark:text-white">Progreso de metas</h2>
-                <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-1">{goals.length} meta{goals.length !== 1 ? 's' : ''} activa{goals.length !== 1 ? 's' : ''}</p>
+            <div className="mb-5 flex items-start justify-between gap-3">
+                <div>
+                    <h2 className="text-xl font-semibold text-secondary-900 dark:text-white">Progreso de metas</h2>
+                    <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-1">{goals.length} meta{goals.length !== 1 ? 's' : ''} activa{goals.length !== 1 ? 's' : ''}</p>
+                </div>
+                <button
+                    onClick={() => navigate('/goals')}
+                    className="flex items-center gap-1 text-xs font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors shrink-0 mt-0.5"
+                >
+                    Gestionar
+                    <ArrowRight size={12} />
+                </button>
             </div>
 
             <div className="space-y-6">

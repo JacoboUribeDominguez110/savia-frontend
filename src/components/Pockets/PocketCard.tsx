@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Wallet, Trash2, Pencil, Check, X, ShoppingBag, Settings2, Target } from 'lucide-react'
+import { Wallet, Trash2, Pencil, Check, X, ShoppingBag, Settings2, Target, ArrowRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 
 import { type Pocket, POCKET_COLOR_CONFIG } from '../../data/pockets'
 import PocketAssignModal from './PocketAssignModal'
@@ -25,6 +26,7 @@ const PocketCard = ({ pocket, userId, onDelete, onRename, onRemoveExpense, onRef
   const [nameInput, setNameInput] = useState(pocket.name)
   const [isAssignOpen, setIsAssignOpen] = useState(false)
   const { t } = useTranslation()
+  const navigate = useNavigate()
 
   const colors = COLOR_CONFIG[pocket.color]
   const total = pocket.expenses.reduce((sum, e) => sum + e.amount, 0)
@@ -133,6 +135,16 @@ const PocketCard = ({ pocket, userId, onDelete, onRename, onRemoveExpense, onRef
             </div>
           </div>
         ))}
+      </div>
+
+      <div className="px-5 py-3 border-t border-secondary-100 dark:border-secondary-700">
+        <button
+          onClick={() => navigate('/transactions')}
+          className="flex items-center gap-1 text-xs font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors"
+        >
+          Ver transacciones
+          <ArrowRight size={11} />
+        </button>
       </div>
 
       {isAssignOpen && (

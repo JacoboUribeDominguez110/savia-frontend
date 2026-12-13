@@ -9,6 +9,8 @@ import {
     CartesianGrid,
     Cell,
 } from 'recharts'
+import { ArrowRight } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 
 import { useChartData } from '../../hooks/useCharts'
 import { useUserPreferences } from '../../../profile/context/UserPreferencesContext'
@@ -65,6 +67,7 @@ const MirroredYAxisTick = ({ x, y, payload, formatFn }: YAxisTickProps) => {
 const ScheduledExpensesChart = ({ chartId }: ScheduledExpensesChartProps) => {
     const { data, details } = useChartData(chartId)
     const { formatCurrency } = useUserPreferences()
+    const navigate = useNavigate()
     const [hiddenIds, setHiddenIds] = useState<Set<number>>(new Set())
 
     const expenses = data as ScheduledExpenseItem[]
@@ -85,8 +88,9 @@ const ScheduledExpensesChart = ({ chartId }: ScheduledExpensesChartProps) => {
 
     return (
         <div className="flex flex-col h-full">
-            <div className="mb-4">
-                <h2 className="text-xl font-semibold text-secondary-900 dark:text-white">Gastos programados</h2>
+            <div className="mb-4 flex items-start justify-between gap-3">
+                <div>
+                    <h2 className="text-xl font-semibold text-secondary-900 dark:text-white">Gastos programados</h2>
                 <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-1">
                     {isFiltered ? (
                         <>
@@ -99,6 +103,14 @@ const ScheduledExpensesChart = ({ chartId }: ScheduledExpensesChartProps) => {
                         <>Total: <span className="font-medium text-secondary-700 dark:text-secondary-300">{formatCurrency(total)}</span></>
                     )}
                 </p>
+                </div>
+                <button
+                    onClick={() => navigate('/expenses')}
+                    className="flex items-center gap-1 text-xs font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors shrink-0 mt-0.5"
+                >
+                    Ver detalle
+                    <ArrowRight size={12} />
+                </button>
             </div>
 
             <div className="flex-1 min-h-0">

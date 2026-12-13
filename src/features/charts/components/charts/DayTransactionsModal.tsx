@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { TrendingDown, TrendingUp, Loader2, MinusCircle, Circle } from 'lucide-react'
+import { TrendingDown, TrendingUp, Loader2, MinusCircle, Circle, ArrowRight } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 
 import Modal from '../../../../components/shared/modal/Modal'
 import { useDayTransactions } from '../../../transactions/hooks/useDayTransactions'
@@ -76,6 +77,7 @@ const TransactionRow = ({ transaction, excluded, onToggle }: RowProps) => {
 const DayTransactionsModal = ({ date, onClose }: DayTransactionsModalProps) => {
     const { formatDate, formatCurrency } = useUserPreferences()
     const { transactions, isLoading } = useDayTransactions(date)
+    const navigate = useNavigate()
     const [excludedIds, setExcludedIds] = useState<Set<string>>(new Set())
 
     const toggleExclude = (id: string) => setExcludedIds(prev => {
@@ -97,6 +99,11 @@ const DayTransactionsModal = ({ date, onClose }: DayTransactionsModalProps) => {
 
     const dateObj = new Date(`${date}T12:00:00`)
     const title = formatDate(dateObj, { weekday: 'long', day: 'numeric', month: 'long' })
+
+    const goToTransactions = () => {
+        navigate(`/transactions?date=${date}`)
+        onClose()
+    }
 
     return (
         <Modal isOpen title={title} onClose={onClose}>
@@ -146,6 +153,14 @@ const DayTransactionsModal = ({ date, onClose }: DayTransactionsModalProps) => {
                             />
                         ))}
                     </div>
+
+                    <button
+                        onClick={goToTransactions}
+                        className="w-full flex items-center justify-center gap-2 py-2 text-xs font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors border-t border-secondary-100 dark:border-secondary-700 pt-3"
+                    >
+                        Ver en Transacciones
+                        <ArrowRight size={12} />
+                    </button>
                 </div>
             )}
         </Modal>
