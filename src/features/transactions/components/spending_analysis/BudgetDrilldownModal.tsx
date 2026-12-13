@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRightLeft, Receipt, X } from 'lucide-react'
+import { ArrowRightLeft, Receipt, X, Pencil, Check } from 'lucide-react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useQueryClient } from '@tanstack/react-query'
 
@@ -35,6 +35,9 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
     const { transactions, isLoading } = useTransactions(period)
     const [transferringId, setTransferringId] = useState<string | null>(null)
     const [transferring, setTransferring] = useState(false)
+    const [editingAliasId, setEditingAliasId] = useState<string | null>(null)
+    const [aliasValue, setAliasValue] = useState('')
+    const [savingAlias, setSavingAlias] = useState(false)
 
     const filtered = transactions.filter(t => {
         const val = t[filterField]
@@ -56,6 +59,22 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
             setTransferring(false)
             setTransferringId(null)
         }
+    }
+
+    const handleSaveAlias = async (tx: Transaction) => {
+        setSavingAlias(true)
+        try {
+            await updateTransaction(tx.id, { display_name: aliasValue.trim() || null })
+            dispatch(bumpTransactionsTick())
+            setEditingAliasId(null)
+        } finally {
+            setSavingAlias(false)
+        }
+    }
+
+    const startEditAlias = (tx: Transaction) => {
+        setEditingAliasId(tx.id)
+        setAliasValue(tx.display_name ?? '')
     }
 
     const budgetTargets  = availableTargets.filter(t => t.type === 'budget' && !(filterField === 'budget_id' && String(t.id) === String(filterId)))
@@ -91,10 +110,51 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
                             <div key={tx.id} className="rounded-xl border border-secondary-100 dark:border-secondary-700 overflow-hidden">
                                 <div className="flex items-center gap-3 p-3">
                                     <div className="flex-1 min-w-0">
-                                        <p className="text-sm font-medium text-secondary-800 dark:text-secondary-200 truncate">
-                                            {tx.display_name ?? tx.name}
-                                        </p>
+                                        {editingAliasId === tx.id ? (
+                                            <div className="flex items-center gap-1.5">
+                                                <input
+                                                    autoFocus
+                                                    type="text"
+                                                    value={aliasValue}
+                                                    onChange={e => setAliasValue(e.target.value)}
+                                                    onKeyDown={e => {
+                                                        if (e.key === 'Enter') handleSaveAlias(tx)
+                                                        if (e.key === 'Escape') setEditingAliasId(null)
+                                                    }}
+                                                    placeholder={tx.name}
+                                                    className="flex-1 min-w-0 text-sm px-2 py-0.5 border border-primary-300 dark:border-primary-600 rounded-lg bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-primary-500"
+                                                />
+                                                <button
+                                                    onClick={() => handleSaveAlias(tx)}
+                                                    disabled={savingAlias}
+                                                    className="text-primary-500 hover:text-primary-700 disabled:opacity-40 shrink-0"
+                                                >
+                                                    <Check size={14} />
+                                                </button>
+                                                <button
+                                                    onClick={() => setEditingAliasId(null)}
+                                                    className="text-secondary-400 hover:text-secondary-600 shrink-0"
+                                                >
+                                                    <X size={14} />
+                                                </button>
+                                            </div>
+                                        ) : (
+                                            <div className="flex items-center gap-1 group/alias">
+                                                <p className="text-sm font-medium text-secondary-800 dark:text-secondary-200 truncate">
+                                                    {tx.display_name ?? tx.name}
+                                                </p>
+                                                <button
+                                                    onClick={() => startEditAlias(tx)}
+                                                    className="opacity-0 group-hover/alias:opacity-100 transition-opacity text-secondary-300 dark:text-secondary-600 hover:text-secondary-500 dark:hover:text-secondary-400 shrink-0"
+                                                >
+                                                    <Pencil size={11} />
+                                                </button>
+                                            </div>
+                                        )}
                                         <p className="text-xs text-secondary-400 dark:text-secondary-500 mt-0.5">
+                                            {tx.display_name && (
+                                                <span className="mr-1">{tx.name} ·</span>
+                                            )}
                                             {new Date(tx.date).toLocaleDateString('es-CO', { day: '2-digit', month: 'short' })}
                                         </p>
                                     </div>
