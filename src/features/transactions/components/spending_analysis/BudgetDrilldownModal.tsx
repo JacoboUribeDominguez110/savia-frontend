@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowRightLeft, Receipt, X, Pencil, Check, CheckCircle2 } from 'lucide-react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useQueryClient } from '@tanstack/react-query'
@@ -38,8 +38,24 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
     const [editingAliasId, setEditingAliasId] = useState<string | null>(null)
     const [aliasValue, setAliasValue] = useState('')
     const [savingAlias, setSavingAlias] = useState(false)
-    const [reviewedIds, setReviewedIds] = useState<Set<string>>(new Set())
-    const [hideReviewed, setHideReviewed] = useState(false)
+    const storageKey = `savia_reviewed_${filterField}_${filterId}`
+
+    const [reviewedIds, setReviewedIds] = useState<Set<string>>(() => {
+        try {
+            const raw = sessionStorage.getItem(storageKey)
+            return raw ? new Set<string>(JSON.parse(raw)) : new Set<string>()
+        } catch { return new Set<string>() }
+    })
+    const [hideReviewed, setHideReviewed] = useState(() => {
+        try { return sessionStorage.getItem(`${storageKey}_hide`) === '1' } catch { return false }
+    })
+
+    useEffect(() => {
+        try {
+            sessionStorage.setItem(storageKey, JSON.stringify([...reviewedIds]))
+            sessionStorage.setItem(`${storageKey}_hide`, hideReviewed ? '1' : '0')
+        } catch { /* noop */ }
+    }, [reviewedIds, hideReviewed, storageKey])
 
     const toggleReviewed = (id: string) => setReviewedIds(prev => {
         const next = new Set(prev)
@@ -53,7 +69,7 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
         return val !== null && String(val) === String(filterId)
     })
     const visible = hideReviewed ? filtered.filter(t => !reviewedIds.has(t.id)) : filtered
-    const total = filtered.reduce((s, t) => s + t.value, 0)
+    const total = filtered.reduce((s, t) => s + (t.value - (t.total_reimbursed ?? 0)), 0)
     const reviewedCount = reviewedIds.size
 
     const handleTransfer = async (tx: Transaction, target: TransferTarget) => {
@@ -192,9 +208,22 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
                                             {new Date(tx.date).toLocaleDateString('es-CO', { day: '2-digit', month: 'short' })}
                                         </p>
                                     </div>
-                                    <span className="text-sm font-semibold text-secondary-800 dark:text-secondary-200 shrink-0">
-                                        {formatCurrency(tx.value)}
-                                    </span>
+                                    <div className="shrink-0 text-right">
+                                        {tx.total_reimbursed > 0 ? (
+                                            <>
+                                                <p className="text-sm font-semibold text-primary-600 dark:text-primary-400">
+                                                    {formatCurrency(tx.value - tx.total_reimbursed)}
+                                                </p>
+                                                <p className="text-[10px] text-secondary-400 dark:text-secondary-500 line-through">
+                                                    {formatCurrency(tx.value)}
+                                                </p>
+                                            </>
+                                        ) : (
+                                            <p className="text-sm font-semibold text-secondary-800 dark:text-secondary-200">
+                                                {formatCurrency(tx.value)}
+                                            </p>
+                                        )}
+                                    </div>
                                     <button
                                         onClick={() => toggleReviewed(tx.id)}
                                         className="p-1.5 rounded-lg hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors shrink-0"

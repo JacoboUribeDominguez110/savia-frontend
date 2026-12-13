@@ -511,13 +511,14 @@ const GoalDetailModal = ({
 interface GoalCardProps {
   goal: Goal
   term: Term
+  isNew?: boolean
   onEdit: () => void
   onDelete: () => void
   onToggle: () => void
   onMarkEmergencyFund: () => void
 }
 
-const GoalCard = ({ goal, term, onEdit, onDelete, onToggle, onMarkEmergencyFund }: GoalCardProps) => {
+const GoalCard = ({ goal, term, isNew, onEdit, onDelete, onToggle, onMarkEmergencyFund }: GoalCardProps) => {
   const { t } = useTranslation()
   const { formatCurrency } = useUserPreferences()
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: goal.id })
@@ -541,7 +542,10 @@ const GoalCard = ({ goal, term, onEdit, onDelete, onToggle, onMarkEmergencyFund 
           <GripVertical size={15} />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-secondary-900 dark:text-white leading-snug">{goal.title}</p>
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <p className="text-sm font-semibold text-secondary-900 dark:text-white leading-snug">{goal.title}</p>
+            {isNew && <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 animate-pulse">nuevo</span>}
+          </div>
           {goal.description && (
             <p className="text-xs text-secondary-500 dark:text-secondary-400 mt-1 leading-snug">{goal.description}</p>
           )}
@@ -634,8 +638,8 @@ const GoalCardOverlay = ({ goal, term }: { goal: Goal; term: Term }) => {
 // ─── GoalProgressCard (cards view) ───────────────────────────────────────────
 
 const GoalProgressCard = ({
-  goal, term, onEdit, onDelete, onToggle, onClick, onMarkEmergencyFund,
-}: { goal: Goal; term: Term; onEdit: () => void; onDelete: () => void; onToggle: () => void; onClick: () => void; onMarkEmergencyFund: () => void }) => {
+  goal, term, isNew, onEdit, onDelete, onToggle, onClick, onMarkEmergencyFund,
+}: { goal: Goal; term: Term; isNew?: boolean; onEdit: () => void; onDelete: () => void; onToggle: () => void; onClick: () => void; onMarkEmergencyFund: () => void }) => {
   const { t } = useTranslation()
   const { formatCurrency } = useUserPreferences()
   const cfg = TERM_CONFIG[term]
@@ -664,7 +668,10 @@ const GoalProgressCard = ({
               <TermIcon size={15} className={cfg.iconText} />
             </div>
             <div className="min-w-0">
+              <div className="flex items-center gap-1.5 flex-wrap">
               <p className="text-sm font-semibold text-secondary-900 dark:text-white leading-snug">{goal.title}</p>
+              {isNew && <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 animate-pulse">nuevo</span>}
+            </div>
               {goal.description && (
                 <p className="text-xs text-secondary-500 dark:text-secondary-400 mt-0.5 leading-snug">{goal.description}</p>
               )}
@@ -776,6 +783,7 @@ interface GoalColumnProps {
   term: Term
   goals: Goal[]
   isOver: boolean
+  newGoalId?: string | null
   onAdd: () => void
   onEdit: (goal: Goal) => void
   onDelete: (id: string) => void
@@ -784,7 +792,7 @@ interface GoalColumnProps {
   onMarkEmergencyFund: (id: string) => void
 }
 
-const GoalColumn = ({ term, goals, isOver, onAdd, onEdit, onDelete, onToggle, onDetail: _onDetail, onMarkEmergencyFund }: GoalColumnProps) => {
+const GoalColumn = ({ term, goals, isOver, newGoalId, onAdd, onEdit, onDelete, onToggle, onDetail: _onDetail, onMarkEmergencyFund }: GoalColumnProps) => {
   const { t } = useTranslation()
   const { formatCurrency } = useUserPreferences()
   const cfg = TERM_CONFIG[term]
@@ -822,6 +830,7 @@ const GoalColumn = ({ term, goals, isOver, onAdd, onEdit, onDelete, onToggle, on
               key={goal.id}
               goal={goal}
               term={term}
+              isNew={goal.id === newGoalId}
               onEdit={() => onEdit(goal)}
               onDelete={() => onDelete(goal.id)}
               onToggle={() => onToggle(goal.id)}
@@ -988,6 +997,7 @@ const Goals = () => {
   const [modalInitialTerm, setModalInitialTerm] = useState<Term>('short')
   const [editingGoal, setEditingGoal] = useState<{ goal: Goal; term: Term } | null>(null)
   const [detailGoal, setDetailGoal] = useState<{ goal: Goal; term: Term } | null>(null)
+  const [newGoalId, setNewGoalId] = useState<string | null>(null)
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
@@ -1072,10 +1082,16 @@ const Goals = () => {
   const handleFormConfirm = (data: Omit<Goal, 'id'>, term: Term) => {
     if (editingGoal) {
       handleUpdate(editingGoal.goal, data, term, editingGoal.term)
+      closeModal()
     } else {
-      handleCreate(data, term)
+      closeModal()
+      handleCreate(data, term).then(id => {
+        if (id) {
+          setNewGoalId(id)
+          setTimeout(() => setNewGoalId(null), 3000)
+        }
+      })
     }
-    closeModal()
   }
 
   const handleDelete = (term: Term, id: string) => {
@@ -1151,6 +1167,7 @@ const Goals = () => {
               key={goal.id}
               goal={goal}
               term={term}
+              isNew={goal.id === newGoalId}
               onClick={() => setDetailGoal({ goal, term })}
               onEdit={() => openEdit(goal, term)}
               onDelete={() => handleDelete(term, goal.id)}
@@ -1182,6 +1199,7 @@ const Goals = () => {
                 term={term}
                 goals={columns[term]}
                 isOver={overColumn === term}
+                newGoalId={newGoalId}
                 onAdd={() => openCreate(term)}
                 onEdit={(goal) => openEdit(goal, term)}
                 onDelete={(id) => handleDelete(term, id)}

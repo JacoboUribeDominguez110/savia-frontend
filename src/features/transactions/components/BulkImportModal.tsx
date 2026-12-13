@@ -231,6 +231,11 @@ const BulkImportModal = ({ onClose, onSuccess }: BulkImportModalProps) => {
                                 {result.inserted} transacciones importadas
                             </p>
                         </div>
+                        {result.skipped > 0 && (
+                            <p className="text-xs text-secondary-400 dark:text-secondary-500 pl-7">
+                                {result.skipped} omitida{result.skipped !== 1 ? 's' : ''} (ya existían)
+                            </p>
+                        )}
                         {result.categorized > 0 && (
                             <p className="text-xs text-success-600 pl-7">
                                 {result.categorized} categorizadas automáticamente

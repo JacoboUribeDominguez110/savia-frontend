@@ -43,6 +43,7 @@ export interface AnonymousTransfer {
 
 export interface BulkImportResult {
     inserted: number
+    skipped: number
     categorized: number
     uncategorized_groups: MerchantGroup[]
     anonymous_transfers: AnonymousTransfer[]
@@ -54,6 +55,7 @@ export interface Transaction {
     name: string
     display_name: string | null
     value: number
+    total_reimbursed: number
     date: string
     budget_id: number | null
     debt_id: string | null

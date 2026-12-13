@@ -19,6 +19,11 @@ export type GoalColumns = Record<GoalTerm, Goal[]>
 
 const EMPTY: GoalColumns = { short: [], medium: [], long: [] }
 
+const sortGoals = (goals: Goal[]): Goal[] => [
+  ...goals.filter(g => g.isActive).sort((a, b) => a.title.localeCompare(b.title, 'es')),
+  ...goals.filter(g => !g.isActive).sort((a, b) => a.title.localeCompare(b.title, 'es')),
+]
+
 const toGoal = (dto: ReturnType<typeof Object.assign>): Goal => ({
   id: dto.id,
   title: dto.title,
@@ -54,10 +59,10 @@ export const useGoals = () => {
 
   useEffect(() => { load() }, [load])
 
-  const handleCreate = async (data: Omit<Goal, 'id'>, term: GoalTerm) => {
+  const handleCreate = async (data: Omit<Goal, 'id'>, term: GoalTerm): Promise<string | null> => {
     const tempId = `temp-${Date.now()}`
     const tempGoal: Goal = { id: tempId, ...data }
-    setColumns(prev => ({ ...prev, [term]: [...prev[term], tempGoal] }))
+    setColumns(prev => ({ ...prev, [term]: sortGoals([...prev[term], tempGoal]) }))
     try {
       const res = await apiCreate({
         title: data.title,
@@ -72,13 +77,16 @@ export const useGoals = () => {
         const realGoal = toGoal(res.data)
         setColumns(prev => ({
           ...prev,
-          [term]: prev[term].map(g => g.id === tempId ? realGoal : g),
+          [term]: sortGoals(prev[term].map(g => g.id === tempId ? realGoal : g)),
         }))
+        return realGoal.id
       } else {
         setColumns(prev => ({ ...prev, [term]: prev[term].filter(g => g.id !== tempId) }))
+        return null
       }
     } catch {
       setColumns(prev => ({ ...prev, [term]: prev[term].filter(g => g.id !== tempId) }))
+      return null
     }
   }
 

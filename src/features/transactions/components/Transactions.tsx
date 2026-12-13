@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { LayoutList, BarChart2, Calendar, Upload, Tag, Download, Wallet, CreditCard } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -20,6 +20,8 @@ import { PERIOD_OPTIONS } from '../types/transactions.types'
 
 type Tab = 'transactions' | 'analysis'
 
+const TAB_KEY = 'savia_tx_tab'
+
 const Transactions = () => {
     const { t } = useTranslation()
     const TABS: { id: Tab; label: string; icon: typeof LayoutList }[] = [
@@ -27,10 +29,17 @@ const Transactions = () => {
         { id: 'analysis', label: t('transactions.tabAnalysis'), icon: BarChart2 },
     ]
 
-    const [activeTab, setActiveTab] = useState<Tab>('transactions')
+    const [activeTab, setActiveTab] = useState<Tab>(() => {
+        try { return (sessionStorage.getItem(TAB_KEY) as Tab) ?? 'transactions' } catch { return 'transactions' }
+    })
     const [period, setPeriod] = useState<TransactionPeriod>('this_month')
     const [budgetFilter, setBudgetFilter] = useState<string>('')
     const [tcOnly, setTcOnly] = useState(false)
+
+    useEffect(() => {
+        try { sessionStorage.setItem(TAB_KEY, activeTab) } catch { /* noop */ }
+    }, [activeTab])
+
     const [selected, setSelected] = useState<Transaction | null>(null)
     const [showImport, setShowImport] = useState(false)
     const [showReview, setShowReview] = useState(false)

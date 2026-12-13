@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Calendar } from 'lucide-react'
 
 import { useSpendingAnalysis } from '../../hooks/useSpendingAnalysis'
@@ -19,8 +19,16 @@ type SelectedItem =
     | { kind: 'debt';   item: DebtGridItem }
     | { kind: 'goal';   item: GoalGridItem }
 
+const PERIOD_KEY = 'savia_analysis_period'
+
 const SpendingAnalysis = () => {
-    const [period, setPeriod] = useState<TransactionPeriod>('this_month')
+    const [period, setPeriod] = useState<TransactionPeriod>(() => {
+        try { return (sessionStorage.getItem(PERIOD_KEY) as TransactionPeriod) ?? 'this_month' } catch { return 'this_month' }
+    })
+
+    useEffect(() => {
+        try { sessionStorage.setItem(PERIOD_KEY, period) } catch { /* noop */ }
+    }, [period])
     const [selected, setSelected] = useState<SelectedItem | null>(null)
     const { globalHealth, categoryBreakdown, budgetGrid, debtGrid, goalGrid, isLoading, error } = useSpendingAnalysis(period)
 
