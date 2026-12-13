@@ -1,0 +1,195 @@
+import { useState } from 'react'
+import { ArrowRightLeft, Receipt, X } from 'lucide-react'
+import { useDispatch, useSelector } from 'react-redux'
+import { useQueryClient } from '@tanstack/react-query'
+
+import Modal from '../../../../components/shared/modal/Modal'
+import { useTransactions } from '../../hooks/useTransactions'
+import { updateTransaction } from '../../api/transactions.api'
+import { bumpTransactionsTick } from '../../../../store/slices/sharedSlice'
+import { SPENDING_ANALYSIS_QUERY_KEY } from '../../hooks/useSpendingAnalysis'
+import { useUserPreferences } from '../../../profile/context/UserPreferencesContext'
+import type { TransferTarget } from '../../types/spending-analysis.types'
+import type { TransactionPeriod } from '../../types/transactions.types'
+import type { Transaction } from '../../types/transactions.types'
+import type { RootState } from '../../../../store'
+
+type FilterField = 'budget_id' | 'debt_id' | 'goal_id'
+
+interface Props {
+    title: string
+    subtitle: string
+    filterField: FilterField
+    filterId: number | string
+    period: TransactionPeriod
+    availableTargets: TransferTarget[]
+    onClose: () => void
+}
+
+const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, availableTargets, onClose }: Props) => {
+    const { formatCurrency } = useUserPreferences()
+    const dispatch = useDispatch()
+    const queryClient = useQueryClient()
+    const userId = useSelector((state: RootState) => state.shared.user_id)
+
+    const { transactions, isLoading } = useTransactions(period)
+    const [transferringId, setTransferringId] = useState<string | null>(null)
+    const [transferring, setTransferring] = useState(false)
+
+    const filtered = transactions.filter(t => {
+        const val = t[filterField]
+        return val !== null && String(val) === String(filterId)
+    })
+    const total = filtered.reduce((s, t) => s + t.value, 0)
+
+    const handleTransfer = async (tx: Transaction, target: TransferTarget) => {
+        setTransferring(true)
+        try {
+            await updateTransaction(tx.id, {
+                budget_id: target.type === 'budget' ? target.id : null,
+                debt_id:   target.type === 'debt'   ? target.id : null,
+                goal_id:   target.type === 'goal'   ? target.id : null,
+            })
+            dispatch(bumpTransactionsTick())
+            queryClient.invalidateQueries({ queryKey: SPENDING_ANALYSIS_QUERY_KEY(userId, period) })
+        } finally {
+            setTransferring(false)
+            setTransferringId(null)
+        }
+    }
+
+    const budgetTargets  = availableTargets.filter(t => t.type === 'budget' && !(filterField === 'budget_id' && String(t.id) === String(filterId)))
+    const debtTargets    = availableTargets.filter(t => t.type === 'debt'   && !(filterField === 'debt_id'   && t.id === filterId))
+    const goalTargets    = availableTargets.filter(t => t.type === 'goal'   && !(filterField === 'goal_id'   && t.id === filterId))
+
+    return (
+        <Modal isOpen title={title} onClose={onClose} size="md">
+            <div className="flex flex-col gap-4">
+
+                <p className="text-xs text-secondary-500 dark:text-secondary-400 -mt-1">{subtitle}</p>
+
+                <div className="max-h-[55vh] overflow-y-auto space-y-2 pr-1">
+                    {isLoading ? (
+                        Array.from({ length: 4 }).map((_, i) => (
+                            <div key={i} className="flex items-center gap-3 p-3 rounded-xl border border-secondary-100 dark:border-secondary-700 animate-pulse">
+                                <div className="flex-1 space-y-1.5">
+                                    <div className="h-3 bg-secondary-100 dark:bg-secondary-700 rounded w-3/4" />
+                                    <div className="h-2.5 bg-secondary-100 dark:bg-secondary-700 rounded w-1/3" />
+                                </div>
+                                <div className="w-16 h-3 bg-secondary-100 dark:bg-secondary-700 rounded" />
+                            </div>
+                        ))
+                    ) : filtered.length === 0 ? (
+                        <div className="text-center py-10">
+                            <Receipt size={32} className="mx-auto text-secondary-300 dark:text-secondary-600 mb-2" />
+                            <p className="text-sm text-secondary-400 dark:text-secondary-500">
+                                Sin transacciones en este período
+                            </p>
+                        </div>
+                    ) : (
+                        filtered.map(tx => (
+                            <div key={tx.id} className="rounded-xl border border-secondary-100 dark:border-secondary-700 overflow-hidden">
+                                <div className="flex items-center gap-3 p-3">
+                                    <div className="flex-1 min-w-0">
+                                        <p className="text-sm font-medium text-secondary-800 dark:text-secondary-200 truncate">
+                                            {tx.name}
+                                        </p>
+                                        <p className="text-xs text-secondary-400 dark:text-secondary-500 mt-0.5">
+                                            {new Date(tx.date).toLocaleDateString('es-CO', { day: '2-digit', month: 'short' })}
+                                        </p>
+                                    </div>
+                                    <span className="text-sm font-semibold text-secondary-800 dark:text-secondary-200 shrink-0">
+                                        {formatCurrency(tx.value)}
+                                    </span>
+                                    <button
+                                        onClick={() => setTransferringId(transferringId === tx.id ? null : tx.id)}
+                                        className="p-1.5 rounded-lg hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors shrink-0"
+                                        title="Mover a otro presupuesto, deuda u objetivo"
+                                    >
+                                        {transferringId === tx.id
+                                            ? <X size={14} className="text-secondary-400" />
+                                            : <ArrowRightLeft size={14} className="text-secondary-400" />
+                                        }
+                                    </button>
+                                </div>
+
+                                {transferringId === tx.id && (
+                                    <div className="border-t border-secondary-100 dark:border-secondary-700 p-3 bg-secondary-50 dark:bg-secondary-900/50">
+                                        <p className="text-xs font-medium text-secondary-500 dark:text-secondary-400 mb-2">Mover a:</p>
+                                        <div className="space-y-3">
+                                            {budgetTargets.length > 0 && (
+                                                <div>
+                                                    <p className="text-[10px] uppercase tracking-wider text-secondary-400 dark:text-secondary-500 mb-1">Presupuestos</p>
+                                                    <div className="flex flex-wrap gap-1.5">
+                                                        {budgetTargets.map(t => (
+                                                            <button
+                                                                key={t.id}
+                                                                disabled={transferring}
+                                                                onClick={() => handleTransfer(tx, t)}
+                                                                className="text-xs px-2.5 py-1 rounded-full border border-secondary-200 dark:border-secondary-600 bg-white dark:bg-secondary-800 hover:border-primary-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors disabled:opacity-50"
+                                                            >
+                                                                {t.name}
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            )}
+                                            {debtTargets.length > 0 && (
+                                                <div>
+                                                    <p className="text-[10px] uppercase tracking-wider text-secondary-400 dark:text-secondary-500 mb-1">Deudas</p>
+                                                    <div className="flex flex-wrap gap-1.5">
+                                                        {debtTargets.map(t => (
+                                                            <button
+                                                                key={t.id}
+                                                                disabled={transferring}
+                                                                onClick={() => handleTransfer(tx, t)}
+                                                                className="text-xs px-2.5 py-1 rounded-full border border-secondary-200 dark:border-secondary-600 bg-white dark:bg-secondary-800 hover:border-orange-400 hover:text-orange-600 dark:hover:text-orange-400 transition-colors disabled:opacity-50"
+                                                            >
+                                                                {t.name}
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            )}
+                                            {goalTargets.length > 0 && (
+                                                <div>
+                                                    <p className="text-[10px] uppercase tracking-wider text-secondary-400 dark:text-secondary-500 mb-1">Objetivos</p>
+                                                    <div className="flex flex-wrap gap-1.5">
+                                                        {goalTargets.map(t => (
+                                                            <button
+                                                                key={t.id}
+                                                                disabled={transferring}
+                                                                onClick={() => handleTransfer(tx, t)}
+                                                                className="text-xs px-2.5 py-1 rounded-full border border-secondary-200 dark:border-secondary-600 bg-white dark:bg-secondary-800 hover:border-emerald-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors disabled:opacity-50"
+                                                            >
+                                                                {t.name}
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        ))
+                    )}
+                </div>
+
+                {!isLoading && filtered.length > 0 && (
+                    <div className="flex items-center justify-between pt-2 border-t border-secondary-100 dark:border-secondary-700 text-sm">
+                        <span className="text-secondary-500 dark:text-secondary-400">
+                            {filtered.length} {filtered.length === 1 ? 'transacción' : 'transacciones'}
+                        </span>
+                        <span className="font-semibold text-secondary-800 dark:text-secondary-200">
+                            {formatCurrency(total)}
+                        </span>
+                    </div>
+                )}
+
+            </div>
+        </Modal>
+    )
+}
+
+export default BudgetDrilldownModal

@@ -6,9 +6,10 @@ import { useUserPreferences } from '../../../profile/context/UserPreferencesCont
 
 interface BudgetGridProps {
     budgets: BudgetGridItem[]
+    onBudgetClick?: (budget: BudgetGridItem) => void
 }
 
-const BudgetGrid = ({ budgets }: BudgetGridProps) => {
+const BudgetGrid = ({ budgets, onBudgetClick }: BudgetGridProps) => {
     const { formatCurrency } = useUserPreferences()
     const sorted = [...budgets].sort((a, b) => b.percentage_used - a.percentage_used)
 
@@ -26,11 +27,15 @@ const BudgetGrid = ({ budgets }: BudgetGridProps) => {
                     const isClose = budget.percentage_used >= 75 && !isOver
 
                     return (
-                        <div key={i} className={`rounded-xl p-3.5 border ${
-                            isOver ? 'border-red-200 dark:border-red-800 bg-red-50/30 dark:bg-red-900/10'
-                            : isClose ? 'border-yellow-200 dark:border-yellow-800 bg-yellow-50/20 dark:bg-yellow-900/10'
-                            : 'border-secondary-100 dark:border-secondary-700'
-                        }`}>
+                        <div
+                            key={i}
+                            onClick={() => onBudgetClick?.(budget)}
+                            className={`rounded-xl p-3.5 border ${
+                                isOver ? 'border-red-200 dark:border-red-800 bg-red-50/30 dark:bg-red-900/10'
+                                : isClose ? 'border-yellow-200 dark:border-yellow-800 bg-yellow-50/20 dark:bg-yellow-900/10'
+                                : 'border-secondary-100 dark:border-secondary-700'
+                            } ${onBudgetClick ? 'cursor-pointer hover:border-primary-300 dark:hover:border-primary-600 hover:shadow-sm transition-all' : ''}`}
+                        >
                             <div className="flex items-start justify-between mb-2.5">
                                 <div className="min-w-0 flex-1 mr-2">
                                     <div className="flex items-center gap-1.5">

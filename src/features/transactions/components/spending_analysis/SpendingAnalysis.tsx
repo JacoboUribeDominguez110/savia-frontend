@@ -1,19 +1,56 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Calendar } from 'lucide-react'
 
 import { useSpendingAnalysis } from '../../hooks/useSpendingAnalysis'
 import GlobalHealth from './GlobalHealth'
 import CategoryBreakdown from './CategoryBreakdown'
 import BudgetGrid from './BudgetGrid'
+import DebtGrid from './DebtGrid'
+import GoalGrid from './GoalGrid'
+import BudgetDrilldownModal from './BudgetDrilldownModal'
 
 import { PERIOD_OPTIONS } from '../../types/transactions.types'
 import type { TransactionPeriod } from '../../types/transactions.types'
+import type { BudgetGridItem, DebtGridItem, GoalGridItem, TransferTarget } from '../../types/spending-analysis.types'
+
+type SelectedItem =
+    | { kind: 'budget'; item: BudgetGridItem }
+    | { kind: 'debt';   item: DebtGridItem }
+    | { kind: 'goal';   item: GoalGridItem }
 
 const SpendingAnalysis = () => {
     const [period, setPeriod] = useState<TransactionPeriod>('this_month')
-    const { globalHealth, categoryBreakdown, budgetGrid, isLoading, error } = useSpendingAnalysis(period)
+    const [selected, setSelected] = useState<SelectedItem | null>(null)
+    const { globalHealth, categoryBreakdown, budgetGrid, debtGrid, goalGrid, isLoading, error } = useSpendingAnalysis(period)
 
     const periodLabel = PERIOD_OPTIONS.find(o => o.value === period)?.label ?? ''
+
+    const availableTargets = useMemo<TransferTarget[]>(() => [
+        ...budgetGrid.map(b => ({ type: 'budget' as const, id: b.budget_id, name: b.name })),
+        ...debtGrid.map(d  => ({ type: 'debt'   as const, id: d.debt_id,   name: d.name })),
+        ...goalGrid.map(g  => ({ type: 'goal'   as const, id: g.goal_id,   name: g.name })),
+    ], [budgetGrid, debtGrid, goalGrid])
+
+    const modalProps = selected ? (() => {
+        if (selected.kind === 'budget') return {
+            title: selected.item.name,
+            subtitle: selected.item.category,
+            filterField: 'budget_id' as const,
+            filterId: selected.item.budget_id,
+        }
+        if (selected.kind === 'debt') return {
+            title: selected.item.name,
+            subtitle: `Deuda · ${selected.item.category}`,
+            filterField: 'debt_id' as const,
+            filterId: selected.item.debt_id,
+        }
+        return {
+            title: selected.item.name,
+            subtitle: `Objetivo · ${selected.item.term}`,
+            filterField: 'goal_id' as const,
+            filterId: selected.item.goal_id,
+        }
+    })() : null
 
     if (isLoading) return (
         <div className="space-y-4">
@@ -55,7 +92,18 @@ const SpendingAnalysis = () => {
 
             <GlobalHealth data={globalHealth} />
             <CategoryBreakdown categories={categoryBreakdown} totalSpent={globalHealth.spending_total} />
-            <BudgetGrid budgets={budgetGrid} />
+            <BudgetGrid budgets={budgetGrid} onBudgetClick={item => setSelected({ kind: 'budget', item })} />
+            <DebtGrid  debts={debtGrid}    onDebtClick={item  => setSelected({ kind: 'debt',   item })} />
+            <GoalGrid  goals={goalGrid}    onGoalClick={item  => setSelected({ kind: 'goal',   item })} />
+
+            {selected && modalProps && (
+                <BudgetDrilldownModal
+                    {...modalProps}
+                    period={period}
+                    availableTargets={availableTargets}
+                    onClose={() => setSelected(null)}
+                />
+            )}
         </div>
     )
 }

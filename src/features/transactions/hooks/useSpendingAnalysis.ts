@@ -23,6 +23,8 @@ export const useSpendingAnalysis = (period?: TransactionPeriod) => {
         globalHealth: data?.global_health ?? null,
         categoryBreakdown: data?.category_breakdown ?? [],
         budgetGrid: data?.budget_grid ?? [],
+        debtGrid: data?.debt_grid ?? [],
+        goalGrid: data?.goal_grid ?? [],
         isLoading,
         error,
     }
