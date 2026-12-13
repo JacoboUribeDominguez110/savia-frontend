@@ -1,4 +1,5 @@
-import { TrendingDown, TrendingUp, Loader2 } from 'lucide-react'
+import { useState } from 'react'
+import { TrendingDown, TrendingUp, Loader2, MinusCircle, Circle } from 'lucide-react'
 
 import Modal from '../../../../components/shared/modal/Modal'
 import { useDayTransactions } from '../../../transactions/hooks/useDayTransactions'
@@ -10,13 +11,20 @@ interface DayTransactionsModalProps {
     onClose: () => void
 }
 
-const TransactionRow = ({ transaction }: { transaction: Transaction }) => {
+interface RowProps {
+    transaction: Transaction
+    excluded: boolean
+    onToggle: (id: string) => void
+}
+
+const TransactionRow = ({ transaction, excluded, onToggle }: RowProps) => {
     const { formatCurrency } = useUserPreferences()
     const isExpense = transaction.type === 'expense'
 
     return (
-        <div className="flex items-center gap-3 py-2.5 border-b border-secondary-100 dark:border-secondary-700 last:border-0">
-            <div className="flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center"
+        <div className={`flex items-center gap-3 py-2.5 border-b border-secondary-100 dark:border-secondary-700 last:border-0 transition-opacity ${excluded ? 'opacity-40' : ''}`}>
+            <div
+                className="flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center"
                 style={{ backgroundColor: transaction.category_color ? `${transaction.category_color}22` : undefined }}
             >
                 {isExpense
@@ -26,7 +34,9 @@ const TransactionRow = ({ transaction }: { transaction: Transaction }) => {
             </div>
 
             <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-secondary-900 dark:text-white truncate">{transaction.name}</p>
+                <p className="text-sm font-medium text-secondary-900 dark:text-white truncate">
+                    {transaction.display_name ?? transaction.name}
+                </p>
                 {transaction.category_name && (
                     <div className="flex items-center gap-1 mt-0.5">
                         {transaction.category_color && (
@@ -42,9 +52,23 @@ const TransactionRow = ({ transaction }: { transaction: Transaction }) => {
                 )}
             </div>
 
-            <span className={`text-sm font-semibold flex-shrink-0 ${isExpense ? 'text-red-500' : 'text-primary-600 dark:text-primary-400'}`}>
+            <span className={`text-sm font-semibold flex-shrink-0 ${isExpense ? 'text-red-500' : 'text-primary-600 dark:text-primary-400'} ${excluded ? 'line-through' : ''}`}>
                 {isExpense ? '-' : '+'}{formatCurrency(transaction.value)}
             </span>
+
+            {isExpense && (
+                <button
+                    type="button"
+                    onClick={() => onToggle(transaction.id)}
+                    className="flex-shrink-0 text-secondary-300 dark:text-secondary-600 hover:text-secondary-500 dark:hover:text-secondary-400 transition-colors"
+                    title={excluded ? 'Incluir en total' : 'Excluir del total'}
+                >
+                    {excluded
+                        ? <MinusCircle size={15} className="text-secondary-400 dark:text-secondary-500" />
+                        : <Circle size={15} />
+                    }
+                </button>
+            )}
         </div>
     )
 }
@@ -52,13 +76,24 @@ const TransactionRow = ({ transaction }: { transaction: Transaction }) => {
 const DayTransactionsModal = ({ date, onClose }: DayTransactionsModalProps) => {
     const { formatDate, formatCurrency } = useUserPreferences()
     const { transactions, isLoading } = useDayTransactions(date)
+    const [excludedIds, setExcludedIds] = useState<Set<string>>(new Set())
+
+    const toggleExclude = (id: string) => setExcludedIds(prev => {
+        const next = new Set(prev)
+        if (next.has(id)) next.delete(id)
+        else next.add(id)
+        return next
+    })
 
     if (!date) return null
 
     const expenses = transactions.filter(t => t.type === 'expense')
-    const incomes = transactions.filter(t => t.type === 'income')
-    const totalExpenses = expenses.reduce((sum, t) => sum + t.value, 0)
-    const totalIncomes = incomes.reduce((sum, t) => sum + t.value, 0)
+    const incomes  = transactions.filter(t => t.type === 'income')
+
+    const totalExpenses   = expenses.reduce((s, t) => s + t.value, 0)
+    const totalIncomes    = incomes.reduce((s, t) => s + t.value, 0)
+    const adjustedExpenses = expenses.filter(t => !excludedIds.has(t.id)).reduce((s, t) => s + t.value, 0)
+    const excludedCount   = excludedIds.size
 
     const dateObj = new Date(`${date}T12:00:00`)
     const title = formatDate(dateObj, { weekday: 'long', day: 'numeric', month: 'long' })
@@ -79,8 +114,17 @@ const DayTransactionsModal = ({ date, onClose }: DayTransactionsModalProps) => {
                         <div className="flex gap-3">
                             {totalExpenses > 0 && (
                                 <div className="flex-1 bg-red-50 dark:bg-red-900/10 rounded-xl px-3 py-2.5">
-                                    <p className="text-xs text-secondary-400 dark:text-secondary-500">Gastos</p>
-                                    <p className="text-sm font-semibold text-red-500 mt-0.5">{formatCurrency(totalExpenses)}</p>
+                                    <p className="text-xs text-secondary-400 dark:text-secondary-500">
+                                        Gastos{excludedCount > 0 ? ` (sin ${excludedCount})` : ''}
+                                    </p>
+                                    <p className="text-sm font-semibold text-red-500 mt-0.5">
+                                        {formatCurrency(excludedCount > 0 ? adjustedExpenses : totalExpenses)}
+                                    </p>
+                                    {excludedCount > 0 && (
+                                        <p className="text-[10px] text-secondary-400 dark:text-secondary-500 line-through mt-0.5">
+                                            {formatCurrency(totalExpenses)}
+                                        </p>
+                                    )}
                                 </div>
                             )}
                             {totalIncomes > 0 && (
@@ -94,7 +138,12 @@ const DayTransactionsModal = ({ date, onClose }: DayTransactionsModalProps) => {
 
                     <div>
                         {transactions.map(t => (
-                            <TransactionRow key={t.id} transaction={t} />
+                            <TransactionRow
+                                key={t.id}
+                                transaction={t}
+                                excluded={excludedIds.has(t.id)}
+                                onToggle={toggleExclude}
+                            />
                         ))}
                     </div>
                 </div>

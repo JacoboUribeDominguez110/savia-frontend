@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRightLeft, Receipt, X, Pencil, Check } from 'lucide-react'
+import { ArrowRightLeft, Receipt, X, Pencil, Check, CheckCircle2 } from 'lucide-react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useQueryClient } from '@tanstack/react-query'
 
@@ -38,12 +38,23 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
     const [editingAliasId, setEditingAliasId] = useState<string | null>(null)
     const [aliasValue, setAliasValue] = useState('')
     const [savingAlias, setSavingAlias] = useState(false)
+    const [reviewedIds, setReviewedIds] = useState<Set<string>>(new Set())
+    const [hideReviewed, setHideReviewed] = useState(false)
+
+    const toggleReviewed = (id: string) => setReviewedIds(prev => {
+        const next = new Set(prev)
+        if (next.has(id)) next.delete(id)
+        else next.add(id)
+        return next
+    })
 
     const filtered = transactions.filter(t => {
         const val = t[filterField]
         return val !== null && String(val) === String(filterId)
     })
+    const visible = hideReviewed ? filtered.filter(t => !reviewedIds.has(t.id)) : filtered
     const total = filtered.reduce((s, t) => s + t.value, 0)
+    const reviewedCount = reviewedIds.size
 
     const handleTransfer = async (tx: Transaction, target: TransferTarget) => {
         setTransferring(true)
@@ -87,6 +98,22 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
 
                 <p className="text-xs text-secondary-500 dark:text-secondary-400 -mt-1">{subtitle}</p>
 
+                {reviewedCount > 0 && (
+                    <div className="flex items-center justify-between -mt-2">
+                        <span className="text-xs text-secondary-400 dark:text-secondary-500 flex items-center gap-1">
+                            <CheckCircle2 size={12} className="text-primary-500" />
+                            {reviewedCount} revisada{reviewedCount !== 1 ? 's' : ''}
+                        </span>
+                        <button
+                            type="button"
+                            onClick={() => setHideReviewed(h => !h)}
+                            className="text-xs text-primary-600 dark:text-primary-400 hover:underline"
+                        >
+                            {hideReviewed ? 'Mostrar todas' : 'Ocultar revisadas'}
+                        </button>
+                    </div>
+                )}
+
                 <div className="max-h-[55vh] overflow-y-auto space-y-2 pr-1">
                     {isLoading ? (
                         Array.from({ length: 4 }).map((_, i) => (
@@ -105,8 +132,15 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
                                 Sin transacciones en este período
                             </p>
                         </div>
+                    ) : visible.length === 0 ? (
+                        <div className="text-center py-10">
+                            <CheckCircle2 size={32} className="mx-auto text-primary-300 dark:text-primary-700 mb-2" />
+                            <p className="text-sm text-secondary-400 dark:text-secondary-500">
+                                Todas revisadas
+                            </p>
+                        </div>
                     ) : (
-                        filtered.map(tx => (
+                        visible.map(tx => (
                             <div key={tx.id} className="rounded-xl border border-secondary-100 dark:border-secondary-700 overflow-hidden">
                                 <div className="flex items-center gap-3 p-3">
                                     <div className="flex-1 min-w-0">
@@ -161,6 +195,19 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
                                     <span className="text-sm font-semibold text-secondary-800 dark:text-secondary-200 shrink-0">
                                         {formatCurrency(tx.value)}
                                     </span>
+                                    <button
+                                        onClick={() => toggleReviewed(tx.id)}
+                                        className="p-1.5 rounded-lg hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors shrink-0"
+                                        title={reviewedIds.has(tx.id) ? 'Marcar como no revisada' : 'Marcar como revisada'}
+                                    >
+                                        <CheckCircle2
+                                            size={14}
+                                            className={reviewedIds.has(tx.id)
+                                                ? 'text-primary-500'
+                                                : 'text-secondary-300 dark:text-secondary-600'
+                                            }
+                                        />
+                                    </button>
                                     <button
                                         onClick={() => setTransferringId(transferringId === tx.id ? null : tx.id)}
                                         className="p-1.5 rounded-lg hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors shrink-0"
@@ -246,6 +293,7 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
                         </span>
                     </div>
                 )}
+
 
             </div>
         </Modal>
