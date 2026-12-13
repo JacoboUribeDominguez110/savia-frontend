@@ -120,13 +120,22 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
                             <CheckCircle2 size={12} className="text-primary-500" />
                             {reviewedCount} revisada{reviewedCount !== 1 ? 's' : ''}
                         </span>
-                        <button
-                            type="button"
-                            onClick={() => setHideReviewed(h => !h)}
-                            className="text-xs text-primary-600 dark:text-primary-400 hover:underline"
-                        >
-                            {hideReviewed ? 'Mostrar todas' : 'Ocultar revisadas'}
-                        </button>
+                        <div className="flex items-center gap-3">
+                            <button
+                                type="button"
+                                onClick={() => setReviewedIds(new Set())}
+                                className="text-xs text-secondary-400 dark:text-secondary-500 hover:text-secondary-600 dark:hover:text-secondary-300 hover:underline"
+                            >
+                                Desmarcar todas
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setHideReviewed(h => !h)}
+                                className="text-xs text-primary-600 dark:text-primary-400 hover:underline"
+                            >
+                                {hideReviewed ? 'Mostrar todas' : 'Ocultar revisadas'}
+                            </button>
+                        </div>
                     </div>
                 )}
 
