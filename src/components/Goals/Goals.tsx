@@ -872,7 +872,6 @@ const GoalForm = ({ initialData, initialTerm, onConfirm, onCancel }: GoalFormPro
   const [title, setTitle] = useState(initialData?.title ?? '')
   const [description, setDescription] = useState(initialData?.description ?? '')
   const [amount, setAmount] = useState(initialData?.amount?.toString() ?? '')
-  const [currentAmount, setCurrentAmount] = useState(initialData?.currentAmount?.toString() ?? '')
   const [monthlySavings, setMonthlySavings] = useState(initialData?.monthlySavings?.toString() ?? '')
   const [targetDate, setTargetDate] = useState(initialData?.targetDate ?? '')
   const [term, setTerm] = useState<Term>(initialTerm)
@@ -888,7 +887,6 @@ const GoalForm = ({ initialData, initialTerm, onConfirm, onCancel }: GoalFormPro
       title: title.trim(),
       description: description.trim() || undefined,
       amount: parseOpt(amount),
-      currentAmount: parseOpt(currentAmount),
       monthlySavings: parseOpt(monthlySavings),
       targetDate: targetDate || undefined,
       isActive: initialData?.isActive ?? true,
@@ -949,10 +947,6 @@ const GoalForm = ({ initialData, initialTerm, onConfirm, onCancel }: GoalFormPro
           <div>
             <label className="block text-xs font-medium text-secondary-600 dark:text-secondary-300 mb-1.5">{t('goals.form.targetAmount')}</label>
             <input type="number" min="0" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0" className={inputClass} />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-secondary-600 dark:text-secondary-300 mb-1.5">{t('goals.form.savedAmount')}</label>
-            <input type="number" min="0" value={currentAmount} onChange={(e) => setCurrentAmount(e.target.value)} placeholder="0" className={inputClass} />
           </div>
           <div>
             <label className="block text-xs font-medium text-secondary-600 dark:text-secondary-300 mb-1.5">{t('goals.form.monthlyContribution')}</label>
