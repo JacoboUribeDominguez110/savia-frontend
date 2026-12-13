@@ -174,6 +174,20 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
                 </div>
 
                 <div>
+                    <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">
+                        Alias
+                        <span className="ml-1.5 text-xs font-normal text-secondary-400 dark:text-secondary-500">reemplaza el nombre en todas las vistas</span>
+                    </label>
+                    <input
+                        type="text"
+                        value={form.display_name}
+                        onChange={e => setForm(f => ({ ...f, display_name: e.target.value }))}
+                        placeholder={form.name}
+                        className="w-full px-4 py-2.5 border border-secondary-200 dark:border-secondary-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white"
+                    />
+                </div>
+
+                <div>
                     <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">{t('common.amount')}</label>
                     <div className="relative">
                         <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary-400 font-medium text-lg">$</span>

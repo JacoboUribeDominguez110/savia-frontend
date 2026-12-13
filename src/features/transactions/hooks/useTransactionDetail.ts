@@ -41,6 +41,7 @@ export const useTransactionDetail = (transaction: Transaction, { onSuccess }: Us
 
     const [form, setForm] = useState({
         name: transaction.name,
+        display_name: transaction.display_name ?? '',
         value: String(transaction.value),
         date: transaction.date.slice(0, 10),
         real_date: transaction.real_date ? transaction.real_date.slice(0, 10) : '',
@@ -70,6 +71,7 @@ export const useTransactionDetail = (transaction: Transaction, { onSuccess }: Us
             setIsLoading(true)
             await updateTransaction(transaction.id, {
                 name: form.name,
+                display_name: form.display_name.trim() || null,
                 value: Number(form.value),
                 date: form.date || undefined,
                 ...(transaction.type === 'income' && { real_date: form.real_date || null }),

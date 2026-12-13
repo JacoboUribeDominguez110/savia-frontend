@@ -17,6 +17,7 @@ export interface UpdateTransactionPayload {
     debt_id?: string | null
     goal_id?: string | null
     notes?: string | null
+    display_name?: string | null
 }
 
 export const updateTransaction = (id: string, data: UpdateTransactionPayload) =>

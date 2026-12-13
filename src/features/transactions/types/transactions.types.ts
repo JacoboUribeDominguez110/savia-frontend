@@ -52,6 +52,7 @@ export interface Transaction {
     id: string
     type: TransactionType
     name: string
+    display_name: string | null
     value: number
     date: string
     budget_id: number | null

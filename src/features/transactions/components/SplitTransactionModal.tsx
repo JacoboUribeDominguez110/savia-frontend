@@ -27,11 +27,12 @@ interface PartForm {
 }
 
 function initParts(tx: Transaction): PartForm[] {
+    const displayName = tx.display_name ?? tx.name
     const half = Math.round(tx.value / 2 * 100) / 100
     const budgetId = tx.budget_id ? String(tx.budget_id) : ''
     return [
-        { name: tx.name, value: String(half), budget_id: budgetId },
-        { name: tx.name, value: String(tx.value - half), budget_id: budgetId },
+        { name: displayName, value: String(half), budget_id: budgetId },
+        { name: displayName, value: String(tx.value - half), budget_id: budgetId },
     ]
 }
 
@@ -50,7 +51,7 @@ const SplitTransactionModal = ({ transaction, budgets, onSuccess, onClose }: Pro
         setParts(prev => prev.map((p, idx) => idx === i ? { ...p, [field]: val } : p))
 
     const addPart = () =>
-        setParts(prev => [...prev, { name: transaction.name, value: '', budget_id: transaction.budget_id ? String(transaction.budget_id) : '' }])
+        setParts(prev => [...prev, { name: transaction.display_name ?? transaction.name, value: '', budget_id: transaction.budget_id ? String(transaction.budget_id) : '' }])
 
     const removePart = (i: number) =>
         setParts(prev => prev.filter((_, idx) => idx !== i))
@@ -77,7 +78,7 @@ const SplitTransactionModal = ({ transaction, budgets, onSuccess, onClose }: Pro
         <Modal isOpen title="Dividir transacción" onClose={onClose}>
             <div className="space-y-4">
                 <div className="bg-secondary-50 dark:bg-secondary-700/50 rounded-xl px-4 py-3 flex items-center justify-between">
-                    <span className="text-sm text-secondary-700 dark:text-secondary-300 font-medium truncate mr-3">{transaction.name}</span>
+                    <span className="text-sm text-secondary-700 dark:text-secondary-300 font-medium truncate mr-3">{transaction.display_name ?? transaction.name}</span>
                     <span className="text-sm font-semibold text-secondary-900 dark:text-white shrink-0">{formatCurrency(transaction.value)}</span>
                 </div>
 

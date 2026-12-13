@@ -92,7 +92,7 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
                                 <div className="flex items-center gap-3 p-3">
                                     <div className="flex-1 min-w-0">
                                         <p className="text-sm font-medium text-secondary-800 dark:text-secondary-200 truncate">
-                                            {tx.name}
+                                            {tx.display_name ?? tx.name}
                                         </p>
                                         <p className="text-xs text-secondary-400 dark:text-secondary-500 mt-0.5">
                                             {new Date(tx.date).toLocaleDateString('es-CO', { day: '2-digit', month: 'short' })}

@@ -62,7 +62,7 @@ const TransactionsList = ({ transactions, isLoading, error, onTransactionClick }
                         </div>
 
                         <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-secondary-800 dark:text-secondary-200 truncate">{transaction.name}</p>
+                            <p className="text-sm font-medium text-secondary-800 dark:text-secondary-200 truncate">{transaction.display_name ?? transaction.name}</p>
                             <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
                                 {transaction.budget_name && (
                                     <span className="text-xs text-secondary-600 dark:text-secondary-300 font-medium">{transaction.budget_name}</span>
