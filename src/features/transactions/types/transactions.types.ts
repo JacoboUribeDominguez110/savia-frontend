@@ -1,25 +1,23 @@
 export type TransactionType = 'income' | 'expense'
 
 export type TransactionPeriod =
-    | 'today'
-    | 'last_7_days'
-    | 'last_15_days'
-    | 'last_30_days'
-    | 'this_month'
-    | 'last_month'
+    | `month:${string}`
     | 'this_year'
     | 'all_time'
 
-export const PERIOD_OPTIONS: { value: TransactionPeriod; label: string }[] = [
-    { value: 'today',        label: 'Hoy' },
-    { value: 'last_7_days',  label: 'Últimos 7 días' },
-    { value: 'last_15_days', label: 'Últimos 15 días' },
-    { value: 'last_30_days', label: 'Últimos 30 días' },
-    { value: 'this_month',   label: 'Mes actual' },
-    { value: 'last_month',   label: 'Mes anterior' },
-    { value: 'this_year',    label: 'Este año' },
-    { value: 'all_time',     label: 'Todos' },
-]
+export function generatePeriodOptions(): { value: TransactionPeriod; label: string }[] {
+    const options: { value: TransactionPeriod; label: string }[] = []
+    const now = new Date()
+    for (let i = 0; i < 13; i++) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
+        const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+        const raw = d.toLocaleDateString('es-CO', { month: 'long', year: 'numeric' })
+        options.push({ value: `month:${ym}`, label: raw.charAt(0).toUpperCase() + raw.slice(1) })
+    }
+    options.push({ value: 'this_year', label: 'Este año' })
+    options.push({ value: 'all_time',  label: 'Todos' })
+    return options
+}
 
 export interface MerchantTransaction {
     id: string

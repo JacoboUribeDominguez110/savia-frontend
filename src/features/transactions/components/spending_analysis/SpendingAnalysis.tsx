@@ -10,7 +10,7 @@ import GoalGrid from './GoalGrid'
 import BudgetDrilldownModal from './BudgetDrilldownModal'
 import SpendingDestination from './SpendingDestination'
 
-import { PERIOD_OPTIONS } from '../../types/transactions.types'
+import { generatePeriodOptions } from '../../types/transactions.types'
 import type { TransactionPeriod } from '../../types/transactions.types'
 import type { BudgetGridItem, DebtGridItem, GoalGridItem, TransferTarget } from '../../types/spending-analysis.types'
 
@@ -23,7 +23,13 @@ const PERIOD_KEY = 'savia_analysis_period'
 
 const SpendingAnalysis = () => {
     const [period, setPeriod] = useState<TransactionPeriod>(() => {
-        try { return (sessionStorage.getItem(PERIOD_KEY) as TransactionPeriod) ?? 'this_month' } catch { return 'this_month' }
+        const now = new Date()
+        const fallback: TransactionPeriod = `month:${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+        try {
+            const stored = sessionStorage.getItem(PERIOD_KEY) as TransactionPeriod
+            const valid = generatePeriodOptions().map(o => o.value as string)
+            return stored && valid.includes(stored) ? stored : fallback
+        } catch { return fallback }
     })
 
     useEffect(() => {
@@ -32,7 +38,7 @@ const SpendingAnalysis = () => {
     const [selected, setSelected] = useState<SelectedItem | null>(null)
     const { globalHealth, categoryBreakdown, budgetGrid, debtGrid, goalGrid, isLoading, error } = useSpendingAnalysis(period)
 
-    const periodLabel = PERIOD_OPTIONS.find(o => o.value === period)?.label ?? ''
+    const periodLabel = generatePeriodOptions().find(o => o.value === period)?.label ?? ''
 
     const availableTargets = useMemo<TransferTarget[]>(() => [
         ...budgetGrid.map(b => ({ type: 'budget' as const, id: b.budget_id, name: b.name })),
@@ -92,7 +98,7 @@ const SpendingAnalysis = () => {
                         onChange={e => setPeriod(e.target.value as TransactionPeriod)}
                         className="text-sm border border-secondary-200 dark:border-secondary-700 rounded-lg px-3 py-1.5 bg-white dark:bg-secondary-800 text-secondary-700 dark:text-secondary-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent cursor-pointer"
                     >
-                        {PERIOD_OPTIONS.map(opt => (
+                        {generatePeriodOptions().map(opt => (
                             <option key={opt.value} value={opt.value}>{opt.label}</option>
                         ))}
                     </select>

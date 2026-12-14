@@ -1,5 +1,5 @@
 import type { Transaction, TransactionPeriod } from '../types/transactions.types'
-import { PERIOD_OPTIONS } from '../types/transactions.types'
+import { generatePeriodOptions } from '../types/transactions.types'
 
 export const exportMonthlySummaryToPdf = (
     transactions: Transaction[],
@@ -19,7 +19,7 @@ export const exportMonthlySummaryToPdf = (
     })
     const categories = Array.from(categoryMap.entries()).sort((a, b) => b[1] - a[1])
 
-    const periodLabel = PERIOD_OPTIONS.find(p => p.value === period)?.label ?? period
+    const periodLabel = generatePeriodOptions().find(p => p.value === period)?.label ?? period
     const today = new Date().toLocaleDateString('es-CO', { day: '2-digit', month: 'long', year: 'numeric' })
 
     const categoryRows = categories.map(([name, amount]) => {

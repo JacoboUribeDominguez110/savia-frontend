@@ -1,5 +1,5 @@
 import type { Transaction, TransactionPeriod } from '../types/transactions.types'
-import { PERIOD_OPTIONS } from '../types/transactions.types'
+import { generatePeriodOptions } from '../types/transactions.types'
 
 export const exportTransactionsToCsv = (transactions: Transaction[], period: TransactionPeriod): void => {
     const headers = ['Fecha', 'Nombre', 'Tipo', 'Valor', 'Categoría', 'Presupuesto', 'Notas']
@@ -25,7 +25,7 @@ export const exportTransactionsToCsv = (transactions: Transaction[], period: Tra
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     const today = new Date().toISOString().slice(0, 10)
-    const periodLabel = PERIOD_OPTIONS.find(p => p.value === period)?.label ?? period
+    const periodLabel = generatePeriodOptions().find(p => p.value === period)?.label ?? period
     link.href = url
     link.download = `transacciones-${periodLabel.replace(/\s+/g, '-')}-${today}.csv`
     link.click()

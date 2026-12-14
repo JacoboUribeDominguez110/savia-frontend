@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { LayoutList, BarChart2, Calendar, Upload, Tag, Download, Wallet, CreditCard, X, CheckSquare, MapPin, DollarSign } from 'lucide-react'
+import { LayoutList, BarChart2, Calendar, Upload, Tag, Download, CreditCard, X, CheckSquare, MapPin } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 
@@ -18,7 +18,7 @@ import { useUncategorizedBadge } from '../hooks/useUncategorizedBadge'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 
 import type { Transaction, TransactionPeriod } from '../types/transactions.types'
-import { PERIOD_OPTIONS } from '../types/transactions.types'
+import { generatePeriodOptions } from '../types/transactions.types'
 
 type Tab = 'transactions' | 'analysis'
 
@@ -38,7 +38,9 @@ const Transactions = () => {
         try { return (sessionStorage.getItem(TAB_KEY) as Tab) ?? 'transactions' } catch { return 'transactions' }
     })
     const [period, setPeriod] = useState<TransactionPeriod>(() => {
-        return searchParams.has('goal_id') || searchParams.has('date') ? 'all_time' : 'this_month'
+        if (searchParams.has('goal_id') || searchParams.has('date')) return 'all_time'
+        const now = new Date()
+        return `month:${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
     })
     const [budgetFilter, setBudgetFilter] = useState<string>(() => searchParams.get('budget_id') ?? '')
     const [goalFilter, setGoalFilter] = useState<string>(() => searchParams.get('goal_id') ?? '')
@@ -61,7 +63,7 @@ const Transactions = () => {
     const clearDeepFilter = (key: 'goal_id' | 'date' | 'budget_id') => {
         setSearchParams(prev => { prev.delete(key); return prev })
         if (key === 'goal_id') setGoalFilter('')
-        if (key === 'date') { setDateFilter(''); setPeriod('this_month') }
+        if (key === 'date') { setDateFilter(''); const n = new Date(); setPeriod(`month:${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}`) }
         if (key === 'budget_id') setBudgetFilter('')
     }
 
@@ -186,134 +188,151 @@ const Transactions = () => {
                 </div>
             </div>
 
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
-                <div className="flex gap-1 bg-secondary-100 dark:bg-secondary-800 p-1 rounded-xl w-fit">
-                    {TABS.map(tab => {
-                        const Icon = tab.icon
-                        const isActive = activeTab === tab.id
-                        return (
-                            <button
-                                key={tab.id}
-                                onClick={() => setActiveTab(tab.id)}
-                                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${isActive
-                                    ? 'bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white shadow-sm'
-                                    : 'text-secondary-500 dark:text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-200'
-                                    }`}
-                            >
-                                <Icon size={15} />
-                                {tab.label}
-                            </button>
-                        )
-                    })}
-                </div>
+            <div className="flex gap-1 bg-secondary-100 dark:bg-secondary-800 p-1 rounded-xl w-fit mb-6">
+                {TABS.map(tab => {
+                    const Icon = tab.icon
+                    const isActive = activeTab === tab.id
+                    return (
+                        <button
+                            key={tab.id}
+                            onClick={() => setActiveTab(tab.id)}
+                            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${isActive
+                                ? 'bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white shadow-sm'
+                                : 'text-secondary-500 dark:text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-200'
+                                }`}
+                        >
+                            <Icon size={15} />
+                            {tab.label}
+                        </button>
+                    )
+                })}
+            </div>
 
-                {activeTab === 'transactions' && (
-                    <div className="flex items-center gap-2 flex-wrap">
-                        <div className="flex items-center gap-2">
-                            <Calendar size={14} className="text-secondary-400" />
+            {activeTab === 'transactions' ? (
+                <div className="flex gap-5 items-start">
+                    {/* Sidebar de filtros — solo desktop */}
+                    <aside className="hidden md:flex flex-col gap-4 w-44 shrink-0 sticky top-24 bg-white dark:bg-secondary-800 rounded-2xl p-4 border border-secondary-100 dark:border-secondary-700 shadow-sm">
+                        <div className="space-y-1.5">
+                            <p className="text-xs font-semibold text-secondary-400 dark:text-secondary-500 uppercase tracking-wide">Período</p>
                             <select
                                 value={period}
                                 onChange={e => { setPeriod(e.target.value as TransactionPeriod); setBudgetFilter(''); setTcOnly(false) }}
-                                className="text-sm border border-secondary-200 dark:border-secondary-700 rounded-lg px-3 py-1.5 bg-white dark:bg-secondary-800 text-secondary-700 dark:text-secondary-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent cursor-pointer"
+                                className="w-full text-sm border border-secondary-200 dark:border-secondary-700 rounded-lg px-2.5 py-1.5 bg-white dark:bg-secondary-700 text-secondary-700 dark:text-secondary-200 focus:outline-none focus:ring-2 focus:ring-primary-500 cursor-pointer"
                             >
-                                {PERIOD_OPTIONS.map(opt => (
+                                {generatePeriodOptions().map(opt => (
                                     <option key={opt.value} value={opt.value}>{opt.label}</option>
                                 ))}
                             </select>
                         </div>
-                        {hasTcTransactions && (
-                            <button
-                                type="button"
-                                onClick={() => setTcOnly(v => !v)}
-                                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm font-medium transition-colors ${tcOnly ? 'border-purple-400 bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-400' : 'border-secondary-200 dark:border-secondary-700 text-secondary-600 dark:text-secondary-300 hover:bg-secondary-50 dark:hover:bg-secondary-700'}`}
-                            >
-                                <CreditCard size={13} />
-                                TC
-                            </button>
-                        )}
+
                         {budgetOptions.length > 0 && (
-                            <div className="flex items-center gap-2">
-                                <Wallet size={14} className="text-secondary-400" />
+                            <div className="space-y-1.5">
+                                <p className="text-xs font-semibold text-secondary-400 dark:text-secondary-500 uppercase tracking-wide">Presupuesto</p>
                                 <select
                                     value={budgetFilter}
                                     onChange={e => setBudgetFilter(e.target.value)}
-                                    className={`text-sm border rounded-lg px-3 py-1.5 bg-white dark:bg-secondary-800 text-secondary-700 dark:text-secondary-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent cursor-pointer ${budgetFilter ? 'border-primary-400 dark:border-primary-500' : 'border-secondary-200 dark:border-secondary-700'}`}
+                                    className={`w-full text-sm border rounded-lg px-2.5 py-1.5 bg-white dark:bg-secondary-700 text-secondary-700 dark:text-secondary-200 focus:outline-none focus:ring-2 focus:ring-primary-500 cursor-pointer ${budgetFilter ? 'border-primary-400 dark:border-primary-500' : 'border-secondary-200 dark:border-secondary-700'}`}
                                 >
-                                    <option value="">Todos los presupuestos</option>
+                                    <option value="">Todos</option>
                                     {budgetOptions.map(b => (
                                         <option key={b.id} value={b.id}>{b.name}</option>
                                     ))}
                                 </select>
                             </div>
                         )}
-                        <div className="flex items-center gap-1.5">
-                            <DollarSign size={14} className="text-secondary-400 shrink-0" />
+
+                        <div className="space-y-1.5">
+                            <div className="flex items-center justify-between">
+                                <p className="text-xs font-semibold text-secondary-400 dark:text-secondary-500 uppercase tracking-wide">Valor</p>
+                                {(minValue || maxValue) && (
+                                    <button onClick={() => { setMinValue(''); setMaxValue('') }} className="text-secondary-400 hover:text-secondary-600 dark:hover:text-secondary-200 transition-colors">
+                                        <X size={11} />
+                                    </button>
+                                )}
+                            </div>
                             <input
-                                type="number"
-                                min={0}
-                                value={minValue}
+                                type="number" min={0} value={minValue}
                                 onChange={e => setMinValue(e.target.value)}
-                                placeholder="Mín"
-                                className={`w-24 text-sm border rounded-lg px-2.5 py-1.5 bg-white dark:bg-secondary-800 text-secondary-700 dark:text-secondary-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent ${minValue ? 'border-primary-400 dark:border-primary-500' : 'border-secondary-200 dark:border-secondary-700'}`}
+                                placeholder="Mínimo"
+                                className={`w-full text-sm border rounded-lg px-2.5 py-1.5 bg-white dark:bg-secondary-700 text-secondary-700 dark:text-secondary-200 focus:outline-none focus:ring-2 focus:ring-primary-500 ${minValue ? 'border-primary-400 dark:border-primary-500' : 'border-secondary-200 dark:border-secondary-700'}`}
                             />
-                            <span className="text-secondary-400 text-xs">—</span>
                             <input
-                                type="number"
-                                min={0}
-                                value={maxValue}
+                                type="number" min={0} value={maxValue}
                                 onChange={e => setMaxValue(e.target.value)}
-                                placeholder="Máx"
-                                className={`w-24 text-sm border rounded-lg px-2.5 py-1.5 bg-white dark:bg-secondary-800 text-secondary-700 dark:text-secondary-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent ${maxValue ? 'border-primary-400 dark:border-primary-500' : 'border-secondary-200 dark:border-secondary-700'}`}
+                                placeholder="Máximo"
+                                className={`w-full text-sm border rounded-lg px-2.5 py-1.5 bg-white dark:bg-secondary-700 text-secondary-700 dark:text-secondary-200 focus:outline-none focus:ring-2 focus:ring-primary-500 ${maxValue ? 'border-primary-400 dark:border-primary-500' : 'border-secondary-200 dark:border-secondary-700'}`}
                             />
-                            {(minValue || maxValue) && (
+                        </div>
+
+                        {hasTcTransactions && (
+                            <button
+                                type="button"
+                                onClick={() => setTcOnly(v => !v)}
+                                className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-sm font-medium transition-colors ${tcOnly ? 'border-purple-400 bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-400' : 'border-secondary-200 dark:border-secondary-700 text-secondary-600 dark:text-secondary-300 hover:bg-secondary-50 dark:hover:bg-secondary-700'}`}
+                            >
+                                <CreditCard size={13} />
+                                Solo TC
+                            </button>
+                        )}
+                    </aside>
+
+                    {/* Contenido principal */}
+                    <div className="flex-1 min-w-0">
+                        {/* Filtros compactos — solo móvil */}
+                        <div className="flex md:hidden items-center gap-2 flex-wrap mb-4">
+                            <div className="flex items-center gap-2">
+                                <Calendar size={14} className="text-secondary-400" />
+                                <select
+                                    value={period}
+                                    onChange={e => { setPeriod(e.target.value as TransactionPeriod); setBudgetFilter(''); setTcOnly(false) }}
+                                    className="text-sm border border-secondary-200 dark:border-secondary-700 rounded-lg px-3 py-1.5 bg-white dark:bg-secondary-800 text-secondary-700 dark:text-secondary-200 focus:outline-none"
+                                >
+                                    {generatePeriodOptions().map(opt => (
+                                        <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            {hasTcTransactions && (
                                 <button
                                     type="button"
-                                    onClick={() => { setMinValue(''); setMaxValue('') }}
-                                    className="text-secondary-400 hover:text-secondary-600 dark:hover:text-secondary-200 transition-colors"
-                                    title="Limpiar filtro de valor"
+                                    onClick={() => setTcOnly(v => !v)}
+                                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm font-medium transition-colors ${tcOnly ? 'border-purple-400 bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-400' : 'border-secondary-200 dark:border-secondary-700 text-secondary-600 dark:text-secondary-300'}`}
                                 >
-                                    <X size={13} />
+                                    <CreditCard size={13} />
+                                    TC
                                 </button>
                             )}
                         </div>
+
+                        {(goalFilter || dateFilter) && (
+                            <div className="flex flex-wrap gap-2 mb-4">
+                                {goalFilter && (
+                                    <span className="flex items-center gap-1.5 px-3 py-1 bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 text-primary-700 dark:text-primary-300 text-xs font-medium rounded-full">
+                                        Meta activa
+                                        <button onClick={() => clearDeepFilter('goal_id')} className="hover:text-primary-900 dark:hover:text-primary-100"><X size={11} /></button>
+                                    </span>
+                                )}
+                                {dateFilter && (
+                                    <span className="flex items-center gap-1.5 px-3 py-1 bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 text-primary-700 dark:text-primary-300 text-xs font-medium rounded-full">
+                                        Día: {dateFilter}
+                                        <button onClick={() => clearDeepFilter('date')} className="hover:text-primary-900 dark:hover:text-primary-100"><X size={11} /></button>
+                                    </span>
+                                )}
+                            </div>
+                        )}
+
+                        <TransactionsSummary income={income} expenses={totalExpenses} />
+                        <TransactionsList
+                            transactions={filteredTransactions}
+                            isLoading={isLoading}
+                            error={error}
+                            onTransactionClick={selectionMode ? undefined : setSelected}
+                            selectionMode={selectionMode}
+                            selectedIds={selectedIds}
+                            onToggleSelect={toggleSelect}
+                        />
                     </div>
-                )}
-            </div>
-
-            {(goalFilter || dateFilter) && (
-                <div className="flex flex-wrap gap-2 mb-4">
-                    {goalFilter && (
-                        <span className="flex items-center gap-1.5 px-3 py-1 bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 text-primary-700 dark:text-primary-300 text-xs font-medium rounded-full">
-                            Meta activa
-                            <button onClick={() => clearDeepFilter('goal_id')} className="hover:text-primary-900 dark:hover:text-primary-100">
-                                <X size={11} />
-                            </button>
-                        </span>
-                    )}
-                    {dateFilter && (
-                        <span className="flex items-center gap-1.5 px-3 py-1 bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 text-primary-700 dark:text-primary-300 text-xs font-medium rounded-full">
-                            Día: {dateFilter}
-                            <button onClick={() => clearDeepFilter('date')} className="hover:text-primary-900 dark:hover:text-primary-100">
-                                <X size={11} />
-                            </button>
-                        </span>
-                    )}
                 </div>
-            )}
-
-            {activeTab === 'transactions' ? (
-                <>
-                    <TransactionsSummary income={income} expenses={totalExpenses} />
-                    <TransactionsList
-                        transactions={filteredTransactions}
-                        isLoading={isLoading}
-                        error={error}
-                        onTransactionClick={selectionMode ? undefined : setSelected}
-                        selectionMode={selectionMode}
-                        selectedIds={selectedIds}
-                        onToggleSelect={toggleSelect}
-                    />
-                </>
             ) : (
                 <SpendingAnalysis />
             )}
