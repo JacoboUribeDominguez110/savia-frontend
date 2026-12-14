@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 
 import { updateTransaction, deleteTransaction, markTransactionAsLoan, unmarkTransactionAsLoan, linkPaymentToOwedItem } from '../api/transactions.api'
 import { fetchArchivedBudgets } from '../../expenses/api/expenses.api'
 import { useToast } from '../../../hooks/useToast'
 import { useExpenses } from '../../expenses/hooks/useExpenses'
 import { useDebts } from '../../debts/hooks/useDebts'
+import { useGoals } from '../../goals/hooks/useGoals'
+import { bumpTransactionsTick } from '../../../store/slices/sharedSlice'
 
 import type { RootState } from '../../../store'
 import type { Transaction } from '../types/transactions.types'
@@ -18,6 +20,13 @@ interface UseTransactionDetailOptions {
 export const useTransactionDetail = (transaction: Transaction, { onSuccess }: UseTransactionDetailOptions) => {
     const { scheduledExpenses, variableExpenses } = useExpenses()
     const { debts, owedItems } = useDebts()
+    const { columns: goalColumns } = useGoals()
+    const activeGoals = [
+        ...goalColumns.short,
+        ...goalColumns.medium,
+        ...goalColumns.long,
+    ].filter(g => g.isActive)
+    const dispatch = useDispatch()
     const queryClient = useQueryClient()
     const userId = useSelector((state: RootState) => state.shared.user_id)
 
@@ -47,6 +56,7 @@ export const useTransactionDetail = (transaction: Transaction, { onSuccess }: Us
         real_date: transaction.real_date ? transaction.real_date.slice(0, 10) : '',
         budget_id: transaction.budget_id ? String(transaction.budget_id) : '',
         debt_id: transaction.debt_id ?? '',
+        goal_id: transaction.goal_id ?? '',
         notes: transaction.notes ?? '',
     })
     const [isLoading, setIsLoading] = useState(false)
@@ -78,9 +88,11 @@ export const useTransactionDetail = (transaction: Transaction, { onSuccess }: Us
                 ...(transaction.type === 'expense' && {
                     budget_id: form.budget_id ? Number(form.budget_id) : null,
                     debt_id: form.debt_id || null,
+                    goal_id: form.goal_id || null,
                 }),
                 notes: form.notes.trim() || null,
             })
+            dispatch(bumpTransactionsTick())
             showSuccess('Actualizado', 'Transacción actualizada correctamente')
             onSuccess()
         } catch {
@@ -148,7 +160,7 @@ export const useTransactionDetail = (transaction: Transaction, { onSuccess }: Us
     }
 
     return {
-        form, setForm, isLoading, isDeleting, isValid, handleSubmit, handleDelete, activeBudgets, archivedBudgets, debts, owedItems,
+        form, setForm, isLoading, isDeleting, isValid, handleSubmit, handleDelete, activeBudgets, archivedBudgets, debts, activeGoals, owedItems,
         loanName, setLoanName, loanDirection, setLoanDirection,
         isMarkingLoan, isUnmarkingLoan, handleMarkAsLoan, handleUnmarkLoan,
         selectedOwedItemId, setSelectedOwedItemId, markPaidOnLink, setMarkPaidOnLink,

@@ -144,7 +144,7 @@ interface FormProps {
 const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) => {
     const { t } = useTranslation()
     const {
-        form, setForm, isLoading, isDeleting, isValid, handleSubmit, handleDelete, activeBudgets, archivedBudgets, debts, owedItems,
+        form, setForm, isLoading, isDeleting, isValid, handleSubmit, handleDelete, activeBudgets, archivedBudgets, debts, activeGoals, owedItems,
         loanName, setLoanName, loanDirection, setLoanDirection,
         isMarkingLoan, isUnmarkingLoan, handleMarkAsLoan, handleUnmarkLoan,
         selectedOwedItemId, setSelectedOwedItemId, markPaidOnLink, setMarkPaidOnLink,
@@ -266,6 +266,23 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
                                 </select>
                             </div>
                         )}
+                        {activeGoals.length > 0 && (
+                            <div>
+                                <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">Objetivo asociado</label>
+                                <select
+                                    value={form.goal_id}
+                                    onChange={e => setForm(f => ({ ...f, goal_id: e.target.value }))}
+                                    className="w-full px-4 py-2.5 border border-secondary-200 dark:border-secondary-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm bg-white dark:bg-secondary-700 text-secondary-700 dark:text-secondary-200"
+                                >
+                                    <option value="">Sin objetivo</option>
+                                    {activeGoals.map(goal => (
+                                        <option key={goal.id} value={goal.id}>
+                                            {goal.title}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                        )}
                     </>
                 )}
 
@@ -316,7 +333,7 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
                                                 : 'border-secondary-200 dark:border-secondary-600 text-secondary-500 dark:text-secondary-400 hover:bg-secondary-50 dark:hover:bg-secondary-700'
                                         }`}
                                     >
-                                        Le presté
+                                        Presté
                                     </button>
                                     <button
                                         type="button"
@@ -327,7 +344,7 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
                                                 : 'border-secondary-200 dark:border-secondary-600 text-secondary-500 dark:text-secondary-400 hover:bg-secondary-50 dark:hover:bg-secondary-700'
                                         }`}
                                     >
-                                        Me prestaron
+                                        Pagué un préstamo
                                     </button>
                                 </div>
                                 <div className="flex gap-2">
