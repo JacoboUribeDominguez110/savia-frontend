@@ -159,7 +159,7 @@ const EventDetailModal = ({ event, allEvents, onClose }: Props) => {
                                                 {tx.display_name ?? tx.name}
                                             </p>
                                             <p className="text-xs text-secondary-400 dark:text-secondary-500 mt-0.5">
-                                                {new Date(tx.date).toLocaleDateString('es-CO')}
+                                                {new Date(tx.date.slice(0, 10) + 'T12:00:00').toLocaleDateString('es-CO')}
                                             </p>
                                         </div>
                                         <span className={`text-sm font-semibold shrink-0 ${tx.type === 'income' ? 'text-emerald-600 dark:text-emerald-400' : 'text-secondary-700 dark:text-secondary-200'}`}>
@@ -213,7 +213,7 @@ const EventDetailModal = ({ event, allEvents, onClose }: Props) => {
                                                 <span className="text-xs text-secondary-500 dark:text-secondary-400">{tx.budget_name}</span>
                                             )}
                                             <span className="text-xs text-secondary-300 dark:text-secondary-600">
-                                                {new Date(tx.date).toLocaleDateString('es-CO')}
+                                                {new Date(tx.date.slice(0, 10) + 'T12:00:00').toLocaleDateString('es-CO')}
                                             </span>
                                         </div>
                                     </div>

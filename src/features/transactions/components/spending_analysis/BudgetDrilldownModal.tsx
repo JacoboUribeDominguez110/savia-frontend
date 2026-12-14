@@ -214,7 +214,7 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
                                             {tx.display_name && (
                                                 <span className="mr-1">{tx.name} ·</span>
                                             )}
-                                            {new Date(tx.date).toLocaleDateString('es-CO', { day: '2-digit', month: 'short' })}
+                                            {new Date(tx.date.slice(0, 10) + 'T12:00:00').toLocaleDateString('es-CO', { day: '2-digit', month: 'short' })}
                                         </p>
                                     </div>
                                     <div className="shrink-0 text-right">

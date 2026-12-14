@@ -102,14 +102,14 @@ const TransactionsList = ({ transactions, isLoading, error, onTransactionClick, 
                                 )}
                                 {transaction.date && (
                                     <span className="text-xs text-secondary-400 dark:text-secondary-500">
-                                        {new Date(transaction.date).toLocaleDateString('es-CO')}
+                                        {new Date(transaction.date.slice(0, 10) + 'T12:00:00').toLocaleDateString('es-CO')}
                                     </span>
                                 )}
                                 {transaction.type === 'income' && transaction.real_date && (
                                     <>
                                         <span className="text-xs text-secondary-300 dark:text-secondary-600">·</span>
                                         <span className="text-xs text-secondary-400 dark:text-secondary-500">
-                                            real: {new Date(transaction.real_date).toLocaleDateString('es-CO')}
+                                            real: {new Date(transaction.real_date!.slice(0, 10) + 'T12:00:00').toLocaleDateString('es-CO')}
                                         </span>
                                     </>
                                 )}
