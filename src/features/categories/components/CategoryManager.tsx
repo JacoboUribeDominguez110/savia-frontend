@@ -52,9 +52,9 @@ const ColorPicker = ({ value, onChange }: ColorPickerProps) => (
 
 interface SortableItemProps {
     category: ManagedCategory
-    onUpdateName: (id: number, name: string) => Promise<void>
-    onUpdateColor: (id: number, color: string) => Promise<void>
-    onDeactivate: (id: number) => Promise<void>
+    onUpdateName: (id: number, name: string) => Promise<unknown>
+    onUpdateColor: (id: number, color: string) => Promise<unknown>
+    onDeactivate: (id: number) => Promise<unknown>
 }
 
 const SortableItem = ({ category, onUpdateName, onUpdateColor, onDeactivate }: SortableItemProps) => {
