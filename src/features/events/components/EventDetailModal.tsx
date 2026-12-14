@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { X, TrendingDown, TrendingUp, Trash2, Plus, Check } from 'lucide-react'
+import { X, TrendingDown, TrendingUp, Trash2, Plus, Check, Pencil } from 'lucide-react'
 import { useEvents } from '../hooks/useEvents'
 import { useTransactions } from '../../transactions/hooks/useTransactions'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
@@ -12,17 +12,26 @@ interface Props {
 }
 
 const EventDetailModal = ({ event, allEvents, onClose }: Props) => {
-    const { addTransaction, removeTransaction } = useEvents()
+    const { addTransaction, removeTransaction, updateEvent } = useEvents()
     const { transactions } = useTransactions()
     const { formatCurrency } = useUserPreferences()
 
     const [showPicker, setShowPicker] = useState(false)
     const [pendingIds, setPendingIds] = useState<Set<string>>(new Set())
     const [isAdding, setIsAdding] = useState(false)
+    const [editingDate, setEditingDate] = useState(false)
+    const [dateValue, setDateValue] = useState(event.date)
 
     const dateLabel = new Date(event.date + 'T00:00:00').toLocaleDateString('es-CO', {
         weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
     })
+
+    const handleDateSave = async (newDate: string) => {
+        if (newDate && newDate !== event.date) {
+            await updateEvent(event.id, { date: newDate })
+        }
+        setEditingDate(false)
+    }
 
     const similar = allEvents
         .filter(e => e.id !== event.id && e.name.toLowerCase().trim() === event.name.toLowerCase().trim())
@@ -65,7 +74,25 @@ const EventDetailModal = ({ event, allEvents, onClose }: Props) => {
                 <div className="flex items-start justify-between p-4 border-b border-secondary-100 dark:border-secondary-700 shrink-0">
                     <div className="flex-1 min-w-0">
                         <h2 className="text-base font-semibold text-secondary-900 dark:text-white truncate">{event.name}</h2>
-                        <p className="text-xs text-secondary-500 dark:text-secondary-400 capitalize mt-0.5">{dateLabel}</p>
+                        {editingDate ? (
+                            <input
+                                type="date"
+                                value={dateValue}
+                                autoFocus
+                                onChange={e => setDateValue(e.target.value)}
+                                onBlur={e => handleDateSave(e.target.value)}
+                                onKeyDown={e => { if (e.key === 'Enter') handleDateSave(dateValue); if (e.key === 'Escape') setEditingDate(false) }}
+                                className="mt-0.5 text-xs border border-primary-400 rounded-lg px-2 py-0.5 bg-white dark:bg-secondary-700 text-secondary-800 dark:text-white focus:outline-none focus:ring-1 focus:ring-primary-500"
+                            />
+                        ) : (
+                            <button
+                                onClick={() => { setDateValue(event.date); setEditingDate(true) }}
+                                className="flex items-center gap-1 mt-0.5 group"
+                            >
+                                <span className="text-xs text-secondary-500 dark:text-secondary-400 capitalize">{dateLabel}</span>
+                                <Pencil size={10} className="text-secondary-300 dark:text-secondary-600 group-hover:text-primary-500 transition-colors" />
+                            </button>
+                        )}
                     </div>
                     <button onClick={onClose} className="p-1.5 ml-3 text-secondary-400 hover:text-secondary-600 dark:hover:text-secondary-200 transition-colors shrink-0">
                         <X size={18} />

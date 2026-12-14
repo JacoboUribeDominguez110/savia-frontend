@@ -1,8 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useSelector } from 'react-redux'
 import type { RootState } from '../../../store'
-import { getEvents, createEvent, deleteEvent, addTransactionToEvent, removeTransactionFromEvent } from '../api/events.api'
-import type { CreateEventPayload } from '../types/events.types'
+import { getEvents, createEvent, updateEvent, deleteEvent, addTransactionToEvent, removeTransactionFromEvent } from '../api/events.api'
+import type { CreateEventPayload, UpdateEventPayload } from '../types/events.types'
 
 export const useEvents = () => {
     const userId = useSelector((state: RootState) => state.shared.user_id)
@@ -20,6 +20,12 @@ export const useEvents = () => {
     const createMutation = useMutation({
         mutationFn: (payload: Omit<CreateEventPayload, 'user_id'>) =>
             createEvent({ ...payload, user_id: userId }).then(r => r.data),
+        onSuccess: invalidate,
+    })
+
+    const updateMutation = useMutation({
+        mutationFn: ({ id, payload }: { id: string; payload: UpdateEventPayload }) =>
+            updateEvent(id, payload).then(r => r.data),
         onSuccess: invalidate,
     })
 
@@ -45,6 +51,7 @@ export const useEvents = () => {
         isLoading,
         eventsError,
         createEvent: (payload: Omit<CreateEventPayload, 'user_id'>) => createMutation.mutateAsync(payload),
+        updateEvent: (id: string, payload: UpdateEventPayload) => updateMutation.mutateAsync({ id, payload }),
         deleteEvent: (id: string) => deleteMutation.mutateAsync(id),
         addTransaction: (eventId: string, transactionId: string) => addTxMutation.mutateAsync({ eventId, transactionId }),
         removeTransaction: (eventId: string, transactionId: string) => removeTxMutation.mutateAsync({ eventId, transactionId }),

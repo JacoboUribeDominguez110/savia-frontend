@@ -28,3 +28,9 @@ export interface CreateEventPayload {
   notes?: string
   transaction_ids: string[]
 }
+
+export interface UpdateEventPayload {
+  name?: string
+  date?: string
+  notes?: string
+}
