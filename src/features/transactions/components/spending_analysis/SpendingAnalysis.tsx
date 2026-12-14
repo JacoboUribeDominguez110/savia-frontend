@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Calendar } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
 
 import { useSpendingAnalysis } from '../../hooks/useSpendingAnalysis'
+import { fetchGoals } from '../../../goals/api/goals.api'
 import GlobalHealth from './GlobalHealth'
 import CategoryBreakdown from './CategoryBreakdown'
 import BudgetGrid from './BudgetGrid'
@@ -38,13 +40,28 @@ const SpendingAnalysis = () => {
     const [selected, setSelected] = useState<SelectedItem | null>(null)
     const { globalHealth, categoryBreakdown, budgetGrid, debtGrid, goalGrid, isLoading, error } = useSpendingAnalysis(period)
 
+    const { data: allGoalsData } = useQuery({
+        queryKey: ['goals'],
+        queryFn: fetchGoals,
+        select: res => res.data,
+        staleTime: 0,
+    })
+    const allActiveGoals = allGoalsData?.filter(g => g.is_active) ?? []
+
     const periodLabel = generatePeriodOptions().find(o => o.value === period)?.label ?? ''
 
-    const availableTargets = useMemo<TransferTarget[]>(() => [
-        ...budgetGrid.map(b => ({ type: 'budget' as const, id: b.budget_id, name: b.name })),
-        ...debtGrid.map(d  => ({ type: 'debt'   as const, id: d.debt_id,   name: d.name })),
-        ...goalGrid.map(g  => ({ type: 'goal'   as const, id: g.goal_id,   name: g.name })),
-    ], [budgetGrid, debtGrid, goalGrid])
+    const availableTargets = useMemo<TransferTarget[]>(() => {
+        const goalGridIds = new Set(goalGrid.map(g => String(g.goal_id)))
+        const extraGoals = allActiveGoals
+            .filter(g => !goalGridIds.has(g.id))
+            .map(g => ({ type: 'goal' as const, id: g.id, name: g.title }))
+        return [
+            ...budgetGrid.map(b => ({ type: 'budget' as const, id: b.budget_id, name: b.name })),
+            ...debtGrid.map(d  => ({ type: 'debt'   as const, id: d.debt_id,   name: d.name })),
+            ...goalGrid.map(g  => ({ type: 'goal'   as const, id: g.goal_id,   name: g.name })),
+            ...extraGoals,
+        ]
+    }, [budgetGrid, debtGrid, goalGrid, allActiveGoals])
 
     const modalProps = selected ? (() => {
         if (selected.kind === 'budget') return {

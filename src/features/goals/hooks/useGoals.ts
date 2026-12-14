@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { fetchGoals, createGoal as apiCreate, updateGoal as apiUpdate, deleteGoal as apiDelete, markGoalAsEmergencyFund as apiMark, unmarkGoalAsEmergencyFund as apiUnmark } from '../api/goals.api'
 import type { GoalTerm } from '../api/goals.api'
 
@@ -40,6 +41,11 @@ const toGoal = (dto: ReturnType<typeof Object.assign>): Goal => ({
 export const useGoals = () => {
   const [columns, setColumns] = useState<GoalColumns>(EMPTY)
   const [isLoading, setIsLoading] = useState(true)
+  const queryClient = useQueryClient()
+
+  const invalidateGoalsCache = useCallback(() => {
+    queryClient.invalidateQueries({ queryKey: ['goals'] })
+  }, [queryClient])
 
   const load = useCallback(async () => {
     setIsLoading(true)
@@ -78,6 +84,7 @@ export const useGoals = () => {
           ...prev,
           [term]: sortGoals(prev[term].map(g => g.id === tempId ? realGoal : g)),
         }))
+        invalidateGoalsCache()
         return realGoal.id
       } else {
         setColumns(prev => ({ ...prev, [term]: prev[term].filter(g => g.id !== tempId) }))
@@ -114,6 +121,7 @@ export const useGoals = () => {
   const handleDelete = async (term: GoalTerm, id: string) => {
     setColumns(prev => ({ ...prev, [term]: prev[term].filter(g => g.id !== id) }))
     await apiDelete(id)
+    invalidateGoalsCache()
   }
 
   const handleTermChange = (id: string, newTerm: GoalTerm) => {
@@ -129,6 +137,7 @@ export const useGoals = () => {
       [term]: prev[term].map(g => g.id === id ? { ...g, isActive: newIsActive } : g),
     }))
     await apiUpdate(id, { is_active: newIsActive })
+    invalidateGoalsCache()
   }
 
   const handleMarkAsEmergencyFund = async (id: string, _term: GoalTerm) => {
