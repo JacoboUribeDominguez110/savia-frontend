@@ -3,7 +3,6 @@ import { MapPin, ChevronRight, Trash2, TrendingDown, TrendingUp } from 'lucide-r
 import { useEvents } from '../hooks/useEvents'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import EventDetailModal from './EventDetailModal'
-import type { EventWithTransactions } from '../types/events.types'
 
 const EventsList = () => {
     const { events, isLoading, eventsError, deleteEvent } = useEvents()
