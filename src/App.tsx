@@ -22,9 +22,12 @@ import Profile from './features/profile/components/Profile'
 import Settings from './features/settings/components/Settings'
 import OutingsFAB from './features/outings/components/OutingsFAB'
 import Login from './features/auth/components/Login'
+import ChangePasswordForced from './features/auth/components/ChangePasswordForced'
 import ProtectedRoute from './features/auth/components/ProtectedRoute'
 import InstallPrompt from './components/InstallPrompt'
 import ServerWakeupOverlay from './components/ServerWakeupOverlay'
+import AdminPanel from './features/admin/components/AdminPanel'
+import FeedbackButton from './features/feedback/components/FeedbackButton'
 import { tokenStorage } from './features/auth/utils/token.storage'
 import webServices from './utils/webservices'
 import { UserPreferencesProvider } from './features/profile/context/UserPreferencesContext'
@@ -55,12 +58,14 @@ function App() {
       <Route path="/login" element={<Login />} />
 
       <Route element={<ProtectedRoute />}>
+        <Route path="/change-password" element={<ChangePasswordForced />} />
         <Route path="/*" element={
           <ThemeProvider>
           <UserPreferencesProvider>
           <div className="min-h-screen bg-gradient-to-br from-secondary-50 to-primary-50 dark:from-secondary-900 dark:to-secondary-800">
             <Header />
             <OutingsFAB />
+            <FeedbackButton />
             <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-[calc(2rem+env(safe-area-inset-bottom))]">
               <Routes>
                 <Route path="/dashboard" element={<Dashboard />} />
@@ -77,6 +82,7 @@ function App() {
                 <Route path="/events" element={<EventsList />} />
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/settings" element={<Settings />} />
+                <Route path="/admin" element={<AdminPanel />} />
                 <Route path="*" element={<Navigate to="/dashboard" replace />} />
               </Routes>
             </main>

@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { DollarSign, TrendingUp, ArrowLeftRight, Receipt, Sparkles, Check, Moon, Sun, CalendarDays } from 'lucide-react'
+import { DollarSign, TrendingUp, ArrowLeftRight, Receipt, Sparkles, Check, Moon, Sun, CalendarDays, Shield } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { useSelector } from 'react-redux'
 
 import { useQuery } from '@tanstack/react-query'
 import { AccountDrawer, UserAvatar } from '../../account'
@@ -10,6 +11,7 @@ import { getDrawerUserInfo } from '../../account/api/account.api'
 import NotificationsBell from '../../../features/notifications/components/NotificationsBell'
 import { useTheme } from '../../../features/settings/context/ThemeContext'
 import webServices from '../../../utils/webservices'
+import type { RootState } from '../../../store'
 
 const NavItem = ({ to, icon: Icon, label }: { to: string; icon: LucideIcon; label: string }) => (
     <NavLink to={to} className="relative flex items-center gap-2 px-3 sm:px-5 py-3 text-sm font-medium transition-colors duration-200 group">
@@ -35,6 +37,7 @@ const Header = () => {
     const [copyState, setCopyState] = useState<'idle' | 'loading' | 'copied'>('idle')
     const { theme, toggleTheme } = useTheme()
     const { t } = useTranslation()
+    const isAdmin = useSelector((state: RootState) => state.auth.user?.is_admin ?? false)
 
     const handleCopySnapshot = async () => {
         if (copyState !== 'idle') return
@@ -118,6 +121,7 @@ const Header = () => {
                             <NavItem to="/expenses" icon={Receipt} label={t('nav.expenses')} />
                             <NavItem to="/transactions" icon={ArrowLeftRight} label={t('nav.transactions')} />
                             <NavItem to="/history" icon={CalendarDays} label={t('nav.history')} />
+                            {isAdmin && <NavItem to="/admin" icon={Shield} label="Admin" />}
                         </div>
                     </div>
                 </div>
