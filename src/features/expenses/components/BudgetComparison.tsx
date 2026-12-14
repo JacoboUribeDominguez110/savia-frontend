@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { TrendingUp, TrendingDown, Minus, CreditCard, Target } from 'lucide-react'
+import { TrendingUp, TrendingDown, Minus, CreditCard, Target, ArrowRight } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { useComparison } from '../hooks/useComparison'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import BudgetTransactionsModal from './BudgetTransactionsModal'
@@ -125,6 +126,7 @@ function ComparisonRow({ item, onClick }: { item: ComparisonItem; onClick?: () =
 const BudgetComparison = () => {
   const { data, isLoading } = useComparison()
   const { formatCurrency, formatDate } = useUserPreferences()
+  const navigate = useNavigate()
   const [selectedCategory, setSelectedCategory] = useState<ComparisonItem | null>(null)
 
   const now = new Date()
@@ -191,6 +193,17 @@ const BudgetComparison = () => {
             />
           ))
         )}
+      </div>
+
+      {/* Footer link to full analysis */}
+      <div className="px-6 py-3 border-t border-secondary-100 dark:border-secondary-700 flex justify-end">
+        <button
+          onClick={() => navigate('/transactions?tab=analysis')}
+          className="flex items-center gap-1.5 text-xs font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors"
+        >
+          Ver análisis completo
+          <ArrowRight size={13} />
+        </button>
       </div>
     </div>
 

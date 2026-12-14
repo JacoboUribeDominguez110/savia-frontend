@@ -34,6 +34,7 @@ const Transactions = () => {
     const [searchParams, setSearchParams] = useSearchParams()
 
     const [activeTab, setActiveTab] = useState<Tab>(() => {
+        if (searchParams.get('tab') === 'analysis') return 'analysis'
         try { return (sessionStorage.getItem(TAB_KEY) as Tab) ?? 'transactions' } catch { return 'transactions' }
     })
     const [period, setPeriod] = useState<TransactionPeriod>(() => {
@@ -43,6 +44,13 @@ const Transactions = () => {
     const [goalFilter, setGoalFilter] = useState<string>(() => searchParams.get('goal_id') ?? '')
     const [dateFilter, setDateFilter] = useState<string>(() => searchParams.get('date') ?? '')
     const [tcOnly, setTcOnly] = useState(false)
+
+    useEffect(() => {
+        if (searchParams.has('tab')) {
+            setSearchParams(prev => { prev.delete('tab'); return prev }, { replace: true })
+        }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
 
     useEffect(() => {
         try { sessionStorage.setItem(TAB_KEY, activeTab) } catch { /* noop */ }
