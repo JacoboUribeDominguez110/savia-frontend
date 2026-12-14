@@ -18,6 +18,7 @@ export interface GoalDto {
   sort_order: number
   is_active: boolean
   is_emergency_fund: boolean
+  is_archived: boolean
   pocket_id: string | null
   created_at: string
   updated_at: string
@@ -51,11 +52,15 @@ export interface UpdateGoalPayload {
   target_date?: string | null
   term?: GoalTerm
   is_active?: boolean
+  is_archived?: boolean
   pocket_id?: string | null
 }
 
 export const fetchGoals = () =>
   webServices.GetData<ApiResponse<GoalDto[]>>({ endpoint: '/api/goals' })
+
+export const fetchArchivedGoals = () =>
+  webServices.GetData<ApiResponse<GoalDto[]>>({ endpoint: '/api/goals/archived' })
 
 export const createGoal = (data: CreateGoalPayload) =>
   webServices.SetData<ApiResponse<GoalDto>>({ endpoint: '/api/goals', method: 'POST', data })

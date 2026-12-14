@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { fetchGoals, createGoal as apiCreate, updateGoal as apiUpdate, deleteGoal as apiDelete, markGoalAsEmergencyFund as apiMark, unmarkGoalAsEmergencyFund as apiUnmark } from '../api/goals.api'
+import { fetchGoals, fetchArchivedGoals, createGoal as apiCreate, updateGoal as apiUpdate, deleteGoal as apiDelete, markGoalAsEmergencyFund as apiMark, unmarkGoalAsEmergencyFund as apiUnmark } from '../api/goals.api'
 import type { GoalTerm } from '../api/goals.api'
 
 export interface Goal {
@@ -13,6 +13,8 @@ export interface Goal {
   targetDate?: string
   isActive: boolean
   isEmergencyFund: boolean
+  isArchived?: boolean
+  term?: GoalTerm
   pocketId?: string
 }
 
@@ -35,11 +37,14 @@ const toGoal = (dto: ReturnType<typeof Object.assign>): Goal => ({
   targetDate: dto.target_date ?? undefined,
   isActive: dto.is_active ?? true,
   isEmergencyFund: dto.is_emergency_fund ?? false,
+  isArchived: dto.is_archived ?? false,
+  term: dto.term ?? undefined,
   pocketId: dto.pocket_id ?? undefined,
 })
 
 export const useGoals = () => {
   const [columns, setColumns] = useState<GoalColumns>(EMPTY)
+  const [archivedGoals, setArchivedGoals] = useState<Goal[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const queryClient = useQueryClient()
 
@@ -124,6 +129,31 @@ export const useGoals = () => {
     invalidateGoalsCache()
   }
 
+  const loadArchived = useCallback(async () => {
+    try {
+      const res = await fetchArchivedGoals()
+      if (res.success) setArchivedGoals(res.data.map(toGoal))
+    } catch {
+      /* keep empty */
+    }
+  }, [])
+
+  const handleArchive = async (id: string, term: GoalTerm) => {
+    const goal = columns[term].find(g => g.id === id)
+    if (!goal) return
+    setColumns(prev => ({ ...prev, [term]: prev[term].filter(g => g.id !== id) }))
+    setArchivedGoals(prev => [...prev, { ...goal, isArchived: true }])
+    await apiUpdate(id, { is_archived: true })
+    invalidateGoalsCache()
+  }
+
+  const handleUnarchive = async (id: string) => {
+    setArchivedGoals(prev => prev.filter(g => g.id !== id))
+    await apiUpdate(id, { is_archived: false })
+    await load()
+    invalidateGoalsCache()
+  }
+
   const handleTermChange = (id: string, newTerm: GoalTerm) => {
     apiUpdate(id, { term: newTerm })
   }
@@ -164,5 +194,5 @@ export const useGoals = () => {
     await apiUnmark()
   }
 
-  return { columns, setColumns, isLoading, handleCreate, handleUpdate, handleDelete, handleTermChange, handleToggleActive, handleMarkAsEmergencyFund, handleUnmarkEmergencyFund }
+  return { columns, setColumns, isLoading, archivedGoals, loadArchived, handleCreate, handleUpdate, handleDelete, handleTermChange, handleToggleActive, handleArchive, handleUnarchive, handleMarkAsEmergencyFund, handleUnmarkEmergencyFund }
 }

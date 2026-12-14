@@ -23,7 +23,7 @@ import {
 import { CSS } from '@dnd-kit/utilities'
 import {
   GripVertical, Plus, Edit2, Trash2, Target, Clock, Compass,
-  LayoutGrid, Columns, TrendingUp, TrendingDown, Minus, CheckCircle2, Power, Shield, ArrowRight,
+  LayoutGrid, Columns, TrendingUp, TrendingDown, Minus, CheckCircle2, Power, Shield, ArrowRight, Archive, RotateCcw, ChevronDown, ChevronUp,
 } from 'lucide-react'
 import {
   LineChart,
@@ -516,10 +516,11 @@ interface GoalCardProps {
   onEdit: () => void
   onDelete: () => void
   onToggle: () => void
+  onArchive: () => void
   onMarkEmergencyFund: () => void
 }
 
-const GoalCard = ({ goal, term, isNew, onEdit, onDelete, onToggle, onMarkEmergencyFund }: GoalCardProps) => {
+const GoalCard = ({ goal, term, isNew, onEdit, onDelete, onToggle, onArchive, onMarkEmergencyFund }: GoalCardProps) => {
   const { t } = useTranslation()
   const { formatCurrency } = useUserPreferences()
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: goal.id })
@@ -590,6 +591,14 @@ const GoalCard = ({ goal, term, isNew, onEdit, onDelete, onToggle, onMarkEmergen
           </button>
           <button
             onPointerDown={(e) => e.stopPropagation()}
+            onClick={onArchive}
+            title="Archivar objetivo"
+            className="p-1.5 rounded-lg text-secondary-400 hover:text-orange-600 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors"
+          >
+            <Archive size={13} />
+          </button>
+          <button
+            onPointerDown={(e) => e.stopPropagation()}
             onClick={onDelete}
             className="p-1.5 rounded-lg text-secondary-400 hover:text-red-600 hover:bg-red-50 transition-colors"
           >
@@ -639,8 +648,8 @@ const GoalCardOverlay = ({ goal, term }: { goal: Goal; term: Term }) => {
 // ─── GoalProgressCard (cards view) ───────────────────────────────────────────
 
 const GoalProgressCard = ({
-  goal, term, isNew, onEdit, onDelete, onToggle, onClick, onMarkEmergencyFund,
-}: { goal: Goal; term: Term; isNew?: boolean; onEdit: () => void; onDelete: () => void; onToggle: () => void; onClick: () => void; onMarkEmergencyFund: () => void }) => {
+  goal, term, isNew, onEdit, onDelete, onToggle, onClick, onArchive, onMarkEmergencyFund,
+}: { goal: Goal; term: Term; isNew?: boolean; onEdit: () => void; onDelete: () => void; onToggle: () => void; onClick: () => void; onArchive: () => void; onMarkEmergencyFund: () => void }) => {
   const { t } = useTranslation()
   const { formatCurrency } = useUserPreferences()
   const navigate = useNavigate()
@@ -707,6 +716,13 @@ const GoalProgressCard = ({
               className="p-1.5 rounded-lg text-secondary-400 hover:text-secondary-700 hover:bg-white/60 dark:hover:bg-secondary-700 transition-colors"
             >
               <Edit2 size={13} />
+            </button>
+            <button
+              onClick={(e) => { e.stopPropagation(); onArchive() }}
+              title="Archivar objetivo"
+              className="p-1.5 rounded-lg text-secondary-400 hover:text-orange-600 hover:bg-orange-50/80 dark:hover:bg-orange-900/20 transition-colors"
+            >
+              <Archive size={13} />
             </button>
             <button
               onClick={(e) => { e.stopPropagation(); onDelete() }}
@@ -799,11 +815,12 @@ interface GoalColumnProps {
   onEdit: (goal: Goal) => void
   onDelete: (id: string) => void
   onToggle: (id: string) => void
+  onArchive: (id: string) => void
   onDetail: (goal: Goal) => void
   onMarkEmergencyFund: (id: string) => void
 }
 
-const GoalColumn = ({ term, goals, isOver, newGoalId, onAdd, onEdit, onDelete, onToggle, onDetail: _onDetail, onMarkEmergencyFund }: GoalColumnProps) => {
+const GoalColumn = ({ term, goals, isOver, newGoalId, onAdd, onEdit, onDelete, onToggle, onArchive, onDetail: _onDetail, onMarkEmergencyFund }: GoalColumnProps) => {
   const { t } = useTranslation()
   const { formatCurrency } = useUserPreferences()
   const cfg = TERM_CONFIG[term]
@@ -845,6 +862,7 @@ const GoalColumn = ({ term, goals, isOver, newGoalId, onAdd, onEdit, onDelete, o
               onEdit={() => onEdit(goal)}
               onDelete={() => onDelete(goal.id)}
               onToggle={() => onToggle(goal.id)}
+              onArchive={() => onArchive(goal.id)}
               onMarkEmergencyFund={() => onMarkEmergencyFund(goal.id)}
             />
           ))}
@@ -994,8 +1012,9 @@ const GoalForm = ({ initialData, initialTerm, onConfirm, onCancel }: GoalFormPro
 const Goals = () => {
   const { t } = useTranslation()
   const { formatCurrency } = useUserPreferences()
-  const { columns, setColumns, isLoading: goalsLoading, handleCreate, handleUpdate, handleDelete: deleteGoal, handleTermChange, handleToggleActive, handleMarkAsEmergencyFund } = useGoals()
+  const { columns, setColumns, isLoading: goalsLoading, archivedGoals, loadArchived, handleCreate, handleUpdate, handleDelete: deleteGoal, handleTermChange, handleToggleActive, handleArchive, handleUnarchive, handleMarkAsEmergencyFund } = useGoals()
   const [view, setView] = useState<ViewMode>('cards')
+  const [showArchived, setShowArchived] = useState(false)
   const [activeItem, setActiveItem] = useState<{ goal: Goal; term: Term } | null>(null)
   const [overColumn, setOverColumn] = useState<Term | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -1103,6 +1122,11 @@ const Goals = () => {
     deleteGoal(term, id)
   }
 
+  const toggleArchived = () => {
+    if (!showArchived) loadArchived()
+    setShowArchived(v => !v)
+  }
+
   const totalGoals = TERMS.reduce((sum, t) => sum + columns[t].filter(g => g.isActive).length, 0)
   const totalAmount = TERMS.reduce((sum, t) => sum + columns[t].filter(g => g.isActive).reduce((s, g) => s + (g.amount ?? 0), 0), 0)
   const totalSaved = TERMS.reduce((sum, t) => sum + columns[t].filter(g => g.isActive).reduce((s, g) => s + (g.currentAmount ?? 0), 0), 0)
@@ -1177,6 +1201,7 @@ const Goals = () => {
               onEdit={() => openEdit(goal, term)}
               onDelete={() => handleDelete(term, goal.id)}
               onToggle={() => handleToggleActive(goal.id, term)}
+              onArchive={() => handleArchive(goal.id, term)}
               onMarkEmergencyFund={() => handleMarkAsEmergencyFund(goal.id, term)}
             />
           ))}
@@ -1209,6 +1234,7 @@ const Goals = () => {
                 onEdit={(goal) => openEdit(goal, term)}
                 onDelete={(id) => handleDelete(term, id)}
                 onToggle={(id) => handleToggleActive(id, term)}
+                onArchive={(id) => handleArchive(id, term)}
                 onDetail={(goal) => setDetailGoal({ goal, term })}
                 onMarkEmergencyFund={(id) => handleMarkAsEmergencyFund(id, term)}
               />
@@ -1222,6 +1248,46 @@ const Goals = () => {
           </DragOverlay>
         </DndContext>
       )}
+
+      {/* Archived goals section */}
+      <div className="border border-secondary-200 dark:border-secondary-700 rounded-xl overflow-hidden">
+        <button
+          onClick={toggleArchived}
+          className="w-full flex items-center justify-between px-4 py-3 bg-secondary-50 dark:bg-secondary-800 hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors text-sm font-medium text-secondary-600 dark:text-secondary-300"
+        >
+          <span className="flex items-center gap-2">
+            <Archive size={15} />
+            Objetivos archivados
+          </span>
+          {showArchived ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+        </button>
+        {showArchived && (
+          <div className="divide-y divide-secondary-100 dark:divide-secondary-700">
+            {archivedGoals.length === 0 ? (
+              <p className="text-xs text-secondary-400 text-center py-6">No hay objetivos archivados</p>
+            ) : (
+              archivedGoals.map(goal => (
+                <div key={goal.id} className="flex items-center justify-between px-4 py-3 bg-white dark:bg-secondary-800">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-secondary-700 dark:text-secondary-300 truncate">{goal.title}</p>
+                    {goal.description && (
+                      <p className="text-xs text-secondary-400 truncate">{goal.description}</p>
+                    )}
+                  </div>
+                  <button
+                    onClick={() => handleUnarchive(goal.id)}
+                    title="Restaurar objetivo"
+                    className="ml-3 flex items-center gap-1.5 shrink-0 text-xs font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors"
+                  >
+                    <RotateCcw size={13} />
+                    Restaurar
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+      </div>
 
       {/* Detail modal */}
       {detailGoal && (
