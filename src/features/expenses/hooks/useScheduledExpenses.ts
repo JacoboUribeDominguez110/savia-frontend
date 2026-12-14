@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { useSelector } from 'react-redux'
+import { useSelector, useDispatch } from 'react-redux'
+import { useQueryClient } from '@tanstack/react-query'
 
 import { useToast } from '../../../hooks/useToast'
 import { useCategories } from '../../categories/hooks/useCategories'
@@ -8,8 +9,9 @@ import {
     updateScheduledExpense as apiUpdate,
     deleteScheduledExpense as apiDelete,
 } from '../api/expenses.api'
+import { bumpTransactionsTick } from '../../../store/slices/sharedSlice'
 
-import type { RootState } from '../../../store'
+import type { RootState, AppDispatch } from '../../../store'
 import type { ScheduledExpense } from '../../../types/expenses'
 
 interface UseScheduledExpensesOptions {
@@ -19,8 +21,15 @@ interface UseScheduledExpensesOptions {
 
 export const useScheduledExpenses = ({ expenses, setExpenses }: UseScheduledExpensesOptions) => {
     const userId = useSelector((state: RootState) => state.shared.user_id)
+    const dispatch = useDispatch<AppDispatch>()
+    const queryClient = useQueryClient()
     const { showSuccess, showError } = useToast()
     const { categories } = useCategories()
+
+    const invalidateDependentCaches = () => {
+        dispatch(bumpTransactionsTick())
+        queryClient.invalidateQueries({ queryKey: ['spending-analysis', userId] })
+    }
 
     const [isAddingNew, setIsAddingNew] = useState(false)
     const [editingId, setEditingId] = useState<string | number | null>(null)
@@ -76,6 +85,7 @@ export const useScheduledExpenses = ({ expenses, setExpenses }: UseScheduledExpe
                 setExpenses(expenses.map(e => e.id === id ? newExpense : e))
                 setEditingId(null)
                 resetForm()
+                invalidateDependentCaches()
             } else {
                 setApiError('Error al actualizar el gasto programado')
             }
@@ -115,6 +125,7 @@ export const useScheduledExpenses = ({ expenses, setExpenses }: UseScheduledExpe
                 setExpenses([...expenses, updatedExpense])
                 setIsAddingNew(false)
                 resetForm()
+                invalidateDependentCaches()
             } else {
                 setApiError('Error al crear el gasto programado')
             }
@@ -163,6 +174,7 @@ export const useScheduledExpenses = ({ expenses, setExpenses }: UseScheduledExpe
             setIsLoading(true)
             await apiDelete(id)
             setExpenses(expenses.filter(e => e.id !== id))
+            invalidateDependentCaches()
             showSuccess('Eliminado', 'Gasto eliminado exitosamente')
         } catch {
             showError('Error', 'Ocurrió un error inesperado al eliminar el gasto')

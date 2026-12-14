@@ -3,12 +3,14 @@ import { useState } from 'react'
 import { useToast } from '../../../hooks/useToast'
 import { hasErrors } from '../../../utils/form/common-validations'
 import { getCreateVariableExpenseErrors } from '../../../utils/form/variable-validations'
-import { useSelector } from 'react-redux'
+import { useSelector, useDispatch } from 'react-redux'
+import { useQueryClient } from '@tanstack/react-query'
 
 import { createVariableExpense as apiCreate, updateVariableExpense as apiUpdate, deleteVariableExpense as apiDelete } from '../api/expenses.api'
 import { useCategories } from '../../categories/hooks/useCategories'
+import { bumpTransactionsTick } from '../../../store/slices/sharedSlice'
 
-import type { RootState } from '../../../store'
+import type { RootState, AppDispatch } from '../../../store'
 import type { VariableExpense } from '../../../types/expenses'
 
 interface UseVariableExpensesOptions {
@@ -20,7 +22,14 @@ export const useVariableExpenses = ({ setExpenses }: UseVariableExpensesOptions)
     const { showSuccess, showError } = useToast()
     const { categories } = useCategories()
     const userId = useSelector((state: RootState) => state.shared.user_id)
+    const dispatch = useDispatch<AppDispatch>()
+    const queryClient = useQueryClient()
     const [isLoading, setIsLoading] = useState(false)
+
+    const invalidateDependentCaches = () => {
+        dispatch(bumpTransactionsTick())
+        queryClient.invalidateQueries({ queryKey: ['spending-analysis', userId] })
+    }
     const [isAddingNew, setIsAddingNew] = useState(false)
     const [editingId, setEditingId] = useState<number | null>(null)
     const [formData, setFormData] = useState({ name: '', unit_value: '', quantity: '', category_id: '' })
@@ -100,6 +109,7 @@ export const useVariableExpenses = ({ setExpenses }: UseVariableExpensesOptions)
             setExpenses(prev => [...prev, newExpense])
             setIsAddingNew(false)
             resetForm()
+            invalidateDependentCaches()
             showSuccess('Registrado', 'Gasto variable creado exitosamente')
         } catch {
             showError('Error', 'Ocurrió un error inesperado al crear el gasto')
@@ -140,6 +150,7 @@ export const useVariableExpenses = ({ setExpenses }: UseVariableExpensesOptions)
             ))
             setEditingId(null)
             resetForm()
+            invalidateDependentCaches()
             showSuccess('Actualizado', 'Gasto actualizado exitosamente')
         } catch {
             showError('Error', 'Ocurrió un error inesperado al actualizar el gasto')
@@ -153,6 +164,7 @@ export const useVariableExpenses = ({ setExpenses }: UseVariableExpensesOptions)
             setIsLoading(true)
             await apiDelete(id)
             setExpenses(prev => prev.filter(e => e.id !== id))
+            invalidateDependentCaches()
             showSuccess('Eliminado', 'Gasto eliminado exitosamente')
         } catch {
             showError('Error', 'Ocurrió un error inesperado al eliminar el gasto')
