@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react'
-import { Sun, Moon, Globe, Check, Loader2, Languages } from 'lucide-react'
+import { Sun, Moon, Globe, Check, Loader2, Languages, Tag } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { useTheme } from '../context/ThemeContext'
 import { useProfile } from '../../profile/hooks/useProfile'
 import { SUPPORTED_CURRENCIES, SUPPORTED_TIMEZONES } from '../../profile/types/profile.types'
+import CategoryManager from '../../categories/components/CategoryManager'
 
 const SUPPORTED_LANGUAGES = [
   { value: 'es', label: 'Español', flag: '🇨🇴' },
@@ -229,6 +230,11 @@ const Settings = () => {
                     )}
                 </SectionCard>
             </div>
+
+            {/* Categorías */}
+            <SectionCard icon={Tag} title="Categorías" description="Crea, renombra, cambia el color y reordena tus categorías de presupuesto">
+                <CategoryManager />
+            </SectionCard>
 
             {/* Idioma */}
             <SectionCard icon={Languages} title={t('settings.language')} description={t('settings.languageDescription')}>
