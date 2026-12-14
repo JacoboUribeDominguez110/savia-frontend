@@ -19,6 +19,11 @@ export interface ChangePasswordPayload {
     newPassword: string
 }
 
+export interface SalaryResult {
+    full_name: string
+    amount: number
+}
+
 export const SUPPORTED_CURRENCIES = [
     { value: 'COP', label: 'COP — Peso colombiano' },
     { value: 'USD', label: 'USD — Dólar estadounidense' },

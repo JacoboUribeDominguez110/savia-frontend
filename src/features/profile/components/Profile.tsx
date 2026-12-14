@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { User, Lock, Settings, Check, Eye, EyeOff } from 'lucide-react'
+import { User, Lock, Settings, Check, Eye, EyeOff, DollarSign } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useProfile } from '../hooks/useProfile'
 import { SUPPORTED_CURRENCIES, SUPPORTED_TIMEZONES } from '../types/profile.types'
@@ -52,13 +52,14 @@ const inputClass = 'w-full px-3 py-2 text-sm border border-secondary-200 dark:bo
 const selectClass = inputClass
 
 const Profile = () => {
-    const { profile, isLoading, updateProfile, isUpdatingProfile, profileError, profileSuccess, changePassword, isChangingPassword, passwordError, passwordSuccess } = useProfile()
+    const { profile, isLoading, updateProfile, isUpdatingProfile, profileError, profileSuccess, changePassword, isChangingPassword, passwordError, passwordSuccess, salary, updateSalary, isUpdatingSalary, salaryError, salarySuccess } = useProfile()
     const { t } = useTranslation()
 
     const [fullName, setFullName] = useState('')
     const [email, setEmail] = useState('')
     const [currency, setCurrency] = useState('COP')
     const [timezone, setTimezone] = useState('America/Bogota')
+    const [salaryValue, setSalaryValue] = useState('')
 
     const [nameError, setNameError] = useState<string | null>(null)
     const [emailError, setEmailError] = useState<string | null>(null)
@@ -79,6 +80,10 @@ const Profile = () => {
         setTimezone(profile.timezone)
     }, [profile])
 
+    useEffect(() => {
+        if (salary !== null) setSalaryValue(String(salary))
+    }, [salary])
+
     const handleProfileSubmit = (e: React.FormEvent) => {
         e.preventDefault()
         const nErr = validateFullName(fullName, t)
@@ -87,6 +92,13 @@ const Profile = () => {
         setEmailError(eErr)
         if (nErr || eErr) return
         updateProfile({ full_name: fullName.trim(), email: email.trim(), default_currency: currency, timezone })
+    }
+
+    const handleSalarySubmit = (e: React.FormEvent) => {
+        e.preventDefault()
+        const amount = parseFloat(salaryValue)
+        if (!salaryValue || isNaN(amount) || amount <= 0) return
+        updateSalary(amount)
     }
 
     const handlePasswordSubmit = (e: React.FormEvent) => {
@@ -205,6 +217,46 @@ const Profile = () => {
                     </SectionCard>
                 </form>
             </div>
+
+            <form onSubmit={handleSalarySubmit}>
+                <SectionCard icon={DollarSign} title="Información financiera">
+                    <div className="space-y-4">
+                        <FieldRow label="Salario mensual">
+                            <div className="relative">
+                                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary-400 font-medium">$</span>
+                                <input
+                                    className="w-full pl-8 pr-4 py-2 text-sm border border-secondary-200 dark:border-secondary-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-transparent bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white placeholder:text-secondary-400"
+                                    type="number"
+                                    min="0"
+                                    value={salaryValue}
+                                    onChange={e => setSalaryValue(e.target.value)}
+                                    placeholder="Ej: 3000000"
+                                />
+                            </div>
+                            <p className="text-xs text-secondary-400 dark:text-secondary-500">
+                                Usado para calcular porcentajes del ingreso en presupuestos y análisis.
+                            </p>
+                        </FieldRow>
+                        <div className="pt-1 flex items-center justify-between">
+                            <div>
+                                {salaryError && <p className="text-xs text-red-500">{salaryError}</p>}
+                                {salarySuccess && (
+                                    <span className="flex items-center gap-1 text-xs text-primary-600 font-medium">
+                                        <Check size={13} /> {t('common.saved')}
+                                    </span>
+                                )}
+                            </div>
+                            <button
+                                type="submit"
+                                disabled={isUpdatingSalary || !salaryValue || parseFloat(salaryValue) <= 0}
+                                className="px-4 py-2 text-sm font-medium bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            >
+                                {isUpdatingSalary ? t('common.saving') : t('common.saveChanges')}
+                            </button>
+                        </div>
+                    </div>
+                </SectionCard>
+            </form>
 
             <form onSubmit={handlePasswordSubmit}>
                 <SectionCard icon={Lock} title={t('profile.changePassword')}>
