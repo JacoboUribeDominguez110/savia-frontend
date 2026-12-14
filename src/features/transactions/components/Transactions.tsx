@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { LayoutList, BarChart2, Calendar, Upload, Tag, Download, Wallet, CreditCard, X, CheckSquare, MapPin } from 'lucide-react'
+import { LayoutList, BarChart2, Calendar, Upload, Tag, Download, Wallet, CreditCard, X, CheckSquare, MapPin, DollarSign } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 
@@ -44,6 +44,8 @@ const Transactions = () => {
     const [goalFilter, setGoalFilter] = useState<string>(() => searchParams.get('goal_id') ?? '')
     const [dateFilter, setDateFilter] = useState<string>(() => searchParams.get('date') ?? '')
     const [tcOnly, setTcOnly] = useState(false)
+    const [minValue, setMinValue] = useState('')
+    const [maxValue, setMaxValue] = useState('')
 
     useEffect(() => {
         if (searchParams.has('tab')) {
@@ -107,8 +109,12 @@ const Transactions = () => {
         if (budgetFilter) result = result.filter(t => String(t.budget_id) === budgetFilter)
         if (goalFilter) result = result.filter(t => t.goal_id === goalFilter)
         if (dateFilter) result = result.filter(t => t.date.startsWith(dateFilter))
+        const min = minValue !== '' ? parseFloat(minValue) : null
+        const max = maxValue !== '' ? parseFloat(maxValue) : null
+        if (min !== null) result = result.filter(t => t.value >= min)
+        if (max !== null) result = result.filter(t => t.value <= max)
         return result
-    }, [transactions, budgetFilter, goalFilter, dateFilter, tcOnly])
+    }, [transactions, budgetFilter, goalFilter, dateFilter, tcOnly, minValue, maxValue])
 
     const { income, totalExpenses } = useMemo(() => ({
         income: filteredTransactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.value, 0),
@@ -240,6 +246,36 @@ const Transactions = () => {
                                 </select>
                             </div>
                         )}
+                        <div className="flex items-center gap-1.5">
+                            <DollarSign size={14} className="text-secondary-400 shrink-0" />
+                            <input
+                                type="number"
+                                min={0}
+                                value={minValue}
+                                onChange={e => setMinValue(e.target.value)}
+                                placeholder="Mín"
+                                className={`w-24 text-sm border rounded-lg px-2.5 py-1.5 bg-white dark:bg-secondary-800 text-secondary-700 dark:text-secondary-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent ${minValue ? 'border-primary-400 dark:border-primary-500' : 'border-secondary-200 dark:border-secondary-700'}`}
+                            />
+                            <span className="text-secondary-400 text-xs">—</span>
+                            <input
+                                type="number"
+                                min={0}
+                                value={maxValue}
+                                onChange={e => setMaxValue(e.target.value)}
+                                placeholder="Máx"
+                                className={`w-24 text-sm border rounded-lg px-2.5 py-1.5 bg-white dark:bg-secondary-800 text-secondary-700 dark:text-secondary-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent ${maxValue ? 'border-primary-400 dark:border-primary-500' : 'border-secondary-200 dark:border-secondary-700'}`}
+                            />
+                            {(minValue || maxValue) && (
+                                <button
+                                    type="button"
+                                    onClick={() => { setMinValue(''); setMaxValue('') }}
+                                    className="text-secondary-400 hover:text-secondary-600 dark:hover:text-secondary-200 transition-colors"
+                                    title="Limpiar filtro de valor"
+                                >
+                                    <X size={13} />
+                                </button>
+                            )}
+                        </div>
                     </div>
                 )}
             </div>
