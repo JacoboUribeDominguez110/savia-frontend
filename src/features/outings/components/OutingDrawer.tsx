@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { X, Plus, Trash2, CheckCircle2, ChevronRight, AlertCircle, Pencil } from 'lucide-react'
+import { X, Plus, Trash2, CheckCircle2, ChevronRight, AlertCircle, Pencil, Archive } from 'lucide-react'
 import { useOutings } from '../hooks/useOutings'
+import { useEvents } from '../../events/hooks/useEvents'
 import type { Outing, OutingItem } from '../types/outings.types'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 
@@ -21,6 +22,7 @@ const emptyForm = (): ItemFormState => ({ name: '', estimated_value: '', actual_
 
 const OutingDrawer = ({ isOpen, outing, onClose, onShowAll }: Props) => {
     const { addItem, updateItem, deleteItem, closeOuting, isClosing } = useOutings()
+    const { createEvent } = useEvents()
     const { formatCurrency } = useUserPreferences()
 
     const [showAddForm, setShowAddForm] = useState(false)
@@ -28,6 +30,7 @@ const OutingDrawer = ({ isOpen, outing, onClose, onShowAll }: Props) => {
     const [editingItemId, setEditingItemId] = useState<string | null>(null)
     const [editForm, setEditForm] = useState<ItemFormState>(emptyForm())
     const [confirmClose, setConfirmClose] = useState(false)
+    const [saveAsEvent, setSaveAsEvent] = useState(false)
     const [isSaving, setIsSaving] = useState(false)
 
     if (!isOpen) return null
@@ -83,6 +86,16 @@ const OutingDrawer = ({ isOpen, outing, onClose, onShowAll }: Props) => {
         setIsSaving(true)
         try {
             await closeOuting(outing.id)
+            if (saveAsEvent) {
+                const matchedTxIds = outing.items
+                    .map(i => i.transaction_id)
+                    .filter((id): id is string => id !== null)
+                await createEvent({
+                    name: outing.name,
+                    date: outing.date,
+                    transaction_ids: matchedTxIds,
+                })
+            }
             setConfirmClose(false)
             onClose()
         } finally {
@@ -334,6 +347,17 @@ const OutingDrawer = ({ isOpen, outing, onClose, onShowAll }: Props) => {
                                     </p>
                                 </div>
                             )}
+                            <button
+                                type="button"
+                                onClick={() => setSaveAsEvent(v => !v)}
+                                className={`w-full flex items-center gap-3 p-3 rounded-xl border transition-colors ${saveAsEvent ? 'border-primary-400 bg-primary-50 dark:bg-primary-900/20' : 'border-secondary-200 dark:border-secondary-700 hover:bg-secondary-50 dark:hover:bg-secondary-800'}`}
+                            >
+                                <div className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-colors ${saveAsEvent ? 'bg-primary-500 border-primary-500' : 'border-secondary-300 dark:border-secondary-600'}`}>
+                                    {saveAsEvent && <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>}
+                                </div>
+                                <Archive size={14} className={saveAsEvent ? 'text-primary-600 dark:text-primary-400' : 'text-secondary-400'} />
+                                <span className="text-xs font-medium text-secondary-700 dark:text-secondary-300">Guardar en historial de salidas</span>
+                            </button>
                             <div className="flex gap-3">
                                 <button
                                     onClick={() => setConfirmClose(false)}

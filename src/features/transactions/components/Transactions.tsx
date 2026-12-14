@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { LayoutList, BarChart2, Calendar, Upload, Tag, Download, Wallet, CreditCard, X } from 'lucide-react'
+import { LayoutList, BarChart2, Calendar, Upload, Tag, Download, Wallet, CreditCard, X, CheckSquare, MapPin } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 
@@ -9,6 +9,7 @@ import TransactionDetailModal from './TransactionDetailModal'
 import BulkImportModal from './BulkImportModal'
 import CategorizationReviewModal from './CategorizationReviewModal'
 import SpendingAnalysis from './spending_analysis/SpendingAnalysis'
+import CreateEventModal from '../../events/components/CreateEventModal'
 
 import { useTransactions } from '../hooks/useTransactions'
 import { exportTransactionsToCsv } from '../utils/export.utils'
@@ -57,6 +58,19 @@ const Transactions = () => {
     const [selected, setSelected] = useState<Transaction | null>(null)
     const [showImport, setShowImport] = useState(false)
     const [showReview, setShowReview] = useState(false)
+    const [selectionMode, setSelectionMode] = useState(false)
+    const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
+    const [showCreateEvent, setShowCreateEvent] = useState(false)
+
+    const toggleSelect = (id: string) => {
+        setSelectedIds(prev => {
+            const next = new Set(prev)
+            if (next.has(id)) next.delete(id); else next.add(id)
+            return next
+        })
+    }
+
+    const exitSelectionMode = () => { setSelectionMode(false); setSelectedIds(new Set()) }
 
     const { formatCurrency } = useUserPreferences()
     const { transactions, isLoading, error, refetch } = useTransactions(period)
@@ -92,6 +106,11 @@ const Transactions = () => {
         income: filteredTransactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.value, 0),
         totalExpenses: filteredTransactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.value, 0),
     }), [filteredTransactions])
+
+    const selectedTransactions = useMemo(
+        () => filteredTransactions.filter(t => selectedIds.has(t.id)),
+        [filteredTransactions, selectedIds],
+    )
 
     return (
         <div>
@@ -129,6 +148,19 @@ const Transactions = () => {
                         <Download size={15} />
                         PDF
                     </button>
+                    {activeTab === 'transactions' && (
+                        <button
+                            type="button"
+                            onClick={() => selectionMode ? exitSelectionMode() : setSelectionMode(true)}
+                            className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl transition-colors border ${selectionMode
+                                ? 'border-primary-400 bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300'
+                                : 'border-secondary-200 dark:border-secondary-700 text-secondary-700 dark:text-secondary-200 hover:bg-secondary-50 dark:hover:bg-secondary-700'
+                            }`}
+                        >
+                            <CheckSquare size={15} />
+                            {selectionMode ? 'Cancelar' : 'Seleccionar'}
+                        </button>
+                    )}
                     <button
                         type="button"
                         onClick={() => setShowImport(true)}
@@ -232,11 +264,26 @@ const Transactions = () => {
                         transactions={filteredTransactions}
                         isLoading={isLoading}
                         error={error}
-                        onTransactionClick={setSelected}
+                        onTransactionClick={selectionMode ? undefined : setSelected}
+                        selectionMode={selectionMode}
+                        selectedIds={selectedIds}
+                        onToggleSelect={toggleSelect}
                     />
                 </>
             ) : (
                 <SpendingAnalysis />
+            )}
+
+            {selectionMode && selectedIds.size > 0 && (
+                <div className="fixed bottom-6 inset-x-4 z-40 flex justify-center" style={{ bottom: 'calc(1.5rem + env(safe-area-inset-bottom))' }}>
+                    <button
+                        onClick={() => setShowCreateEvent(true)}
+                        className="flex items-center gap-3 px-5 py-3.5 bg-primary-500 text-white font-medium rounded-2xl shadow-lg hover:bg-primary-600 active:bg-primary-700 transition-all"
+                    >
+                        <MapPin size={16} className="shrink-0" />
+                        <span>Crear salida ({selectedIds.size})</span>
+                    </button>
+                </div>
             )}
 
             <TransactionDetailModal
@@ -258,6 +305,14 @@ const Transactions = () => {
                     anonymousTransfers={anonymousTransfers}
                     onClose={() => setShowReview(false)}
                     onComplete={() => { refetch(); refetchBadge() }}
+                />
+            )}
+
+            {showCreateEvent && (
+                <CreateEventModal
+                    transactions={selectedTransactions}
+                    onClose={() => setShowCreateEvent(false)}
+                    onCreated={exitSelectionMode}
                 />
             )}
         </div>

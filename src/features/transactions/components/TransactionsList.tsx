@@ -9,6 +9,9 @@ interface TransactionsListProps {
     isLoading: boolean
     error: string | null
     onTransactionClick?: (transaction: Transaction) => void
+    selectionMode?: boolean
+    selectedIds?: Set<string>
+    onToggleSelect?: (id: string) => void
 }
 
 type Filter = 'all' | TransactionType
@@ -19,7 +22,7 @@ const FILTERS: { value: Filter; label: string }[] = [
     { value: 'expense', label: 'Gastos' },
 ]
 
-const TransactionsList = ({ transactions, isLoading, error, onTransactionClick }: TransactionsListProps) => {
+const TransactionsList = ({ transactions, isLoading, error, onTransactionClick, selectionMode, selectedIds, onToggleSelect }: TransactionsListProps) => {
     const { t } = useTranslation()
     const {
         filter, setFilter,
@@ -45,12 +48,23 @@ const TransactionsList = ({ transactions, isLoading, error, onTransactionClick }
         )
         return (
             <ul className="divide-y divide-secondary-50 dark:divide-secondary-700">
-                {paginated.map(transaction => (
+                {paginated.map(transaction => {
+                    const isSelected = selectionMode && (selectedIds?.has(transaction.id) ?? false)
+                    return (
                     <li
                         key={transaction.id}
-                        onClick={() => onTransactionClick?.(transaction)}
-                        className={`flex items-center gap-4 px-5 py-3.5 hover:bg-secondary-50 dark:hover:bg-secondary-700/50 transition-colors ${onTransactionClick ? 'cursor-pointer' : ''}`}
+                        onClick={() => selectionMode ? onToggleSelect?.(transaction.id) : onTransactionClick?.(transaction)}
+                        className={`flex items-center gap-4 px-5 py-3.5 transition-colors cursor-pointer ${
+                            isSelected ? 'bg-primary-50 dark:bg-primary-900/20' : 'hover:bg-secondary-50 dark:hover:bg-secondary-700/50'
+                        }`}
                     >
+                        {selectionMode && (
+                            <div className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-colors ${
+                                isSelected ? 'bg-primary-500 border-primary-500' : 'border-secondary-300 dark:border-secondary-600'
+                            }`}>
+                                {isSelected && <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>}
+                            </div>
+                        )}
                         <div className={`p-2 rounded-lg shrink-0 ${transaction.type === 'income'
                                 ? 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400'
                                 : 'bg-red-50 dark:bg-red-900/30 text-red-500 dark:text-red-400'
@@ -114,7 +128,8 @@ const TransactionsList = ({ transactions, isLoading, error, onTransactionClick }
                             {transaction.type === 'income' ? '+' : '-'}{formatCurrency(transaction.value)}
                         </p>
                     </li>
-                ))}
+                    )
+                })}
             </ul>
         )
     }

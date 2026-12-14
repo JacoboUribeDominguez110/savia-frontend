@@ -17,6 +17,7 @@ import Projections from './features/projections/components/Projections'
 import Transactions from './features/transactions/components/Transactions'
 import Families from './features/families/components/list/Families'
 import FamilyDetail from './features/families/components/detail/FamilyDetail'
+import EventsList from './features/events/components/EventsList'
 import Profile from './features/profile/components/Profile'
 import Settings from './features/settings/components/Settings'
 import OutingsFAB from './features/outings/components/OutingsFAB'
@@ -73,6 +74,7 @@ function App() {
                 <Route path="/debts" element={<Debts />} />
                 <Route path="/goals" element={<Goals />} />
                 <Route path="/projections" element={<Projections />} />
+                <Route path="/events" element={<EventsList />} />
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/settings" element={<Settings />} />
                 <Route path="*" element={<Navigate to="/dashboard" replace />} />
