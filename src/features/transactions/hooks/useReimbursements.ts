@@ -42,6 +42,7 @@ export const useReimbursements = (expenseId: string | null) => {
     })
 
     const totalReimbursed = reimbursements.reduce((sum, r) => sum + r.value, 0)
+    const filteredLinkableIncomes = linkableIncomes.filter(i => i.value >= 1000)
 
-    return { reimbursements, linkableIncomes, isLoading, isLoadingLinkable, link, unlink, totalReimbursed }
+    return { reimbursements, linkableIncomes: filteredLinkableIncomes, isLoading, isLoadingLinkable, link, unlink, totalReimbursed }
 }
