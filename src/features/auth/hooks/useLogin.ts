@@ -50,7 +50,11 @@ export const useLogin = (): UseLoginResult => {
             dispatch(setCredentials({ user, token }))
             dispatch(setUserId(user.id))
 
-            navigate('/dashboard', { replace: true })
+            if (user.must_change_password) {
+                navigate('/change-password', { replace: true })
+            } else {
+                navigate('/dashboard', { replace: true })
+            }
         } catch (err) {
             const status = parseHttpStatus(err)
             setError(ERROR_MESSAGES[status ?? 500] ?? ERROR_MESSAGES[500])

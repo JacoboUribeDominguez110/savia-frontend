@@ -1,14 +1,18 @@
 import { useEffect, useState } from 'react'
 import { Outlet, useNavigate } from 'react-router-dom'
+import { useDispatch } from 'react-redux'
 
-import { verifyToken } from '../api/auth.api'
+import { verifyToken, getMe } from '../api/auth.api'
+import { setCredentials } from '../store/auth.slice'
 import { tokenStorage } from '../utils/token.storage'
 import webServices from '../../../utils/webservices'
+import type { AppDispatch } from '../../../store'
 
 type Status = 'checking' | 'valid'
 
 const ProtectedRoute = () => {
     const navigate = useNavigate()
+    const dispatch = useDispatch<AppDispatch>()
     const [status, setStatus] = useState<Status>('checking')
 
     useEffect(() => {
@@ -20,7 +24,11 @@ const ProtectedRoute = () => {
         }
 
         verifyToken()
-            .then(() => setStatus('valid'))
+            .then(() => getMe())
+            .then(res => {
+                dispatch(setCredentials({ user: res.data, token }))
+                setStatus('valid')
+            })
             .catch((error: Error) => {
                 const isAuthError = /HTTP 40[13]/.test(error?.message ?? '')
                 if (isAuthError) {
@@ -29,7 +37,7 @@ const ProtectedRoute = () => {
                 }
                 navigate('/login', { replace: true })
             })
-    }, [navigate])
+    }, [navigate, dispatch])
 
     if (status === 'checking') return null
 

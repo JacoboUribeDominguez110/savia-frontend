@@ -7,6 +7,9 @@ export interface AuthUser {
     id: string
     email: string
     full_name: string
+    is_admin: boolean
+    is_beta_tester: boolean
+    must_change_password: boolean
 }
 
 export interface LoginResponse {
