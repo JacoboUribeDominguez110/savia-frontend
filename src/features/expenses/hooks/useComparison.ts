@@ -6,6 +6,7 @@ import type { ComparisonResult } from '../api/expenses.api'
 
 export const useComparison = (monthYear?: string, refreshKey = 0) => {
   const userId = useSelector((state: RootState) => state.shared.user_id)
+  const transactionsTick = useSelector((state: RootState) => state.shared.transactionsTick)
   const [data, setData] = useState<ComparisonResult | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
@@ -27,7 +28,7 @@ export const useComparison = (monthYear?: string, refreshKey = 0) => {
       .then(res => { if (res.success) setData(res.data) })
       .catch(() => {})
       .finally(() => setIsLoading(false))
-  }, [userId, monthYear, isCurrentMonth, refreshKey])
+  }, [userId, monthYear, isCurrentMonth, refreshKey, transactionsTick])
 
   return { data, isLoading }
 }
