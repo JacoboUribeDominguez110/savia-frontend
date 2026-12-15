@@ -52,4 +52,5 @@ export interface SpendingAnalysisResponse {
     budget_grid: BudgetGridItem[]
     debt_grid: DebtGridItem[]
     goal_grid: GoalGridItem[]
+    owed_payments_total?: number
 }

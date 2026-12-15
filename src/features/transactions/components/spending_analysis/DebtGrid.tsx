@@ -6,6 +6,7 @@ import type { DebtGridItem } from '../../types/spending-analysis.types'
 interface DebtGridProps {
     debts: DebtGridItem[]
     onDebtClick?: (debt: DebtGridItem) => void
+    owedPaymentsTotal?: number
 }
 
 const DEBT_CATEGORY_LABEL: Record<string, string> = {
@@ -17,10 +18,10 @@ const DEBT_CATEGORY_LABEL: Record<string, string> = {
     otro:      'Otro',
 }
 
-const DebtGrid = ({ debts, onDebtClick }: DebtGridProps) => {
+const DebtGrid = ({ debts, onDebtClick, owedPaymentsTotal = 0 }: DebtGridProps) => {
     const { formatCurrency } = useUserPreferences()
 
-    if (debts.length === 0) return null
+    if (debts.length === 0 && owedPaymentsTotal === 0) return null
 
     return (
         <div className="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-200 dark:border-secondary-700 shadow-sm p-5">
@@ -33,6 +34,24 @@ const DebtGrid = ({ debts, onDebtClick }: DebtGridProps) => {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {owedPaymentsTotal > 0 && (
+                    <div className="rounded-xl p-3.5 border border-purple-200 dark:border-purple-800 bg-purple-50/30 dark:bg-purple-900/10">
+                        <div className="flex items-start justify-between mb-2.5">
+                            <div className="min-w-0 flex-1 mr-2">
+                                <p className="text-sm font-medium text-secondary-900 dark:text-white truncate">Pagos de deudas</p>
+                                <p className="text-xs text-secondary-400 dark:text-secondary-500 mt-0.5">Deudas informales</p>
+                            </div>
+                            <span className="text-xs font-semibold px-1.5 py-0.5 rounded-full border flex-shrink-0 border-purple-200 dark:border-purple-700 bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400">
+                                Obligación
+                            </span>
+                        </div>
+                        <div className="h-1.5 bg-secondary-100 dark:bg-secondary-700 rounded-full overflow-hidden mb-2" />
+                        <div className="flex justify-between text-xs text-secondary-400 dark:text-secondary-500">
+                            <span className="font-semibold text-purple-700 dark:text-purple-400">{formatCurrency(owedPaymentsTotal)}</span>
+                            <span>pagado este período</span>
+                        </div>
+                    </div>
+                )}
                 {debts.map(debt => {
                     const hasPaid = debt.paid_this_period > 0
                     const pct = debt.monthly_payment > 0

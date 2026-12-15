@@ -25,6 +25,7 @@ export const useSpendingAnalysis = (period?: TransactionPeriod) => {
         budgetGrid: data?.budget_grid ?? [],
         debtGrid: data?.debt_grid ?? [],
         goalGrid: data?.goal_grid ?? [],
+        owedPaymentsTotal: data?.owed_payments_total ?? 0,
         isLoading,
         error,
     }

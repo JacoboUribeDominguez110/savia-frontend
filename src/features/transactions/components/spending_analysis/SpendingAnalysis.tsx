@@ -38,7 +38,7 @@ const SpendingAnalysis = () => {
         try { sessionStorage.setItem(PERIOD_KEY, period) } catch { /* noop */ }
     }, [period])
     const [selected, setSelected] = useState<SelectedItem | null>(null)
-    const { globalHealth, categoryBreakdown, budgetGrid, debtGrid, goalGrid, isLoading, error } = useSpendingAnalysis(period)
+    const { globalHealth, categoryBreakdown, budgetGrid, debtGrid, goalGrid, owedPaymentsTotal, isLoading, error } = useSpendingAnalysis(period)
 
     const { data: allGoalsData } = useQuery({
         queryKey: ['goals'],
@@ -126,7 +126,7 @@ const SpendingAnalysis = () => {
             <SpendingDestination budgetGrid={budgetGrid} debtGrid={debtGrid} goalGrid={goalGrid} />
             <CategoryBreakdown categories={categoryBreakdown} totalSpent={globalHealth.spending_total} />
             <BudgetGrid budgets={budgetGrid} onBudgetClick={item => setSelected({ kind: 'budget', item })} />
-            <DebtGrid  debts={debtGrid}    onDebtClick={item  => setSelected({ kind: 'debt',   item })} />
+            <DebtGrid  debts={debtGrid}    onDebtClick={item  => setSelected({ kind: 'debt',   item })} owedPaymentsTotal={owedPaymentsTotal} />
             <GoalGrid  goals={goalGrid}    onGoalClick={item  => setSelected({ kind: 'goal',   item })} />
 
             {selected && modalProps && (

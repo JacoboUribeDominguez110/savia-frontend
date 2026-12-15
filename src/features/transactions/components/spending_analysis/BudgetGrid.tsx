@@ -22,31 +22,6 @@ const BudgetGrid = ({ budgets, onBudgetClick }: BudgetGridProps) => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {sorted.map((budget, i) => {
-                    const isVirtual = budget.budget_id === -1
-
-                    if (isVirtual) {
-                        return (
-                            <div
-                                key={i}
-                                className="rounded-xl p-3.5 border border-purple-200 dark:border-purple-800 bg-purple-50/30 dark:bg-purple-900/10"
-                            >
-                                <div className="flex items-start justify-between mb-2.5">
-                                    <div className="min-w-0 flex-1 mr-2">
-                                        <p className="text-sm font-medium text-secondary-900 dark:text-white truncate">{budget.name}</p>
-                                        <p className="text-xs text-secondary-400 dark:text-secondary-500 mt-0.5">{budget.category}</p>
-                                    </div>
-                                    <span className="text-xs font-semibold px-1.5 py-0.5 rounded-full border flex-shrink-0 border-purple-200 dark:border-purple-700 bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400">
-                                        Obligación
-                                    </span>
-                                </div>
-                                <div className="flex justify-between text-xs text-secondary-400 dark:text-secondary-500 mt-3">
-                                    <span className="text-sm font-semibold text-purple-700 dark:text-purple-400">{formatCurrency(budget.spent)}</span>
-                                    <span>pagado este período</span>
-                                </div>
-                            </div>
-                        )
-                    }
-
                     const status = statusConfig(budget, formatCurrency)
                     const isOver = budget.percentage_used > 100
                     const isClose = budget.percentage_used >= 75 && !isOver
