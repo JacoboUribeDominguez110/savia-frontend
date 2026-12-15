@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { X, Plus, Trash2, CheckCircle2, ChevronRight, AlertCircle, Pencil, Archive } from 'lucide-react'
+import { X, Plus, Trash2, CheckCircle2, ChevronRight, AlertCircle, Pencil, Archive, Link2, Unlink } from 'lucide-react'
 import { useOutings } from '../hooks/useOutings'
 import { useEvents } from '../../events/hooks/useEvents'
+import { useTransactions } from '../../transactions/hooks/useTransactions'
 import type { Outing, OutingItem } from '../types/outings.types'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 
@@ -32,12 +33,17 @@ const OutingDrawer = ({ isOpen, outing, onClose, onShowAll }: Props) => {
     const [confirmClose, setConfirmClose] = useState(false)
     const [saveAsEvent, setSaveAsEvent] = useState(false)
     const [isSaving, setIsSaving] = useState(false)
+    const [linkingItemId, setLinkingItemId] = useState<string | null>(null)
+    const [txSearch, setTxSearch] = useState('')
+    const { transactions } = useTransactions(`month:${outing.date.slice(0, 7)}`)
 
     if (!isOpen) return null
 
     const totalEstimated = outing.items.reduce((s, i) => s + (i.estimated_value ?? 0), 0)
     const totalActual = outing.items.reduce((s, i) => s + (i.actual_value ?? 0), 0)
     const allFilled = outing.items.length > 0 && outing.items.every(i => i.actual_value !== null)
+    const expenseTxs = transactions.filter(t => t.type === 'expense')
+    const linkedTxIds = new Set(outing.items.map(i => i.transaction_id).filter((id): id is string => id !== null))
 
     const handleAddItem = async () => {
         if (!addForm.name.trim()) return
@@ -80,6 +86,23 @@ const OutingDrawer = ({ isOpen, outing, onClose, onShowAll }: Props) => {
 
     const handleDeleteItem = async (itemId: string) => {
         await deleteItem(outing.id, itemId)
+    }
+
+    const handleLinkTransaction = async (item: OutingItem, txId: string, txValue: number) => {
+        await updateItem(outing.id, item.id, {
+            transaction_id: txId,
+            actual_value: txValue,
+            status: 'matched',
+        })
+        setLinkingItemId(null)
+        setTxSearch('')
+    }
+
+    const handleUnlinkTransaction = async (item: OutingItem) => {
+        await updateItem(outing.id, item.id, {
+            transaction_id: null,
+            status: 'draft',
+        })
     }
 
     const handleClose = async () => {
@@ -224,41 +247,102 @@ const OutingDrawer = ({ isOpen, outing, onClose, onShowAll }: Props) => {
                                         </div>
                                     </div>
                                 ) : (
-                                    <div className="flex items-center gap-3 p-3">
-                                        <div className={`w-2 h-2 rounded-full shrink-0 ${item.actual_value !== null ? 'bg-primary-500' : 'bg-secondary-300 dark:bg-secondary-600'}`} />
-                                        <div className="flex-1 min-w-0">
-                                            <p className="text-sm font-medium text-secondary-800 dark:text-secondary-200 truncate">{item.name}</p>
-                                            <div className="flex gap-3 mt-0.5">
-                                                {item.estimated_value !== null && (
-                                                    <span className="text-xs text-secondary-400">
-                                                        Est: {formatCurrency(item.estimated_value)}
-                                                    </span>
+                                    <>
+                                        <div className="flex items-center gap-3 p-3">
+                                            <div className={`w-2 h-2 rounded-full shrink-0 ${item.actual_value !== null ? 'bg-primary-500' : 'bg-secondary-300 dark:bg-secondary-600'}`} />
+                                            <div className="flex-1 min-w-0">
+                                                <p className="text-sm font-medium text-secondary-800 dark:text-secondary-200 truncate">{item.name}</p>
+                                                <div className="flex gap-3 mt-0.5">
+                                                    {item.estimated_value !== null && (
+                                                        <span className="text-xs text-secondary-400">
+                                                            Est: {formatCurrency(item.estimated_value)}
+                                                        </span>
+                                                    )}
+                                                    {item.actual_value !== null && (
+                                                        <span className="text-xs text-primary-600 dark:text-primary-400 font-medium">
+                                                            Real: {formatCurrency(item.actual_value)}
+                                                        </span>
+                                                    )}
+                                                    {item.actual_value === null && item.estimated_value === null && (
+                                                        <span className="text-xs text-secondary-400">Sin valor</span>
+                                                    )}
+                                                </div>
+                                            </div>
+                                            <div className="flex items-center gap-1 shrink-0">
+                                                {item.transaction_id ? (
+                                                    <button
+                                                        onClick={() => handleUnlinkTransaction(item)}
+                                                        title="Desvincular transacción"
+                                                        className="p-1.5 text-primary-500 hover:text-red-500 transition-colors"
+                                                    >
+                                                        <Unlink size={13} />
+                                                    </button>
+                                                ) : (
+                                                    <button
+                                                        onClick={() => { setTxSearch(''); setLinkingItemId(linkingItemId === item.id ? null : item.id) }}
+                                                        title="Vincular transacción"
+                                                        className={`p-1.5 transition-colors ${linkingItemId === item.id ? 'text-primary-500' : 'text-secondary-400 hover:text-primary-500'}`}
+                                                    >
+                                                        <Link2 size={13} />
+                                                    </button>
                                                 )}
-                                                {item.actual_value !== null && (
-                                                    <span className="text-xs text-primary-600 dark:text-primary-400 font-medium">
-                                                        Real: {formatCurrency(item.actual_value)}
-                                                    </span>
-                                                )}
-                                                {item.actual_value === null && item.estimated_value === null && (
-                                                    <span className="text-xs text-secondary-400">Sin valor</span>
-                                                )}
+                                                <button
+                                                    onClick={() => startEdit(item)}
+                                                    className="p-1.5 text-secondary-400 hover:text-secondary-600 dark:hover:text-secondary-200 transition-colors"
+                                                >
+                                                    <Pencil size={13} />
+                                                </button>
+                                                <button
+                                                    onClick={() => handleDeleteItem(item.id)}
+                                                    className="p-1.5 text-secondary-400 hover:text-red-500 transition-colors"
+                                                >
+                                                    <Trash2 size={13} />
+                                                </button>
                                             </div>
                                         </div>
-                                        <div className="flex items-center gap-1 shrink-0">
-                                            <button
-                                                onClick={() => startEdit(item)}
-                                                className="p-1.5 text-secondary-400 hover:text-secondary-600 dark:hover:text-secondary-200 transition-colors"
-                                            >
-                                                <Pencil size={13} />
-                                            </button>
-                                            <button
-                                                onClick={() => handleDeleteItem(item.id)}
-                                                className="p-1.5 text-secondary-400 hover:text-red-500 transition-colors"
-                                            >
-                                                <Trash2 size={13} />
-                                            </button>
-                                        </div>
-                                    </div>
+                                        {linkingItemId === item.id && (
+                                            <div className="border-t border-secondary-100 dark:border-secondary-700 p-3 bg-secondary-50 dark:bg-secondary-800/50">
+                                                <p className="text-xs font-medium text-secondary-500 dark:text-secondary-400 mb-2">Vincular transacción:</p>
+                                                <input
+                                                    type="text"
+                                                    value={txSearch}
+                                                    onChange={e => setTxSearch(e.target.value)}
+                                                    placeholder="Buscar..."
+                                                    autoFocus
+                                                    className="w-full px-2.5 py-1.5 mb-2 border border-secondary-200 dark:border-secondary-600 rounded-lg text-xs bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white placeholder-secondary-400 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                                                />
+                                                <div className="max-h-36 overflow-y-auto space-y-0.5">
+                                                    {expenseTxs
+                                                        .filter(t => !linkedTxIds.has(t.id))
+                                                        .filter(t => !txSearch || (t.display_name ?? t.name).toLowerCase().includes(txSearch.toLowerCase()))
+                                                        .slice(0, 15)
+                                                        .map(t => (
+                                                            <button
+                                                                key={t.id}
+                                                                onClick={() => handleLinkTransaction(item, t.id, t.value)}
+                                                                className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors text-left"
+                                                            >
+                                                                <span className="text-xs text-secondary-700 dark:text-secondary-300 truncate">
+                                                                    {t.display_name ?? t.name}
+                                                                </span>
+                                                                <div className="flex items-center gap-1.5 shrink-0">
+                                                                    <span className="text-xs text-secondary-400">
+                                                                        {new Date(t.date.slice(0, 10) + 'T12:00:00').toLocaleDateString('es-CO', { day: '2-digit', month: 'short' })}
+                                                                    </span>
+                                                                    <span className="text-xs font-semibold text-secondary-700 dark:text-secondary-200">
+                                                                        {formatCurrency(t.value)}
+                                                                    </span>
+                                                                </div>
+                                                            </button>
+                                                        ))
+                                                    }
+                                                    {expenseTxs.filter(t => !linkedTxIds.has(t.id)).length === 0 && (
+                                                        <p className="text-xs text-secondary-400 text-center py-2">Sin transacciones este mes</p>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        )}
+                                    </>
                                 )}
                             </div>
                         ))}
