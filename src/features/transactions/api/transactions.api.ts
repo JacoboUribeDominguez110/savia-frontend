@@ -179,3 +179,30 @@ export const unlinkReimbursement = (expenseId: string, incomeId: string, userId:
         method: 'DELETE',
         data: { user_id: userId },
     })
+
+export interface LinkedExpenseRef {
+    id: string
+    name: string
+    value: number
+}
+
+export interface IncomeSummaryItem {
+    id: string
+    name: string
+    display_name: string | null
+    value: number
+    date: string
+    is_reimbursement: boolean
+    linked_expenses: LinkedExpenseRef[]
+}
+
+export interface IncomeSummaryResult {
+    linked: IncomeSummaryItem[]
+    unlinked: IncomeSummaryItem[]
+}
+
+export const fetchIncomeSummary = (userId: string, period?: string) =>
+    webServices.GetData<ApiResponse<IncomeSummaryResult>>({
+        endpoint: `/api/transactions/incomes/summary/${userId}`,
+        params: period ? { period } : undefined,
+    })

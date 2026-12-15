@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { LayoutList, BarChart2, Calendar, Upload, Tag, Download, CreditCard, X, CheckSquare, MapPin } from 'lucide-react'
+import { LayoutList, BarChart2, Calendar, Upload, Tag, Download, CreditCard, X, CheckSquare, MapPin, TrendingUp } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 
@@ -9,6 +9,7 @@ import TransactionDetailModal from './TransactionDetailModal'
 import BulkImportModal from './BulkImportModal'
 import CategorizationReviewModal from './CategorizationReviewModal'
 import SpendingAnalysis from './spending_analysis/SpendingAnalysis'
+import IncomesTab from './IncomesTab'
 import CreateEventModal from '../../events/components/CreateEventModal'
 
 import { useTransactions } from '../hooks/useTransactions'
@@ -20,7 +21,7 @@ import { useUserPreferences } from '../../profile/context/UserPreferencesContext
 import type { Transaction, TransactionPeriod } from '../types/transactions.types'
 import { generatePeriodOptions } from '../types/transactions.types'
 
-type Tab = 'transactions' | 'analysis'
+type Tab = 'transactions' | 'analysis' | 'incomes'
 
 const TAB_KEY = 'savia_tx_tab'
 
@@ -29,6 +30,7 @@ const Transactions = () => {
     const TABS: { id: Tab; label: string; icon: typeof LayoutList }[] = [
         { id: 'transactions', label: t('transactions.tabList'), icon: LayoutList },
         { id: 'analysis', label: t('transactions.tabAnalysis'), icon: BarChart2 },
+        { id: 'incomes', label: 'Ingresos', icon: TrendingUp },
     ]
 
     const [searchParams, setSearchParams] = useSearchParams()
@@ -208,7 +210,9 @@ const Transactions = () => {
                 })}
             </div>
 
-            {activeTab === 'transactions' ? (
+            {activeTab === 'incomes' ? (
+                <IncomesTab />
+            ) : activeTab === 'transactions' ? (
                 <div className="flex gap-5 items-start">
                     {/* Sidebar de filtros — solo desktop */}
                     <aside className="hidden md:flex flex-col gap-4 w-44 shrink-0 sticky top-24 bg-white dark:bg-secondary-800 rounded-2xl p-4 border border-secondary-100 dark:border-secondary-700 shadow-sm">
