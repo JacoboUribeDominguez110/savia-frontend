@@ -42,7 +42,20 @@ const EventDetailModal = ({ event, allEvents, onClose }: Props) => {
     const diffPct = similar && similar.total > 0 ? ((diff! / similar.total) * 100) : null
 
     const existingIds = new Set(event.transactions.map(t => t.id))
-    const available = transactions.filter(t => !existingIds.has(t.id))
+    const eventMs = new Date(event.date + 'T12:00:00').getTime()
+    const available = [...transactions]
+        .filter(t => !existingIds.has(t.id))
+        .sort((a, b) => {
+            const aMs = new Date(a.date.slice(0, 10) + 'T12:00:00').getTime()
+            const bMs = new Date(b.date.slice(0, 10) + 'T12:00:00').getTime()
+            return Math.abs(aMs - eventMs) - Math.abs(bMs - eventMs)
+        })
+
+    const netTotal = event.transactions.reduce((sum, tx) => {
+        if (tx.type !== 'expense') return sum
+        return sum + (tx.value - (tx.total_reimbursed ?? 0))
+    }, 0)
+    const hasReimbursements = event.transactions.some(tx => (tx.total_reimbursed ?? 0) > 0)
 
     const togglePending = (id: string) => {
         setPendingIds(prev => {
@@ -102,9 +115,17 @@ const EventDetailModal = ({ event, allEvents, onClose }: Props) => {
                 {/* Total */}
                 <div className="px-4 py-3 bg-secondary-50 dark:bg-secondary-800/50 border-b border-secondary-100 dark:border-secondary-700 shrink-0">
                     <div className="flex items-center justify-between">
-                        <span className="text-xs text-secondary-500 dark:text-secondary-400">Total gastado</span>
+                        <span className="text-xs text-secondary-500 dark:text-secondary-400">
+                            {hasReimbursements ? 'Total bruto' : 'Total gastado'}
+                        </span>
                         <span className="text-lg font-bold text-secondary-900 dark:text-white">{formatCurrency(event.total)}</span>
                     </div>
+                    {hasReimbursements && (
+                        <div className="flex items-center justify-between mt-1">
+                            <span className="text-xs text-primary-600 dark:text-primary-400">Neto (con reembolsos)</span>
+                            <span className="text-sm font-semibold text-primary-600 dark:text-primary-400">{formatCurrency(netTotal)}</span>
+                        </div>
+                    )}
 
                     {similar && diff !== null && diffPct !== null && (
                         <div className={`flex items-center gap-1.5 mt-2 text-xs font-medium ${diff > 0 ? 'text-red-500 dark:text-red-400' : 'text-primary-600 dark:text-primary-400'}`}>
@@ -218,9 +239,22 @@ const EventDetailModal = ({ event, allEvents, onClose }: Props) => {
                                         </div>
                                     </div>
                                     <div className="flex items-center gap-1 shrink-0">
-                                        <span className={`text-sm font-semibold ${tx.type === 'income' ? 'text-emerald-600 dark:text-emerald-400' : 'text-secondary-700 dark:text-secondary-200'}`}>
-                                            {tx.type === 'income' ? '+' : '-'}{formatCurrency(tx.value)}
-                                        </span>
+                                        <div className="flex flex-col items-end">
+                                            {tx.type === 'expense' && tx.total_reimbursed > 0 ? (
+                                                <>
+                                                    <span className="text-sm font-semibold text-primary-600 dark:text-primary-400">
+                                                        -{formatCurrency(tx.value - tx.total_reimbursed)}
+                                                    </span>
+                                                    <span className="text-[10px] text-secondary-400 dark:text-secondary-500 line-through">
+                                                        {formatCurrency(tx.value)}
+                                                    </span>
+                                                </>
+                                            ) : (
+                                                <span className={`text-sm font-semibold ${tx.type === 'income' ? 'text-emerald-600 dark:text-emerald-400' : 'text-secondary-700 dark:text-secondary-200'}`}>
+                                                    {tx.type === 'income' ? '+' : '-'}{formatCurrency(tx.value)}
+                                                </span>
+                                            )}
+                                        </div>
                                         <button
                                             onClick={() => removeTransaction(event.id, tx.id)}
                                             className="p-1 ml-1 text-secondary-300 hover:text-red-500 dark:hover:text-red-400 transition-colors"

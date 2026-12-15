@@ -7,6 +7,7 @@ export interface EventTransaction {
   type: string
   budget_name: string | null
   category_name: string | null
+  total_reimbursed: number
 }
 
 export interface EventWithTransactions {

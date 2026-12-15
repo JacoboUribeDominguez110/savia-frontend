@@ -15,10 +15,15 @@ const CreateEventModal = ({ transactions, onClose, onCreated }: Props) => {
     const { createEvent, isCreating } = useEvents()
     const { formatCurrency } = useUserPreferences()
     const [name, setName] = useState('')
-    const [date, setDate] = useState(new Date().toISOString().split('T')[0])
+    const [date, setDate] = useState(() => {
+        const dates = transactions.map(t => t.date.slice(0, 10)).filter(Boolean)
+        return dates.length > 0 ? [...dates].sort()[0] : new Date().toISOString().split('T')[0]
+    })
     const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
     const total = transactions.reduce((sum, t) => sum + (t.type === 'expense' ? t.value : 0), 0)
+    const netTotal = transactions.reduce((sum, t) => sum + (t.type === 'expense' ? Math.max(0, t.value - t.total_reimbursed) : 0), 0)
+    const hasReimbursements = transactions.some(t => t.total_reimbursed > 0)
 
     const handleSubmit = async () => {
         if (!name.trim()) return
@@ -49,6 +54,7 @@ const CreateEventModal = ({ transactions, onClose, onCreated }: Props) => {
                         </p>
                         <p className="text-xs text-secondary-500 dark:text-secondary-400">
                             Total gastos: {formatCurrency(total)}
+                            {hasReimbursements && ` · Neto: ${formatCurrency(netTotal)}`}
                         </p>
                     </div>
                 </div>
