@@ -132,6 +132,12 @@ const PlanningView = () => {
         )
     }
 
+    const totalPlanned = budgets.reduce((s, b) => s + getPlannedAmount(getKey(b.type, b.id), b.currentAmount), 0)
+    const sortedByPlanned = [...budgets].sort((a, b) =>
+        getPlannedAmount(getKey(b.type, b.id), b.currentAmount) -
+        getPlannedAmount(getKey(a.type, a.id), a.currentAmount)
+    )
+
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
@@ -220,6 +226,43 @@ const PlanningView = () => {
                     })}
                 </div>
             </div>
+
+            {budgets.length > 0 && totalPlanned > 0 && (
+                <div className="bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-100 dark:border-secondary-700 p-4 space-y-3">
+                    <div className="flex items-center justify-between">
+                        <h4 className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide">
+                            Distribución del plan
+                        </h4>
+                        <span className="text-xs font-semibold text-secondary-700 dark:text-secondary-300">
+                            {formatCurrency(totalPlanned)}
+                        </span>
+                    </div>
+                    <div className="space-y-2">
+                        {sortedByPlanned.map(b => {
+                            const key = getKey(b.type, b.id)
+                            const amount = getPlannedAmount(key, b.currentAmount)
+                            const pct = (amount / totalPlanned) * 100
+
+                            return (
+                                <div key={key} className="flex items-center gap-2">
+                                    <span className="w-28 text-xs text-secondary-600 dark:text-secondary-400 truncate shrink-0 text-right" title={b.name}>
+                                        {b.name}
+                                    </span>
+                                    <div className="flex-1 bg-secondary-100 dark:bg-secondary-700 rounded-full h-3.5 overflow-hidden">
+                                        <div
+                                            className="h-full bg-primary-500 dark:bg-primary-400 rounded-full transition-all duration-300"
+                                            style={{ width: `${pct}%` }}
+                                        />
+                                    </div>
+                                    <span className="w-9 text-xs text-right text-secondary-500 dark:text-secondary-400 shrink-0">
+                                        {pct.toFixed(0)}%
+                                    </span>
+                                </div>
+                            )
+                        })}
+                    </div>
+                </div>
+            )}
 
             {budgets.length === 0 && (
                 <div className="text-center py-12 text-secondary-400">
