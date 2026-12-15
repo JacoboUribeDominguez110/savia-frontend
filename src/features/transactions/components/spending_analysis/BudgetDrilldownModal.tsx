@@ -95,7 +95,7 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
     const renderItems: RenderItem[] = [
         ...withoutEvent.map(tx => ({ _type: 'tx' as const, tx })),
         ...[...eventGroupsMap.entries()].flatMap(([eventId, group]) => [
-            { _type: 'header' as const, name: group.name, eventId, txTotal: group.txs.reduce((s, t) => s + t.value, 0) },
+            { _type: 'header' as const, name: group.name, eventId, txTotal: group.txs.reduce((s, t) => s + (t.value - (t.total_reimbursed ?? 0)), 0) },
             ...(collapsedEvents.has(eventId) ? [] : group.txs.map(tx => ({ _type: 'tx' as const, tx }))),
         ]),
     ]
