@@ -6,6 +6,8 @@ import { splitTransaction } from '../api/transactions.api'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import { useToast } from '../../../hooks/useToast'
 import type { Transaction } from '../types/transactions.types'
+import type { Debt } from '../../debts/types/debts.types'
+import type { Goal } from '../../goals/hooks/useGoals'
 
 interface Budget {
     id: string | number
@@ -16,6 +18,8 @@ interface Budget {
 interface Props {
     transaction: Transaction
     budgets: Budget[]
+    debts: Debt[]
+    goals: Goal[]
     onSuccess: () => void
     onClose: () => void
 }
@@ -23,20 +27,27 @@ interface Props {
 interface PartForm {
     name: string
     value: string
-    budget_id: string
+    destination: string // '' | 'budget:{id}' | 'debt:{id}' | 'goal:{id}'
+}
+
+function encodeDestination(tx: Transaction): string {
+    if (tx.budget_id) return `budget:${tx.budget_id}`
+    if (tx.debt_id) return `debt:${tx.debt_id}`
+    if (tx.goal_id) return `goal:${tx.goal_id}`
+    return ''
 }
 
 function initParts(tx: Transaction): PartForm[] {
     const displayName = tx.display_name ?? tx.name
     const half = Math.round(tx.value / 2 * 100) / 100
-    const budgetId = tx.budget_id ? String(tx.budget_id) : ''
+    const destination = encodeDestination(tx)
     return [
-        { name: displayName, value: String(half), budget_id: budgetId },
-        { name: displayName, value: String(tx.value - half), budget_id: budgetId },
+        { name: displayName, value: String(half), destination },
+        { name: displayName, value: String(tx.value - half), destination },
     ]
 }
 
-const SplitTransactionModal = ({ transaction, budgets, onSuccess, onClose }: Props) => {
+const SplitTransactionModal = ({ transaction, budgets, debts, goals, onSuccess, onClose }: Props) => {
     const { formatCurrency } = useUserPreferences()
     const { showSuccess, showError } = useToast()
     const [parts, setParts] = useState<PartForm[]>(() => initParts(transaction))
@@ -51,7 +62,7 @@ const SplitTransactionModal = ({ transaction, budgets, onSuccess, onClose }: Pro
         setParts(prev => prev.map((p, idx) => idx === i ? { ...p, [field]: val } : p))
 
     const addPart = () =>
-        setParts(prev => [...prev, { name: transaction.display_name ?? transaction.name, value: '', budget_id: transaction.budget_id ? String(transaction.budget_id) : '' }])
+        setParts(prev => [...prev, { name: transaction.display_name ?? transaction.name, value: '', destination: encodeDestination(transaction) }])
 
     const removePart = (i: number) =>
         setParts(prev => prev.filter((_, idx) => idx !== i))
@@ -60,11 +71,16 @@ const SplitTransactionModal = ({ transaction, budgets, onSuccess, onClose }: Pro
         if (!isValid) return
         try {
             setIsSplitting(true)
-            await splitTransaction(transaction.id, parts.map(p => ({
-                name: p.name.trim(),
-                value: Number(p.value),
-                budget_id: p.budget_id ? Number(p.budget_id) : null,
-            })))
+            await splitTransaction(transaction.id, parts.map(p => {
+                const dest = p.destination
+                return {
+                    name: p.name.trim(),
+                    value: Number(p.value),
+                    budget_id: dest.startsWith('budget:') ? Number(dest.slice(7)) : null,
+                    debt_id: dest.startsWith('debt:') ? dest.slice(5) : null,
+                    goal_id: dest.startsWith('goal:') ? dest.slice(5) : null,
+                }
+            }))
             showSuccess('Dividido', `Transacción dividida en ${parts.length} partes`)
             onSuccess()
         } catch {
@@ -118,14 +134,32 @@ const SplitTransactionModal = ({ transaction, budgets, onSuccess, onClose }: Pro
                                     />
                                 </div>
                                 <select
-                                    value={part.budget_id}
-                                    onChange={e => updatePart(i, 'budget_id', e.target.value)}
+                                    value={part.destination}
+                                    onChange={e => updatePart(i, 'destination', e.target.value)}
                                     className="flex-1 px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg text-sm bg-white dark:bg-secondary-700 text-secondary-700 dark:text-secondary-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
                                 >
-                                    <option value="">Sin presupuesto</option>
-                                    {budgets.map(b => (
-                                        <option key={b.id} value={b.id}>{b.name} ({b.type})</option>
-                                    ))}
+                                    <option value="">Sin asignar</option>
+                                    {budgets.length > 0 && (
+                                        <optgroup label="Presupuestos">
+                                            {budgets.map(b => (
+                                                <option key={`budget:${b.id}`} value={`budget:${b.id}`}>{b.name} ({b.type})</option>
+                                            ))}
+                                        </optgroup>
+                                    )}
+                                    {debts.length > 0 && (
+                                        <optgroup label="Deudas">
+                                            {debts.map(d => (
+                                                <option key={`debt:${d.id}`} value={`debt:${d.id}`}>{d.name}</option>
+                                            ))}
+                                        </optgroup>
+                                    )}
+                                    {goals.length > 0 && (
+                                        <optgroup label="Objetivos">
+                                            {goals.map(g => (
+                                                <option key={`goal:${g.id}`} value={`goal:${g.id}`}>{g.title}</option>
+                                            ))}
+                                        </optgroup>
+                                    )}
                                 </select>
                             </div>
                         </div>

@@ -121,6 +121,8 @@ export interface SplitPart {
     name: string
     value: number
     budget_id: number | null
+    debt_id?: string | null
+    goal_id?: string | null
 }
 
 export const getAnonymousTransfers = (userId: string) =>

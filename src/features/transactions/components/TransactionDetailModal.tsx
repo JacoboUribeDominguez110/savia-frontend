@@ -502,6 +502,8 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
                 <SplitTransactionModal
                     transaction={transaction}
                     budgets={[...activeBudgets, ...archivedBudgets]}
+                    debts={debts}
+                    goals={activeGoals}
                     onSuccess={() => { onSuccess(); onClose() }}
                     onClose={() => setShowSplit(false)}
                 />
