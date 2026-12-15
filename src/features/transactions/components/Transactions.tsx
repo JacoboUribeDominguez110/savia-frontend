@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { LayoutList, BarChart2, Calendar, Upload, Tag, Download, CreditCard, X, CheckSquare, MapPin, TrendingUp } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
@@ -89,6 +89,19 @@ const Transactions = () => {
     const { formatCurrency } = useUserPreferences()
     const { transactions, isLoading, error, refetch } = useTransactions(period)
     const { groups: uncategorizedGroups, anonymousTransfers, count: uncategorizedCount, refetch: refetchBadge } = useUncategorizedBadge()
+
+    const savedScrollRef = useRef(0)
+    const handleTransactionSuccess = () => {
+        savedScrollRef.current = window.scrollY
+        refetch()
+    }
+    useEffect(() => {
+        if (!isLoading && savedScrollRef.current > 0) {
+            const y = savedScrollRef.current
+            savedScrollRef.current = 0
+            requestAnimationFrame(() => window.scrollTo({ top: y, behavior: 'instant' }))
+        }
+    }, [isLoading])
 
     const budgetOptions = useMemo(() => {
         const seen = new Set<string>()
@@ -356,7 +369,7 @@ const Transactions = () => {
             <TransactionDetailModal
                 transaction={selected}
                 onClose={() => setSelected(null)}
-                onSuccess={refetch}
+                onSuccess={handleTransactionSuccess}
             />
 
             {showImport && (
