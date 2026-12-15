@@ -68,6 +68,12 @@ const OwedCard = ({ item, onEdit, onDelete, onMarkPaid, onArchive }: OwedCardPro
             {expanded && (
                 <div className="px-5 pb-5 border-t border-secondary-100 dark:border-secondary-600">
                     <div className="grid grid-cols-2 gap-x-6 gap-y-4 mt-4">
+                        {item.loan_date && (
+                            <div className="col-span-2">
+                                <p className="text-xs text-secondary-400 dark:text-secondary-500 mb-0.5">Fecha del préstamo</p>
+                                <p className="text-sm font-medium text-secondary-800 dark:text-secondary-200">{formatDate(item.loan_date)}</p>
+                            </div>
+                        )}
                         <div>
                             <p className="text-xs text-secondary-400 dark:text-secondary-500 mb-0.5">Último pago</p>
                             <p className="text-sm font-medium text-secondary-800 dark:text-secondary-200">{formatDate(item.last_payment_date)}</p>

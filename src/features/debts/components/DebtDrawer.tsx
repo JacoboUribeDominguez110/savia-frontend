@@ -33,7 +33,7 @@ interface DebtForm {
 }
 
 interface OwedForm {
-    name: string; amount: string; last_payment_date: string
+    name: string; amount: string; loan_date: string; last_payment_date: string
     expected_payment_date: string; notes: string; status: OwedStatus
     direction: 'lent' | 'borrowed'
 }
@@ -46,7 +46,7 @@ const emptyDebt: DebtForm = {
 }
 
 const emptyOwed = (direction: 'lent' | 'borrowed' = 'lent'): OwedForm => ({
-    name: '', amount: '', last_payment_date: '', expected_payment_date: '', notes: '', status: 'pending', direction,
+    name: '', amount: '', loan_date: '', last_payment_date: '', expected_payment_date: '', notes: '', status: 'pending', direction,
 })
 
 // ─── Drawer ────────────────────────────────────────────────────────────────────
@@ -80,6 +80,7 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
             const o = drawer.item
             setOwedForm({
                 name: o.name, amount: String(o.amount),
+                loan_date: o.loan_date ?? '',
                 last_payment_date: o.last_payment_date ?? '',
                 expected_payment_date: o.expected_payment_date ?? '',
                 notes: o.notes ?? '', status: o.status,
@@ -143,6 +144,7 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
         onSaveOwed({
             name: owedForm.name, amount: parseFloat(owedForm.amount) || 0,
             direction: owedForm.direction,
+            loan_date: owedForm.loan_date || null,
             last_payment_date: owedForm.last_payment_date || null,
             expected_payment_date: owedForm.expected_payment_date || null,
             notes: owedForm.notes, status: owedForm.status,
@@ -360,6 +362,10 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
                             <div className="col-span-2">
                                 <Label>Monto *</Label>
                                 <Input type="number" min="0" placeholder="0" value={owedForm.amount} onChange={of('amount')} />
+                            </div>
+                            <div className="col-span-2">
+                                <Label>Fecha del préstamo</Label>
+                                <Input type="date" value={owedForm.loan_date} onChange={of('loan_date')} />
                             </div>
                             <div>
                                 <Label>Último pago</Label>

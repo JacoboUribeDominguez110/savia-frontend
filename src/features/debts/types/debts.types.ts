@@ -23,6 +23,7 @@ export interface Debt {
     end_date: string | null
     due_date: number | null
     category: DebtCategory
+    is_archived?: boolean
     linked_transactions?: DebtTransaction[]
     created_at?: string
     updated_at?: string
@@ -34,6 +35,7 @@ export interface OwedItem {
     amount: number
     direction?: 'lent' | 'borrowed'
     transaction_id?: string | null
+    loan_date?: string | null
     last_payment_date: string | null
     expected_payment_date: string | null
     notes: string | null
