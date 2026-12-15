@@ -97,6 +97,11 @@ const TransactionsList = ({ transactions, isLoading, error, onTransactionClick, 
                                         Préstamo
                                     </span>
                                 )}
+                                {transaction.event_name && (
+                                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400">
+                                        {transaction.event_name}
+                                    </span>
+                                )}
                                 {(transaction.budget_name || transaction.category_name) && transaction.date && (
                                     <span className="text-xs text-secondary-300 dark:text-secondary-600">·</span>
                                 )}

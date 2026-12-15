@@ -68,4 +68,6 @@ export interface Transaction {
     notes: string | null
     real_date: string | null
     created_at: string
+    event_id: string | null
+    event_name: string | null
 }

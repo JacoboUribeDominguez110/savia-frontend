@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowRightLeft, Receipt, X, Pencil, Check, CheckCircle2 } from 'lucide-react'
+import { ArrowRightLeft, Receipt, X, Pencil, Check, CheckCircle2, MapPin } from 'lucide-react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useQueryClient } from '@tanstack/react-query'
 
@@ -71,6 +71,26 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
     const visible = hideReviewed ? filtered.filter(t => !reviewedIds.has(t.id)) : filtered
     const total = filtered.reduce((s, t) => s + (t.value - (t.total_reimbursed ?? 0)), 0)
     const reviewedCount = reviewedIds.size
+
+    type RenderItem =
+        | { _type: 'tx'; tx: Transaction }
+        | { _type: 'header'; name: string; txTotal: number }
+    const withoutEvent = visible.filter(t => !t.event_id)
+    const withEvent = visible.filter(t => !!t.event_id)
+    const eventGroupsMap = new Map<string, { name: string; txs: Transaction[] }>()
+    for (const tx of withEvent) {
+        if (!eventGroupsMap.has(tx.event_id!)) {
+            eventGroupsMap.set(tx.event_id!, { name: tx.event_name!, txs: [] })
+        }
+        eventGroupsMap.get(tx.event_id!)!.txs.push(tx)
+    }
+    const renderItems: RenderItem[] = [
+        ...withoutEvent.map(tx => ({ _type: 'tx' as const, tx })),
+        ...[...eventGroupsMap.values()].flatMap(group => [
+            { _type: 'header' as const, name: group.name, txTotal: group.txs.reduce((s, t) => s + t.value, 0) },
+            ...group.txs.map(tx => ({ _type: 'tx' as const, tx })),
+        ]),
+    ]
 
     const handleTransfer = async (tx: Transaction, target: TransferTarget) => {
         setTransferring(true)
@@ -165,7 +185,17 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
                             </p>
                         </div>
                     ) : (
-                        visible.map(tx => (
+                        renderItems.map((item, idx) => {
+                            if (item._type === 'header') return (
+                                <div key={`h-${item.name}-${idx}`} className="flex items-center gap-2 px-1 py-1.5 mt-1">
+                                    <MapPin size={11} className="text-primary-500 shrink-0" />
+                                    <span className="text-xs font-semibold text-primary-600 dark:text-primary-400 truncate">{item.name}</span>
+                                    <div className="flex-1 h-px bg-secondary-100 dark:bg-secondary-700" />
+                                    <span className="text-xs text-secondary-400 dark:text-secondary-500 shrink-0">{formatCurrency(item.txTotal)}</span>
+                                </div>
+                            )
+                            const tx = item.tx
+                            return (
                             <div key={tx.id} className="rounded-xl border border-secondary-100 dark:border-secondary-700 overflow-hidden">
                                 <div className="flex items-center gap-3 p-3">
                                     <div className="flex-1 min-w-0">
@@ -317,7 +347,8 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
                                     </div>
                                 )}
                             </div>
-                        ))
+                        )
+                        })
                     )}
                 </div>
 
