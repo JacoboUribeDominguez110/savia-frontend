@@ -10,7 +10,6 @@ import DebtList from './DebtList'
 import DebtSidebar from './DebtSidebar'
 import DebtInsights from './DebtInsights'
 import DebtDrawer from './DebtDrawer'
-import OwedCard from './OwedCard'
 
 const Debts = () => {
     const { t } = useTranslation()
