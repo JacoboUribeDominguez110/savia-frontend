@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowRightLeft, Receipt, X, Pencil, Check, CheckCircle2, MapPin } from 'lucide-react'
+import { ArrowRightLeft, Receipt, X, Pencil, Check, CheckCircle2, MapPin, ChevronDown } from 'lucide-react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useQueryClient } from '@tanstack/react-query'
 
@@ -49,6 +49,7 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
     const [hideReviewed, setHideReviewed] = useState(() => {
         try { return sessionStorage.getItem(`${storageKey}_hide`) === '1' } catch { return false }
     })
+    const [collapsedEvents, setCollapsedEvents] = useState<Set<string>>(new Set())
 
     useEffect(() => {
         try {
@@ -74,7 +75,7 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
 
     type RenderItem =
         | { _type: 'tx'; tx: Transaction }
-        | { _type: 'header'; name: string; txTotal: number }
+        | { _type: 'header'; name: string; eventId: string; txTotal: number }
     const withoutEvent = visible.filter(t => !t.event_id)
     const withEvent = visible.filter(t => !!t.event_id)
     const eventGroupsMap = new Map<string, { name: string; txs: Transaction[] }>()
@@ -84,11 +85,17 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
         }
         eventGroupsMap.get(tx.event_id!)!.txs.push(tx)
     }
+    const toggleEvent = (eventId: string) => setCollapsedEvents(prev => {
+        const next = new Set(prev)
+        if (next.has(eventId)) next.delete(eventId)
+        else next.add(eventId)
+        return next
+    })
     const renderItems: RenderItem[] = [
         ...withoutEvent.map(tx => ({ _type: 'tx' as const, tx })),
-        ...[...eventGroupsMap.values()].flatMap(group => [
-            { _type: 'header' as const, name: group.name, txTotal: group.txs.reduce((s, t) => s + t.value, 0) },
-            ...group.txs.map(tx => ({ _type: 'tx' as const, tx })),
+        ...[...eventGroupsMap.entries()].flatMap(([eventId, group]) => [
+            { _type: 'header' as const, name: group.name, eventId, txTotal: group.txs.reduce((s, t) => s + t.value, 0) },
+            ...(collapsedEvents.has(eventId) ? [] : group.txs.map(tx => ({ _type: 'tx' as const, tx }))),
         ]),
     ]
 
@@ -185,15 +192,22 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
                             </p>
                         </div>
                     ) : (
-                        renderItems.map((item, idx) => {
-                            if (item._type === 'header') return (
-                                <div key={`h-${item.name}-${idx}`} className="flex items-center gap-2 px-1 py-1.5 mt-1">
+                        renderItems.map((item) => {
+                            if (item._type === 'header') {
+                                const isCollapsed = collapsedEvents.has(item.eventId)
+                                return (
+                                <button
+                                    key={`h-${item.eventId}`}
+                                    type="button"
+                                    onClick={() => toggleEvent(item.eventId)}
+                                    className="flex items-center gap-2 px-1 py-1.5 mt-1 w-full hover:opacity-75 transition-opacity"
+                                >
                                     <MapPin size={11} className="text-primary-500 shrink-0" />
-                                    <span className="text-xs font-semibold text-primary-600 dark:text-primary-400 truncate">{item.name}</span>
-                                    <div className="flex-1 h-px bg-secondary-100 dark:bg-secondary-700" />
+                                    <span className="text-xs font-semibold text-primary-600 dark:text-primary-400 truncate flex-1 text-left">{item.name}</span>
                                     <span className="text-xs text-secondary-400 dark:text-secondary-500 shrink-0">{formatCurrency(item.txTotal)}</span>
-                                </div>
-                            )
+                                    <ChevronDown size={11} className={`text-secondary-400 shrink-0 transition-transform duration-200 ${isCollapsed ? '-rotate-90' : ''}`} />
+                                </button>
+                            )}
                             const tx = item.tx
                             return (
                             <div key={tx.id} className="rounded-xl border border-secondary-100 dark:border-secondary-700 overflow-hidden">
