@@ -148,3 +148,35 @@ export const fetchCategoryTransactions = (
             ...(categoryId ? { category_id: categoryId } : {}),
         },
     })
+
+export const fetchHistoricalComparison = (monthYear: string) =>
+    webServices.GetData<ApiResponse<ComparisonResult>>({
+        endpoint: `/api/expenses/comparison/history/${monthYear}`,
+    })
+
+export interface BudgetSnapshotItem {
+    budget_id:      number
+    budget_type:    'scheduled' | 'variable'
+    name:           string
+    amount:         number
+    category_name:  string | null
+    category_color: string | null
+    manually_edited: boolean
+}
+
+export const fetchSnapshotsForEdit = (monthYear: string) =>
+    webServices.GetData<ApiResponse<BudgetSnapshotItem[]>>({
+        endpoint: `/api/expenses/snapshots/${monthYear}`,
+    })
+
+export const updateSnapshotAmount = (
+    monthYear: string,
+    budgetId: number,
+    budgetType: 'scheduled' | 'variable',
+    amount: number,
+) =>
+    webServices.SetData<ApiResponse<null>>({
+        endpoint: '/api/expenses/snapshots',
+        method: 'PATCH',
+        data: { month_year: monthYear, budget_id: budgetId, budget_type: budgetType, amount },
+    })

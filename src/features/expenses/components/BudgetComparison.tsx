@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { TrendingUp, TrendingDown, Minus, CreditCard, Target, ArrowRight } from 'lucide-react'
+import { TrendingUp, TrendingDown, Minus, CreditCard, Target, ArrowRight, ChevronLeft, ChevronRight, Pencil } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useComparison } from '../hooks/useComparison'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import BudgetTransactionsModal from './BudgetTransactionsModal'
+import SnapshotEditor from './SnapshotEditor'
 import type { ComparisonItem } from '../api/expenses.api'
 
 type Status = 'over' | 'near' | 'ok' | 'unbudgeted' | 'unused'
@@ -123,17 +124,36 @@ function ComparisonRow({ item, onClick }: { item: ComparisonItem; onClick?: () =
   )
 }
 
+function buildMonthOptions(count = 12): { value: string; label: string }[] {
+  const opts = []
+  const now = new Date()
+  for (let i = 0; i < count; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
+    const value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+    const label = d.toLocaleDateString('es-CO', { month: 'long', year: 'numeric' })
+    opts.push({ value, label })
+  }
+  return opts
+}
+
+const MONTH_OPTIONS = buildMonthOptions(12)
+
 const BudgetComparison = () => {
-  const { data, isLoading } = useComparison()
-  const { formatCurrency, formatDate } = useUserPreferences()
+  const [monthIndex, setMonthIndex] = useState(0)
+  const [showEditor, setShowEditor] = useState(false)
+  const [comparisonKey, setComparisonKey] = useState(0)
+
+  const { value: monthYear, label: monthLabel } = MONTH_OPTIONS[monthIndex]
+  const isCurrentMonth = monthIndex === 0
+  const { data, isLoading } = useComparison(monthYear, comparisonKey)
+  const { formatCurrency } = useUserPreferences()
   const navigate = useNavigate()
   const [selectedCategory, setSelectedCategory] = useState<ComparisonItem | null>(null)
 
-  const now = new Date()
-  const monthLabel = formatDate(now, { month: 'long', year: 'numeric' })
-
   const overBudgetCount = data?.rows.filter(r => rowStatus(r) === 'over').length ?? 0
   const totalDiff = data ? data.total_spent - data.total_budgeted : 0
+
+  const handleSaved = () => setComparisonKey(k => k + 1)
 
   return (
     <>
@@ -142,29 +162,75 @@ const BudgetComparison = () => {
       <div className="px-6 py-4 border-b border-secondary-100 dark:border-secondary-700 flex items-center justify-between gap-4">
         <div>
           <h3 className="text-base font-semibold text-secondary-900 dark:text-white">Comparativa del mes</h3>
-          <p className="text-xs text-secondary-500 dark:text-secondary-400 capitalize mt-0.5">{monthLabel}</p>
+          {/* Month navigator */}
+          <div className="flex items-center gap-1 mt-1">
+            <button
+              onClick={() => { setMonthIndex(i => Math.min(i + 1, MONTH_OPTIONS.length - 1)); setShowEditor(false) }}
+              disabled={monthIndex >= MONTH_OPTIONS.length - 1}
+              className="p-0.5 rounded hover:bg-secondary-100 dark:hover:bg-secondary-700 text-secondary-400 disabled:opacity-30 transition-colors"
+            >
+              <ChevronLeft size={14} />
+            </button>
+            <span className="text-xs text-secondary-500 dark:text-secondary-400 capitalize min-w-[110px] text-center">{monthLabel}</span>
+            <button
+              onClick={() => { setMonthIndex(i => Math.max(i - 1, 0)); setShowEditor(false) }}
+              disabled={monthIndex === 0}
+              className="p-0.5 rounded hover:bg-secondary-100 dark:hover:bg-secondary-700 text-secondary-400 disabled:opacity-30 transition-colors"
+            >
+              <ChevronRight size={14} />
+            </button>
+          </div>
         </div>
 
-        {data && !isLoading && (
-          <div className="flex items-center gap-4 text-right shrink-0">
-            <div>
-              <p className="text-xs text-secondary-500 dark:text-secondary-400">Presupuestado</p>
-              <p className="text-sm font-semibold text-secondary-700 dark:text-secondary-300">{formatCurrency(data.total_budgeted)}</p>
+        <div className="flex items-center gap-3 shrink-0">
+          {data && !isLoading && (
+            <div className="flex items-center gap-4 text-right">
+              <div>
+                <p className="text-xs text-secondary-500 dark:text-secondary-400">Presupuestado</p>
+                <p className="text-sm font-semibold text-secondary-700 dark:text-secondary-300">{formatCurrency(data.total_budgeted)}</p>
+              </div>
+              <div>
+                <p className="text-xs text-secondary-500 dark:text-secondary-400">Gastado</p>
+                <p className={`text-sm font-bold ${totalDiff > 0 ? 'text-red-600 dark:text-red-400' : 'text-primary-600'}`}>
+                  {formatCurrency(data.total_spent)}
+                </p>
+              </div>
+              {overBudgetCount > 0 && (
+                <span className="bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 text-xs font-semibold px-2 py-1 rounded-full">
+                  {overBudgetCount} excedido{overBudgetCount > 1 ? 's' : ''}
+                </span>
+              )}
             </div>
-            <div>
-              <p className="text-xs text-secondary-500 dark:text-secondary-400">Gastado</p>
-              <p className={`text-sm font-bold ${totalDiff > 0 ? 'text-red-600 dark:text-red-400' : 'text-primary-600'}`}>
-                {formatCurrency(data.total_spent)}
-              </p>
-            </div>
-            {overBudgetCount > 0 && (
-              <span className="bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 text-xs font-semibold px-2 py-1 rounded-full">
-                {overBudgetCount} excedido{overBudgetCount > 1 ? 's' : ''}
-              </span>
-            )}
-          </div>
-        )}
+          )}
+
+          {!isCurrentMonth && (
+            <button
+              onClick={() => setShowEditor(e => !e)}
+              className={`flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg border transition-colors ${
+                showEditor
+                  ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-700 text-amber-700 dark:text-amber-400'
+                  : 'bg-secondary-50 dark:bg-secondary-700 border-secondary-200 dark:border-secondary-600 text-secondary-600 dark:text-secondary-300 hover:border-secondary-300'
+              }`}
+            >
+              <Pencil size={12} />
+              {showEditor ? 'Cerrar editor' : 'Editar presupuestos'}
+            </button>
+          )}
+        </div>
       </div>
+
+      {/* Snapshot editor (past months only) */}
+      {!isCurrentMonth && showEditor && (
+        <div className="px-6 py-4 border-b border-secondary-100 dark:border-secondary-700 bg-amber-50/30 dark:bg-amber-900/5">
+          <p className="text-xs text-amber-700 dark:text-amber-400 font-medium mb-1">
+            Editar presupuestos de {monthLabel}
+          </p>
+          <p className="text-xs text-secondary-400 dark:text-secondary-500 mb-2">
+            Los cambios afectan solo este mes y se marcan como "Editado retroactivamente".
+          </p>
+          <SnapshotEditor monthYear={monthYear} onSaved={handleSaved} />
+        </div>
+      )}
 
       {/* Column headers */}
       <div className="hidden sm:flex items-center gap-3 px-6 py-2 bg-secondary-50 dark:bg-secondary-900 border-b border-secondary-100 dark:border-secondary-700">
