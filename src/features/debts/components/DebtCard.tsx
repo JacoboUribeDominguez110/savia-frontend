@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronDown, ChevronUp, Pencil, Trash2, ArrowDownLeft } from 'lucide-react'
+import { ChevronDown, ChevronUp, Pencil, Trash2, ArrowDownLeft, Archive } from 'lucide-react'
 import type { Debt } from '../types/debts.types'
 import { formatCOP, formatDate, CATEGORY_LABELS, CATEGORY_COLORS, FREQUENCY_LABELS } from '../helpers/debts.helpers'
 
@@ -7,9 +7,10 @@ interface DebtCardProps {
     debt: Debt
     onEdit: (debt: Debt) => void
     onDelete: (id: string) => void
+    onArchive?: (id: string) => void
 }
 
-const DebtCard = ({ debt, onEdit, onDelete }: DebtCardProps) => {
+const DebtCard = ({ debt, onEdit, onDelete, onArchive }: DebtCardProps) => {
     const [expanded, setExpanded] = useState(false)
     const isCard = debt.category === 'tarjeta'
     const paid = debt.original_value - debt.current_value
@@ -116,6 +117,14 @@ const DebtCard = ({ debt, onEdit, onDelete }: DebtCardProps) => {
                         >
                             <Pencil size={13} /> Editar
                         </button>
+                        {onArchive && (
+                            <button
+                                onClick={() => onArchive(debt.id)}
+                                className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-sm font-medium text-orange-500 border border-orange-100 dark:border-orange-900/50 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors"
+                            >
+                                <Archive size={13} /> Archivar
+                            </button>
+                        )}
                         <button
                             onClick={() => onDelete(debt.id)}
                             className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-sm font-medium text-red-500 border border-red-100 dark:border-red-900/50 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"

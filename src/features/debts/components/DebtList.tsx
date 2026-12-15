@@ -13,6 +13,7 @@ interface DebtListProps {
     onOpenAddBorrowed: () => void
     onEditDebt: (debt: Debt) => void
     onDeleteDebt: (id: string) => void
+    onArchiveDebt: (id: string) => void
     onEditOwed: (item: OwedItem) => void
     onDeleteOwed: (id: string) => void
     onMarkOwedPaid: (id: string) => void
@@ -22,7 +23,7 @@ interface DebtListProps {
 const DebtList = ({
     debts, owedItems, activeTab, onTabChange,
     onOpenAddDebt, onOpenAddOwed, onOpenAddBorrowed,
-    onEditDebt, onDeleteDebt,
+    onEditDebt, onDeleteDebt, onArchiveDebt,
     onEditOwed, onDeleteOwed, onMarkOwedPaid, onArchiveOwed,
 }: DebtListProps) => {
     const lentItems = owedItems.filter(o => o.direction !== 'borrowed')
@@ -72,6 +73,7 @@ const DebtList = ({
                                 debt={debt}
                                 onEdit={onEditDebt}
                                 onDelete={onDeleteDebt}
+                                onArchive={onArchiveDebt}
                             />
                         ))}
                         <button

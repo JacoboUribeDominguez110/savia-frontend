@@ -14,16 +14,18 @@ import DebtDrawer from './DebtDrawer'
 const Debts = () => {
     const { t } = useTranslation()
     const {
-        debts, owedItems, archivedOwedItems,
+        debts, owedItems, archivedOwedItems, archivedDebts,
         addDebt, updateDebt, removeDebt,
         addOwedItem, updateOwedItem, removeOwedItem, markOwedPaid,
         archiveOwedItem, unarchiveOwedItem, loadArchivedOwed,
+        archiveDebt, unarchiveDebt, loadArchivedDebts,
         totalDebt, totalOwed, netBalance, monthlyPaymentTotal,
     } = useDebts()
 
     const [activeTab, setActiveTab] = useState<'debts' | 'owed'>('debts')
     const [drawer, setDrawer] = useState<DrawerMode>({ open: false })
     const [showArchivedOwed, setShowArchivedOwed] = useState(false)
+    const [showArchivedDebts, setShowArchivedDebts] = useState(false)
 
     const closeDrawer = () => setDrawer({ open: false })
 
@@ -46,12 +48,17 @@ const Debts = () => {
     }
 
     const handleArchiveOwed = (id: string) => { archiveOwedItem(id) }
-
     const handleUnarchiveOwed = (id: string) => { unarchiveOwedItem(id) }
-
     const toggleArchivedOwed = () => {
         if (!showArchivedOwed) loadArchivedOwed()
         setShowArchivedOwed(prev => !prev)
+    }
+
+    const handleArchiveDebt = (id: string) => { archiveDebt(id) }
+    const handleUnarchiveDebt = (id: string) => { unarchiveDebt(id) }
+    const toggleArchivedDebts = () => {
+        if (!showArchivedDebts) loadArchivedDebts()
+        setShowArchivedDebts(prev => !prev)
     }
 
     return (
@@ -85,11 +92,48 @@ const Debts = () => {
                         onOpenAddBorrowed={() => setDrawer({ open: true, type: 'owed', mode: 'add', defaultDirection: 'borrowed' })}
                         onEditDebt={debt => setDrawer({ open: true, type: 'debt', mode: 'edit', debt })}
                         onDeleteDebt={removeDebt}
+                        onArchiveDebt={handleArchiveDebt}
                         onEditOwed={item => setDrawer({ open: true, type: 'owed', mode: 'edit', item })}
                         onDeleteOwed={removeOwedItem}
                         onMarkOwedPaid={markOwedPaid}
                         onArchiveOwed={handleArchiveOwed}
                     />
+
+                    {/* Archived debts section */}
+                    <div className="mt-4">
+                        <button
+                            onClick={toggleArchivedDebts}
+                            className="flex items-center gap-2 text-sm text-secondary-500 dark:text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-200 transition-colors"
+                        >
+                            {showArchivedDebts ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                            Deudas archivadas
+                            {archivedDebts.length > 0 && (
+                                <span className="text-xs bg-secondary-100 dark:bg-secondary-700 px-1.5 py-0.5 rounded-full">{archivedDebts.length}</span>
+                            )}
+                        </button>
+
+                        {showArchivedDebts && (
+                            <div className="mt-3 space-y-2">
+                                {archivedDebts.length === 0 && (
+                                    <p className="text-xs text-secondary-400 dark:text-secondary-500 text-center py-4">No hay deudas archivadas</p>
+                                )}
+                                {archivedDebts.map(debt => (
+                                    <div key={debt.id} className="flex items-center justify-between p-3 bg-secondary-50 dark:bg-secondary-800 rounded-xl border border-secondary-100 dark:border-secondary-700 opacity-70">
+                                        <div>
+                                            <p className="text-sm font-medium text-secondary-700 dark:text-secondary-300">{debt.name}</p>
+                                            <p className="text-xs text-secondary-400 dark:text-secondary-500">{debt.creditor_name} · Archivada</p>
+                                        </div>
+                                        <button
+                                            onClick={() => handleUnarchiveDebt(debt.id)}
+                                            className="flex items-center gap-1 text-xs text-primary-600 dark:text-primary-400 hover:text-primary-700 transition-colors"
+                                        >
+                                            <RotateCcw size={12} /> Restaurar
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
 
                     {/* Archived owed items section */}
                     <div className="mt-4">

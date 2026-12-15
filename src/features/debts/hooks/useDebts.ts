@@ -5,6 +5,7 @@ import { useSelector } from 'react-redux'
 import {
   fetchAllDebts,
   fetchArchivedOwedItems,
+  fetchArchivedDebts,
   createDebt as apiCreateDebt,
   updateDebt as apiUpdateDebt,
   deleteDebt as apiDeleteDebt,
@@ -39,6 +40,7 @@ export const useDebts = () => {
   const userId = useSelector((state: RootState) => state.shared.user_id)
   const queryClient = useQueryClient()
   const [archivedOwedItems, setArchivedOwedItems] = useState<OwedItem[]>([])
+  const [archivedDebts, setArchivedDebts] = useState<Debt[]>([])
 
   const { data, isLoading, error } = useQuery({
     queryKey: DEBTS_KEY(userId),
@@ -109,6 +111,7 @@ export const useDebts = () => {
       name: item.name,
       amount: item.amount,
       direction: item.direction,
+      loan_date: item.loan_date ?? undefined,
       last_payment_date: item.last_payment_date ?? undefined,
       expected_payment_date: item.expected_payment_date ?? undefined,
       notes: item.notes || undefined,
@@ -126,6 +129,7 @@ export const useDebts = () => {
     const payload: UpdateOwedPayload = {
       name: item.name,
       amount: item.amount,
+      loan_date: item.loan_date ?? undefined,
       last_payment_date: item.last_payment_date ?? undefined,
       expected_payment_date: item.expected_payment_date ?? undefined,
       notes: item.notes || undefined,
@@ -184,6 +188,32 @@ export const useDebts = () => {
     queryClient.invalidateQueries({ queryKey: DEBTS_KEY(userId) })
   }
 
+  const loadArchivedDebts = async () => {
+    try {
+      const res = await fetchArchivedDebts()
+      if (res.success) setArchivedDebts(res.data)
+    } catch {
+      /* keep empty */
+    }
+  }
+
+  const archiveDebt = async (id: string) => {
+    const debt = debts.find((d) => d.id === id)
+    if (!debt) return
+    setDebtsCache(queryClient, userId, (old) => ({
+      ...old,
+      debts: old.debts.filter((d) => d.id !== id),
+    }))
+    setArchivedDebts((prev) => [...prev, { ...debt, is_archived: true }])
+    await apiUpdateDebt(id, { is_archived: true })
+  }
+
+  const unarchiveDebt = async (id: string) => {
+    setArchivedDebts((prev) => prev.filter((d) => d.id !== id))
+    await apiUpdateDebt(id, { is_archived: false })
+    queryClient.invalidateQueries({ queryKey: DEBTS_KEY(userId) })
+  }
+
   const totalDebt = debts.reduce((sum, d) => sum + d.current_value, 0)
   const totalOwed = owedItems.filter((o) => o.status === 'pending' && o.direction !== 'borrowed').reduce((sum, o) => sum + o.amount, 0)
   const netBalance = totalOwed - totalDebt
@@ -193,6 +223,7 @@ export const useDebts = () => {
     debts,
     owedItems,
     archivedOwedItems,
+    archivedDebts,
     isLoading,
     error,
     addDebt,
@@ -205,6 +236,9 @@ export const useDebts = () => {
     archiveOwedItem,
     unarchiveOwedItem,
     loadArchivedOwed,
+    archiveDebt,
+    unarchiveDebt,
+    loadArchivedDebts,
     totalDebt,
     totalOwed,
     netBalance,
