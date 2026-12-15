@@ -1,14 +1,17 @@
 import { useState } from 'react'
-import { MapPin, ChevronRight, Trash2, TrendingDown, TrendingUp } from 'lucide-react'
+import { MapPin, ChevronRight, Trash2, TrendingDown, TrendingUp, HelpCircle } from 'lucide-react'
 import { useEvents } from '../hooks/useEvents'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import EventDetailModal from './EventDetailModal'
+import { useTutorial } from '../../tutorials/useTutorial'
+import TutorialModal from '../../tutorials/TutorialModal'
 
 const EventsList = () => {
     const { events, isLoading, eventsError, deleteEvent } = useEvents()
     const { formatCurrency } = useUserPreferences()
     const [selectedId, setSelectedId] = useState<string | null>(null)
     const selected = selectedId ? (events.find(e => e.id === selectedId) ?? null) : null
+    const tutorial = useTutorial('events')
 
     const dateLabel = (d: string) =>
         new Date(d + 'T00:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -28,12 +31,31 @@ const EventsList = () => {
 
     return (
         <div className="space-y-4">
-            <div>
-                <h2 className="text-xl font-bold text-secondary-900 dark:text-white">Mis salidas</h2>
-                <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-0.5">
-                    Eventos y ocasiones agrupados con sus gastos
-                </p>
+            <div className="flex items-start justify-between">
+                <div>
+                    <h2 className="text-xl font-bold text-secondary-900 dark:text-white">Mis salidas</h2>
+                    <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-0.5">
+                        Eventos y ocasiones agrupados con sus gastos
+                    </p>
+                </div>
+                <button
+                    onClick={tutorial.open}
+                    className="p-1.5 text-secondary-300 dark:text-secondary-600 hover:text-primary-500 dark:hover:text-primary-400 transition-colors"
+                    title="Cómo usar Salidas"
+                >
+                    <HelpCircle size={18} />
+                </button>
             </div>
+
+            {tutorial.isOpen && tutorial.config && (
+                <TutorialModal
+                    config={tutorial.config}
+                    step={tutorial.step}
+                    onNext={tutorial.next}
+                    onPrev={tutorial.prev}
+                    onClose={tutorial.close}
+                />
+            )}
 
             {events.length === 0 ? (
                 <div className="bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-200 dark:border-secondary-700 p-10 text-center">

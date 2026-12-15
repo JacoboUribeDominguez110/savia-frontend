@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { LayoutList, BarChart2, Calendar, Upload, Tag, Download, CreditCard, X, CheckSquare, MapPin, TrendingUp } from 'lucide-react'
+import { LayoutList, BarChart2, Calendar, Upload, Tag, Download, CreditCard, X, CheckSquare, MapPin, TrendingUp, HelpCircle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 
@@ -17,6 +17,8 @@ import { exportTransactionsToCsv } from '../utils/export.utils'
 import { exportMonthlySummaryToPdf } from '../utils/pdf.utils'
 import { useUncategorizedBadge } from '../hooks/useUncategorizedBadge'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
+import { useTutorial } from '../../tutorials/useTutorial'
+import TutorialModal from '../../tutorials/TutorialModal'
 
 import type { Transaction, TransactionPeriod } from '../types/transactions.types'
 import { generatePeriodOptions } from '../types/transactions.types'
@@ -143,12 +145,32 @@ const Transactions = () => {
         [filteredTransactions, selectedIds],
     )
 
+    const tutorial = useTutorial('transactions')
+
     return (
         <div>
+            {tutorial.isOpen && tutorial.config && (
+                <TutorialModal
+                    config={tutorial.config}
+                    step={tutorial.step}
+                    onNext={tutorial.next}
+                    onPrev={tutorial.prev}
+                    onClose={tutorial.close}
+                />
+            )}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between mb-6">
-                <div>
-                    <h1 className="text-2xl font-bold text-secondary-900 dark:text-white">{t('transactions.title')}</h1>
-                    <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-1">{t('transactions.subtitle')}</p>
+                <div className="flex items-center gap-2">
+                    <div>
+                        <h1 className="text-2xl font-bold text-secondary-900 dark:text-white">{t('transactions.title')}</h1>
+                        <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-1">{t('transactions.subtitle')}</p>
+                    </div>
+                    <button
+                        onClick={tutorial.open}
+                        className="p-1.5 text-secondary-300 dark:text-secondary-600 hover:text-primary-500 dark:hover:text-primary-400 transition-colors self-start mt-1"
+                        title="Cómo usar Movimientos"
+                    >
+                        <HelpCircle size={18} />
+                    </button>
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
                     {uncategorizedCount > 0 && (

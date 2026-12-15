@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CreditCard, Receipt, Calendar, TrendingUp, Target, CalendarClock } from 'lucide-react'
+import { CreditCard, Receipt, Calendar, TrendingUp, Target, CalendarClock, HelpCircle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import ScheduledExpenses from './scheduled/ScheduledExpenses'
@@ -13,6 +13,8 @@ import PlanningView from './PlanningView'
 import { useExpenses } from '../hooks/useExpenses'
 import { useDebts } from '../../debts/hooks/useDebts'
 import { useGoals } from '../../goals/hooks/useGoals'
+import { useTutorial } from '../../tutorials/useTutorial'
+import TutorialModal from '../../tutorials/TutorialModal'
 
 import type { CategoryDisplayItem } from '../api/expenses.adapter'
 
@@ -21,6 +23,7 @@ type ExpensesTab = 'budgets' | 'planning'
 const Expenses = () => {
   const { t } = useTranslation()
   const [tab, setTab] = useState<ExpensesTab>('budgets')
+  const tutorial = useTutorial('budget')
   const { scheduledExpenses, variableExpenses, setScheduledExpenses, setVariableExpenses } = useExpenses()
   const { debts, monthlyPaymentTotal } = useDebts()
   const { columns: goalColumns } = useGoals()
@@ -63,10 +66,28 @@ const Expenses = () => {
 
   return (
     <div className="space-y-8">
+      {tutorial.isOpen && tutorial.config && (
+        <TutorialModal
+          config={tutorial.config}
+          step={tutorial.step}
+          onNext={tutorial.next}
+          onPrev={tutorial.prev}
+          onClose={tutorial.close}
+        />
+      )}
       <div className="flex items-end justify-between">
-        <div>
-          <h2 className="text-3xl font-bold text-secondary-900 dark:text-white mb-2">{t('expenses.title')}</h2>
-          <p className="text-secondary-600 dark:text-secondary-400">{t('expenses.subtitle')}</p>
+        <div className="flex items-center gap-2">
+          <div>
+            <h2 className="text-3xl font-bold text-secondary-900 dark:text-white mb-2">{t('expenses.title')}</h2>
+            <p className="text-secondary-600 dark:text-secondary-400">{t('expenses.subtitle')}</p>
+          </div>
+          <button
+            onClick={tutorial.open}
+            className="p-1.5 text-secondary-300 dark:text-secondary-600 hover:text-primary-500 dark:hover:text-primary-400 transition-colors self-start mt-1"
+            title="Cómo usar Presupuestos"
+          >
+            <HelpCircle size={18} />
+          </button>
         </div>
         <div className="flex items-center gap-1 p-1 bg-secondary-100 dark:bg-secondary-700 rounded-xl">
           <button
