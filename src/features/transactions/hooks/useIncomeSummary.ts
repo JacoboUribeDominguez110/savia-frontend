@@ -21,6 +21,7 @@ export const useIncomeSummary = (period?: TransactionPeriod) => {
 
     return {
         linked: data?.linked ?? [],
+        available: data?.available ?? [],
         unlinked: data?.unlinked ?? [],
         isLoading,
         error,

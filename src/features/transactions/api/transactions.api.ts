@@ -18,12 +18,20 @@ export interface UpdateTransactionPayload {
     goal_id?: string | null
     notes?: string | null
     display_name?: string | null
+    is_pending_reimbursement?: boolean
 }
 
 export const updateTransaction = (id: string, data: UpdateTransactionPayload) =>
     webServices.SetData<ApiResponse<Transaction>>({
         endpoint: `/api/transactions/${id}`,
         data,
+        method: 'PATCH',
+    })
+
+export const setPendingReimbursement = (id: string, flag: boolean) =>
+    webServices.SetData<ApiResponse<Transaction>>({
+        endpoint: `/api/transactions/${id}`,
+        data: { is_pending_reimbursement: flag },
         method: 'PATCH',
     })
 
@@ -193,11 +201,13 @@ export interface IncomeSummaryItem {
     value: number
     date: string
     is_reimbursement: boolean
+    is_pending_reimbursement: boolean
     linked_expenses: LinkedExpenseRef[]
 }
 
 export interface IncomeSummaryResult {
     linked: IncomeSummaryItem[]
+    available: IncomeSummaryItem[]
     unlinked: IncomeSummaryItem[]
 }
 

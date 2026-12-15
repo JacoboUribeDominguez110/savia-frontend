@@ -1,25 +1,45 @@
 import { useState } from 'react'
-import { ArrowDownLeft, Link, Calendar } from 'lucide-react'
+import { ArrowDownLeft, Link, Calendar, Bookmark, Check } from 'lucide-react'
 
-import { useIncomeSummary } from '../hooks/useIncomeSummary'
+import { useIncomeSummary, INCOME_SUMMARY_QUERY_KEY } from '../hooks/useIncomeSummary'
+import { setPendingReimbursement } from '../api/transactions.api'
+import { useQueryClient } from '@tanstack/react-query'
+import { useSelector } from 'react-redux'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import { generatePeriodOptions } from '../types/transactions.types'
 import type { TransactionPeriod } from '../types/transactions.types'
 import type { IncomeSummaryItem } from '../api/transactions.api'
+import type { RootState } from '../../../store'
 
 const PERIOD_KEY = 'savia_incomes_period'
 
-const IncomeCard = ({ item, formatCurrency }: { item: IncomeSummaryItem; formatCurrency: (v: number) => string }) => {
+interface IncomeCardProps {
+    item: IncomeSummaryItem
+    formatCurrency: (v: number) => string
+    onMarkAvailable?: (id: string) => void
+    onMarkUsed?: (id: string) => void
+}
+
+const IncomeCard = ({ item, formatCurrency, onMarkAvailable, onMarkUsed }: IncomeCardProps) => {
     const displayName = item.display_name ?? item.name
     const date = item.date.slice(0, 10)
 
+    const iconBg = item.is_reimbursement
+        ? 'bg-blue-50 dark:bg-blue-900/20'
+        : item.is_pending_reimbursement
+            ? 'bg-amber-50 dark:bg-amber-900/20'
+            : 'bg-green-50 dark:bg-green-900/20'
+
+    const icon = item.is_reimbursement
+        ? <Link size={15} className="text-blue-500 dark:text-blue-400" />
+        : item.is_pending_reimbursement
+            ? <Bookmark size={15} className="text-amber-500 dark:text-amber-400" />
+            : <ArrowDownLeft size={15} className="text-green-500 dark:text-green-400" />
+
     return (
         <div className="flex items-start gap-3 p-3.5 rounded-xl border border-secondary-100 dark:border-secondary-700 bg-white dark:bg-secondary-800">
-            <div className={`mt-0.5 flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center ${item.is_reimbursement ? 'bg-blue-50 dark:bg-blue-900/20' : 'bg-green-50 dark:bg-green-900/20'}`}>
-                {item.is_reimbursement
-                    ? <Link size={15} className="text-blue-500 dark:text-blue-400" />
-                    : <ArrowDownLeft size={15} className="text-green-500 dark:text-green-400" />
-                }
+            <div className={`mt-0.5 flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center ${iconBg}`}>
+                {icon}
             </div>
             <div className="flex-1 min-w-0">
                 <div className="flex items-start justify-between gap-2">
@@ -39,12 +59,35 @@ const IncomeCard = ({ item, formatCurrency }: { item: IncomeSummaryItem; formatC
                         </span>
                     )}
                 </div>
+                {(onMarkAvailable || onMarkUsed) && (
+                    <div className="flex gap-2 mt-2">
+                        {onMarkAvailable && (
+                            <button
+                                onClick={() => onMarkAvailable(item.id)}
+                                className="flex items-center gap-1 text-xs font-medium text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800 px-2 py-1 rounded-lg hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-colors"
+                            >
+                                <Bookmark size={11} /> Marcar como reembolso
+                            </button>
+                        )}
+                        {onMarkUsed && (
+                            <button
+                                onClick={() => onMarkUsed(item.id)}
+                                className="flex items-center gap-1 text-xs font-medium text-green-600 dark:text-green-400 border border-green-200 dark:border-green-800 px-2 py-1 rounded-lg hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors"
+                            >
+                                <Check size={11} /> Marcar como utilizado
+                            </button>
+                        )}
+                    </div>
+                )}
             </div>
         </div>
     )
 }
 
 const IncomesTab = () => {
+    const userId = useSelector((state: RootState) => state.shared.user_id)
+    const queryClient = useQueryClient()
+
     const [period, setPeriod] = useState<TransactionPeriod>(() => {
         const now = new Date()
         const fallback: TransactionPeriod = `month:${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
@@ -60,11 +103,23 @@ const IncomesTab = () => {
         try { sessionStorage.setItem(PERIOD_KEY, p) } catch { /* noop */ }
     }
 
-    const { linked, unlinked, isLoading } = useIncomeSummary(period)
+    const { linked, available, unlinked, isLoading } = useIncomeSummary(period)
     const { formatCurrency } = useUserPreferences()
 
-    const total = [...linked, ...unlinked].reduce((s, i) => s + i.value, 0)
+    const total = [...linked, ...available, ...unlinked].reduce((s, i) => s + i.value, 0)
     const reimbursedTotal = linked.reduce((s, i) => s + i.value, 0)
+
+    const invalidate = () => queryClient.invalidateQueries({ queryKey: INCOME_SUMMARY_QUERY_KEY(userId, period) })
+
+    const handleMarkAvailable = async (id: string) => {
+        await setPendingReimbursement(id, true)
+        invalidate()
+    }
+
+    const handleMarkUsed = async (id: string) => {
+        await setPendingReimbursement(id, false)
+        invalidate()
+    }
 
     return (
         <div className="space-y-6">
@@ -94,7 +149,7 @@ const IncomesTab = () => {
                 </div>
                 <div className="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-100 dark:border-secondary-700 p-4">
                     <p className="text-xs text-secondary-500 dark:text-secondary-400 uppercase tracking-wide font-medium mb-1">Registros</p>
-                    <p className="text-xl font-bold text-secondary-900 dark:text-white">{isLoading ? '—' : linked.length + unlinked.length}</p>
+                    <p className="text-xl font-bold text-secondary-900 dark:text-white">{isLoading ? '—' : linked.length + available.length + unlinked.length}</p>
                 </div>
             </div>
 
@@ -106,12 +161,12 @@ const IncomesTab = () => {
                 </div>
             ) : (
                 <>
-                    {/* Reembolsos */}
+                    {/* Reembolsos asignados */}
                     {linked.length > 0 && (
                         <div>
                             <h3 className="text-sm font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide mb-3 flex items-center gap-2">
                                 <Link size={13} />
-                                Reembolsos ({linked.length})
+                                Reembolso asignado ({linked.length})
                             </h3>
                             <div className="space-y-2">
                                 {linked.map(item => (
@@ -121,22 +176,50 @@ const IncomesTab = () => {
                         </div>
                     )}
 
-                    {/* Ingresos directos */}
-                    {unlinked.length > 0 && (
+                    {/* Reembolsos disponibles */}
+                    {available.length > 0 && (
                         <div>
-                            <h3 className="text-sm font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide mb-3 flex items-center gap-2">
-                                <ArrowDownLeft size={13} />
-                                Ingresos directos ({unlinked.length})
+                            <h3 className="text-sm font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wide mb-3 flex items-center gap-2">
+                                <Bookmark size={13} />
+                                Reembolso disponible ({available.length})
                             </h3>
+                            <p className="text-xs text-secondary-400 dark:text-secondary-500 mb-3">
+                                Marcados como reembolso pero sin gasto asignado aún.
+                            </p>
                             <div className="space-y-2">
-                                {unlinked.map(item => (
-                                    <IncomeCard key={item.id} item={item} formatCurrency={formatCurrency} />
+                                {available.map(item => (
+                                    <IncomeCard
+                                        key={item.id}
+                                        item={item}
+                                        formatCurrency={formatCurrency}
+                                        onMarkUsed={handleMarkUsed}
+                                    />
                                 ))}
                             </div>
                         </div>
                     )}
 
-                    {linked.length === 0 && unlinked.length === 0 && (
+                    {/* Sin asignar */}
+                    {unlinked.length > 0 && (
+                        <div>
+                            <h3 className="text-sm font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide mb-3 flex items-center gap-2">
+                                <ArrowDownLeft size={13} />
+                                Sin asignar ({unlinked.length})
+                            </h3>
+                            <div className="space-y-2">
+                                {unlinked.map(item => (
+                                    <IncomeCard
+                                        key={item.id}
+                                        item={item}
+                                        formatCurrency={formatCurrency}
+                                        onMarkAvailable={handleMarkAvailable}
+                                    />
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {linked.length === 0 && available.length === 0 && unlinked.length === 0 && (
                         <div className="text-center py-16 text-secondary-400 dark:text-secondary-500">
                             <ArrowDownLeft size={32} className="mx-auto mb-3 opacity-40" />
                             <p className="text-sm">No hay ingresos en este período</p>
