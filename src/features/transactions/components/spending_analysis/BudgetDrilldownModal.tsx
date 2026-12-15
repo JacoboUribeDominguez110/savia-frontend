@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowRightLeft, Receipt, X, Pencil, Check, CheckCircle2, MapPin, ChevronDown } from 'lucide-react'
+import { ArrowRightLeft, Receipt, X, Pencil, Check, CheckCircle2, MapPin, ChevronDown, Tag } from 'lucide-react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useQueryClient } from '@tanstack/react-query'
 
@@ -9,6 +9,8 @@ import { updateTransaction } from '../../api/transactions.api'
 import { bumpTransactionsTick } from '../../../../store/slices/sharedSlice'
 import { SPENDING_ANALYSIS_QUERY_KEY } from '../../hooks/useSpendingAnalysis'
 import { useUserPreferences } from '../../../profile/context/UserPreferencesContext'
+import { useEvents } from '../../../events/hooks/useEvents'
+import { addTransactionToEvent } from '../../../events/api/events.api'
 import type { TransferTarget } from '../../types/spending-analysis.types'
 import type { TransactionPeriod } from '../../types/transactions.types'
 import type { Transaction } from '../../types/transactions.types'
@@ -33,8 +35,11 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
     const userId = useSelector((state: RootState) => state.shared.user_id)
 
     const { transactions, isLoading } = useTransactions(period)
+    const { events } = useEvents()
     const [transferringId, setTransferringId] = useState<string | null>(null)
     const [transferring, setTransferring] = useState(false)
+    const [linkingEventTxId, setLinkingEventTxId] = useState<string | null>(null)
+    const [addingToEvent, setAddingToEvent] = useState(false)
     const [editingAliasId, setEditingAliasId] = useState<string | null>(null)
     const [aliasValue, setAliasValue] = useState('')
     const [savingAlias, setSavingAlias] = useState(false)
@@ -113,6 +118,19 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
         } finally {
             setTransferring(false)
             setTransferringId(null)
+        }
+    }
+
+    const handleAddToEvent = async (tx: Transaction, eventId: string) => {
+        setAddingToEvent(true)
+        try {
+            await addTransactionToEvent(eventId, tx.id)
+            dispatch(bumpTransactionsTick())
+            queryClient.invalidateQueries({ queryKey: SPENDING_ANALYSIS_QUERY_KEY(userId, period) })
+            queryClient.invalidateQueries({ queryKey: ['events', userId] })
+        } finally {
+            setAddingToEvent(false)
+            setLinkingEventTxId(null)
         }
     }
 
@@ -292,7 +310,7 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
                                         />
                                     </button>
                                     <button
-                                        onClick={() => setTransferringId(transferringId === tx.id ? null : tx.id)}
+                                        onClick={() => { setLinkingEventTxId(null); setTransferringId(transferringId === tx.id ? null : tx.id) }}
                                         className="p-1.5 rounded-lg hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors shrink-0"
                                         title="Mover a otro presupuesto, deuda u objetivo"
                                     >
@@ -301,7 +319,39 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
                                             : <ArrowRightLeft size={14} className="text-secondary-400" />
                                         }
                                     </button>
+                                    <button
+                                        onClick={() => { setTransferringId(null); setLinkingEventTxId(linkingEventTxId === tx.id ? null : tx.id) }}
+                                        className="p-1.5 rounded-lg hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors shrink-0"
+                                        title="Agregar a una salida"
+                                    >
+                                        {linkingEventTxId === tx.id
+                                            ? <X size={14} className="text-secondary-400" />
+                                            : <Tag size={14} className="text-secondary-400" />
+                                        }
+                                    </button>
                                 </div>
+
+                                {linkingEventTxId === tx.id && (
+                                    <div className="border-t border-secondary-100 dark:border-secondary-700 p-3 bg-secondary-50 dark:bg-secondary-900/50">
+                                        <p className="text-xs font-medium text-secondary-500 dark:text-secondary-400 mb-2">Agregar a salida:</p>
+                                        {events.length === 0 ? (
+                                            <p className="text-xs text-secondary-400 dark:text-secondary-500">Sin salidas disponibles</p>
+                                        ) : (
+                                            <div className="flex flex-wrap gap-1.5">
+                                                {events.map(e => (
+                                                    <button
+                                                        key={e.id}
+                                                        disabled={addingToEvent}
+                                                        onClick={() => handleAddToEvent(tx, e.id)}
+                                                        className="text-xs px-2.5 py-1 rounded-full border border-secondary-200 dark:border-secondary-600 bg-white dark:bg-secondary-800 text-secondary-700 dark:text-secondary-200 hover:border-primary-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors disabled:opacity-50"
+                                                    >
+                                                        {e.name}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
 
                                 {transferringId === tx.id && (
                                     <div className="border-t border-secondary-100 dark:border-secondary-700 p-3 bg-secondary-50 dark:bg-secondary-900/50">
