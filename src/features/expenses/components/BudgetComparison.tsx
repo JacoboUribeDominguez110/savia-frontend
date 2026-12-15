@@ -138,13 +138,27 @@ function buildMonthOptions(count = 12): { value: string; label: string }[] {
 
 const MONTH_OPTIONS = buildMonthOptions(12)
 
-const BudgetComparison = () => {
-  const [monthIndex, setMonthIndex] = useState(0)
-  const [showEditor, setShowEditor] = useState(false)
-  const [comparisonKey, setComparisonKey] = useState(0)
+interface BudgetComparisonProps {
+  monthYear?: string
+  refreshKey?: number
+}
 
-  const { value: monthYear, label: monthLabel } = MONTH_OPTIONS[monthIndex]
-  const isCurrentMonth = monthIndex === 0
+const BudgetComparison = ({ monthYear: externalMonthYear, refreshKey: externalRefreshKey }: BudgetComparisonProps = {}) => {
+  const isControlled = externalMonthYear !== undefined
+  const [internalMonthIndex, setInternalMonthIndex] = useState(0)
+  const [showEditor, setShowEditor] = useState(false)
+  const [internalKey, setInternalKey] = useState(0)
+
+  const { value: internalMonthYear, label: monthLabel } = MONTH_OPTIONS[internalMonthIndex]
+  const monthYear = isControlled ? externalMonthYear : internalMonthYear
+  const resolvedLabel = isControlled
+    ? (() => {
+        const found = MONTH_OPTIONS.find(o => o.value === externalMonthYear)
+        return found?.label ?? externalMonthYear
+      })()
+    : monthLabel
+  const isCurrentMonth = monthYear === MONTH_OPTIONS[0].value
+  const comparisonKey = isControlled ? (externalRefreshKey ?? 0) : internalKey
   const { data, isLoading } = useComparison(monthYear, comparisonKey)
   const { formatCurrency } = useUserPreferences()
   const navigate = useNavigate()
@@ -153,7 +167,7 @@ const BudgetComparison = () => {
   const overBudgetCount = data?.rows.filter(r => rowStatus(r) === 'over').length ?? 0
   const totalDiff = data ? data.total_spent - data.total_budgeted : 0
 
-  const handleSaved = () => setComparisonKey(k => k + 1)
+  const handleSaved = isControlled ? undefined : () => setInternalKey(k => k + 1)
 
   return (
     <>
@@ -162,24 +176,29 @@ const BudgetComparison = () => {
       <div className="px-6 py-4 border-b border-secondary-100 dark:border-secondary-700 flex items-center justify-between gap-4">
         <div>
           <h3 className="text-base font-semibold text-secondary-900 dark:text-white">Comparativa del mes</h3>
-          {/* Month navigator */}
-          <div className="flex items-center gap-1 mt-1">
-            <button
-              onClick={() => { setMonthIndex(i => Math.min(i + 1, MONTH_OPTIONS.length - 1)); setShowEditor(false) }}
-              disabled={monthIndex >= MONTH_OPTIONS.length - 1}
-              className="p-0.5 rounded hover:bg-secondary-100 dark:hover:bg-secondary-700 text-secondary-400 disabled:opacity-30 transition-colors"
-            >
-              <ChevronLeft size={14} />
-            </button>
-            <span className="text-xs text-secondary-500 dark:text-secondary-400 capitalize min-w-[110px] text-center">{monthLabel}</span>
-            <button
-              onClick={() => { setMonthIndex(i => Math.max(i - 1, 0)); setShowEditor(false) }}
-              disabled={monthIndex === 0}
-              className="p-0.5 rounded hover:bg-secondary-100 dark:hover:bg-secondary-700 text-secondary-400 disabled:opacity-30 transition-colors"
-            >
-              <ChevronRight size={14} />
-            </button>
-          </div>
+          {/* Month navigator (only when uncontrolled) */}
+          {!isControlled && (
+            <div className="flex items-center gap-1 mt-1">
+              <button
+                onClick={() => { setInternalMonthIndex(i => Math.min(i + 1, MONTH_OPTIONS.length - 1)); setShowEditor(false) }}
+                disabled={internalMonthIndex >= MONTH_OPTIONS.length - 1}
+                className="p-0.5 rounded hover:bg-secondary-100 dark:hover:bg-secondary-700 text-secondary-400 disabled:opacity-30 transition-colors"
+              >
+                <ChevronLeft size={14} />
+              </button>
+              <span className="text-xs text-secondary-500 dark:text-secondary-400 capitalize min-w-[110px] text-center">{resolvedLabel}</span>
+              <button
+                onClick={() => { setInternalMonthIndex(i => Math.max(i - 1, 0)); setShowEditor(false) }}
+                disabled={internalMonthIndex === 0}
+                className="p-0.5 rounded hover:bg-secondary-100 dark:hover:bg-secondary-700 text-secondary-400 disabled:opacity-30 transition-colors"
+              >
+                <ChevronRight size={14} />
+              </button>
+            </div>
+          )}
+          {isControlled && (
+            <p className="text-xs text-secondary-500 dark:text-secondary-400 capitalize mt-1">{resolvedLabel}</p>
+          )}
         </div>
 
         <div className="flex items-center gap-3 shrink-0">
@@ -203,7 +222,7 @@ const BudgetComparison = () => {
             </div>
           )}
 
-          {!isCurrentMonth && (
+          {!isCurrentMonth && !isControlled && (
             <button
               onClick={() => setShowEditor(e => !e)}
               className={`flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg border transition-colors ${
@@ -219,16 +238,16 @@ const BudgetComparison = () => {
         </div>
       </div>
 
-      {/* Snapshot editor (past months only) */}
-      {!isCurrentMonth && showEditor && (
+      {/* Snapshot editor (past months only, uncontrolled mode) */}
+      {!isCurrentMonth && !isControlled && showEditor && (
         <div className="px-6 py-4 border-b border-secondary-100 dark:border-secondary-700 bg-amber-50/30 dark:bg-amber-900/5">
           <p className="text-xs text-amber-700 dark:text-amber-400 font-medium mb-1">
-            Editar presupuestos de {monthLabel}
+            Editar presupuestos de {resolvedLabel}
           </p>
           <p className="text-xs text-secondary-400 dark:text-secondary-500 mb-2">
             Los cambios afectan solo este mes y se marcan como "Editado retroactivamente".
           </p>
-          <SnapshotEditor monthYear={monthYear} onSaved={handleSaved} />
+          <SnapshotEditor monthYear={monthYear} onSaved={handleSaved!} />
         </div>
       )}
 

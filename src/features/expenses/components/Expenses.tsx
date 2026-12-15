@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CreditCard, Receipt, Calendar, TrendingUp, Target, CalendarClock, HelpCircle } from 'lucide-react'
+import { CreditCard, Receipt, Calendar, TrendingUp, Target, CalendarClock, HelpCircle, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import ScheduledExpenses from './scheduled/ScheduledExpenses'
@@ -9,6 +9,7 @@ import SalaryProgress from './SalaryProgress'
 import DebtBudgetTable from './DebtBudgetTable'
 import GoalsBudgetTable from './GoalsBudgetTable'
 import BudgetComparison from './BudgetComparison'
+import SnapshotEditor from './SnapshotEditor'
 import PlanningView from './PlanningView'
 import { useExpenses } from '../hooks/useExpenses'
 import { useDebts } from '../../debts/hooks/useDebts'
@@ -20,9 +21,26 @@ import type { CategoryDisplayItem } from '../api/expenses.adapter'
 
 type ExpensesTab = 'budgets' | 'planning'
 
+const MAX_MONTHS = 12
+
+const getMonthYear = (index: number): string => {
+  const now = new Date()
+  const d = new Date(now.getFullYear(), now.getMonth() - index, 1)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+}
+
+const getMonthLabel = (index: number): string => {
+  const now = new Date()
+  const d = new Date(now.getFullYear(), now.getMonth() - index, 1)
+  const raw = d.toLocaleDateString('es-CO', { month: 'long', year: 'numeric' })
+  return raw.charAt(0).toUpperCase() + raw.slice(1)
+}
+
 const Expenses = () => {
   const { t } = useTranslation()
   const [tab, setTab] = useState<ExpensesTab>('budgets')
+  const [monthIndex, setMonthIndex] = useState(0)
+  const [comparisonRefreshKey, setComparisonRefreshKey] = useState(0)
   const tutorial = useTutorial('budget')
   const { scheduledExpenses, variableExpenses, setScheduledExpenses, setVariableExpenses } = useExpenses()
   const { debts, monthlyPaymentTotal } = useDebts()
@@ -63,6 +81,10 @@ const Expenses = () => {
     bgColor: 'bg-violet-50',
     barColor: 'bg-violet-500',
   } : undefined
+
+  const selectedMonthYear = getMonthYear(monthIndex)
+  const selectedMonthLabel = getMonthLabel(monthIndex)
+  const isCurrentMonth = monthIndex === 0
 
   return (
     <div className="space-y-8">
@@ -110,11 +132,35 @@ const Expenses = () => {
       {tab === 'planning' && <PlanningView />}
 
       {tab === 'budgets' && <>
-        <SalaryProgress totalExpenses={grandTotal} />
+        {/* Month navigator */}
+        <div className="flex items-center justify-between bg-secondary-50 dark:bg-secondary-800/50 rounded-xl px-4 py-2.5 border border-secondary-100 dark:border-secondary-700">
+          <button
+            onClick={() => setMonthIndex(i => Math.min(i + 1, MAX_MONTHS - 1))}
+            disabled={monthIndex >= MAX_MONTHS - 1}
+            className="p-1 rounded-lg hover:bg-secondary-200 dark:hover:bg-secondary-600 text-secondary-500 dark:text-secondary-400 disabled:opacity-30 transition-colors"
+          >
+            <ChevronLeft size={16} />
+          </button>
+          <span className="text-sm font-medium text-secondary-700 dark:text-secondary-300 capitalize">
+            {selectedMonthLabel}
+          </span>
+          <button
+            onClick={() => setMonthIndex(i => Math.max(i - 1, 0))}
+            disabled={isCurrentMonth}
+            className="p-1 rounded-lg hover:bg-secondary-200 dark:hover:bg-secondary-600 text-secondary-500 dark:text-secondary-400 disabled:opacity-30 transition-colors"
+          >
+            <ChevronRight size={16} />
+          </button>
+        </div>
 
-        <BudgetComparison />
+        {isCurrentMonth && <SalaryProgress totalExpenses={grandTotal} />}
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <BudgetComparison
+          monthYear={selectedMonthYear}
+          refreshKey={comparisonRefreshKey}
+        />
+
+        {isCurrentMonth && <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="bg-white dark:bg-secondary-800 rounded-xl shadow-sm border border-secondary-200 dark:border-secondary-700 p-6 hover:shadow-md transition-shadow duration-200">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-sm font-medium text-secondary-600 dark:text-secondary-400 uppercase tracking-wide">{t('expenses.scheduledBudgets')}</h3>
@@ -149,23 +195,40 @@ const Expenses = () => {
             <p className="text-3xl font-bold text-error mb-1">${grandTotal.toLocaleString()}</p>
             <p className="text-sm text-secondary-500 dark:text-secondary-400">{t('expenses.monthlyTotal')}</p>
           </div>
-        </div>
+        </div>}
 
-        <CategoryBreakdown debtCategory={debtCategory} goalsCategory={goalsCategory} />
+        {isCurrentMonth && <CategoryBreakdown debtCategory={debtCategory} goalsCategory={goalsCategory} />}
 
-        <ScheduledExpenses
-          expenses={scheduledExpenses}
-          setExpenses={setScheduledExpenses}
-        />
+        {isCurrentMonth && <>
+          <ScheduledExpenses
+            expenses={scheduledExpenses}
+            setExpenses={setScheduledExpenses}
+          />
 
-        <DebtBudgetTable />
+          <DebtBudgetTable />
 
-        <GoalsBudgetTable />
+          <GoalsBudgetTable />
 
-        <VariableExpenses
-          expenses={variableExpenses}
-          setExpenses={setVariableExpenses}
-        />
+          <VariableExpenses
+            expenses={variableExpenses}
+            setExpenses={setVariableExpenses}
+          />
+        </>}
+
+        {!isCurrentMonth && (
+          <div className="bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-100 dark:border-secondary-700 p-4">
+            <p className="text-xs font-medium text-secondary-500 dark:text-secondary-400 uppercase tracking-wide mb-1">
+              Presupuestos de {selectedMonthLabel}
+            </p>
+            <p className="text-xs text-secondary-400 dark:text-secondary-500 mb-3">
+              Edita los montos para corregir la comparativa histórica.
+            </p>
+            <SnapshotEditor
+              monthYear={selectedMonthYear}
+              onSaved={() => setComparisonRefreshKey(k => k + 1)}
+            />
+          </div>
+        )}
       </>}
     </div>
   )
