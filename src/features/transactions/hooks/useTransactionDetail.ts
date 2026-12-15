@@ -93,6 +93,7 @@ export const useTransactionDetail = (transaction: Transaction, { onSuccess }: Us
                 notes: form.notes.trim() || null,
             })
             dispatch(bumpTransactionsTick())
+            queryClient.invalidateQueries({ queryKey: ['spending-analysis', userId] })
             showSuccess('Actualizado', 'Transacción actualizada correctamente')
             onSuccess()
         } catch {
