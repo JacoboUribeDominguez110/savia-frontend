@@ -26,6 +26,7 @@ export interface UpdateDebtPayload extends Partial<CreateDebtPayload> {}
 export interface CreateOwedPayload {
   name: string
   amount: number
+  direction?: 'lent' | 'borrowed'
   last_payment_date?: string
   expected_payment_date?: string
   notes?: string
@@ -33,6 +34,7 @@ export interface CreateOwedPayload {
 
 export interface UpdateOwedPayload extends Partial<CreateOwedPayload> {
   status?: string
+  is_archived?: boolean
 }
 
 export const fetchAllDebts = () =>
@@ -58,3 +60,6 @@ export const markOwedItemPaid = (id: string) =>
 
 export const deleteOwedItem = (id: string) =>
   webServices.SetData<ApiResponse<null>>({ endpoint: `/api/debts/owed/${id}`, method: 'DELETE' })
+
+export const fetchArchivedOwedItems = () =>
+  webServices.GetData<ApiResponse<OwedItem[]>>({ endpoint: '/api/debts/owed/archived' })

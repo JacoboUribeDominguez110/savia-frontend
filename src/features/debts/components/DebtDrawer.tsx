@@ -35,6 +35,7 @@ interface DebtForm {
 interface OwedForm {
     name: string; amount: string; last_payment_date: string
     expected_payment_date: string; notes: string; status: OwedStatus
+    direction: 'lent' | 'borrowed'
 }
 
 interface CalcForm { principal: string; ea: string; months: string }
@@ -44,9 +45,9 @@ const emptyDebt: DebtForm = {
     payment_frequency: 'monthly', start_date: '', end_date: '', due_date: '', category: 'personal', monthly_payment: '',
 }
 
-const emptyOwed: OwedForm = {
-    name: '', amount: '', last_payment_date: '', expected_payment_date: '', notes: '', status: 'pending',
-}
+const emptyOwed = (direction: 'lent' | 'borrowed' = 'lent'): OwedForm => ({
+    name: '', amount: '', last_payment_date: '', expected_payment_date: '', notes: '', status: 'pending', direction,
+})
 
 // ─── Drawer ────────────────────────────────────────────────────────────────────
 
@@ -60,7 +61,7 @@ interface DebtDrawerProps {
 const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps) => {
     const [debtTab, setDebtTab] = useState<'manual' | 'calculator'>('manual')
     const [debtForm, setDebtForm] = useState<DebtForm>(emptyDebt)
-    const [owedForm, setOwedForm] = useState<OwedForm>(emptyOwed)
+    const [owedForm, setOwedForm] = useState<OwedForm>(emptyOwed())
     const [calcForm, setCalcForm] = useState<CalcForm>({ principal: '', ea: '', months: '' })
 
     useEffect(() => {
@@ -82,10 +83,12 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
                 last_payment_date: o.last_payment_date ?? '',
                 expected_payment_date: o.expected_payment_date ?? '',
                 notes: o.notes ?? '', status: o.status,
+                direction: o.direction ?? 'lent',
             })
         } else {
             setDebtForm(emptyDebt)
-            setOwedForm(emptyOwed)
+            const defaultDir = drawer.type === 'owed' && drawer.mode === 'add' ? (drawer.defaultDirection ?? 'lent') : 'lent'
+            setOwedForm(emptyOwed(defaultDir))
             setCalcForm({ principal: '', ea: '', months: '' })
         }
     }, [drawer])
@@ -139,6 +142,7 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
         if (!owedForm.name || !owedForm.amount) return
         onSaveOwed({
             name: owedForm.name, amount: parseFloat(owedForm.amount) || 0,
+            direction: owedForm.direction,
             last_payment_date: owedForm.last_payment_date || null,
             expected_payment_date: owedForm.expected_payment_date || null,
             notes: owedForm.notes, status: owedForm.status,
@@ -148,8 +152,8 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
     const isDebt = drawer.open && drawer.type === 'debt'
     const isOwed = drawer.open && drawer.type === 'owed'
     const title = !drawer.open ? '' : drawer.mode === 'add'
-        ? (isDebt ? 'Nueva deuda' : 'Nueva persona')
-        : (isDebt ? 'Editar deuda' : 'Editar cobro')
+        ? (isDebt ? 'Nueva deuda' : owedForm.direction === 'borrowed' ? 'Registrar préstamo recibido' : 'Registrar cobro pendiente')
+        : (isDebt ? 'Editar deuda' : 'Editar registro')
 
     const df = (k: keyof DebtForm) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
         setDebtForm(prev => ({ ...prev, [k]: e.target.value }))
@@ -330,6 +334,25 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
                     {/* ── Owed form ── */}
                     {isOwed && (
                         <div className="grid grid-cols-2 gap-4">
+                            <div className="col-span-2">
+                                <Label>Tipo *</Label>
+                                <div className="flex gap-2">
+                                    {(['lent', 'borrowed'] as const).map(dir => (
+                                        <button
+                                            key={dir}
+                                            type="button"
+                                            onClick={() => setOwedForm(prev => ({ ...prev, direction: dir }))}
+                                            className={`flex-1 py-2 text-xs font-medium rounded-lg border transition-colors ${
+                                                owedForm.direction === dir
+                                                    ? 'bg-primary-50 dark:bg-primary-900/20 border-primary-300 dark:border-primary-700 text-primary-700 dark:text-primary-400'
+                                                    : 'border-secondary-200 dark:border-secondary-600 text-secondary-500 dark:text-secondary-400 hover:bg-secondary-50 dark:hover:bg-secondary-700'
+                                            }`}
+                                        >
+                                            {dir === 'lent' ? 'Presté (me deben)' : 'Me prestaron (debo)'}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
                             <div className="col-span-2">
                                 <Label>Nombre *</Label>
                                 <Input placeholder="ej. Juan García" value={owedForm.name} onChange={of('name')} />

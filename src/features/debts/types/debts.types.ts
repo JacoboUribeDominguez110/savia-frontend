@@ -38,6 +38,7 @@ export interface OwedItem {
     expected_payment_date: string | null
     notes: string | null
     status: OwedStatus
+    is_archived?: boolean
     created_at?: string
     updated_at?: string
 }
@@ -53,5 +54,5 @@ export type DrawerMode =
     | { open: false }
     | { open: true; type: 'debt'; mode: 'add' }
     | { open: true; type: 'debt'; mode: 'edit'; debt: Debt }
-    | { open: true; type: 'owed'; mode: 'add' }
+    | { open: true; type: 'owed'; mode: 'add'; defaultDirection?: 'lent' | 'borrowed' }
     | { open: true; type: 'owed'; mode: 'edit'; item: OwedItem }
