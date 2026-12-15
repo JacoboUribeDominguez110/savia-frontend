@@ -85,7 +85,10 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
     const eventedIds = new Set(withEvent.map(t => t.id))
     const withoutEvent = visible.filter(t => !t.event_id && !eventedIds.has(t.id))
     const eventGroupsMap = new Map<string, { name: string; txs: Transaction[] }>()
+    const seenInEvent = new Set<string>()
     for (const tx of withEvent) {
+        if (seenInEvent.has(tx.id)) continue
+        seenInEvent.add(tx.id)
         if (!eventGroupsMap.has(tx.event_id!)) {
             eventGroupsMap.set(tx.event_id!, { name: tx.event_name!, txs: [] })
         }
