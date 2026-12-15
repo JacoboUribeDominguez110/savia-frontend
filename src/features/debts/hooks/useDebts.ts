@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSelector } from 'react-redux'
 
 import {
   fetchAllDebts,
+  fetchArchivedOwedItems,
   createDebt as apiCreateDebt,
   updateDebt as apiUpdateDebt,
   deleteDebt as apiDeleteDebt,
@@ -36,6 +38,7 @@ const setDebtsCache = (
 export const useDebts = () => {
   const userId = useSelector((state: RootState) => state.shared.user_id)
   const queryClient = useQueryClient()
+  const [archivedOwedItems, setArchivedOwedItems] = useState<OwedItem[]>([])
 
   const { data, isLoading, error } = useQuery({
     queryKey: DEBTS_KEY(userId),
@@ -105,6 +108,7 @@ export const useDebts = () => {
     const payload: CreateOwedPayload = {
       name: item.name,
       amount: item.amount,
+      direction: item.direction,
       last_payment_date: item.last_payment_date ?? undefined,
       expected_payment_date: item.expected_payment_date ?? undefined,
       notes: item.notes || undefined,
@@ -154,14 +158,41 @@ export const useDebts = () => {
     }
   }
 
+  const loadArchivedOwed = async () => {
+    try {
+      const res = await fetchArchivedOwedItems()
+      if (res.success) setArchivedOwedItems(res.data)
+    } catch {
+      /* keep empty */
+    }
+  }
+
+  const archiveOwedItem = async (id: string) => {
+    const item = owedItems.find((o) => o.id === id)
+    if (!item) return
+    setDebtsCache(queryClient, userId, (old) => ({
+      ...old,
+      owedItems: old.owedItems.filter((o) => o.id !== id),
+    }))
+    setArchivedOwedItems((prev) => [...prev, { ...item, is_archived: true }])
+    await apiUpdateOwed(id, { is_archived: true })
+  }
+
+  const unarchiveOwedItem = async (id: string) => {
+    setArchivedOwedItems((prev) => prev.filter((o) => o.id !== id))
+    await apiUpdateOwed(id, { is_archived: false })
+    queryClient.invalidateQueries({ queryKey: DEBTS_KEY(userId) })
+  }
+
   const totalDebt = debts.reduce((sum, d) => sum + d.current_value, 0)
-  const totalOwed = owedItems.filter((o) => o.status === 'pending').reduce((sum, o) => sum + o.amount, 0)
+  const totalOwed = owedItems.filter((o) => o.status === 'pending' && o.direction !== 'borrowed').reduce((sum, o) => sum + o.amount, 0)
   const netBalance = totalOwed - totalDebt
   const monthlyPaymentTotal = debts.reduce((sum, d) => sum + d.monthly_payment, 0)
 
   return {
     debts,
     owedItems,
+    archivedOwedItems,
     isLoading,
     error,
     addDebt,
@@ -171,6 +202,9 @@ export const useDebts = () => {
     updateOwedItem,
     removeOwedItem,
     markOwedPaid,
+    archiveOwedItem,
+    unarchiveOwedItem,
+    loadArchivedOwed,
     totalDebt,
     totalOwed,
     netBalance,

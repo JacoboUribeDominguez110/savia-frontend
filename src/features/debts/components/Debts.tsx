@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ChevronDown, ChevronUp, RotateCcw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { useDebts } from '../hooks/useDebts'
@@ -9,18 +10,21 @@ import DebtList from './DebtList'
 import DebtSidebar from './DebtSidebar'
 import DebtInsights from './DebtInsights'
 import DebtDrawer from './DebtDrawer'
+import OwedCard from './OwedCard'
 
 const Debts = () => {
     const { t } = useTranslation()
     const {
-        debts, owedItems,
+        debts, owedItems, archivedOwedItems,
         addDebt, updateDebt, removeDebt,
         addOwedItem, updateOwedItem, removeOwedItem, markOwedPaid,
+        archiveOwedItem, unarchiveOwedItem, loadArchivedOwed,
         totalDebt, totalOwed, netBalance, monthlyPaymentTotal,
     } = useDebts()
 
     const [activeTab, setActiveTab] = useState<'debts' | 'owed'>('debts')
     const [drawer, setDrawer] = useState<DrawerMode>({ open: false })
+    const [showArchivedOwed, setShowArchivedOwed] = useState(false)
 
     const closeDrawer = () => setDrawer({ open: false })
 
@@ -42,6 +46,15 @@ const Debts = () => {
         closeDrawer()
     }
 
+    const handleArchiveOwed = (id: string) => { archiveOwedItem(id) }
+
+    const handleUnarchiveOwed = (id: string) => { unarchiveOwedItem(id) }
+
+    const toggleArchivedOwed = () => {
+        if (!showArchivedOwed) loadArchivedOwed()
+        setShowArchivedOwed(prev => !prev)
+    }
+
     return (
         <div className="flex flex-col gap-8">
             {/* Page header */}
@@ -57,7 +70,7 @@ const Debts = () => {
                 netBalance={netBalance}
                 monthlyPaymentTotal={monthlyPaymentTotal}
                 debtCount={debts.length}
-                owedCount={owedItems.filter(o => o.status === 'pending').length}
+                owedCount={owedItems.filter(o => o.status === 'pending' && o.direction !== 'borrowed').length}
             />
 
             {/* Main grid */}
@@ -69,13 +82,51 @@ const Debts = () => {
                         activeTab={activeTab}
                         onTabChange={setActiveTab}
                         onOpenAddDebt={() => setDrawer({ open: true, type: 'debt', mode: 'add' })}
-                        onOpenAddOwed={() => setDrawer({ open: true, type: 'owed', mode: 'add' })}
+                        onOpenAddOwed={() => setDrawer({ open: true, type: 'owed', mode: 'add', defaultDirection: 'lent' })}
+                        onOpenAddBorrowed={() => setDrawer({ open: true, type: 'owed', mode: 'add', defaultDirection: 'borrowed' })}
                         onEditDebt={debt => setDrawer({ open: true, type: 'debt', mode: 'edit', debt })}
                         onDeleteDebt={removeDebt}
                         onEditOwed={item => setDrawer({ open: true, type: 'owed', mode: 'edit', item })}
                         onDeleteOwed={removeOwedItem}
                         onMarkOwedPaid={markOwedPaid}
+                        onArchiveOwed={handleArchiveOwed}
                     />
+
+                    {/* Archived owed items section */}
+                    <div className="mt-4">
+                        <button
+                            onClick={toggleArchivedOwed}
+                            className="flex items-center gap-2 text-sm text-secondary-500 dark:text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-200 transition-colors"
+                        >
+                            {showArchivedOwed ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                            Ver registros archivados
+                            {archivedOwedItems.length > 0 && (
+                                <span className="text-xs bg-secondary-100 dark:bg-secondary-700 px-1.5 py-0.5 rounded-full">{archivedOwedItems.length}</span>
+                            )}
+                        </button>
+
+                        {showArchivedOwed && (
+                            <div className="mt-3 space-y-2">
+                                {archivedOwedItems.length === 0 && (
+                                    <p className="text-xs text-secondary-400 dark:text-secondary-500 text-center py-4">No hay registros archivados</p>
+                                )}
+                                {archivedOwedItems.map(item => (
+                                    <div key={item.id} className="flex items-center justify-between p-3 bg-secondary-50 dark:bg-secondary-800 rounded-xl border border-secondary-100 dark:border-secondary-700 opacity-70">
+                                        <div>
+                                            <p className="text-sm font-medium text-secondary-700 dark:text-secondary-300">{item.name}</p>
+                                            <p className="text-xs text-secondary-400 dark:text-secondary-500">{item.direction === 'lent' ? 'Presté' : 'Me prestaron'} · Archivado</p>
+                                        </div>
+                                        <button
+                                            onClick={() => handleUnarchiveOwed(item.id)}
+                                            className="flex items-center gap-1 text-xs text-primary-600 dark:text-primary-400 hover:text-primary-700 transition-colors"
+                                        >
+                                            <RotateCcw size={12} /> Restaurar
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
                 </div>
                 <div className="lg:col-span-1">
                     <DebtSidebar

@@ -10,22 +10,27 @@ interface DebtListProps {
     onTabChange: (tab: 'debts' | 'owed') => void
     onOpenAddDebt: () => void
     onOpenAddOwed: () => void
+    onOpenAddBorrowed: () => void
     onEditDebt: (debt: Debt) => void
     onDeleteDebt: (id: string) => void
     onEditOwed: (item: OwedItem) => void
     onDeleteOwed: (id: string) => void
     onMarkOwedPaid: (id: string) => void
+    onArchiveOwed: (id: string) => void
 }
 
 const DebtList = ({
     debts, owedItems, activeTab, onTabChange,
-    onOpenAddDebt, onOpenAddOwed,
+    onOpenAddDebt, onOpenAddOwed, onOpenAddBorrowed,
     onEditDebt, onDeleteDebt,
-    onEditOwed, onDeleteOwed, onMarkOwedPaid,
+    onEditOwed, onDeleteOwed, onMarkOwedPaid, onArchiveOwed,
 }: DebtListProps) => {
+    const lentItems = owedItems.filter(o => o.direction !== 'borrowed')
+    const borrowedItems = owedItems.filter(o => o.direction === 'borrowed')
+
     const tabs = [
         { key: 'debts' as const, label: 'Mis deudas', count: debts.length },
-        { key: 'owed' as const, label: 'Me deben', count: owedItems.filter(o => o.status === 'pending').length },
+        { key: 'owed' as const, label: 'Me deben', count: lentItems.filter(o => o.status === 'pending').length },
     ]
 
     return (
@@ -59,7 +64,7 @@ const DebtList = ({
                 {activeTab === 'debts' && (
                     <>
                         {debts.length === 0 && (
-                            <p className="text-sm text-secondary-400 text-center py-8">No tienes deudas registradas</p>
+                            <p className="text-sm text-secondary-400 text-center py-4">No tienes deudas formales registradas</p>
                         )}
                         {debts.map(debt => (
                             <DebtCard
@@ -75,21 +80,45 @@ const DebtList = ({
                         >
                             <Plus size={14} /> Nueva deuda
                         </button>
-                    </>
-                )}
 
-                {activeTab === 'owed' && (
-                    <>
-                        {owedItems.length === 0 && (
-                            <p className="text-sm text-secondary-400 text-center py-8">Nadie te debe dinero</p>
+                        <div className="pt-3 pb-1">
+                            <p className="text-xs font-semibold text-secondary-400 dark:text-secondary-500 uppercase tracking-wide">Préstamos recibidos</p>
+                        </div>
+                        {borrowedItems.length === 0 && (
+                            <p className="text-xs text-secondary-400 dark:text-secondary-500 text-center py-2">Sin préstamos recibidos en efectivo</p>
                         )}
-                        {owedItems.map(item => (
+                        {borrowedItems.map(item => (
                             <OwedCard
                                 key={item.id}
                                 item={item}
                                 onEdit={onEditOwed}
                                 onDelete={onDeleteOwed}
                                 onMarkPaid={onMarkOwedPaid}
+                                onArchive={onArchiveOwed}
+                            />
+                        ))}
+                        <button
+                            onClick={onOpenAddBorrowed}
+                            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-medium text-secondary-500 border border-dashed border-secondary-300 hover:border-primary-400 hover:text-primary-600 hover:bg-primary-50 transition-colors"
+                        >
+                            <Plus size={12} /> Registrar préstamo recibido
+                        </button>
+                    </>
+                )}
+
+                {activeTab === 'owed' && (
+                    <>
+                        {lentItems.length === 0 && (
+                            <p className="text-sm text-secondary-400 text-center py-8">Nadie te debe dinero</p>
+                        )}
+                        {lentItems.map(item => (
+                            <OwedCard
+                                key={item.id}
+                                item={item}
+                                onEdit={onEditOwed}
+                                onDelete={onDeleteOwed}
+                                onMarkPaid={onMarkOwedPaid}
+                                onArchive={onArchiveOwed}
                             />
                         ))}
                         <button
