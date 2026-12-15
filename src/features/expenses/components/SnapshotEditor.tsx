@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { useSelector } from 'react-redux'
 import { Check, Pencil, RotateCcw } from 'lucide-react'
 import { fetchSnapshotsForEdit, updateSnapshotAmount } from '../api/expenses.api'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import type { BudgetSnapshotItem } from '../api/expenses.api'
+import type { RootState } from '../../../store'
 
 interface SnapshotEditorProps {
     monthYear: string
@@ -15,6 +18,8 @@ interface EditState {
 
 const SnapshotEditor = ({ monthYear, onSaved }: SnapshotEditorProps) => {
     const { formatCurrency } = useUserPreferences()
+    const queryClient = useQueryClient()
+    const userId = useSelector((state: RootState) => state.shared.user_id)
     const [snapshots, setSnapshots] = useState<BudgetSnapshotItem[]>([])
     const [isLoading, setIsLoading] = useState(true)
     const [editing, setEditing] = useState<EditState>({})
@@ -48,6 +53,7 @@ const SnapshotEditor = ({ monthYear, onSaved }: SnapshotEditorProps) => {
             setSnapshots(prev => prev.map(x =>
                 key(x) === key(s) ? { ...x, amount, manually_edited: true } : x
             ))
+            queryClient.invalidateQueries({ queryKey: ['spending-analysis', userId, `month:${monthYear}`] })
             cancelEdit(s)
             onSaved()
         } finally {
