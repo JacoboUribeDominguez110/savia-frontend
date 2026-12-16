@@ -215,20 +215,45 @@ const Expenses = () => {
           />
         </>}
 
-        {!isCurrentMonth && (
-          <div className="bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-100 dark:border-secondary-700 p-4">
-            <p className="text-xs font-medium text-secondary-500 dark:text-secondary-400 uppercase tracking-wide mb-1">
-              Presupuestos de {selectedMonthLabel}
-            </p>
-            <p className="text-xs text-secondary-400 dark:text-secondary-500 mb-3">
-              Edita los montos para corregir la comparativa histórica.
-            </p>
+        {!isCurrentMonth && <>
+          <div className="bg-white dark:bg-secondary-800 rounded-xl shadow-sm border border-secondary-200 dark:border-secondary-700 p-6">
+            <div className="flex items-center space-x-3 mb-2">
+              <div className="bg-info/10 p-2 rounded-lg">
+                <Calendar size={20} className="text-info" />
+              </div>
+              <div>
+                <h3 className="text-lg font-semibold text-secondary-900 dark:text-white">{t('expenses.scheduledBudgets')}</h3>
+                <p className="text-sm text-secondary-600 dark:text-secondary-400 capitalize">{selectedMonthLabel}</p>
+              </div>
+            </div>
             <SnapshotEditor
               monthYear={selectedMonthYear}
+              budgetType="scheduled"
               onSaved={() => setComparisonRefreshKey(k => k + 1)}
             />
           </div>
-        )}
+
+          <DebtBudgetTable />
+
+          <GoalsBudgetTable />
+
+          <div className="bg-white dark:bg-secondary-800 rounded-xl shadow-sm border border-secondary-200 dark:border-secondary-700 p-6">
+            <div className="flex items-center space-x-3 mb-2">
+              <div className="bg-accent/10 p-2 rounded-lg">
+                <TrendingUp size={20} className="text-accent-600" />
+              </div>
+              <div>
+                <h3 className="text-lg font-semibold text-secondary-900 dark:text-white">{t('expenses.variableBudgets')}</h3>
+                <p className="text-sm text-secondary-600 dark:text-secondary-400 capitalize">{selectedMonthLabel}</p>
+              </div>
+            </div>
+            <SnapshotEditor
+              monthYear={selectedMonthYear}
+              budgetType="variable"
+              onSaved={() => setComparisonRefreshKey(k => k + 1)}
+            />
+          </div>
+        </>}
       </>}
     </div>
   )

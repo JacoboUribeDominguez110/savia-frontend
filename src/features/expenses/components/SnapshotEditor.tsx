@@ -10,13 +10,14 @@ import type { RootState } from '../../../store'
 interface SnapshotEditorProps {
     monthYear: string
     onSaved: () => void
+    budgetType?: 'scheduled' | 'variable'
 }
 
 interface EditState {
     [key: string]: string
 }
 
-const SnapshotEditor = ({ monthYear, onSaved }: SnapshotEditorProps) => {
+const SnapshotEditor = ({ monthYear, onSaved, budgetType }: SnapshotEditorProps) => {
     const { formatCurrency } = useUserPreferences()
     const queryClient = useQueryClient()
     const userId = useSelector((state: RootState) => state.shared.user_id)
@@ -61,6 +62,8 @@ const SnapshotEditor = ({ monthYear, onSaved }: SnapshotEditorProps) => {
         }
     }
 
+    const visible = budgetType ? snapshots.filter(s => s.budget_type === budgetType) : snapshots
+
     if (isLoading) return (
         <div className="mt-3 space-y-2">
             {[1, 2, 3].map(i => (
@@ -69,7 +72,7 @@ const SnapshotEditor = ({ monthYear, onSaved }: SnapshotEditorProps) => {
         </div>
     )
 
-    if (snapshots.length === 0) return (
+    if (visible.length === 0) return (
         <p className="mt-3 text-xs text-secondary-400 dark:text-secondary-500 text-center py-4">
             No hay presupuestos registrados para este mes
         </p>
@@ -77,7 +80,7 @@ const SnapshotEditor = ({ monthYear, onSaved }: SnapshotEditorProps) => {
 
     return (
         <div className="mt-3 space-y-1.5">
-            {snapshots.map(s => {
+            {visible.map(s => {
                 const k = key(s)
                 const isEditing = k in editing
                 const isSaving = saving === k
