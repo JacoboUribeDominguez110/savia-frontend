@@ -12,10 +12,10 @@ type ToastMessage = {
 }
 
 type ToastContextType = {
-  showSuccess: (summary: string, detail: string) => void
-  showError: (summary: string, detail: string) => void
-  showInfo: (summary: string, detail: string) => void
-  showWarn: (summary: string, detail: string) => void
+  showSuccess: (summary: string, detail?: string) => void
+  showError: (summary: string, detail?: string) => void
+  showInfo: (summary: string, detail?: string) => void
+  showWarn: (summary: string, detail?: string) => void
 }
 
 const TOAST_LIFE = 3000
@@ -98,7 +98,7 @@ export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
     timersRef.current.set(`exit-${id}`, timer)
   }, [])
 
-  const show = useCallback((severity: ToastSeverity, summary: string, detail: string) => {
+  const show = useCallback((severity: ToastSeverity, summary: string, detail = '') => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2)}`
     setToasts(prev => [...prev, { id, severity, summary, detail, exiting: false }])
 
@@ -116,10 +116,10 @@ export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
   return (
     <ToastContext.Provider
       value={{
-        showSuccess: (s, d) => show('success', s, d),
-        showError: (s, d) => show('error', s, d),
-        showInfo: (s, d) => show('info', s, d),
-        showWarn: (s, d) => show('warn', s, d),
+        showSuccess: (s, d = '') => show('success', s, d),
+        showError: (s, d = '') => show('error', s, d),
+        showInfo: (s, d = '') => show('info', s, d),
+        showWarn: (s, d = '') => show('warn', s, d),
       }}
     >
       {children}
