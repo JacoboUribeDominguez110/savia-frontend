@@ -224,32 +224,46 @@ const BulkImportModal = ({ onClose, onSuccess }: BulkImportModalProps) => {
                 />
 
                 {result !== null && (
-                    <div className="rounded-xl border border-success-200 bg-success-50 p-3 space-y-2">
-                        <div className="flex items-center gap-3">
-                            <CheckCircle2 size={18} className="text-success-600 shrink-0" />
-                            <p className="text-sm text-success-700 font-medium">
-                                {result.inserted} transacciones importadas
-                            </p>
-                        </div>
+                    <div className="space-y-2">
+                        {result.inserted > 0 && (
+                            <div className="rounded-xl border border-success-200 bg-success-50 dark:bg-success-900/20 dark:border-success-700/50 p-3 space-y-1.5">
+                                <div className="flex items-center gap-3">
+                                    <CheckCircle2 size={18} className="text-success-600 shrink-0" />
+                                    <p className="text-sm text-success-700 dark:text-success-400 font-medium">
+                                        {result.inserted} transaccion{result.inserted !== 1 ? 'es' : ''} importada{result.inserted !== 1 ? 's' : ''}
+                                    </p>
+                                </div>
+                                {result.categorized > 0 && (
+                                    <p className="text-xs text-success-600 dark:text-success-500 pl-7">
+                                        {result.categorized} categorizada{result.categorized !== 1 ? 's' : ''} automáticamente
+                                    </p>
+                                )}
+                                {uncategorizedCount > 0 && (
+                                    <p className="text-xs text-secondary-500 pl-7">
+                                        {uncategorizedCount} sin presupuesto asignado
+                                    </p>
+                                )}
+                                {anonymousCount > 0 && (
+                                    <p className="text-xs text-secondary-500 pl-7">
+                                        {anonymousCount} transferencias sin identificar
+                                    </p>
+                                )}
+                            </div>
+                        )}
                         {result.skipped > 0 && (
-                            <p className="text-xs text-secondary-400 dark:text-secondary-500 pl-7">
-                                {result.skipped} omitida{result.skipped !== 1 ? 's' : ''} (ya existían)
-                            </p>
-                        )}
-                        {result.categorized > 0 && (
-                            <p className="text-xs text-success-600 pl-7">
-                                {result.categorized} categorizadas automáticamente
-                            </p>
-                        )}
-                        {uncategorizedCount > 0 && (
-                            <p className="text-xs text-secondary-500 pl-7">
-                                {uncategorizedCount} sin presupuesto asignado
-                            </p>
-                        )}
-                        {anonymousCount > 0 && (
-                            <p className="text-xs text-secondary-500 pl-7">
-                                {anonymousCount} transferencias sin identificar
-                            </p>
+                            <div className={`flex items-start gap-3 rounded-xl p-3 border ${result.inserted === 0 ? 'bg-amber-50 border-amber-200 dark:bg-amber-900/20 dark:border-amber-700/50' : 'bg-blue-50 border-blue-200 dark:bg-blue-900/20 dark:border-blue-700/50'}`}>
+                                <AlertCircle size={16} className={`shrink-0 mt-0.5 ${result.inserted === 0 ? 'text-amber-500' : 'text-blue-400'}`} />
+                                <div>
+                                    <p className={`text-sm font-medium ${result.inserted === 0 ? 'text-amber-700 dark:text-amber-300' : 'text-blue-700 dark:text-blue-300'}`}>
+                                        {result.inserted === 0
+                                            ? 'Estas transacciones ya están registradas'
+                                            : `${result.skipped} ya existían`}
+                                    </p>
+                                    <p className={`text-xs mt-0.5 ${result.inserted === 0 ? 'text-amber-600 dark:text-amber-400' : 'text-blue-500 dark:text-blue-400'}`}>
+                                        {result.skipped} omitida{result.skipped !== 1 ? 's' : ''} — el solapamiento entre extractos es normal
+                                    </p>
+                                </div>
+                            </div>
                         )}
                     </div>
                 )}
