@@ -177,6 +177,18 @@ export const getLinkableIncomes = (expenseId: string, userId: string) =>
         params: { userId },
     })
 
+export interface LinkableExpenseItem {
+    id: string
+    name: string
+    value: number
+    date: string
+}
+
+export const getLinkableExpenses = (incomeId: string) =>
+    webServices.GetData<ApiResponse<LinkableExpenseItem[]>>({
+        endpoint: `/api/transactions/${incomeId}/linkable-expenses`,
+    })
+
 export const linkReimbursement = (expenseId: string, incomeId: string, userId: string) =>
     webServices.SetData<ApiResponse<null>>({
         endpoint: `/api/transactions/${expenseId}/reimbursements`,
