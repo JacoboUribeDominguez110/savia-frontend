@@ -4,6 +4,7 @@ import { useSelector } from 'react-redux'
 import { useExpenses } from '../hooks/useExpenses'
 import { useBudgetPlans } from '../hooks/useBudgetPlans'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
+import IncomeDistributor from './IncomeDistributor'
 import type { RootState } from '../../../store'
 
 const nextMonthYear = (): string => {
@@ -140,6 +141,8 @@ const PlanningView = () => {
 
     return (
         <div className="space-y-6">
+            <IncomeDistributor monthYear={monthYear} totalPlanned={totalPlanned} />
+
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                     <div className="p-2.5 rounded-xl bg-primary-50 dark:bg-primary-900/20">
