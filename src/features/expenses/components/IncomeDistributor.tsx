@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Plus, Trash2, TrendingUp, TrendingDown } from 'lucide-react'
 import { useSelector } from 'react-redux'
+import { useNavigate } from 'react-router-dom'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import type { RootState } from '../../../store'
 
@@ -22,6 +23,7 @@ const storageKey = (my: string) => `savia_plan_incomes_${my}`
 const IncomeDistributor = ({ monthYear, totalPlanned, fixedPlanned = 0 }: Props) => {
     const salary = useSelector((state: RootState) => state.salary.salary)
     const { formatCurrency } = useUserPreferences()
+    const navigate = useNavigate()
 
     const [sources, setSources] = useState<IncomeSource[]>(() => {
         try {
@@ -34,18 +36,25 @@ const IncomeDistributor = ({ monthYear, totalPlanned, fixedPlanned = 0 }: Props)
     useEffect(() => {
         try {
             const stored = localStorage.getItem(storageKey(monthYear))
-            if (!stored && salary?.amount) {
-                const initial: IncomeSource[] = [{
-                    id: 'salary',
-                    name: 'Salario base',
-                    value: String(parseFloat(salary.amount)),
-                    locked: true,
-                }]
-                setSources(initial)
-                localStorage.setItem(storageKey(monthYear), JSON.stringify(initial))
+            if (stored) {
+                setSources(JSON.parse(stored) as IncomeSource[])
+                return
             }
         } catch { /* noop */ }
-    }, [salary, monthYear])
+
+        if (salary?.amount) {
+            const initial: IncomeSource[] = [{
+                id: 'salary',
+                name: 'Salario base',
+                value: String(parseFloat(salary.amount)),
+                locked: true,
+            }]
+            setSources(initial)
+            try { localStorage.setItem(storageKey(monthYear), JSON.stringify(initial)) } catch { /* noop */ }
+        } else {
+            setSources([])
+        }
+    }, [monthYear, salary])
 
     const persist = (next: IncomeSource[]) => {
         setSources(next)
@@ -80,6 +89,19 @@ const IncomeDistributor = ({ monthYear, totalPlanned, fixedPlanned = 0 }: Props)
                 >
                     + Declarar ingresos
                 </button>
+                {!salary?.amount && (
+                    <p className="text-xs text-secondary-400 dark:text-secondary-500">
+                        ¿Tienes un salario fijo?{' '}
+                        <button
+                            type="button"
+                            onClick={() => navigate('/profile')}
+                            className="text-primary-500 dark:text-primary-400 underline hover:no-underline"
+                        >
+                            Regístralo en Perfil
+                        </button>
+                        {' '}para pre-llenarlo aquí.
+                    </p>
+                )}
             </div>
         )
     }
