@@ -37,7 +37,7 @@ const Modal = ({ isOpen, onClose, title, children, size = 'md' }: ModalProps) =>
       aria-labelledby="modal-title"
     >
       <div
-        className="absolute inset-0 bg-secondary-900/50 backdrop-blur-sm"
+        className="absolute inset-0 bg-secondary-900/60"
         onClick={onClose}
       />
 

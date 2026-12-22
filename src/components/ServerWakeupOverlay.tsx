@@ -8,7 +8,7 @@ const ServerWakeupOverlay = ({ visible }: ServerWakeupOverlayProps) => {
     if (!visible) return null
 
     return (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-white/90 dark:bg-secondary-900/90 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-white/95 dark:bg-secondary-900/95">
             <div className="flex flex-col items-center gap-6 px-8 text-center max-w-xs">
                 <div className="relative">
                     <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary-400 to-accent-500 flex items-center justify-center">

@@ -28,7 +28,7 @@ const CategoryExpensesModal = ({ category, onClose }: CategoryExpensesModalProps
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={onClose}>
-            <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
+            <div className="absolute inset-0 bg-black/55" />
 
             <div
                 className="relative w-full max-w-md bg-white dark:bg-secondary-800 rounded-2xl shadow-xl overflow-hidden"
