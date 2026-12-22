@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Trash2, Handshake, X, ArrowDownLeft, Plus, Loader2, Scissors, MapPin } from 'lucide-react'
+import { Trash2, Handshake, X, ArrowDownLeft, Plus, Loader2, Scissors, MapPin, Link2, ChevronLeft, CreditCard, Target, Wallet } from 'lucide-react'
 import DatePicker from '../../../components/shared/DatePicker'
 import { useTranslation } from 'react-i18next'
 
@@ -160,6 +160,8 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
 
     const [confirmDelete, setConfirmDelete] = useState(false)
     const [showSplit, setShowSplit] = useState(false)
+    const [assignView, setAssignView] = useState<null | 'budget' | 'debt' | 'goal'>(null)
+    const [advancedView, setAdvancedView] = useState(false)
 
     const [localEventId, setLocalEventId] = useState(transaction.event_id)
     const [localEventName, setLocalEventName] = useState(transaction.event_name)
@@ -192,6 +194,156 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
     }
 
     const title = transaction.type === 'expense' ? 'Editar gasto' : 'Editar ingreso'
+
+    const assignedBudget = [...activeBudgets, ...archivedBudgets].find(b => b.id === form.budget_id)
+    const assignedDebt = debts.find(d => d.id === form.debt_id)
+    const assignedGoal = activeGoals.find(g => g.id === form.goal_id)
+
+    if (assignView !== null) {
+        const tabs: { key: 'budget' | 'debt' | 'goal'; label: string; icon: React.ReactNode }[] = [
+            { key: 'budget', label: 'Presupuesto', icon: <Wallet size={13} /> },
+            { key: 'debt', label: 'Deuda', icon: <CreditCard size={13} /> },
+            { key: 'goal', label: 'Objetivo', icon: <Target size={13} /> },
+        ]
+        const listMap = {
+            budget: [...activeBudgets, ...archivedBudgets].map(b => ({ id: b.id, label: `${b.name} (${b.type})`, selected: b.id === form.budget_id })),
+            debt: debts.map(d => ({ id: d.id, label: `${d.name} (${d.creditor_name})`, selected: d.id === form.debt_id })),
+            goal: activeGoals.map(g => ({ id: g.id, label: g.title, selected: g.id === form.goal_id })),
+        }
+        const currentList = listMap[assignView]
+        const handleSelect = (id: string) => {
+            if (assignView === 'budget') setForm(f => ({ ...f, budget_id: f.budget_id === id ? '' : id }))
+            else if (assignView === 'debt') setForm(f => ({ ...f, debt_id: f.debt_id === id ? '' : id }))
+            else setForm(f => ({ ...f, goal_id: f.goal_id === id ? '' : id }))
+        }
+        return (
+            <Modal isOpen title="Asignar" onClose={onClose}>
+                <div className="space-y-4">
+                    <button type="button" onClick={() => setAssignView(null)} className="flex items-center gap-1.5 text-sm text-secondary-500 dark:text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-200 transition-colors">
+                        <ChevronLeft size={15} /> Volver al detalle
+                    </button>
+                    <div className="flex gap-1 p-0.5 bg-secondary-100 dark:bg-secondary-700 rounded-xl">
+                        {tabs.map(tab => (
+                            <button key={tab.key} type="button" onClick={() => setAssignView(tab.key)}
+                                className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-medium rounded-lg transition-colors ${assignView === tab.key ? 'bg-white dark:bg-secondary-600 text-secondary-900 dark:text-white shadow-sm' : 'text-secondary-500 dark:text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-300'}`}>
+                                {tab.icon}{tab.label}
+                            </button>
+                        ))}
+                    </div>
+                    <div className="space-y-1.5 max-h-72 overflow-y-auto pr-0.5">
+                        <button type="button" onClick={() => handleSelect('')}
+                            className={`w-full text-left px-3 py-2.5 rounded-xl border text-sm transition-colors ${
+                                (assignView === 'budget' ? !form.budget_id : assignView === 'debt' ? !form.debt_id : !form.goal_id)
+                                    ? 'border-primary-400 bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300 font-medium'
+                                    : 'border-secondary-100 dark:border-secondary-700 text-secondary-500 dark:text-secondary-400 hover:bg-secondary-50 dark:hover:bg-secondary-700'
+                            }`}>
+                            Sin asignar
+                        </button>
+                        {currentList.map(item => (
+                            <button key={item.id} type="button" onClick={() => handleSelect(item.id)}
+                                className={`w-full text-left px-3 py-2.5 rounded-xl border text-sm transition-colors ${
+                                    item.selected
+                                        ? 'border-primary-400 bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300 font-medium'
+                                        : 'border-secondary-100 dark:border-secondary-700 text-secondary-800 dark:text-secondary-200 hover:bg-secondary-50 dark:hover:bg-secondary-700'
+                                }`}>
+                                {item.label}
+                            </button>
+                        ))}
+                    </div>
+                    <button type="button" onClick={() => setAssignView(null)}
+                        className="w-full py-2.5 bg-primary-500 text-white font-medium rounded-xl hover:bg-primary-600 transition-colors text-sm">
+                        Confirmar
+                    </button>
+                </div>
+            </Modal>
+        )
+    }
+
+    if (advancedView) {
+        return (
+            <Modal isOpen title="Opciones avanzadas" onClose={onClose}>
+                <div className="space-y-4">
+                    <button type="button" onClick={() => setAdvancedView(false)} className="flex items-center gap-1.5 text-sm text-secondary-500 dark:text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-200 transition-colors">
+                        <ChevronLeft size={15} /> Volver al detalle
+                    </button>
+                    {transaction.type === 'expense' && transaction.payment_source !== 'tc' && (
+                        <div className="border border-secondary-100 dark:border-secondary-600 rounded-xl p-4 space-y-3">
+                            <div className="flex items-center gap-2">
+                                <Handshake size={15} className="text-secondary-400 dark:text-secondary-500 shrink-0" />
+                                <span className="text-sm font-medium text-secondary-700 dark:text-secondary-300">Préstamo</span>
+                            </div>
+                            {transaction.owed_item_id ? (
+                                <div className="flex items-center justify-between">
+                                    <p className="text-xs text-secondary-400 dark:text-secondary-500">{transaction.owed_person_name}</p>
+                                    <button type="button" onClick={handleUnmarkLoan} disabled={isUnmarkingLoan}
+                                        className="flex items-center gap-1.5 text-xs text-red-400 hover:text-red-600 disabled:opacity-40 transition-colors">
+                                        <X size={12} />{isUnmarkingLoan ? 'Quitando...' : 'Quitar'}
+                                    </button>
+                                </div>
+                            ) : (
+                                <>
+                                    <div className="flex gap-2">
+                                        <button type="button" onClick={() => setLoanDirection('lent')}
+                                            className={`flex-1 py-1.5 text-xs font-medium rounded-lg border transition-colors ${loanDirection === 'lent' ? 'bg-primary-50 dark:bg-primary-900/20 border-primary-300 dark:border-primary-700 text-primary-700 dark:text-primary-400' : 'border-secondary-200 dark:border-secondary-600 text-secondary-500 dark:text-secondary-400 hover:bg-secondary-50 dark:hover:bg-secondary-700'}`}>
+                                            Presté
+                                        </button>
+                                        <button type="button" onClick={() => setLoanDirection('borrowed')}
+                                            className={`flex-1 py-1.5 text-xs font-medium rounded-lg border transition-colors ${loanDirection === 'borrowed' ? 'bg-primary-50 dark:bg-primary-900/20 border-primary-300 dark:border-primary-700 text-primary-700 dark:text-primary-400' : 'border-secondary-200 dark:border-secondary-600 text-secondary-500 dark:text-secondary-400 hover:bg-secondary-50 dark:hover:bg-secondary-700'}`}>
+                                            Pagué un préstamo
+                                        </button>
+                                    </div>
+                                    <div className="flex gap-2">
+                                        <input type="text" placeholder="Nombre de la persona" value={loanName} onChange={e => setLoanName(e.target.value)}
+                                            className="flex-1 px-3 py-2 text-sm border border-secondary-200 dark:border-secondary-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white" />
+                                        <button type="button" onClick={handleMarkAsLoan} disabled={!loanName.trim() || isMarkingLoan}
+                                            className="px-3 py-2 text-xs font-medium bg-primary-500 text-white rounded-lg hover:bg-primary-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                                            {isMarkingLoan ? 'Guardando...' : 'Marcar'}
+                                        </button>
+                                    </div>
+                                </>
+                            )}
+                        </div>
+                    )}
+                    {transaction.type === 'expense' && (
+                        <ReimbursementsSection expenseId={transaction.id} expenseValue={transaction.value} />
+                    )}
+                    {transaction.type === 'income' && pendingLentItems.length > 0 && (
+                        <div className="border border-secondary-100 dark:border-secondary-600 rounded-xl p-4 space-y-3">
+                            <div className="flex items-center gap-2">
+                                <Handshake size={15} className="text-secondary-400 dark:text-secondary-500 shrink-0" />
+                                <span className="text-sm font-medium text-secondary-700 dark:text-secondary-300">Cobro de préstamo</span>
+                            </div>
+                            {transaction.owed_item_id ? (
+                                <div className="flex items-center justify-between">
+                                    <p className="text-xs text-secondary-400 dark:text-secondary-500">{transaction.owed_person_name}</p>
+                                    <button type="button" onClick={handleUnmarkLoan} disabled={isUnmarkingLoan}
+                                        className="flex items-center gap-1.5 text-xs text-red-400 hover:text-red-600 disabled:opacity-40 transition-colors">
+                                        <X size={12} />{isUnmarkingLoan ? 'Quitando...' : 'Desvincular'}
+                                    </button>
+                                </div>
+                            ) : (
+                                <>
+                                    <select value={selectedOwedItemId} onChange={e => setSelectedOwedItemId(e.target.value)}
+                                        className="w-full px-3 py-2 text-sm border border-secondary-200 dark:border-secondary-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 bg-white dark:bg-secondary-700 text-secondary-700 dark:text-secondary-200">
+                                        <option value="">Seleccionar préstamo...</option>
+                                        {pendingLentItems.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}
+                                    </select>
+                                    <label className="flex items-center gap-2 cursor-pointer">
+                                        <input type="checkbox" checked={markPaidOnLink} onChange={e => setMarkPaidOnLink(e.target.checked)} className="w-3.5 h-3.5 rounded accent-primary-500" />
+                                        <span className="text-xs text-secondary-500 dark:text-secondary-400">Marcar deuda como pagada</span>
+                                    </label>
+                                    <button type="button" onClick={handleLinkPayment} disabled={!selectedOwedItemId || isLinkingPayment}
+                                        className="w-full py-2 text-xs font-medium bg-primary-500 text-white rounded-lg hover:bg-primary-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                                        {isLinkingPayment ? 'Vinculando...' : 'Vincular pago'}
+                                    </button>
+                                </>
+                            )}
+                        </div>
+                    )}
+                </div>
+            </Modal>
+        )
+    }
 
     return (
         <Modal isOpen title={title} onClose={onClose}>
@@ -247,66 +399,36 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
                 )}
 
                 {transaction.type === 'expense' && (
-                    <>
-                        <div>
-                            <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">Presupuesto</label>
-                            <select
-                                value={form.budget_id}
-                                onChange={e => setForm(f => ({ ...f, budget_id: e.target.value }))}
-                                className="w-full px-4 py-2.5 border border-secondary-200 dark:border-secondary-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm bg-white dark:bg-secondary-700 text-secondary-700 dark:text-secondary-200"
-                            >
-                                <option value="">Sin presupuesto</option>
-                                {activeBudgets.map(budget => (
-                                    <option key={`${budget.type}-${budget.id}`} value={budget.id}>
-                                        {budget.name} ({budget.type})
-                                    </option>
-                                ))}
-                                {archivedBudgets.length > 0 && (
-                                    <optgroup label="Anteriores">
-                                        {archivedBudgets.map(budget => (
-                                            <option key={`archived-${budget.id}`} value={budget.id}>
-                                                {budget.name} ({budget.type})
-                                            </option>
-                                        ))}
-                                    </optgroup>
-                                )}
-                            </select>
+                    <div className="border border-secondary-100 dark:border-secondary-600 rounded-xl p-4 space-y-2">
+                        <div className="flex items-center justify-between">
+                            <span className="text-sm font-medium text-secondary-700 dark:text-secondary-300">Asignación</span>
+                            <button type="button" onClick={() => setAssignView(assignedDebt ? 'debt' : assignedGoal ? 'goal' : 'budget')}
+                                className="flex items-center gap-1.5 text-xs text-primary-600 dark:text-primary-400 hover:text-primary-700 transition-colors font-medium">
+                                <Link2 size={12} /> {(assignedBudget || assignedDebt || assignedGoal) ? 'Cambiar' : 'Asignar'}
+                            </button>
                         </div>
-                        {debts.length > 0 && (
-                            <div>
-                                <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">Deuda asociada</label>
-                                <select
-                                    value={form.debt_id}
-                                    onChange={e => setForm(f => ({ ...f, debt_id: e.target.value }))}
-                                    className="w-full px-4 py-2.5 border border-secondary-200 dark:border-secondary-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm bg-white dark:bg-secondary-700 text-secondary-700 dark:text-secondary-200"
-                                >
-                                    <option value="">Sin deuda</option>
-                                    {debts.map(debt => (
-                                        <option key={debt.id} value={debt.id}>
-                                            {debt.name} ({debt.creditor_name})
-                                        </option>
-                                    ))}
-                                </select>
+                        {assignedBudget && (
+                            <div className="flex items-center gap-1.5">
+                                <Wallet size={12} className="text-secondary-400 shrink-0" />
+                                <span className="text-xs text-secondary-600 dark:text-secondary-300 truncate">{assignedBudget.name}</span>
                             </div>
                         )}
-                        {activeGoals.length > 0 && (
-                            <div>
-                                <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">Objetivo asociado</label>
-                                <select
-                                    value={form.goal_id}
-                                    onChange={e => setForm(f => ({ ...f, goal_id: e.target.value }))}
-                                    className="w-full px-4 py-2.5 border border-secondary-200 dark:border-secondary-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm bg-white dark:bg-secondary-700 text-secondary-700 dark:text-secondary-200"
-                                >
-                                    <option value="">Sin objetivo</option>
-                                    {activeGoals.map(goal => (
-                                        <option key={goal.id} value={goal.id}>
-                                            {goal.title}
-                                        </option>
-                                    ))}
-                                </select>
+                        {assignedDebt && (
+                            <div className="flex items-center gap-1.5">
+                                <CreditCard size={12} className="text-secondary-400 shrink-0" />
+                                <span className="text-xs text-secondary-600 dark:text-secondary-300 truncate">{assignedDebt.name}</span>
                             </div>
                         )}
-                    </>
+                        {assignedGoal && (
+                            <div className="flex items-center gap-1.5">
+                                <Target size={12} className="text-secondary-400 shrink-0" />
+                                <span className="text-xs text-secondary-600 dark:text-secondary-300 truncate">{assignedGoal.title}</span>
+                            </div>
+                        )}
+                        {!assignedBudget && !assignedDebt && !assignedGoal && (
+                            <p className="text-xs text-secondary-400 dark:text-secondary-500">Sin asignar</p>
+                        )}
+                    </div>
                 )}
 
                 <div>
@@ -320,139 +442,19 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
                     />
                 </div>
 
-                {transaction.type === 'expense' && transaction.payment_source !== 'tc' && (
-                    <div className="border border-secondary-100 dark:border-secondary-600 rounded-xl p-4 space-y-3">
+                {(transaction.type === 'expense' || (transaction.type === 'income' && pendingLentItems.length > 0)) && (
+                    <button type="button" onClick={() => setAdvancedView(true)}
+                        className="w-full flex items-center justify-between px-4 py-2.5 border border-secondary-100 dark:border-secondary-700 rounded-xl hover:bg-secondary-50 dark:hover:bg-secondary-700/50 transition-colors text-sm text-secondary-600 dark:text-secondary-300">
                         <div className="flex items-center gap-2">
-                            <Handshake size={15} className="text-secondary-400 dark:text-secondary-500 shrink-0" />
-                            <span className="text-sm font-medium text-secondary-700 dark:text-secondary-300">Préstamo</span>
+                            <Handshake size={15} className="text-secondary-400" />
+                            <span>
+                                {transaction.owed_item_id
+                                    ? `Préstamo · ${transaction.owed_person_name}`
+                                    : 'Préstamos y reembolsos'}
+                            </span>
                         </div>
-
-                        {transaction.owed_item_id ? (
-                            <div className="flex items-center justify-between">
-                                <div>
-                                    <p className="text-xs text-secondary-400 dark:text-secondary-500">
-                                        {transaction.owed_person_name}
-                                    </p>
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={handleUnmarkLoan}
-                                    disabled={isUnmarkingLoan}
-                                    className="flex items-center gap-1.5 text-xs text-red-400 hover:text-red-600 disabled:opacity-40 transition-colors"
-                                >
-                                    <X size={12} />
-                                    {isUnmarkingLoan ? 'Quitando...' : 'Quitar'}
-                                </button>
-                            </div>
-                        ) : (
-                            <>
-                                <div className="flex gap-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => setLoanDirection('lent')}
-                                        className={`flex-1 py-1.5 text-xs font-medium rounded-lg border transition-colors ${
-                                            loanDirection === 'lent'
-                                                ? 'bg-primary-50 dark:bg-primary-900/20 border-primary-300 dark:border-primary-700 text-primary-700 dark:text-primary-400'
-                                                : 'border-secondary-200 dark:border-secondary-600 text-secondary-500 dark:text-secondary-400 hover:bg-secondary-50 dark:hover:bg-secondary-700'
-                                        }`}
-                                    >
-                                        Presté
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => setLoanDirection('borrowed')}
-                                        className={`flex-1 py-1.5 text-xs font-medium rounded-lg border transition-colors ${
-                                            loanDirection === 'borrowed'
-                                                ? 'bg-primary-50 dark:bg-primary-900/20 border-primary-300 dark:border-primary-700 text-primary-700 dark:text-primary-400'
-                                                : 'border-secondary-200 dark:border-secondary-600 text-secondary-500 dark:text-secondary-400 hover:bg-secondary-50 dark:hover:bg-secondary-700'
-                                        }`}
-                                    >
-                                        Pagué un préstamo
-                                    </button>
-                                </div>
-                                <div className="flex gap-2">
-                                    <input
-                                        type="text"
-                                        placeholder="Nombre de la persona"
-                                        value={loanName}
-                                        onChange={e => setLoanName(e.target.value)}
-                                        className="flex-1 px-3 py-2 text-sm border border-secondary-200 dark:border-secondary-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white"
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={handleMarkAsLoan}
-                                        disabled={!loanName.trim() || isMarkingLoan}
-                                        className="px-3 py-2 text-xs font-medium bg-primary-500 text-white rounded-lg hover:bg-primary-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                                    >
-                                        {isMarkingLoan ? 'Guardando...' : 'Marcar'}
-                                    </button>
-                                </div>
-                            </>
-                        )}
-                    </div>
-                )}
-
-                {transaction.type === 'expense' && (
-                    <ReimbursementsSection
-                        expenseId={transaction.id}
-                        expenseValue={transaction.value}
-                    />
-                )}
-
-                {transaction.type === 'income' && pendingLentItems.length > 0 && (
-                    <div className="border border-secondary-100 dark:border-secondary-600 rounded-xl p-4 space-y-3">
-                        <div className="flex items-center gap-2">
-                            <Handshake size={15} className="text-secondary-400 dark:text-secondary-500 shrink-0" />
-                            <span className="text-sm font-medium text-secondary-700 dark:text-secondary-300">Cobro de préstamo</span>
-                        </div>
-
-                        {transaction.owed_item_id ? (
-                            <div className="flex items-center justify-between">
-                                <p className="text-xs text-secondary-400 dark:text-secondary-500">
-                                    {transaction.owed_person_name}
-                                </p>
-                                <button
-                                    type="button"
-                                    onClick={handleUnmarkLoan}
-                                    disabled={isUnmarkingLoan}
-                                    className="flex items-center gap-1.5 text-xs text-red-400 hover:text-red-600 disabled:opacity-40 transition-colors"
-                                >
-                                    <X size={12} />
-                                    {isUnmarkingLoan ? 'Quitando...' : 'Desvincular'}
-                                </button>
-                            </div>
-                        ) : (
-                            <>
-                                <select
-                                    value={selectedOwedItemId}
-                                    onChange={e => setSelectedOwedItemId(e.target.value)}
-                                    className="w-full px-3 py-2 text-sm border border-secondary-200 dark:border-secondary-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 bg-white dark:bg-secondary-700 text-secondary-700 dark:text-secondary-200"
-                                >
-                                    <option value="">Seleccionar préstamo...</option>
-                                    {pendingLentItems.map(o => (
-                                        <option key={o.id} value={o.id}>{o.name}</option>
-                                    ))}
-                                </select>
-                                <label className="flex items-center gap-2 cursor-pointer">
-                                    <input
-                                        type="checkbox"
-                                        checked={markPaidOnLink}
-                                        onChange={e => setMarkPaidOnLink(e.target.checked)}
-                                        className="w-3.5 h-3.5 rounded accent-primary-500"
-                                    />
-                                    <span className="text-xs text-secondary-500 dark:text-secondary-400">Marcar deuda como pagada</span>
-                                </label>
-                                <button
-                                    type="button"
-                                    onClick={handleLinkPayment}
-                                    disabled={!selectedOwedItemId || isLinkingPayment}
-                                    className="w-full py-2 text-xs font-medium bg-primary-500 text-white rounded-lg hover:bg-primary-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                                >
-                                    {isLinkingPayment ? 'Vinculando...' : 'Vincular pago'}
-                                </button>
-                            </>
-                        )}
-                    </div>
+                        <span className="text-xs text-secondary-400">Opciones avanzadas →</span>
+                    </button>
                 )}
 
                 {transaction.type === 'income' && (

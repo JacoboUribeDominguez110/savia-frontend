@@ -64,9 +64,18 @@ const PlanningView = () => {
     const [goalLocalAmounts, setGoalLocalAmounts] = useState<Record<string, string>>({})
     const [localAmounts, setLocalAmounts] = useState<Record<string, string>>({})
     const [applied, setApplied] = useState(false)
-    const [hiddenKeys, setHiddenKeys] = useState<Set<string>>(new Set())
-    const [hiddenDebtKeys, setHiddenDebtKeys] = useState<Set<string>>(new Set())
-    const [hiddenGoalKeys, setHiddenGoalKeys] = useState<Set<string>>(new Set())
+    const [hiddenKeys, setHiddenKeys] = useState<Set<string>>(() => {
+        try { const s = localStorage.getItem(`savia_plan_hidden_budgets_${nextMonthYear()}`); return s ? new Set(JSON.parse(s)) : new Set() } catch { return new Set() }
+    })
+    const [hiddenDebtKeys, setHiddenDebtKeys] = useState<Set<string>>(() => {
+        try { const s = localStorage.getItem(`savia_plan_hidden_debts_${nextMonthYear()}`); return s ? new Set(JSON.parse(s)) : new Set() } catch { return new Set() }
+    })
+    const [hiddenGoalKeys, setHiddenGoalKeys] = useState<Set<string>>(() => {
+        try { const s = localStorage.getItem(`savia_plan_hidden_goals_${nextMonthYear()}`); return s ? new Set(JSON.parse(s)) : new Set() } catch { return new Set() }
+    })
+    const [deletedGoalKeys, setDeletedGoalKeys] = useState<Set<string>>(() => {
+        try { const s = localStorage.getItem(`savia_plan_deleted_goals_${nextMonthYear()}`); return s ? new Set(JSON.parse(s)) : new Set() } catch { return new Set() }
+    })
     const [expandedKeys, setExpandedKeys] = useState<Set<string>>(new Set())
     const [hypotheticalGoals, setHypotheticalGoals] = useState<{ id: string; name: string; amount: number }[]>([])
     const [distributionMode, setDistributionMode] = useState<'item' | 'category'>('item')
@@ -79,11 +88,13 @@ const PlanningView = () => {
     })
 
     const toggleHidden = (key: string) =>
-        setHiddenKeys(prev => { const s = new Set(prev); s.has(key) ? s.delete(key) : s.add(key); return s })
+        setHiddenKeys(prev => { const s = new Set(prev); s.has(key) ? s.delete(key) : s.add(key); try { localStorage.setItem(`savia_plan_hidden_budgets_${monthYear}`, JSON.stringify([...s])) } catch {} return s })
     const toggleDebtHidden = (id: string) =>
-        setHiddenDebtKeys(prev => { const s = new Set(prev); s.has(id) ? s.delete(id) : s.add(id); return s })
+        setHiddenDebtKeys(prev => { const s = new Set(prev); s.has(id) ? s.delete(id) : s.add(id); try { localStorage.setItem(`savia_plan_hidden_debts_${monthYear}`, JSON.stringify([...s])) } catch {} return s })
     const toggleGoalHidden = (id: string) =>
-        setHiddenGoalKeys(prev => { const s = new Set(prev); s.has(id) ? s.delete(id) : s.add(id); return s })
+        setHiddenGoalKeys(prev => { const s = new Set(prev); s.has(id) ? s.delete(id) : s.add(id); try { localStorage.setItem(`savia_plan_hidden_goals_${monthYear}`, JSON.stringify([...s])) } catch {} return s })
+    const deleteGoalFromPlanner = (id: string) =>
+        setDeletedGoalKeys(prev => { const s = new Set(prev); s.add(id); try { localStorage.setItem(`savia_plan_deleted_goals_${monthYear}`, JSON.stringify([...s])) } catch {} return s })
 
     const toggleExpand = (key: string) =>
         setExpandedKeys(prev => { const s = new Set(prev); s.has(key) ? s.delete(key) : s.add(key); return s })
@@ -139,7 +150,7 @@ const PlanningView = () => {
         ...goalColumns.short,
         ...goalColumns.medium,
         ...goalColumns.long,
-    ].filter(g => g.isActive && (g.monthlySavings ?? 0) > 0)
+    ].filter(g => g.isActive && (g.monthlySavings ?? 0) > 0 && !deletedGoalKeys.has(g.id))
 
     const getDebtPlannedAmount = (debtId: string, baseAmount: number): number => {
         if (debtLocalAmounts[debtId] !== undefined) return parseFloat(debtLocalAmounts[debtId]) || 0
@@ -445,6 +456,10 @@ const PlanningView = () => {
                                 )
                             })}
                         </div>
+                        <div className="px-4 py-2.5 border-t border-secondary-100 dark:border-secondary-700 flex items-center justify-between shrink-0">
+                            <span className="text-xs text-secondary-500 dark:text-secondary-400">Total presupuestos</span>
+                            <span className="text-sm font-semibold text-secondary-700 dark:text-secondary-300">{formatCurrency(budgets.reduce((s, b) => s + getPlannedAmount(getKey(b.type, b.id), b.currentAmount), 0))}</span>
+                        </div>
                     </div>
                 </div>
 
@@ -562,6 +577,14 @@ const PlanningView = () => {
                                                         {formatCurrency(Math.abs(diff))}
                                                     </div>
                                                 )}
+                                                <button
+                                                    type="button"
+                                                    onClick={() => deleteGoalFromPlanner(g.id)}
+                                                    title="Quitar del planificador este mes"
+                                                    className="p-1 text-secondary-300 dark:text-secondary-600 hover:text-red-400 dark:hover:text-red-500 transition-colors"
+                                                >
+                                                    <X size={13} />
+                                                </button>
                                             </div>
                                         </div>
                                     )
@@ -687,31 +710,75 @@ const PlanningView = () => {
                                 </button>
                             </div>
 
-                            {/* Barras verticales */}
-                            <div className="overflow-x-auto">
-                                <div className="flex items-end gap-2 pb-1 min-w-fit" style={{ height: `${CHART_H + 20}px` }}>
-                                    {chartItems.map(item => {
-                                        const pct = (item.amount / maxAmount) * 100
-                                        const barH = Math.max(4, (pct / 100) * CHART_H)
-                                        return (
-                                            <div key={item.key} title={`${item.name}: ${formatCurrency(item.amount)}`} className="flex flex-col items-center gap-1 w-10 flex-shrink-0 h-full justify-end">
-                                                <span className="text-[10px] text-secondary-400 dark:text-secondary-500 leading-none">{Math.round(pct)}%</span>
-                                                <div
-                                                    className="w-full bg-primary-500 dark:bg-primary-400 rounded-t-sm transition-all duration-300"
-                                                    style={{ height: `${barH}px` }}
-                                                />
-                                            </div>
-                                        )
-                                    })}
+                            {distributionMode === 'item' ? (
+                                <div className="overflow-x-auto">
+                                    <div className="flex items-end gap-2 pb-1 min-w-fit" style={{ height: `${CHART_H + 20}px` }}>
+                                        {chartItems.map(item => {
+                                            const pct = (item.amount / maxAmount) * 100
+                                            const barH = Math.max(4, (pct / 100) * CHART_H)
+                                            return (
+                                                <div key={item.key} title={`${item.name}: ${formatCurrency(item.amount)}`} className="flex flex-col items-center gap-1 w-10 flex-shrink-0 h-full justify-end">
+                                                    <span className="text-[10px] text-secondary-400 dark:text-secondary-500 leading-none">{Math.round(pct)}%</span>
+                                                    <div
+                                                        className="w-full bg-primary-500 dark:bg-primary-400 rounded-t-sm transition-all duration-300"
+                                                        style={{ height: `${barH}px` }}
+                                                    />
+                                                </div>
+                                            )
+                                        })}
+                                    </div>
+                                    <div className="flex gap-2 min-w-fit pt-1 border-t border-secondary-100 dark:border-secondary-700">
+                                        {chartItems.map(item => (
+                                            <span key={item.key} className="w-10 flex-shrink-0 text-[10px] text-secondary-500 dark:text-secondary-400 text-center truncate" title={item.name}>
+                                                {item.name}
+                                            </span>
+                                        ))}
+                                    </div>
                                 </div>
-                                <div className="flex gap-2 min-w-fit pt-1 border-t border-secondary-100 dark:border-secondary-700">
-                                    {chartItems.map(item => (
-                                        <span key={item.key} className="w-10 flex-shrink-0 text-[10px] text-secondary-500 dark:text-secondary-400 text-center truncate" title={item.name}>
-                                            {item.name}
-                                        </span>
-                                    ))}
-                                </div>
-                            </div>
+                            ) : (() => {
+                                const PIE_COLORS = ['#6366f1','#8b5cf6','#06b6d4','#10b981','#f59e0b','#ef4444','#ec4899','#14b8a6','#f97316','#84cc16']
+                                const total = categoryChartItems.reduce((s, i) => s + i.amount, 0)
+                                if (total === 0) return null
+                                const CX = 70, CY = 70, R = 60
+                                const polar = (deg: number) => ({
+                                    x: CX + R * Math.cos((deg - 90) * Math.PI / 180),
+                                    y: CY + R * Math.sin((deg - 90) * Math.PI / 180),
+                                })
+                                let startDeg = 0
+                                const slices = categoryChartItems.map((item, i) => {
+                                    const sweep = (item.amount / total) * 360
+                                    const endDeg = startDeg + sweep
+                                    const s = polar(startDeg), e = polar(endDeg)
+                                    const large = sweep > 180 ? 1 : 0
+                                    const path = `M ${CX} ${CY} L ${s.x} ${s.y} A ${R} ${R} 0 ${large} 1 ${e.x} ${e.y} Z`
+                                    const result = { path, color: PIE_COLORS[i % PIE_COLORS.length], item, pctIncome: totalIncome > 0 ? (item.amount / totalIncome * 100) : (item.amount / total * 100) }
+                                    startDeg = endDeg
+                                    return result
+                                })
+                                return (
+                                    <div className="flex items-start gap-4">
+                                        <svg width="140" height="140" viewBox="0 0 140 140" className="shrink-0">
+                                            {slices.map((s, i) => (
+                                                <path key={i} d={s.path} fill={s.color} opacity={0.85} />
+                                            ))}
+                                        </svg>
+                                        <div className="flex-1 space-y-1.5 min-w-0 py-1">
+                                            {slices.map((s, i) => (
+                                                <div key={i} className="flex items-center justify-between gap-2 min-w-0">
+                                                    <div className="flex items-center gap-1.5 min-w-0">
+                                                        <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: s.color }} />
+                                                        <span className="text-xs text-secondary-700 dark:text-secondary-300 truncate">{s.item.name}</span>
+                                                    </div>
+                                                    <div className="text-right shrink-0">
+                                                        <span className="text-xs font-semibold text-secondary-700 dark:text-secondary-200">{s.pctIncome.toFixed(1)}%</span>
+                                                        <span className="text-[10px] text-secondary-400 dark:text-secondary-500 ml-1">{totalIncome > 0 ? 'del ingreso' : ''}</span>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )
+                            })()}
                         </div>
                     </div>
                 )
