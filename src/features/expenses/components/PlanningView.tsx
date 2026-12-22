@@ -4,6 +4,7 @@ import { useSelector } from 'react-redux'
 import { useExpenses } from '../hooks/useExpenses'
 import { useBudgetPlans } from '../hooks/useBudgetPlans'
 import { useDebtPlannerOverrides } from '../hooks/useDebtPlannerOverrides'
+import { useGoalPlannerOverrides } from '../hooks/useGoalPlannerOverrides'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import { useDebts } from '../../debts/hooks/useDebts'
 import { useGoals } from '../../goals/hooks/useGoals'
@@ -56,12 +57,16 @@ const PlanningView = () => {
 
     const { debts } = useDebts()
     const { overrides: debtOverrides, setOverride: setDebtOverride } = useDebtPlannerOverrides(monthYear)
+    const { overrides: goalOverrides, setOverride: setGoalOverride } = useGoalPlannerOverrides(monthYear)
     const { columns: goalColumns } = useGoals()
-    const [debtLocalAmounts, setDebtLocalAmounts] = useState<Record<string, string>>({})
 
+    const [debtLocalAmounts, setDebtLocalAmounts] = useState<Record<string, string>>({})
+    const [goalLocalAmounts, setGoalLocalAmounts] = useState<Record<string, string>>({})
     const [localAmounts, setLocalAmounts] = useState<Record<string, string>>({})
     const [applied, setApplied] = useState(false)
     const [hiddenKeys, setHiddenKeys] = useState<Set<string>>(new Set())
+    const [hiddenDebtKeys, setHiddenDebtKeys] = useState<Set<string>>(new Set())
+    const [hiddenGoalKeys, setHiddenGoalKeys] = useState<Set<string>>(new Set())
     const [expandedKeys, setExpandedKeys] = useState<Set<string>>(new Set())
     const [localSubitems, setLocalSubitems] = useState<Record<string, { name: string; amount: string; note?: string }[]>>(() => {
         try {
@@ -72,6 +77,10 @@ const PlanningView = () => {
 
     const toggleHidden = (key: string) =>
         setHiddenKeys(prev => { const s = new Set(prev); s.has(key) ? s.delete(key) : s.add(key); return s })
+    const toggleDebtHidden = (id: string) =>
+        setHiddenDebtKeys(prev => { const s = new Set(prev); s.has(id) ? s.delete(id) : s.add(id); return s })
+    const toggleGoalHidden = (id: string) =>
+        setHiddenGoalKeys(prev => { const s = new Set(prev); s.has(id) ? s.delete(id) : s.add(id); return s })
 
     const toggleExpand = (key: string) =>
         setExpandedKeys(prev => { const s = new Set(prev); s.has(key) ? s.delete(key) : s.add(key); return s })
@@ -129,8 +138,6 @@ const PlanningView = () => {
         ...goalColumns.long,
     ].filter(g => g.isActive && (g.monthlySavings ?? 0) > 0)
 
-    const totalGoalsPlanned = activeGoals.reduce((s, g) => s + (g.monthlySavings ?? 0), 0)
-
     const getDebtPlannedAmount = (debtId: string, baseAmount: number): number => {
         if (debtLocalAmounts[debtId] !== undefined) return parseFloat(debtLocalAmounts[debtId]) || 0
         return debtOverrides.get(debtId) ?? baseAmount
@@ -141,7 +148,18 @@ const PlanningView = () => {
         return String(debtOverrides.get(debtId) ?? baseAmount)
     }
 
+    const getGoalPlannedAmount = (goalId: string, base: number): number => {
+        if (goalLocalAmounts[goalId] !== undefined) return parseFloat(goalLocalAmounts[goalId]) || 0
+        return goalOverrides.get(goalId) ?? base
+    }
+
+    const getGoalDisplayValue = (goalId: string, base: number): string => {
+        if (goalLocalAmounts[goalId] !== undefined) return goalLocalAmounts[goalId]
+        return String(goalOverrides.get(goalId) ?? base)
+    }
+
     const totalDebtPlanned = debts.reduce((s, d) => s + getDebtPlannedAmount(d.id, d.monthly_payment), 0)
+    const totalGoalsPlanned = activeGoals.reduce((s, g) => s + getGoalPlannedAmount(g.id, g.monthlySavings ?? 0), 0)
 
     const handleDebtBlur = useCallback(async (debtId: string, baseAmount: number) => {
         const raw = debtLocalAmounts[debtId]
@@ -151,6 +169,15 @@ const PlanningView = () => {
         await setDebtOverride(debtId, amount)
         setDebtLocalAmounts(prev => { const n = { ...prev }; delete n[debtId]; return n })
     }, [debtLocalAmounts, debtOverrides, setDebtOverride])
+
+    const handleGoalBlur = useCallback(async (goalId: string, base: number) => {
+        const raw = goalLocalAmounts[goalId]
+        if (raw === undefined) return
+        const amount = parseFloat(raw) || 0
+        if (amount === base && !goalOverrides.has(goalId)) return
+        await setGoalOverride(goalId, amount)
+        setGoalLocalAmounts(prev => { const n = { ...prev }; delete n[goalId]; return n })
+    }, [goalLocalAmounts, goalOverrides, setGoalOverride])
 
     const handleBlur = useCallback(async (type: 'scheduled' | 'variable', id: number, currentAmount: number) => {
         const key = getKey(type, id)
@@ -168,7 +195,6 @@ const PlanningView = () => {
     }, [localAmounts, planMap, userId, monthYear, upsertPlan])
 
     const handleApply = async () => {
-        // Flush any pending local changes first
         const pending = Object.entries(localAmounts)
         await Promise.all(pending.map(([key, raw]) => {
             const [type, idStr] = key.split('-')
@@ -201,15 +227,30 @@ const PlanningView = () => {
         )
     }
 
-    const totalPlanned = budgets.reduce((s, b) => s + getPlannedAmount(getKey(b.type, b.id), b.currentAmount), 0) + totalDebtPlanned + totalGoalsPlanned
-    const fixedPlanned = budgets
+    // fixedPlanned = hidden budgets + hidden debts + hidden goals
+    const fixedBudgetPlanned = budgets
         .filter(b => hiddenKeys.has(getKey(b.type, b.id)))
         .reduce((s, b) => s + getPlannedAmount(getKey(b.type, b.id), b.currentAmount), 0)
+    const fixedDebtPlanned = debts
+        .filter(d => hiddenDebtKeys.has(d.id))
+        .reduce((s, d) => s + getDebtPlannedAmount(d.id, d.monthly_payment), 0)
+    const fixedGoalPlanned = activeGoals
+        .filter(g => hiddenGoalKeys.has(g.id))
+        .reduce((s, g) => s + getGoalPlannedAmount(g.id, g.monthlySavings ?? 0), 0)
+    const fixedPlanned = fixedBudgetPlanned + fixedDebtPlanned + fixedGoalPlanned
+
+    const totalPlanned = budgets.reduce((s, b) => s + getPlannedAmount(getKey(b.type, b.id), b.currentAmount), 0) + totalDebtPlanned + totalGoalsPlanned
     const visibleBudgets = budgets.filter(b => !hiddenKeys.has(getKey(b.type, b.id)))
-    const sortedByPlanned = [...visibleBudgets].sort((a, b) =>
-        getPlannedAmount(getKey(b.type, b.id), b.currentAmount) -
-        getPlannedAmount(getKey(a.type, a.id), a.currentAmount)
-    )
+    const visibleDebts = debts.filter(d => !hiddenDebtKeys.has(d.id))
+    const visibleGoals = activeGoals.filter(g => !hiddenGoalKeys.has(g.id))
+
+    type ChartItem = { key: string; name: string; amount: number }
+    const allChartItems: ChartItem[] = [
+        ...visibleBudgets.map(b => ({ key: getKey(b.type, b.id), name: b.name, amount: getPlannedAmount(getKey(b.type, b.id), b.currentAmount) })),
+        ...visibleDebts.map(d => ({ key: `debt-${d.id}`, name: d.name, amount: getDebtPlannedAmount(d.id, d.monthly_payment) })),
+        ...visibleGoals.map(g => ({ key: `goal-${g.id}`, name: g.title, amount: getGoalPlannedAmount(g.id, g.monthlySavings ?? 0) })),
+    ]
+    const sortedChartItems = [...allChartItems].sort((a, b) => b.amount - a.amount)
 
     return (
         <div className="space-y-6">
@@ -255,6 +296,7 @@ const PlanningView = () => {
                 </div>
             )}
 
+            {/* Presupuestos */}
             <div className="bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-100 dark:border-secondary-700 overflow-hidden">
                 <div className="grid grid-cols-[1fr_auto_auto] text-xs font-medium text-secondary-500 dark:text-secondary-400 uppercase tracking-wide px-4 py-3 border-b border-secondary-100 dark:border-secondary-700 bg-secondary-50 dark:bg-secondary-700/50">
                     <span>Presupuesto</span>
@@ -377,19 +419,30 @@ const PlanningView = () => {
                 </div>
             </div>
 
+            {/* Deudas */}
             {debts.length > 0 && (
                 <div className="bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-100 dark:border-secondary-700 overflow-hidden">
-                    <div className="grid grid-cols-[1fr_auto_auto] text-xs font-medium text-secondary-500 dark:text-secondary-400 uppercase tracking-wide px-4 py-3 border-b border-secondary-100 dark:border-secondary-700 bg-secondary-50 dark:bg-secondary-700/50">
+                    <div className="grid grid-cols-[auto_1fr_auto_auto] text-xs font-medium text-secondary-500 dark:text-secondary-400 uppercase tracking-wide px-4 py-3 border-b border-secondary-100 dark:border-secondary-700 bg-secondary-50 dark:bg-secondary-700/50">
+                        <span className="mr-3" />
                         <span className="flex items-center gap-1.5"><CreditCard size={13} /> Deudas</span>
                         <span className="text-right pr-6">Cuota base</span>
                         <span className="text-right">Próximo mes</span>
                     </div>
                     <div className="divide-y divide-secondary-50 dark:divide-secondary-700/50">
                         {debts.map(d => {
+                            const isHidden = hiddenDebtKeys.has(d.id)
                             const planned = getDebtPlannedAmount(d.id, d.monthly_payment)
                             const diff = planned - d.monthly_payment
                             return (
-                                <div key={d.id} className="grid grid-cols-[1fr_auto_auto] items-center px-4 py-3 hover:bg-secondary-50 dark:hover:bg-secondary-700/30">
+                                <div key={d.id} className={`grid grid-cols-[auto_1fr_auto_auto] items-center px-4 py-3 transition-colors ${isHidden ? 'opacity-40' : 'hover:bg-secondary-50 dark:hover:bg-secondary-700/30'}`}>
+                                    <button
+                                        type="button"
+                                        onClick={() => toggleDebtHidden(d.id)}
+                                        title={isHidden ? 'Mostrar en distribución' : 'Ocultar de distribución'}
+                                        className="mr-3 text-secondary-300 dark:text-secondary-600 hover:text-secondary-500 dark:hover:text-secondary-400 transition-colors"
+                                    >
+                                        {isHidden ? <EyeOff size={14} /> : <Eye size={14} />}
+                                    </button>
                                     <div className="min-w-0">
                                         <p className="text-sm font-medium text-secondary-900 dark:text-white truncate">{d.name}</p>
                                         <p className="text-xs text-secondary-400 dark:text-secondary-500">{d.creditor_name}</p>
@@ -400,12 +453,14 @@ const PlanningView = () => {
                                         </p>
                                     </div>
                                     <div className="flex items-center gap-2">
-                                        <AmountInput
-                                            value={getDebtDisplayValue(d.id, d.monthly_payment)}
-                                            onChange={v => setDebtLocalAmounts(prev => ({ ...prev, [d.id]: v }))}
-                                            onBlur={() => handleDebtBlur(d.id, d.monthly_payment)}
-                                        />
-                                        {diff !== 0 && (
+                                        {!isHidden && (
+                                            <AmountInput
+                                                value={getDebtDisplayValue(d.id, d.monthly_payment)}
+                                                onChange={v => setDebtLocalAmounts(prev => ({ ...prev, [d.id]: v }))}
+                                                onBlur={() => handleDebtBlur(d.id, d.monthly_payment)}
+                                            />
+                                        )}
+                                        {!isHidden && diff !== 0 && (
                                             <div className={`flex items-center gap-0.5 text-xs font-medium ${diff > 0 ? 'text-error' : 'text-primary-600'}`}>
                                                 {diff > 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
                                                 {formatCurrency(Math.abs(diff))}
@@ -423,32 +478,63 @@ const PlanningView = () => {
                 </div>
             )}
 
+            {/* Objetivos */}
             {activeGoals.length > 0 && (
                 <div className="bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-100 dark:border-secondary-700 overflow-hidden">
-                    <div className="flex items-center justify-between px-4 py-3 border-b border-secondary-100 dark:border-secondary-700 bg-secondary-50 dark:bg-secondary-700/50">
-                        <span className="text-xs font-medium text-secondary-500 dark:text-secondary-400 uppercase tracking-wide flex items-center gap-1.5">
-                            <Target size={13} /> Objetivos
-                        </span>
-                        <span className="text-xs text-secondary-400 dark:text-secondary-500">Aportes definidos en módulo Objetivos</span>
+                    <div className="grid grid-cols-[auto_1fr_auto_auto] text-xs font-medium text-secondary-500 dark:text-secondary-400 uppercase tracking-wide px-4 py-3 border-b border-secondary-100 dark:border-secondary-700 bg-secondary-50 dark:bg-secondary-700/50">
+                        <span className="mr-3" />
+                        <span className="flex items-center gap-1.5"><Target size={13} /> Objetivos</span>
+                        <span className="text-right pr-6">Aporte base</span>
+                        <span className="text-right">Próximo mes</span>
                     </div>
                     <div className="divide-y divide-secondary-50 dark:divide-secondary-700/50">
-                        {activeGoals.map(g => (
-                            <div key={g.id} className="flex items-center justify-between px-4 py-3">
-                                <div className="min-w-0">
-                                    <p className="text-sm font-medium text-secondary-900 dark:text-white truncate">{g.title}</p>
-                                    <span className={`inline-block text-[10px] font-medium px-1.5 py-0.5 rounded-full mt-0.5 ${
-                                        g.term === 'short' ? 'bg-primary-100 text-primary-700 dark:bg-primary-900/30 dark:text-primary-400'
-                                        : g.term === 'medium' ? 'bg-accent-100 text-accent-700 dark:bg-accent-900/30 dark:text-accent-400'
-                                        : 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
-                                    }`}>
-                                        {g.term === 'short' ? 'Corto' : g.term === 'medium' ? 'Mediano' : 'Largo'}
-                                    </span>
+                        {activeGoals.map(g => {
+                            const isHidden = hiddenGoalKeys.has(g.id)
+                            const planned = getGoalPlannedAmount(g.id, g.monthlySavings ?? 0)
+                            const diff = planned - (g.monthlySavings ?? 0)
+                            return (
+                                <div key={g.id} className={`grid grid-cols-[auto_1fr_auto_auto] items-center px-4 py-3 transition-colors ${isHidden ? 'opacity-40' : 'hover:bg-secondary-50 dark:hover:bg-secondary-700/30'}`}>
+                                    <button
+                                        type="button"
+                                        onClick={() => toggleGoalHidden(g.id)}
+                                        title={isHidden ? 'Mostrar en distribución' : 'Ocultar de distribución'}
+                                        className="mr-3 text-secondary-300 dark:text-secondary-600 hover:text-secondary-500 dark:hover:text-secondary-400 transition-colors"
+                                    >
+                                        {isHidden ? <EyeOff size={14} /> : <Eye size={14} />}
+                                    </button>
+                                    <div className="min-w-0">
+                                        <p className="text-sm font-medium text-secondary-900 dark:text-white truncate">{g.title}</p>
+                                        <span className={`inline-block text-[10px] font-medium px-1.5 py-0.5 rounded-full mt-0.5 ${
+                                            g.term === 'short' ? 'bg-primary-100 text-primary-700 dark:bg-primary-900/30 dark:text-primary-400'
+                                            : g.term === 'medium' ? 'bg-accent-100 text-accent-700 dark:bg-accent-900/30 dark:text-accent-400'
+                                            : 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
+                                        }`}>
+                                            {g.term === 'short' ? 'Corto' : g.term === 'medium' ? 'Mediano' : 'Largo'}
+                                        </span>
+                                    </div>
+                                    <div className="px-6 text-right">
+                                        <p className="text-sm text-secondary-500 dark:text-secondary-400">
+                                            {formatCurrency(g.monthlySavings!)}
+                                        </p>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        {!isHidden && (
+                                            <AmountInput
+                                                value={getGoalDisplayValue(g.id, g.monthlySavings ?? 0)}
+                                                onChange={v => setGoalLocalAmounts(prev => ({ ...prev, [g.id]: v }))}
+                                                onBlur={() => handleGoalBlur(g.id, g.monthlySavings ?? 0)}
+                                            />
+                                        )}
+                                        {!isHidden && diff !== 0 && (
+                                            <div className={`flex items-center gap-0.5 text-xs font-medium ${diff > 0 ? 'text-error' : 'text-primary-600'}`}>
+                                                {diff > 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
+                                                {formatCurrency(Math.abs(diff))}
+                                            </div>
+                                        )}
+                                    </div>
                                 </div>
-                                <span className="text-sm font-semibold text-violet-600 dark:text-violet-400">
-                                    {formatCurrency(g.monthlySavings!)}
-                                </span>
-                            </div>
-                        ))}
+                            )
+                        })}
                     </div>
                     <div className="px-4 py-2.5 border-t border-secondary-100 dark:border-secondary-700 flex items-center justify-between">
                         <span className="text-xs text-secondary-500 dark:text-secondary-400">Total objetivos</span>
@@ -457,7 +543,8 @@ const PlanningView = () => {
                 </div>
             )}
 
-            {visibleBudgets.length > 0 && totalPlanned > fixedPlanned && (
+            {/* Distribución del plan */}
+            {allChartItems.length > 0 && totalPlanned > fixedPlanned && (
                 <div className="bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-100 dark:border-secondary-700 p-4 space-y-3">
                     <div className="flex items-center justify-between">
                         <h4 className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide">
@@ -468,16 +555,14 @@ const PlanningView = () => {
                         </span>
                     </div>
                     <div className="space-y-2">
-                        {sortedByPlanned.map(b => {
-                            const key = getKey(b.type, b.id)
-                            const amount = getPlannedAmount(key, b.currentAmount)
+                        {sortedChartItems.map(item => {
                             const visibleTotal = totalPlanned - fixedPlanned
-                            const pct = visibleTotal > 0 ? (amount / visibleTotal) * 100 : 0
+                            const pct = visibleTotal > 0 ? (item.amount / visibleTotal) * 100 : 0
 
                             return (
-                                <div key={key} className="flex items-center gap-2">
-                                    <span className="w-28 text-xs text-secondary-600 dark:text-secondary-400 truncate shrink-0 text-right" title={b.name}>
-                                        {b.name}
+                                <div key={item.key} className="flex items-center gap-2">
+                                    <span className="w-28 text-xs text-secondary-600 dark:text-secondary-400 truncate shrink-0 text-right" title={item.name}>
+                                        {item.name}
                                     </span>
                                     <div className="flex-1 bg-secondary-100 dark:bg-secondary-700 rounded-full h-3.5 overflow-hidden">
                                         <div
