@@ -1,23 +1,35 @@
 import { useSelector } from 'react-redux'
 import { Wallet } from 'lucide-react'
 
+import { useIncomeSummary } from '../../transactions/hooks/useIncomeSummary'
 import type { RootState } from '../../../store'
 
 interface SalaryProgressProps {
     totalExpenses: number
 }
 
+const currentMonthPeriod = (): `month:${string}` => {
+    const now = new Date()
+    const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+    return `month:${ym}`
+}
+
 const SalaryProgress = ({ totalExpenses }: SalaryProgressProps) => {
     const salary = useSelector((state: RootState) => state.salary.salary)
+    const { linked, available, unlinked } = useIncomeSummary(currentMonthPeriod())
 
     if (!salary) return null
 
     const salaryAmount = parseFloat(salary.amount)
     if (salaryAmount <= 0) return null
 
-    const percentage = Math.min((totalExpenses / salaryAmount) * 100, 100)
-    const remaining = salaryAmount - totalExpenses
-    const isOver = totalExpenses > salaryAmount
+    const totalActualIncome = [...linked, ...available, ...unlinked].reduce((s, t) => s + t.value, 0)
+    const hasExtraIncome = totalActualIncome > salaryAmount
+    const totalIncome = totalActualIncome > 0 ? totalActualIncome : salaryAmount
+
+    const percentage = Math.min((totalExpenses / totalIncome) * 100, 100)
+    const remaining = totalIncome - totalExpenses
+    const isOver = totalExpenses > totalIncome
 
     const barColor = isOver
         ? 'bg-error'
@@ -37,7 +49,7 @@ const SalaryProgress = ({ totalExpenses }: SalaryProgressProps) => {
                         Consumo del salario
                     </h3>
                     <p className="text-xs text-secondary-400 dark:text-secondary-500 mt-0.5">
-                        Gastos estimados vs salario mensual
+                        {hasExtraIncome ? 'Gastos estimados vs ingresos del mes' : 'Gastos estimados vs salario mensual'}
                     </p>
                 </div>
                 <div className="bg-primary-50 dark:bg-primary-900/30 p-2 rounded-lg">
@@ -50,14 +62,16 @@ const SalaryProgress = ({ totalExpenses }: SalaryProgressProps) => {
                     <span className="text-3xl font-bold text-secondary-900 dark:text-white">
                         {percentage.toFixed(1)}%
                     </span>
-                    <span className="text-sm text-secondary-500 dark:text-secondary-400 ml-2">del salario comprometido</span>
+                    <span className="text-sm text-secondary-500 dark:text-secondary-400 ml-2">
+                        {hasExtraIncome ? 'del ingreso comprometido' : 'del salario comprometido'}
+                    </span>
                 </div>
                 <div className="text-right">
                     <p className={`text-lg font-bold ${remainingColor}`}>
                         {isOver ? '−' : '+'}{fmt(remaining)}
                     </p>
                     <p className="text-xs text-secondary-400 dark:text-secondary-500">
-                        {isOver ? 'por encima del salario' : 'disponibles'}
+                        {isOver ? 'por encima del ingreso' : 'disponibles'}
                     </p>
                 </div>
             </div>
@@ -71,8 +85,10 @@ const SalaryProgress = ({ totalExpenses }: SalaryProgressProps) => {
 
             <div className="grid grid-cols-2 gap-4 pt-2 border-t border-secondary-100 dark:border-secondary-700">
                 <div>
-                    <p className="text-xs text-secondary-400 dark:text-secondary-500 mb-0.5">Salario mensual</p>
-                    <p className="text-sm font-semibold text-secondary-700 dark:text-secondary-200">{fmt(salaryAmount)}</p>
+                    <p className="text-xs text-secondary-400 dark:text-secondary-500 mb-0.5">
+                        {hasExtraIncome ? 'Ingresos del mes' : 'Salario mensual'}
+                    </p>
+                    <p className="text-sm font-semibold text-secondary-700 dark:text-secondary-200">{fmt(totalIncome)}</p>
                 </div>
                 <div>
                     <p className="text-xs text-secondary-400 dark:text-secondary-500 mb-0.5">Total gastos estimados</p>
