@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Plus, MapPin, X, Zap } from 'lucide-react'
+import { Plus, MapPin, X, Zap, FileText } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { useOutings } from '../hooks/useOutings'
 import OutingDrawer from './OutingDrawer'
 import OutingsListModal from './OutingsListModal'
@@ -8,6 +9,7 @@ import QuickDraftModal from './QuickDraftModal'
 
 const OutingsFAB = () => {
     const { activeOuting } = useOutings()
+    const navigate = useNavigate()
     const [menuOpen, setMenuOpen] = useState(false)
     const [showDrawer, setShowDrawer] = useState(false)
     const [showAll, setShowAll] = useState(false)
@@ -75,6 +77,13 @@ const OutingsFAB = () => {
                         >
                             <Zap size={15} className="text-amber-500" />
                             Gasto rápido
+                        </button>
+                        <button
+                            onClick={() => { setMenuOpen(false); navigate('/drafts') }}
+                            className="flex items-center gap-3 px-4 py-2.5 bg-white dark:bg-secondary-800 text-secondary-800 dark:text-secondary-200 rounded-2xl shadow-lg border border-secondary-100 dark:border-secondary-700 hover:bg-secondary-50 dark:hover:bg-secondary-700 transition-colors text-sm font-medium"
+                        >
+                            <FileText size={15} className="text-secondary-500" />
+                            Borradores
                         </button>
                     </div>
                 </div>

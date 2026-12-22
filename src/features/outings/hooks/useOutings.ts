@@ -5,9 +5,9 @@ import {
     getOutings, getOpenOutings, getDrafts,
     createOuting, updateOuting, closeOuting, deleteOuting,
     addOutingItem, updateOutingItem, deleteOutingItem,
-    createDraftItem, matchDraftItem,
+    createDraftItem, matchDraftItem, deleteDraftItem, updateDraftItem,
 } from '../api/outings.api'
-import type { CreateOutingPayload, UpdateOutingPayload, CreateOutingItemPayload, UpdateOutingItemPayload, CreateDraftItemPayload } from '../types/outings.types'
+import type { CreateOutingPayload, UpdateOutingPayload, CreateOutingItemPayload, UpdateOutingItemPayload, CreateDraftItemPayload, UpdateDraftItemPayload } from '../types/outings.types'
 
 export const useOutings = () => {
     const userId = useSelector((state: RootState) => state.shared.user_id)
@@ -92,6 +92,17 @@ export const useOutings = () => {
         onSuccess: invalidate,
     })
 
+    const deleteDraftMutation = useMutation({
+        mutationFn: (itemId: string) => deleteDraftItem(itemId),
+        onSuccess: invalidate,
+    })
+
+    const updateDraftMutation = useMutation({
+        mutationFn: ({ itemId, data }: { itemId: string; data: UpdateDraftItemPayload }) =>
+            updateDraftItem(itemId, data).then(r => r.data),
+        onSuccess: invalidate,
+    })
+
     return {
         userId,
         allOutings,
@@ -115,6 +126,10 @@ export const useOutings = () => {
             createDraftMutation.mutateAsync(data),
         matchDraft: (itemId: string, transactionId: string) =>
             matchDraftMutation.mutateAsync({ itemId, transactionId }),
+        deleteDraft: (itemId: string) =>
+            deleteDraftMutation.mutateAsync(itemId),
+        updateDraft: (itemId: string, data: UpdateDraftItemPayload) =>
+            updateDraftMutation.mutateAsync({ itemId, data }),
         isCreating: createMutation.isPending,
         isClosing: closeMutation.isPending,
         isCreatingDraft: createDraftMutation.isPending,

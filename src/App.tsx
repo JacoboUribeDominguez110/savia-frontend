@@ -21,6 +21,7 @@ import EventsList from './features/events/components/EventsList'
 import Profile from './features/profile/components/Profile'
 import Settings from './features/settings/components/Settings'
 import OutingsFAB from './features/outings/components/OutingsFAB'
+import DraftsPanel from './features/outings/components/DraftsPanel'
 import Login from './features/auth/components/Login'
 import ChangePasswordForced from './features/auth/components/ChangePasswordForced'
 import ProtectedRoute from './features/auth/components/ProtectedRoute'
@@ -95,6 +96,7 @@ function App() {
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/settings" element={<Settings />} />
                 <Route path="/admin" element={<AdminPanel />} />
+                <Route path="/drafts" element={<DraftsPanel />} />
                 <Route path="*" element={<Navigate to="/dashboard" replace />} />
               </Routes>
             </main>

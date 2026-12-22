@@ -74,3 +74,10 @@ export interface CreateDraftItemPayload {
     date?: string
     notes?: string | null
 }
+
+export interface UpdateDraftItemPayload {
+    name?: string
+    value?: number | null
+    date?: string
+    notes?: string | null
+}

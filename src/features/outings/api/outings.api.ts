@@ -1,6 +1,6 @@
 import webServices from '../../../utils/webservices'
 import type { ApiResponse } from '../../../types/api'
-import type { Outing, DraftItem, CreateOutingPayload, UpdateOutingPayload, CreateOutingItemPayload, UpdateOutingItemPayload, CreateDraftItemPayload } from '../types/outings.types'
+import type { Outing, DraftItem, CreateOutingPayload, UpdateOutingPayload, CreateOutingItemPayload, UpdateOutingItemPayload, CreateDraftItemPayload, UpdateDraftItemPayload } from '../types/outings.types'
 
 export const getOutings = (userId: string) =>
     webServices.GetData<ApiResponse<Outing[]>>({ endpoint: `/api/outings/user/${userId}` })
@@ -41,3 +41,9 @@ export const matchDraftItem = (itemId: string, transactionId: string) =>
         data: { transaction_id: transactionId },
         method: 'PATCH',
     })
+
+export const deleteDraftItem = (itemId: string) =>
+    webServices.SetData<ApiResponse<null>>({ endpoint: `/api/outings/drafts/${itemId}`, method: 'DELETE' })
+
+export const updateDraftItem = (itemId: string, data: UpdateDraftItemPayload) =>
+    webServices.SetData<ApiResponse<DraftItem>>({ endpoint: `/api/outings/drafts/${itemId}`, data, method: 'PUT' })
