@@ -2,17 +2,19 @@ import { useEffect, useState } from 'react'
 import { DollarSign, Mail, Lock, Eye, EyeOff, ArrowRight, AlertCircle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
+import { useSelector } from 'react-redux'
 import { useLogin } from '../hooks/useLogin'
-import { tokenStorage } from '../utils/token.storage'
+import type { RootState } from '../../../store'
 
 const Login = () => {
     const { email, setEmail, password, setPassword, remember, setRemember, isLoading, error, isValid, handleSubmit } = useLogin()
     const { t } = useTranslation()
     const navigate = useNavigate()
+    const authToken = useSelector((state: RootState) => state.auth.token)
 
     useEffect(() => {
-        if (tokenStorage.get()) navigate('/dashboard', { replace: true })
-    }, [navigate])
+        if (authToken) navigate('/dashboard', { replace: true })
+    }, [authToken, navigate])
     const [showPassword, setShowPassword] = useState(false)
 
     return (

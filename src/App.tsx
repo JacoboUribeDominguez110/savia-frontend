@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useDispatch } from 'react-redux'
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Routes, Route, Navigate, useNavigate } from 'react-router-dom'
 
 import type { AppDispatch } from './store'
 import { fetchSalary } from './store/slices/salarySlice'
@@ -30,25 +30,37 @@ import AdminPanel from './features/admin/components/AdminPanel'
 import FeedbackButton from './features/feedback/components/FeedbackButton'
 import { tokenStorage } from './features/auth/utils/token.storage'
 import webServices from './utils/webservices'
+import { clearCredentials } from './features/auth/store/auth.slice'
 import { UserPreferencesProvider } from './features/profile/context/UserPreferencesContext'
 import { ThemeProvider } from './features/settings/context/ThemeContext'
 
 function App() {
   const dispatch = useDispatch<AppDispatch>()
+  const navigate = useNavigate()
+  const navigateRef = useRef(navigate)
+  const isHandlingUnauth = useRef(false)
   const [isServerWakingUp, setIsServerWakingUp] = useState(false)
 
   useEffect(() => {
+    navigateRef.current = navigate
+  })
+
+  useEffect(() => {
     webServices.setUnauthorizedHandler(() => {
+      if (isHandlingUnauth.current) return
+      isHandlingUnauth.current = true
       tokenStorage.remove()
       webServices.clearAuthToken()
-      window.location.replace('/login')
+      dispatch(clearCredentials())
+      navigateRef.current('/login', { replace: true })
+      setTimeout(() => { isHandlingUnauth.current = false }, 2000)
     })
 
     webServices.setSlowRequestHandler(() => setIsServerWakingUp(true))
     webServices.setRequestResumedHandler(() => setIsServerWakingUp(false))
 
     dispatch(fetchSalary())
-  }, [dispatch])
+  }, [dispatch]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <>
