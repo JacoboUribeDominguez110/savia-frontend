@@ -68,6 +68,8 @@ const PlanningView = () => {
     const [hiddenDebtKeys, setHiddenDebtKeys] = useState<Set<string>>(new Set())
     const [hiddenGoalKeys, setHiddenGoalKeys] = useState<Set<string>>(new Set())
     const [expandedKeys, setExpandedKeys] = useState<Set<string>>(new Set())
+    const [hypotheticalGoals, setHypotheticalGoals] = useState<{ id: string; name: string; amount: number }[]>([])
+    const [distributionMode, setDistributionMode] = useState<'item' | 'category'>('item')
     const [localSubitems, setLocalSubitems] = useState<Record<string, { name: string; amount: string; note?: string }[]>>(() => {
         try {
             const stored = localStorage.getItem(`savia_plan_subitems_${nextMonthYear()}`)
@@ -159,7 +161,8 @@ const PlanningView = () => {
     }
 
     const totalDebtPlanned = debts.reduce((s, d) => s + getDebtPlannedAmount(d.id, d.monthly_payment), 0)
-    const totalGoalsPlanned = activeGoals.reduce((s, g) => s + getGoalPlannedAmount(g.id, g.monthlySavings ?? 0), 0)
+    const totalHypotheticalGoals = hypotheticalGoals.reduce((s, g) => s + g.amount, 0)
+    const totalGoalsPlanned = activeGoals.reduce((s, g) => s + getGoalPlannedAmount(g.id, g.monthlySavings ?? 0), 0) + totalHypotheticalGoals
 
     const handleDebtBlur = useCallback(async (debtId: string, baseAmount: number) => {
         const raw = debtLocalAmounts[debtId]
@@ -249,8 +252,25 @@ const PlanningView = () => {
         ...visibleBudgets.map(b => ({ key: getKey(b.type, b.id), name: b.name, amount: getPlannedAmount(getKey(b.type, b.id), b.currentAmount) })),
         ...visibleDebts.map(d => ({ key: `debt-${d.id}`, name: d.name, amount: getDebtPlannedAmount(d.id, d.monthly_payment) })),
         ...visibleGoals.map(g => ({ key: `goal-${g.id}`, name: g.title, amount: getGoalPlannedAmount(g.id, g.monthlySavings ?? 0) })),
+        ...hypotheticalGoals.map(g => ({ key: g.id, name: g.name || 'Hipotético', amount: g.amount })),
     ]
     const sortedChartItems = [...allChartItems].sort((a, b) => b.amount - a.amount)
+
+    // Agrupación por categoría para IDEA-086
+    const categoryChartItems: ChartItem[] = (() => {
+        const map = new Map<string, number>()
+        for (const b of visibleBudgets) {
+            const cat = b.categoryName || 'Sin categoría'
+            map.set(cat, (map.get(cat) ?? 0) + getPlannedAmount(getKey(b.type, b.id), b.currentAmount))
+        }
+        const debtTotal = visibleDebts.reduce((s, d) => s + getDebtPlannedAmount(d.id, d.monthly_payment), 0)
+        if (debtTotal > 0) map.set('Deudas', debtTotal)
+        const goalTotal = visibleGoals.reduce((s, g) => s + getGoalPlannedAmount(g.id, g.monthlySavings ?? 0), 0) + totalHypotheticalGoals
+        if (goalTotal > 0) map.set('Objetivos', goalTotal)
+        return [...map.entries()]
+            .map(([name, amount]) => ({ key: name, name, amount }))
+            .sort((a, b) => b.amount - a.amount)
+    })()
 
     return (
         <div className="space-y-6">
@@ -479,7 +499,7 @@ const PlanningView = () => {
             )}
 
             {/* Objetivos */}
-            {activeGoals.length > 0 && (
+            {(activeGoals.length > 0 || hypotheticalGoals.length > 0) && (
                 <div className="bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-100 dark:border-secondary-700 overflow-hidden">
                     <div className="grid grid-cols-[auto_1fr_auto_auto] text-xs font-medium text-secondary-500 dark:text-secondary-400 uppercase tracking-wide px-4 py-3 border-b border-secondary-100 dark:border-secondary-700 bg-secondary-50 dark:bg-secondary-700/50">
                         <span className="mr-3" />
@@ -535,9 +555,56 @@ const PlanningView = () => {
                                 </div>
                             )
                         })}
+                        {hypotheticalGoals.map(g => (
+                            <div key={g.id} className="grid grid-cols-[auto_1fr_auto_auto] items-center px-4 py-3 transition-colors hover:bg-secondary-50 dark:hover:bg-secondary-700/30">
+                                <span className="mr-3 w-[14px]" />
+                                <div className="min-w-0 flex items-center gap-2">
+                                    <input
+                                        type="text"
+                                        placeholder="Nombre del objetivo"
+                                        value={g.name}
+                                        onChange={e => setHypotheticalGoals(prev => prev.map(h => h.id === g.id ? { ...h, name: e.target.value } : h))}
+                                        className="flex-1 min-w-0 px-2 py-1 text-sm border border-secondary-200 dark:border-secondary-600 rounded-lg bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white placeholder-secondary-400 focus:outline-none focus:ring-1 focus:ring-primary-400"
+                                    />
+                                    <span className="inline-block text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 shrink-0">
+                                        Hipotético
+                                    </span>
+                                </div>
+                                <div className="px-6 text-right">
+                                    <span className="text-xs text-secondary-400">—</span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        step="1000"
+                                        value={g.amount || ''}
+                                        placeholder="0"
+                                        onChange={e => setHypotheticalGoals(prev => prev.map(h => h.id === g.id ? { ...h, amount: parseFloat(e.target.value) || 0 } : h))}
+                                        className="w-32 px-2 py-1.5 text-sm text-right border border-secondary-200 dark:border-secondary-600 rounded-lg bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-400"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setHypotheticalGoals(prev => prev.filter(h => h.id !== g.id))}
+                                        className="p-1 text-secondary-300 dark:text-secondary-500 hover:text-red-500 transition-colors"
+                                    >
+                                        <X size={14} />
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
                     </div>
                     <div className="px-4 py-2.5 border-t border-secondary-100 dark:border-secondary-700 flex items-center justify-between">
-                        <span className="text-xs text-secondary-500 dark:text-secondary-400">Total objetivos</span>
+                        <div className="flex items-center gap-3">
+                            <span className="text-xs text-secondary-500 dark:text-secondary-400">Total objetivos</span>
+                            <button
+                                type="button"
+                                onClick={() => setHypotheticalGoals(prev => [...prev, { id: `hyp-${Date.now()}`, name: '', amount: 0 }])}
+                                className="flex items-center gap-1 text-xs font-medium text-secondary-400 dark:text-secondary-500 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+                            >
+                                <Plus size={11} /> Hipotético
+                            </button>
+                        </div>
                         <span className="text-sm font-semibold text-violet-600 dark:text-violet-400">{formatCurrency(totalGoalsPlanned)}</span>
                     </div>
                 </div>
@@ -554,8 +621,32 @@ const PlanningView = () => {
                             {formatCurrency(totalPlanned - fixedPlanned)}
                         </span>
                     </div>
+                    <div className="flex items-center gap-1 p-0.5 bg-secondary-100 dark:bg-secondary-700 rounded-lg w-fit">
+                        <button
+                            type="button"
+                            onClick={() => setDistributionMode('item')}
+                            className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
+                                distributionMode === 'item'
+                                    ? 'bg-white dark:bg-secondary-600 text-secondary-900 dark:text-white shadow-sm'
+                                    : 'text-secondary-500 dark:text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-300'
+                            }`}
+                        >
+                            Por ítem
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setDistributionMode('category')}
+                            className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
+                                distributionMode === 'category'
+                                    ? 'bg-white dark:bg-secondary-600 text-secondary-900 dark:text-white shadow-sm'
+                                    : 'text-secondary-500 dark:text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-300'
+                            }`}
+                        >
+                            Por categoría
+                        </button>
+                    </div>
                     <div className="space-y-2">
-                        {sortedChartItems.map(item => {
+                        {(distributionMode === 'item' ? sortedChartItems : categoryChartItems).map(item => {
                             const visibleTotal = totalPlanned - fixedPlanned
                             const pct = visibleTotal > 0 ? (item.amount / visibleTotal) * 100 : 0
 
