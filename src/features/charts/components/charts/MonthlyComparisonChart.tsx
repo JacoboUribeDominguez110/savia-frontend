@@ -52,7 +52,7 @@ const MonthlyComparisonChart = ({ chartId }: MonthlyComparisonChartProps) => {
                     <p className="text-xs font-medium text-white/70 capitalize">{previousLabel}</p>
                     <p className="text-2xl font-bold mt-1">{formatCurrency(previousTotal)}</p>
                 </div>
-                <div className={`rounded-xl p-4 text-white ${diff > 0 ? 'bg-gradient-to-br from-red-500 to-red-700' : 'bg-gradient-to-br from-emerald-500 to-emerald-700'}`}>
+                <div className={`rounded-xl p-4 text-white ${diff > 0 ? 'bg-gradient-to-br from-red-500 to-red-700 dark:from-rose-900 dark:to-red-950' : 'bg-gradient-to-br from-emerald-500 to-emerald-700'}`}>
                     <p className="text-xs font-medium text-white/70 capitalize">{currentLabel}</p>
                     <p className="text-2xl font-bold mt-1">{formatCurrency(total)}</p>
                 </div>

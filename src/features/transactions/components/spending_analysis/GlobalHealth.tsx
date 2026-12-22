@@ -16,7 +16,7 @@ const GlobalHealth = ({ data }: GlobalHealthProps) => {
 
     return (
         <div className={`rounded-2xl p-6 ${isOver
-            ? 'bg-gradient-to-br from-red-500 to-red-700'
+            ? 'bg-gradient-to-br from-red-500 to-red-700 dark:from-rose-900 dark:to-red-950'
             : 'bg-gradient-to-br from-primary-500 to-primary-700'} text-white`}>
             <div className="flex items-start justify-between mb-4">
                 <div>

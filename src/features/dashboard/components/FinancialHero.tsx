@@ -28,7 +28,7 @@ const FinancialHero = ({ data, isLoading }: FinancialHeroProps) => {
     return (
         <div className={`relative overflow-hidden rounded-2xl p-6 text-white ${isPositive
             ? 'bg-gradient-to-br from-primary-500 to-primary-700'
-            : 'bg-gradient-to-br from-red-500 to-red-700'
+            : 'bg-gradient-to-br from-red-500 to-red-700 dark:from-rose-900 dark:to-red-950'
             }`}>
             <div className="absolute -top-8 -right-8 w-40 h-40 rounded-full bg-white/5" />
             <div className="absolute -bottom-10 -right-2 w-56 h-56 rounded-full bg-white/5" />
