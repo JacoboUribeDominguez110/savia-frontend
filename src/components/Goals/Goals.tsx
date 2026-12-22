@@ -129,7 +129,7 @@ const getProjectedDate = (goal: Goal): string | null => {
   if (current >= goal.amount) return null
   const monthsLeft = (goal.amount - current) / goal.monthlySavings
   const projected = new Date()
-  projected.setMonth(projected.getMonth() + Math.ceil(monthsLeft))
+  projected.setMonth(projected.getMonth() + Math.max(0, Math.ceil(monthsLeft) - 1))
   const y = projected.getFullYear()
   const m = String(projected.getMonth() + 1).padStart(2, '0')
   return `${y}-${m}`
@@ -193,7 +193,7 @@ const generateChartData = (goal: Goal): { data: ChartPoint[]; todayLabel: string
 
   const monthsLeft =
     monthlySavings && monthlySavings > 0 && currentAmount < amount
-      ? Math.ceil((amount - currentAmount) / monthlySavings)
+      ? Math.max(0, Math.ceil((amount - currentAmount) / monthlySavings) - 1)
       : 0
   const projectedDate = toFirstOfMonth(new Date(today))
   projectedDate.setMonth(projectedDate.getMonth() + monthsLeft)
