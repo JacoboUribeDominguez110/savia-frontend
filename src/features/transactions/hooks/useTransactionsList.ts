@@ -6,11 +6,22 @@ export type TransactionFilter = 'all' | TransactionType
 
 export const PER_PAGE_OPTIONS = [10, 25, 50] as const
 
+const PER_PAGE_KEY = 'savia_tx_per_page'
+
 export const useTransactionsList = (transactions: Transaction[]) => {
     const [filter, setFilter] = useState<TransactionFilter>('all')
     const [search, setSearch] = useState('')
     const [page, setPage] = useState(1)
-    const [perPage, setPerPage] = useState(10)
+    const [perPage, setPerPageState] = useState<number>(() => {
+        const saved = sessionStorage.getItem(PER_PAGE_KEY)
+        const parsed = saved ? Number(saved) : NaN
+        return (PER_PAGE_OPTIONS as readonly number[]).includes(parsed) ? parsed : 10
+    })
+
+    const setPerPage = (n: number) => {
+        setPerPageState(n)
+        sessionStorage.setItem(PER_PAGE_KEY, String(n))
+    }
 
     useEffect(() => { setPage(1) }, [filter, search])
 
