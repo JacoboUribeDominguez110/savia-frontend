@@ -131,6 +131,7 @@ const CategorizationReviewModal = ({ groups, anonymousTransfers = [], onClose, o
         () => initTransferForms(anonymousTransfers)
     )
     const [isSaving, setIsSaving] = useState(false)
+    const [reviewTab, setReviewTab] = useState<'transfers' | 'groups'>('transfers')
     const [drafts, setDrafts] = useState<DraftItem[]>([])
     const [matchedDrafts, setMatchedDrafts] = useState<Record<string, string>>({})
 
@@ -343,16 +344,39 @@ const CategorizationReviewModal = ({ groups, anonymousTransfers = [], onClose, o
 
                 <div className="flex flex-col gap-4 flex-1 min-h-0">
 
-                {hasAnonymous && (
-                    <div className="flex flex-col gap-2 shrink-0">
-                        <div className="flex items-center gap-2">
-                            <Split size={14} className="text-amber-500" />
-                            <p className="text-sm font-medium text-secondary-700 dark:text-secondary-300">
-                                Transferencias sin identificar ({anonymousTransfers.length})
-                            </p>
-                        </div>
+                {hasAnonymous && hasGroups && (
+                    <div className="flex items-center gap-1 p-1 bg-secondary-100 dark:bg-secondary-700 rounded-xl shrink-0">
+                        <button
+                            type="button"
+                            onClick={() => setReviewTab('transfers')}
+                            className={`flex flex-1 items-center justify-center gap-1.5 py-1.5 text-xs font-medium rounded-lg transition-all ${reviewTab === 'transfers' ? 'bg-white dark:bg-secondary-600 text-secondary-900 dark:text-white shadow-sm' : 'text-secondary-500 dark:text-secondary-400 hover:text-secondary-700'}`}
+                        >
+                            <Split size={12} />
+                            Transferencias ({anonymousTransfers.length})
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setReviewTab('groups')}
+                            className={`flex flex-1 items-center justify-center gap-1.5 py-1.5 text-xs font-medium rounded-lg transition-all ${reviewTab === 'groups' ? 'bg-white dark:bg-secondary-600 text-secondary-900 dark:text-white shadow-sm' : 'text-secondary-500 dark:text-secondary-400 hover:text-secondary-700'}`}
+                        >
+                            <Rows3 size={12} />
+                            Sin presupuesto ({totalTransactions})
+                        </button>
+                    </div>
+                )}
 
-                        <div className="space-y-3 max-h-[28vh] overflow-y-auto pr-1">
+                {hasAnonymous && (!hasGroups || reviewTab === 'transfers') && (
+                    <div className="flex flex-col gap-2 shrink-0">
+                        {!hasGroups && (
+                            <div className="flex items-center gap-2">
+                                <Split size={14} className="text-amber-500" />
+                                <p className="text-sm font-medium text-secondary-700 dark:text-secondary-300">
+                                    Transferencias sin identificar ({anonymousTransfers.length})
+                                </p>
+                            </div>
+                        )}
+
+                        <div className="space-y-3 max-h-[52vh] overflow-y-auto pr-1">
                             {anonymousTransfers.map(transfer => {
                                 const form = transferForms[transfer.id]
                                 const dateLabel = new Date(transfer.date + 'T00:00:00').toLocaleDateString('es-CO', { day: '2-digit', month: 'short' })
@@ -492,14 +516,6 @@ const CategorizationReviewModal = ({ groups, anonymousTransfers = [], onClose, o
                     </div>
                 )}
 
-                {hasAnonymous && hasGroups && (
-                    <div className="border-t border-secondary-100 dark:border-secondary-700 pt-3">
-                        <p className="text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-3">
-                            Sin presupuesto ({totalTransactions} {totalTransactions === 1 ? 'transacción' : 'transacciones'})
-                        </p>
-                    </div>
-                )}
-
                 {!hasAnonymous && hasGroups && (
                     <p className="text-sm text-secondary-500">
                         {totalTransactions} {totalTransactions === 1 ? 'transacción' : 'transacciones'} de{' '}
@@ -507,8 +523,8 @@ const CategorizationReviewModal = ({ groups, anonymousTransfers = [], onClose, o
                     </p>
                 )}
 
-                {hasGroups && (
-                    <div className="space-y-3 max-h-[28vh] overflow-y-auto pr-1">
+                {hasGroups && (!hasAnonymous || reviewTab === 'groups') && (
+                    <div className="space-y-3 max-h-[52vh] overflow-y-auto pr-1">
                         {groups.map(group => {
                             const isDesglosado = desglosados.has(group.merchant_name)
                             const groupTotal = group.transactions.reduce((s, t) => s + t.value, 0)

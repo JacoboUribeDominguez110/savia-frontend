@@ -180,6 +180,7 @@ export const getLinkableIncomes = (expenseId: string, userId: string) =>
 export interface LinkableExpenseItem {
     id: string
     name: string
+    display_name?: string | null
     value: number
     date: string
 }
