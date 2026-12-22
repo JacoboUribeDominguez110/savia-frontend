@@ -39,7 +39,16 @@ const getMonthLabel = (index: number): string => {
 
 const Expenses = () => {
   const { t } = useTranslation()
-  const [tab, setTab] = useState<ExpensesTab>('budgets')
+  const [tab, setTab] = useState<ExpensesTab>(() => {
+    try {
+      const stored = sessionStorage.getItem('savia_expenses_tab') as ExpensesTab | null
+      return stored === 'budgets' || stored === 'planning' ? stored : 'budgets'
+    } catch { return 'budgets' }
+  })
+  const handleTabChange = (t: ExpensesTab) => {
+    setTab(t)
+    try { sessionStorage.setItem('savia_expenses_tab', t) } catch { /* noop */ }
+  }
   const [monthIndex, setMonthIndex] = useState(0)
   const [comparisonRefreshKey, setComparisonRefreshKey] = useState(0)
   const tutorial = useTutorial('budget')
@@ -114,14 +123,14 @@ const Expenses = () => {
         </div>
         <div className="flex items-center gap-1 p-1 bg-secondary-100 dark:bg-secondary-700 rounded-xl">
           <button
-            onClick={() => setTab('budgets')}
+            onClick={() => handleTabChange('budgets')}
             className={`flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg transition-all ${tab === 'budgets' ? 'bg-white dark:bg-secondary-600 text-secondary-900 dark:text-white shadow-sm' : 'text-secondary-500 dark:text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-200'}`}
           >
             <Receipt size={14} />
             Este mes
           </button>
           <button
-            onClick={() => setTab('planning')}
+            onClick={() => handleTabChange('planning')}
             className={`flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg transition-all ${tab === 'planning' ? 'bg-white dark:bg-secondary-600 text-secondary-900 dark:text-white shadow-sm' : 'text-secondary-500 dark:text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-200'}`}
           >
             <CalendarClock size={14} />
