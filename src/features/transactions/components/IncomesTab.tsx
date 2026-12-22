@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { ArrowDownLeft, Link, Calendar, Bookmark, Check, ChevronDown } from 'lucide-react'
+import { ArrowDownLeft, Link, Calendar, Bookmark, Check, ChevronDown, MapPin } from 'lucide-react'
 
 import { useIncomeSummary, INCOME_SUMMARY_QUERY_KEY } from '../hooks/useIncomeSummary'
 import { setPendingReimbursement } from '../api/transactions.api'
@@ -12,6 +12,8 @@ import { generatePeriodOptions } from '../types/transactions.types'
 import type { TransactionPeriod } from '../types/transactions.types'
 import type { IncomeSummaryItem } from '../api/transactions.api'
 import type { RootState } from '../../../store'
+import { useEvents } from '../../events/hooks/useEvents'
+import { addTransactionToEvent } from '../../events/api/events.api'
 
 const PERIOD_KEY = 'savia_incomes_period'
 const LINKED_COLLAPSED_KEY = 'savia_incomes_linked_collapsed'
@@ -25,9 +27,10 @@ interface IncomeCardProps {
     onMarkUsed?: (id: string) => void
     onAssign?: (item: IncomeSummaryItem) => void
     onSplit?: (item: IncomeSummaryItem) => void
+    onLinkToOuting?: (item: IncomeSummaryItem) => void
 }
 
-const IncomeCard = ({ item, formatCurrency, onMarkAvailable, onMarkUsed, onAssign, onSplit }: IncomeCardProps) => {
+const IncomeCard = ({ item, formatCurrency, onMarkAvailable, onMarkUsed, onAssign, onSplit, onLinkToOuting }: IncomeCardProps) => {
     const displayName = item.display_name ?? item.name
     const date = item.date.slice(0, 10)
 
@@ -98,6 +101,14 @@ const IncomeCard = ({ item, formatCurrency, onMarkAvailable, onMarkUsed, onAssig
                                 className="flex items-center gap-1 text-xs font-medium text-secondary-600 dark:text-secondary-400 border border-secondary-200 dark:border-secondary-600 px-2 py-1 rounded-lg hover:bg-secondary-50 dark:hover:bg-secondary-700 transition-colors"
                             >
                                 Dividir
+                            </button>
+                        )}
+                        {onLinkToOuting && (
+                            <button
+                                onClick={() => onLinkToOuting(item)}
+                                className="flex items-center gap-1 text-xs font-medium text-violet-600 dark:text-violet-400 border border-violet-200 dark:border-violet-800 px-2 py-1 rounded-lg hover:bg-violet-50 dark:hover:bg-violet-900/20 transition-colors"
+                            >
+                                <MapPin size={11} /> Vincular a salida
                             </button>
                         )}
                     </div>
@@ -175,8 +186,24 @@ const IncomesTab = () => {
 
     const [assigningIncome, setAssigningIncome] = useState<IncomeSummaryItem | null>(null)
     const [splittingIncome, setSplittingIncome] = useState<IncomeSummaryItem | null>(null)
+    const [linkingToOuting, setLinkingToOuting] = useState<IncomeSummaryItem | null>(null)
+    const [linkingLoading, setLinkingLoading] = useState(false)
+
+    const { events } = useEvents()
 
     const invalidate = () => queryClient.invalidateQueries({ queryKey: INCOME_SUMMARY_QUERY_KEY(userId, period) })
+
+    const handleLinkToEvent = async (eventId: string) => {
+        if (!linkingToOuting) return
+        setLinkingLoading(true)
+        try {
+            await addTransactionToEvent(eventId, linkingToOuting.id)
+            invalidate()
+            setLinkingToOuting(null)
+        } finally {
+            setLinkingLoading(false)
+        }
+    }
 
     const handleMarkAvailable = async (id: string) => {
         await setPendingReimbursement(id, true)
@@ -305,6 +332,7 @@ const IncomesTab = () => {
                                         onMarkAvailable={handleMarkAvailable}
                                         onAssign={setAssigningIncome}
                                         onSplit={setSplittingIncome}
+                                        onLinkToOuting={setLinkingToOuting}
                                     />
                                 ))}
                             </div>
@@ -335,6 +363,43 @@ const IncomesTab = () => {
                 onClose={() => setSplittingIncome(null)}
                 onSuccess={() => { setSplittingIncome(null); invalidate() }}
             />
+        )}
+
+        {linkingToOuting && (
+            <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/40 backdrop-blur-sm" onClick={() => setLinkingToOuting(null)}>
+                <div
+                    className="w-full max-w-sm bg-white dark:bg-secondary-800 rounded-2xl shadow-xl border border-secondary-100 dark:border-secondary-700 overflow-hidden"
+                    onClick={e => e.stopPropagation()}
+                >
+                    <div className="p-4 border-b border-secondary-100 dark:border-secondary-700">
+                        <div className="flex items-center gap-2">
+                            <MapPin size={15} className="text-violet-500 dark:text-violet-400" />
+                            <p className="text-sm font-semibold text-secondary-900 dark:text-white">Vincular a salida</p>
+                        </div>
+                        <p className="text-xs text-secondary-500 dark:text-secondary-400 mt-0.5 truncate">
+                            {linkingToOuting.display_name ?? linkingToOuting.name}
+                        </p>
+                    </div>
+                    <div className="p-3">
+                        {events.length === 0 ? (
+                            <p className="text-xs text-secondary-400 dark:text-secondary-500 py-2 text-center">Sin salidas disponibles</p>
+                        ) : (
+                            <div className="flex flex-wrap gap-1.5">
+                                {events.map(e => (
+                                    <button
+                                        key={e.id}
+                                        disabled={linkingLoading}
+                                        onClick={() => handleLinkToEvent(e.id)}
+                                        className="text-xs px-2.5 py-1 rounded-full border border-secondary-200 dark:border-secondary-600 bg-white dark:bg-secondary-800 text-secondary-700 dark:text-secondary-200 hover:border-violet-400 hover:text-violet-600 dark:hover:text-violet-400 transition-colors disabled:opacity-50"
+                                    >
+                                        {e.name}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </div>
         )}
         </>
     )

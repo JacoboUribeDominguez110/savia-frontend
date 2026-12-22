@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { Trash2, Handshake, X, ArrowDownLeft, Plus, Loader2, Scissors } from 'lucide-react'
+import { Trash2, Handshake, X, ArrowDownLeft, Plus, Loader2, Scissors, MapPin } from 'lucide-react'
 import DatePicker from '../../../components/shared/DatePicker'
 import { useTranslation } from 'react-i18next'
 
 import Modal from '../../../components/shared/modal/Modal'
 import { useTransactionDetail } from '../hooks/useTransactionDetail'
+import { useEvents } from '../../events/hooks/useEvents'
+import { addTransactionToEvent, removeTransactionFromEvent } from '../../events/api/events.api'
 import { useReimbursements } from '../hooks/useReimbursements'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import SplitTransactionModal from './SplitTransactionModal'
@@ -158,6 +160,36 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
 
     const [confirmDelete, setConfirmDelete] = useState(false)
     const [showSplit, setShowSplit] = useState(false)
+
+    const [localEventId, setLocalEventId] = useState(transaction.event_id)
+    const [localEventName, setLocalEventName] = useState(transaction.event_name)
+    const [showOutingPicker, setShowOutingPicker] = useState(false)
+    const [outingLoading, setOutingLoading] = useState(false)
+    const { events } = useEvents()
+
+    const handleLinkToEvent = async (eventId: string, eventName: string) => {
+        setOutingLoading(true)
+        try {
+            await addTransactionToEvent(eventId, transaction.id)
+            setLocalEventId(eventId)
+            setLocalEventName(eventName)
+            setShowOutingPicker(false)
+        } finally {
+            setOutingLoading(false)
+        }
+    }
+
+    const handleUnlinkFromEvent = async () => {
+        if (!localEventId) return
+        setOutingLoading(true)
+        try {
+            await removeTransactionFromEvent(localEventId, transaction.id)
+            setLocalEventId(null)
+            setLocalEventName(null)
+        } finally {
+            setOutingLoading(false)
+        }
+    }
 
     const title = transaction.type === 'expense' ? 'Editar gasto' : 'Editar ingreso'
 
@@ -419,6 +451,66 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
                                     {isLinkingPayment ? 'Vinculando...' : 'Vincular pago'}
                                 </button>
                             </>
+                        )}
+                    </div>
+                )}
+
+                {transaction.type === 'income' && (
+                    <div className="border border-secondary-100 dark:border-secondary-600 rounded-xl p-4 space-y-3">
+                        <div className="flex items-center gap-2">
+                            <MapPin size={15} className="text-secondary-400 dark:text-secondary-500 shrink-0" />
+                            <span className="text-sm font-medium text-secondary-700 dark:text-secondary-300">Salida asociada</span>
+                        </div>
+
+                        {localEventId ? (
+                            <div className="flex items-center justify-between">
+                                <p className="text-xs font-medium text-violet-600 dark:text-violet-400">{localEventName}</p>
+                                <button
+                                    type="button"
+                                    onClick={handleUnlinkFromEvent}
+                                    disabled={outingLoading}
+                                    className="flex items-center gap-1.5 text-xs text-red-400 hover:text-red-600 disabled:opacity-40 transition-colors"
+                                >
+                                    <X size={12} />
+                                    {outingLoading ? 'Quitando...' : 'Desvincular'}
+                                </button>
+                            </div>
+                        ) : !showOutingPicker ? (
+                            <button
+                                type="button"
+                                onClick={() => setShowOutingPicker(true)}
+                                className="flex items-center gap-1.5 text-xs text-violet-600 dark:text-violet-400 hover:text-violet-700 dark:hover:text-violet-300 transition-colors"
+                            >
+                                <Plus size={12} />
+                                Vincular a salida
+                            </button>
+                        ) : (
+                            <div className="space-y-2">
+                                {events.length === 0 ? (
+                                    <p className="text-xs text-secondary-400 dark:text-secondary-500 text-center py-1">Sin salidas disponibles</p>
+                                ) : (
+                                    <div className="flex flex-wrap gap-1.5">
+                                        {events.map(e => (
+                                            <button
+                                                key={e.id}
+                                                type="button"
+                                                disabled={outingLoading}
+                                                onClick={() => handleLinkToEvent(e.id, e.name)}
+                                                className="text-xs px-2.5 py-1 rounded-full border border-secondary-200 dark:border-secondary-600 bg-white dark:bg-secondary-800 text-secondary-700 dark:text-secondary-200 hover:border-violet-400 hover:text-violet-600 dark:hover:text-violet-400 transition-colors disabled:opacity-50"
+                                            >
+                                                {e.name}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+                                <button
+                                    type="button"
+                                    onClick={() => setShowOutingPicker(false)}
+                                    className="text-xs text-secondary-400 hover:text-secondary-600 transition-colors"
+                                >
+                                    Cancelar
+                                </button>
+                            </div>
                         )}
                     </div>
                 )}
