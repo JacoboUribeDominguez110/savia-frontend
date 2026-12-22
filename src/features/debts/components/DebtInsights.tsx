@@ -15,9 +15,27 @@ interface InsightCardProps {
 }
 
 const STYLES = {
-    warning: { gradient: 'from-rose-500 to-red-600', glow: 'shadow-rose-200' },
-    caution: { gradient: 'from-amber-400 to-orange-500', glow: 'shadow-amber-200' },
-    positive: { gradient: 'from-emerald-400 to-green-600', glow: 'shadow-emerald-200' },
+    warning: {
+        bg: 'bg-rose-50 dark:bg-rose-950/25',
+        border: 'border-rose-100 dark:border-rose-900/50',
+        iconBg: 'bg-rose-100 dark:bg-rose-900/40',
+        iconColor: 'text-rose-500 dark:text-rose-400',
+        tagCls: 'bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-300',
+    },
+    caution: {
+        bg: 'bg-amber-50 dark:bg-amber-950/25',
+        border: 'border-amber-100 dark:border-amber-900/50',
+        iconBg: 'bg-amber-100 dark:bg-amber-900/40',
+        iconColor: 'text-amber-500 dark:text-amber-400',
+        tagCls: 'bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-300',
+    },
+    positive: {
+        bg: 'bg-emerald-50 dark:bg-emerald-950/25',
+        border: 'border-emerald-100 dark:border-emerald-900/50',
+        iconBg: 'bg-emerald-100 dark:bg-emerald-900/40',
+        iconColor: 'text-emerald-500 dark:text-emerald-400',
+        tagCls: 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-300',
+    },
 }
 
 const InsightCard = ({ type, icon: Icon, tag, title, detail, value, onClick }: InsightCardProps) => {
@@ -25,23 +43,21 @@ const InsightCard = ({ type, icon: Icon, tag, title, detail, value, onClick }: I
     return (
         <div
             onClick={onClick}
-            className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${s.gradient} shadow-lg ${s.glow} p-4 flex flex-col justify-between min-h-[140px] ${onClick ? 'cursor-pointer hover:opacity-90 transition-opacity' : ''}`}
+            className={`rounded-2xl ${s.bg} border ${s.border} p-4 flex flex-col justify-between min-h-[130px] ${onClick ? 'cursor-pointer hover:opacity-80 transition-opacity' : ''}`}
         >
-            <div className="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-white/10" />
-            <div className="absolute -bottom-8 -right-2 w-32 h-32 rounded-full bg-white/5" />
-            <div className="relative flex items-start justify-between">
-                <div className="p-2 rounded-xl bg-white/20">
-                    <Icon size={16} className="text-white" />
+            <div className="flex items-start justify-between">
+                <div className={`p-2 rounded-xl ${s.iconBg}`}>
+                    <Icon size={15} className={s.iconColor} />
                 </div>
-                <span className="text-[10px] font-bold uppercase tracking-widest text-white/80 bg-white/20 px-2 py-0.5 rounded-full">
+                <span className={`text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full ${s.tagCls}`}>
                     {tag}
                 </span>
             </div>
-            <div className="relative mt-3">
-                <p className="text-sm font-bold text-white leading-tight">{title}</p>
-                <p className="text-xs text-white/70 mt-0.5 leading-snug">{detail}</p>
+            <div className="mt-3">
+                <p className="text-sm font-bold text-secondary-900 dark:text-white leading-tight">{title}</p>
+                <p className="text-xs text-secondary-500 dark:text-secondary-400 mt-0.5 leading-snug">{detail}</p>
                 {value && (
-                    <span className="inline-block mt-2 text-xs font-semibold text-white bg-white/20 px-2 py-0.5 rounded-full">
+                    <span className={`inline-block mt-2 text-xs font-semibold px-2 py-0.5 rounded-full ${s.tagCls}`}>
                         {value}
                     </span>
                 )}
