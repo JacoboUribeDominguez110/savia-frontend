@@ -195,7 +195,7 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
 
     const title = transaction.type === 'expense' ? 'Editar gasto' : 'Editar ingreso'
 
-    const assignedBudget = [...activeBudgets, ...archivedBudgets].find(b => b.id === form.budget_id)
+    const assignedBudget = [...activeBudgets, ...archivedBudgets].find(b => String(b.id) === form.budget_id)
     const assignedDebt = debts.find(d => d.id === form.debt_id)
     const assignedGoal = activeGoals.find(g => g.id === form.goal_id)
 
@@ -206,7 +206,7 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
             { key: 'goal', label: 'Objetivo', icon: <Target size={13} /> },
         ]
         const listMap = {
-            budget: [...activeBudgets, ...archivedBudgets].map(b => ({ id: b.id, label: `${b.name} (${b.type})`, selected: b.id === form.budget_id })),
+            budget: [...activeBudgets, ...archivedBudgets].map(b => ({ id: String(b.id), label: `${b.name} (${b.type})`, selected: String(b.id) === form.budget_id })),
             debt: debts.map(d => ({ id: d.id, label: `${d.name} (${d.creditor_name})`, selected: d.id === form.debt_id })),
             goal: activeGoals.map(g => ({ id: g.id, label: g.title, selected: g.id === form.goal_id })),
         }
