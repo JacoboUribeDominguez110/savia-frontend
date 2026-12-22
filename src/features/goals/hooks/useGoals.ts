@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchGoals, fetchArchivedGoals, createGoal as apiCreate, updateGoal as apiUpdate, deleteGoal as apiDelete, markGoalAsEmergencyFund as apiMark, unmarkGoalAsEmergencyFund as apiUnmark } from '../api/goals.api'
 import type { GoalTerm } from '../api/goals.api'
 
@@ -45,30 +45,24 @@ const toGoal = (dto: ReturnType<typeof Object.assign>): Goal => ({
 export const useGoals = () => {
   const [columns, setColumns] = useState<GoalColumns>(EMPTY)
   const [archivedGoals, setArchivedGoals] = useState<Goal[]>([])
-  const [isLoading, setIsLoading] = useState(true)
   const queryClient = useQueryClient()
+
+  const { data: rawGoals, isLoading } = useQuery({
+    queryKey: ['goals'],
+    queryFn: () => fetchGoals().then(r => r.data),
+    staleTime: 30_000,
+  })
+
+  useEffect(() => {
+    if (!Array.isArray(rawGoals)) return
+    const grouped: GoalColumns = { short: [], medium: [], long: [] }
+    for (const g of rawGoals) grouped[g.term as GoalTerm].push(toGoal(g))
+    setColumns(grouped)
+  }, [rawGoals])
 
   const invalidateGoalsCache = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: ['goals'] })
   }, [queryClient])
-
-  const load = useCallback(async () => {
-    setIsLoading(true)
-    try {
-      const res = await fetchGoals()
-      if (res.success) {
-        const grouped: GoalColumns = { short: [], medium: [], long: [] }
-        for (const g of res.data) grouped[g.term].push(toGoal(g))
-        setColumns(grouped)
-      }
-    } catch {
-      /* keep empty */
-    } finally {
-      setIsLoading(false)
-    }
-  }, [])
-
-  useEffect(() => { load() }, [load])
 
   const handleCreate = async (data: Omit<Goal, 'id'>, term: GoalTerm): Promise<string | null> => {
     const tempId = `temp-${Date.now()}`
@@ -150,7 +144,6 @@ export const useGoals = () => {
   const handleUnarchive = async (id: string) => {
     setArchivedGoals(prev => prev.filter(g => g.id !== id))
     await apiUpdate(id, { is_archived: false })
-    await load()
     invalidateGoalsCache()
   }
 
@@ -181,7 +174,7 @@ export const useGoals = () => {
       return next
     })
     await apiMark(id)
-    load()
+    invalidateGoalsCache()
   }
 
   const handleUnmarkEmergencyFund = async () => {

@@ -94,6 +94,7 @@ export const useTransactionDetail = (transaction: Transaction, { onSuccess }: Us
             })
             dispatch(bumpTransactionsTick())
             queryClient.invalidateQueries({ queryKey: ['spending-analysis', userId] })
+            if (form.goal_id) queryClient.invalidateQueries({ queryKey: ['goals'] })
             showSuccess('Actualizado', 'Transacción actualizada correctamente')
             onSuccess()
         } catch {

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query'
 
 import Modal from '../../../components/shared/modal/Modal'
 import { splitTransaction } from '../api/transactions.api'
@@ -50,6 +51,7 @@ function initParts(tx: Transaction): PartForm[] {
 const SplitTransactionModal = ({ transaction, budgets, debts, goals, onSuccess, onClose }: Props) => {
     const { formatCurrency } = useUserPreferences()
     const { showSuccess, showError } = useToast()
+    const queryClient = useQueryClient()
     const [parts, setParts] = useState<PartForm[]>(() => initParts(transaction))
     const [isSplitting, setIsSplitting] = useState(false)
 
@@ -82,6 +84,9 @@ const SplitTransactionModal = ({ transaction, budgets, debts, goals, onSuccess, 
                 }
             }))
             showSuccess('Dividido', `Transacción dividida en ${parts.length} partes`)
+            if (parts.some(p => p.destination.startsWith('goal:'))) {
+                queryClient.invalidateQueries({ queryKey: ['goals'] })
+            }
             onSuccess()
         } catch {
             showError('Error', 'No se pudo dividir la transacción')
