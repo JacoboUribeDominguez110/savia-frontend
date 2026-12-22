@@ -54,7 +54,7 @@ const OutingsFAB = () => {
             {/* Menu overlay */}
             {menuOpen && (
                 <div
-                    className="fixed inset-0 z-40"
+                    className="fixed inset-0 z-50"
                     onClick={() => setMenuOpen(false)}
                 >
                     <div
