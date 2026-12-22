@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { ChevronLeft, ChevronRight, History, Loader2 } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import { fetchDebtHistory, type DebtHistoryItem } from '../api/debt-history.api'
 import { fetchDebtOverrides, upsertDebtOverride } from '../../expenses/api/debt-overrides.api'
@@ -23,6 +24,7 @@ const currentMonthYear = () => new Date().toISOString().slice(0, 7)
 
 const DebtHistoryView = () => {
   const { formatCurrency } = useUserPreferences()
+  const queryClient = useQueryClient()
   const [monthYear, setMonthYear] = useState(() => prevMonth(currentMonthYear()))
   const [items, setItems] = useState<DebtHistoryItem[]>([])
   const [isLoading, setIsLoading] = useState(false)
@@ -65,7 +67,8 @@ const DebtHistoryView = () => {
     setOverrides(prev => { const m = new Map(prev); m.set(debtId, amount); return m })
     await upsertDebtOverride(debtId, monthYear, amount).catch(() => { /* noop */ })
     setLocalAmounts(prev => { const n = { ...prev }; delete n[debtId]; return n })
-  }, [localAmounts, monthYear])
+    queryClient.invalidateQueries({ queryKey: ['spending-analysis'] })
+  }, [localAmounts, monthYear, queryClient])
 
   const canGoForward = nextMonth(monthYear) <= currentMonthYear()
 

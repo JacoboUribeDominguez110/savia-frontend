@@ -1,9 +1,11 @@
 import { useState, useEffect, useCallback } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { fetchDebtOverrides, upsertDebtOverride } from '../api/debt-overrides.api'
 
 export const useDebtPlannerOverrides = (monthYear: string) => {
     const [overrides, setOverrides] = useState<Map<string, number>>(new Map())
     const [isLoading, setIsLoading] = useState(false)
+    const queryClient = useQueryClient()
 
     useEffect(() => {
         setIsLoading(true)
@@ -22,7 +24,8 @@ export const useDebtPlannerOverrides = (monthYear: string) => {
     const setOverride = useCallback(async (debtId: string, amount: number) => {
         setOverrides(prev => { const m = new Map(prev); m.set(debtId, amount); return m })
         await upsertDebtOverride(debtId, monthYear, amount)
-    }, [monthYear])
+        queryClient.invalidateQueries({ queryKey: ['spending-analysis'] })
+    }, [monthYear, queryClient])
 
     return { overrides, isLoading, setOverride }
 }
