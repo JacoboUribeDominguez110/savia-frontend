@@ -92,10 +92,11 @@ const DayTransactionsModal = ({ date, onClose }: DayTransactionsModalProps) => {
     const expenses = transactions.filter(t => t.type === 'expense')
     const incomes  = transactions.filter(t => t.type === 'income')
 
-    const totalExpenses   = expenses.reduce((s, t) => s + t.value, 0)
-    const totalIncomes    = incomes.reduce((s, t) => s + t.value, 0)
-    const adjustedExpenses = expenses.filter(t => !excludedIds.has(t.id)).reduce((s, t) => s + t.value, 0)
-    const excludedCount   = excludedIds.size
+    const totalExpenses    = expenses.reduce((s, t) => s + Math.max(t.value - (t.total_reimbursed ?? 0), 0), 0)
+    const totalIncomes     = incomes.reduce((s, t) => s + t.value, 0)
+    const adjustedExpenses = expenses.filter(t => !excludedIds.has(t.id)).reduce((s, t) => s + Math.max(t.value - (t.total_reimbursed ?? 0), 0), 0)
+    const excludedCount    = excludedIds.size
+    const netFlow          = totalIncomes - (excludedCount > 0 ? adjustedExpenses : totalExpenses)
 
     const dateObj = new Date(`${date}T12:00:00`)
     const title = formatDate(dateObj, { weekday: 'long', day: 'numeric', month: 'long' })
@@ -138,6 +139,22 @@ const DayTransactionsModal = ({ date, onClose }: DayTransactionsModalProps) => {
                                 <div className="flex-1 bg-primary-50 dark:bg-primary-900/10 rounded-xl px-3 py-2.5">
                                     <p className="text-xs text-secondary-400 dark:text-secondary-500">Ingresos</p>
                                     <p className="text-sm font-semibold text-primary-600 dark:text-primary-400 mt-0.5">{formatCurrency(totalIncomes)}</p>
+                                </div>
+                            )}
+                            {totalExpenses > 0 && totalIncomes > 0 && (
+                                <div className={`flex-1 rounded-xl px-3 py-2.5 ${
+                                    netFlow >= 0
+                                        ? 'bg-emerald-50 dark:bg-emerald-900/10'
+                                        : 'bg-amber-50 dark:bg-amber-900/10'
+                                }`}>
+                                    <p className="text-xs text-secondary-400 dark:text-secondary-500">Flujo neto</p>
+                                    <p className={`text-sm font-semibold mt-0.5 ${
+                                        netFlow >= 0
+                                            ? 'text-emerald-600 dark:text-emerald-400'
+                                            : 'text-amber-600 dark:text-amber-400'
+                                    }`}>
+                                        {netFlow >= 0 ? '+' : '−'}{formatCurrency(Math.abs(netFlow))}
+                                    </p>
                                 </div>
                             )}
                         </div>
