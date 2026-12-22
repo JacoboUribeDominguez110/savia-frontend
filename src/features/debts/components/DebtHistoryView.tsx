@@ -60,7 +60,7 @@ const DebtHistoryView = () => {
     return String(overrides.get(debtId) ?? snapshot)
   }
 
-  const handleBlur = useCallback(async (debtId: string, snapshot: number) => {
+  const handleBlur = useCallback(async (debtId: string, _snapshot: number) => {
     const raw = localAmounts[debtId]
     if (raw === undefined) return
     const amount = parseFloat(raw) || 0
