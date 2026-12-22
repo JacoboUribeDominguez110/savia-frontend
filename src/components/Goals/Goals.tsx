@@ -40,6 +40,7 @@ import Modal from '../shared/modal/Modal'
 import { useUserPreferences } from '../../features/profile/context/UserPreferencesContext'
 import { useGoals } from '../../features/goals/hooks/useGoals'
 import type { Goal } from '../../features/goals/hooks/useGoals'
+import GoalHistoryView from './GoalHistoryView'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -1015,6 +1016,7 @@ const Goals = () => {
   const { columns, setColumns, isLoading: goalsLoading, archivedGoals, loadArchived, handleCreate, handleUpdate, handleDelete: deleteGoal, handleTermChange, handleToggleActive, handleArchive, handleUnarchive, handleMarkAsEmergencyFund } = useGoals()
   const [view, setView] = useState<ViewMode>('cards')
   const [showArchived, setShowArchived] = useState(false)
+  const [showGoalHistory, setShowGoalHistory] = useState(false)
   const [activeItem, setActiveItem] = useState<{ goal: Goal; term: Term } | null>(null)
   const [overColumn, setOverColumn] = useState<Term | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -1285,6 +1287,22 @@ const Goals = () => {
                 </div>
               ))
             )}
+          </div>
+        )}
+      </div>
+
+      {/* Histórico de aportes por mes */}
+      <div>
+        <button
+          onClick={() => setShowGoalHistory(prev => !prev)}
+          className="flex items-center gap-2 text-sm text-secondary-500 dark:text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-200 transition-colors"
+        >
+          {showGoalHistory ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+          Histórico de aportes por mes
+        </button>
+        {showGoalHistory && (
+          <div className="mt-3">
+            <GoalHistoryView />
           </div>
         )}
       </div>

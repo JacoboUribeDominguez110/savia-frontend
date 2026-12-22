@@ -10,6 +10,7 @@ import DebtList from './DebtList'
 import DebtSidebar from './DebtSidebar'
 import DebtInsights from './DebtInsights'
 import DebtDrawer from './DebtDrawer'
+import DebtHistoryView from './DebtHistoryView'
 
 const Debts = () => {
     const { t } = useTranslation()
@@ -26,6 +27,7 @@ const Debts = () => {
     const [drawer, setDrawer] = useState<DrawerMode>({ open: false })
     const [showArchivedOwed, setShowArchivedOwed] = useState(false)
     const [showArchivedDebts, setShowArchivedDebts] = useState(false)
+    const [showHistory, setShowHistory] = useState(false)
 
     const closeDrawer = () => setDrawer({ open: false })
 
@@ -190,6 +192,22 @@ const Debts = () => {
                 onSaveDebt={handleSaveDebt}
                 onSaveOwed={handleSaveOwed}
             />
+
+            {/* Histórico de pagos por mes */}
+            <div>
+                <button
+                    onClick={() => setShowHistory(prev => !prev)}
+                    className="flex items-center gap-2 text-sm text-secondary-500 dark:text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-200 transition-colors"
+                >
+                    {showHistory ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                    Histórico de pagos por mes
+                </button>
+                {showHistory && (
+                    <div className="mt-3">
+                        <DebtHistoryView />
+                    </div>
+                )}
+            </div>
         </div>
     )
 }
