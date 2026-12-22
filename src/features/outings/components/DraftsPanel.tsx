@@ -433,7 +433,7 @@ const DraftsPanel = () => {
                             onEdit={() => { setEditingId(draft.id); setShowNewForm(false) }}
                             onCancelEdit={() => setEditingId(null)}
                             onSaveEdit={async data => { await updateDraft(draft.id, data); setEditingId(null) }}
-                            onDelete={() => deleteDraft(draft.id)}
+                            onDelete={async () => { await deleteDraft(draft.id) }}
                             onLink={() => setLinkingId(draft.id)}
                         />
                     ))}

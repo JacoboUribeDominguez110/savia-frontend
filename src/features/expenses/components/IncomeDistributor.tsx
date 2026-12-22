@@ -14,15 +14,13 @@ interface IncomeSource {
 
 interface Props {
     monthYear: string
-    totalPlanned: number
-    fixedPlanned?: number
     onTotalIncomeChange?: (total: number) => void
     className?: string
 }
 
 const storageKey = (my: string) => `savia_plan_incomes_${my}`
 
-const IncomeDistributor = ({ monthYear, totalPlanned, fixedPlanned = 0, onTotalIncomeChange, className }: Props) => {
+const IncomeDistributor = ({ monthYear, onTotalIncomeChange, className }: Props) => {
     const salary = useSelector((state: RootState) => state.salary.salary)
     const { formatCurrency } = useUserPreferences()
     const navigate = useNavigate()

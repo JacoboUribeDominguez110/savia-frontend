@@ -323,7 +323,7 @@ const PlanningView = () => {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
                 {/* Columna izquierda: Ingresos + Presupuestos */}
                 <div className="space-y-4">
-                    <IncomeDistributor monthYear={monthYear} totalPlanned={totalPlanned} onTotalIncomeChange={setTotalIncome} className="h-72" />
+                    <IncomeDistributor monthYear={monthYear} onTotalIncomeChange={setTotalIncome} className="h-72" />
 
                     <div className="bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-100 dark:border-secondary-700 overflow-hidden h-72 flex flex-col">
                         <div className="grid grid-cols-[1fr_auto_auto] text-xs font-medium text-secondary-500 dark:text-secondary-400 uppercase tracking-wide px-4 py-3 border-b border-secondary-100 dark:border-secondary-700 bg-secondary-50 dark:bg-secondary-700/50 shrink-0">
