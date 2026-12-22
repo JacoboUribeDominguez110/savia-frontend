@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { ChevronLeft, ChevronRight, History, Loader2 } from 'lucide-react'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import { fetchDebtHistory, type DebtHistoryItem } from '../api/debt-history.api'
+import { fetchDebtOverrides, upsertDebtOverride } from '../../expenses/api/debt-overrides.api'
 
 const prevMonth = (my: string): string => {
   const [y, m] = my.split('-').map(Number)
@@ -25,14 +26,46 @@ const DebtHistoryView = () => {
   const [monthYear, setMonthYear] = useState(() => prevMonth(currentMonthYear()))
   const [items, setItems] = useState<DebtHistoryItem[]>([])
   const [isLoading, setIsLoading] = useState(false)
+  const [overrides, setOverrides] = useState<Map<string, number>>(new Map())
+  const [localAmounts, setLocalAmounts] = useState<Record<string, string>>({})
 
   useEffect(() => {
     setIsLoading(true)
-    fetchDebtHistory(monthYear)
-      .then(res => { if (res.success) setItems(res.data) })
+    setLocalAmounts({})
+    Promise.all([
+      fetchDebtHistory(monthYear),
+      fetchDebtOverrides(monthYear),
+    ])
+      .then(([histRes, ovRes]) => {
+        if (histRes.success) setItems(histRes.data)
+        if (ovRes.success) {
+          const map = new Map<string, number>()
+          ovRes.data.forEach(o => map.set(o.debt_id, o.amount))
+          setOverrides(map)
+        }
+      })
       .catch(() => setItems([]))
       .finally(() => setIsLoading(false))
   }, [monthYear])
+
+  const getDisplayPayment = (debtId: string, snapshot: number): number => {
+    if (localAmounts[debtId] !== undefined) return parseFloat(localAmounts[debtId]) || 0
+    return overrides.get(debtId) ?? snapshot
+  }
+
+  const getInputValue = (debtId: string, snapshot: number): string => {
+    if (localAmounts[debtId] !== undefined) return localAmounts[debtId]
+    return String(overrides.get(debtId) ?? snapshot)
+  }
+
+  const handleBlur = useCallback(async (debtId: string, snapshot: number) => {
+    const raw = localAmounts[debtId]
+    if (raw === undefined) return
+    const amount = parseFloat(raw) || 0
+    setOverrides(prev => { const m = new Map(prev); m.set(debtId, amount); return m })
+    await upsertDebtOverride(debtId, monthYear, amount).catch(() => { /* noop */ })
+    setLocalAmounts(prev => { const n = { ...prev }; delete n[debtId]; return n })
+  }, [localAmounts, monthYear])
 
   const canGoForward = nextMonth(monthYear) <= currentMonthYear()
 
@@ -75,8 +108,9 @@ const DebtHistoryView = () => {
         <>
           <div className="divide-y divide-secondary-50 dark:divide-secondary-700/50">
             {items.map(item => {
-              const pct = item.monthly_payment > 0
-                ? (item.paid_this_month / item.monthly_payment) * 100
+              const displayPayment = getDisplayPayment(item.debt_id, item.monthly_payment)
+              const pct = displayPayment > 0
+                ? (item.paid_this_month / displayPayment) * 100
                 : null
               const isOver = pct !== null && pct > 110
               const isOk = pct !== null && pct >= 90 && pct <= 110
@@ -92,9 +126,19 @@ const DebtHistoryView = () => {
                         {formatCurrency(item.paid_this_month)}
                       </p>
                       {item.monthly_payment > 0 && (
-                        <p className="text-xs text-secondary-400">
-                          de {formatCurrency(item.monthly_payment)} programado
-                        </p>
+                        <div className="flex items-center gap-1 justify-end mt-0.5">
+                          <span className="text-xs text-secondary-400">de</span>
+                          <input
+                            type="number"
+                            min="0"
+                            step="1000"
+                            value={getInputValue(item.debt_id, item.monthly_payment)}
+                            onChange={e => setLocalAmounts(prev => ({ ...prev, [item.debt_id]: e.target.value }))}
+                            onBlur={() => handleBlur(item.debt_id, item.monthly_payment)}
+                            className="w-24 px-1 py-0.5 text-xs text-right border border-secondary-200 dark:border-secondary-600 rounded bg-transparent dark:bg-transparent text-secondary-500 dark:text-secondary-400 focus:outline-none focus:ring-1 focus:ring-primary-400 focus:bg-white dark:focus:bg-secondary-700"
+                          />
+                          <span className="text-xs text-secondary-400">programado</span>
+                        </div>
                       )}
                     </div>
                   </div>
