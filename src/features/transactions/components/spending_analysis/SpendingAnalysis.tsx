@@ -20,6 +20,7 @@ type SelectedItem =
     | { kind: 'budget'; item: BudgetGridItem }
     | { kind: 'debt';   item: DebtGridItem }
     | { kind: 'goal';   item: GoalGridItem }
+    | { kind: 'owed' }
 
 const PERIOD_KEY = 'savia_analysis_period'
 
@@ -69,18 +70,26 @@ const SpendingAnalysis = () => {
             subtitle: selected.item.category,
             filterField: 'budget_id' as const,
             filterId: selected.item.budget_id,
+            filterOwedItems: false,
         }
         if (selected.kind === 'debt') return {
             title: selected.item.name,
             subtitle: `Deuda · ${selected.item.category}`,
             filterField: 'debt_id' as const,
             filterId: selected.item.debt_id,
+            filterOwedItems: false,
+        }
+        if (selected.kind === 'owed') return {
+            title: 'Pagos de deudas',
+            subtitle: 'Deudas informales',
+            filterOwedItems: true as const,
         }
         return {
             title: selected.item.name,
             subtitle: `Objetivo · ${selected.item.term}`,
             filterField: 'goal_id' as const,
             filterId: selected.item.goal_id,
+            filterOwedItems: false,
         }
     })() : null
 
@@ -126,7 +135,7 @@ const SpendingAnalysis = () => {
             <SpendingDestination budgetGrid={budgetGrid} debtGrid={debtGrid} goalGrid={goalGrid} />
             <CategoryBreakdown categories={categoryBreakdown} totalSpent={globalHealth.spending_total} />
             <BudgetGrid budgets={budgetGrid} onBudgetClick={item => setSelected({ kind: 'budget', item })} />
-            <DebtGrid  debts={debtGrid}    onDebtClick={item  => setSelected({ kind: 'debt',   item })} owedPaymentsTotal={owedPaymentsTotal} />
+            <DebtGrid  debts={debtGrid}    onDebtClick={item  => setSelected({ kind: 'debt',   item })} owedPaymentsTotal={owedPaymentsTotal} onOwedPaymentsClick={() => setSelected({ kind: 'owed' })} />
             <GoalGrid  goals={goalGrid}    onGoalClick={item  => setSelected({ kind: 'goal',   item })} />
 
             {selected && modalProps && (

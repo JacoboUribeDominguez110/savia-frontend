@@ -21,14 +21,15 @@ type FilterField = 'budget_id' | 'debt_id' | 'goal_id'
 interface Props {
     title: string
     subtitle: string
-    filterField: FilterField
-    filterId: number | string
+    filterField?: FilterField
+    filterId?: number | string
+    filterOwedItems?: boolean
     period: TransactionPeriod
     availableTargets: TransferTarget[]
     onClose: () => void
 }
 
-const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, availableTargets, onClose }: Props) => {
+const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, filterOwedItems, period, availableTargets, onClose }: Props) => {
     const { formatCurrency } = useUserPreferences()
     const dispatch = useDispatch()
     const queryClient = useQueryClient()
@@ -43,7 +44,9 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
     const [editingAliasId, setEditingAliasId] = useState<string | null>(null)
     const [aliasValue, setAliasValue] = useState('')
     const [savingAlias, setSavingAlias] = useState(false)
-    const storageKey = `savia_reviewed_${filterField}_${filterId}`
+    const storageKey = filterOwedItems
+        ? 'savia_reviewed_owed_items'
+        : `savia_reviewed_${filterField}_${filterId}`
 
     const [reviewedIds, setReviewedIds] = useState<Set<string>>(() => {
         try {
@@ -71,6 +74,8 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
     })
 
     const filtered = transactions.filter(t => {
+        if (filterOwedItems) return t.owed_item_id !== null
+        if (!filterField || filterId === undefined) return false
         const val = t[filterField]
         return val !== null && String(val) === String(filterId)
     })
@@ -153,9 +158,9 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, period, 
         setAliasValue(tx.display_name ?? '')
     }
 
-    const budgetTargets  = availableTargets.filter(t => t.type === 'budget' && !(filterField === 'budget_id' && String(t.id) === String(filterId)))
-    const debtTargets    = availableTargets.filter(t => t.type === 'debt'   && !(filterField === 'debt_id'   && t.id === filterId))
-    const goalTargets    = availableTargets.filter(t => t.type === 'goal'   && !(filterField === 'goal_id'   && t.id === filterId))
+    const budgetTargets  = availableTargets.filter(t => t.type === 'budget' && !(filterField === 'budget_id' && filterId !== undefined && String(t.id) === String(filterId)))
+    const debtTargets    = availableTargets.filter(t => t.type === 'debt'   && !(filterField === 'debt_id'   && filterId !== undefined && t.id === filterId))
+    const goalTargets    = availableTargets.filter(t => t.type === 'goal'   && !(filterField === 'goal_id'   && filterId !== undefined && t.id === filterId))
 
     return (
         <Modal isOpen title={title} onClose={onClose} size="md">

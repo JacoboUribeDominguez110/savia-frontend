@@ -7,6 +7,7 @@ interface DebtGridProps {
     debts: DebtGridItem[]
     onDebtClick?: (debt: DebtGridItem) => void
     owedPaymentsTotal?: number
+    onOwedPaymentsClick?: () => void
 }
 
 const DEBT_CATEGORY_LABEL: Record<string, string> = {
@@ -18,7 +19,7 @@ const DEBT_CATEGORY_LABEL: Record<string, string> = {
     otro:      'Otro',
 }
 
-const DebtGrid = ({ debts, onDebtClick, owedPaymentsTotal = 0 }: DebtGridProps) => {
+const DebtGrid = ({ debts, onDebtClick, owedPaymentsTotal = 0, onOwedPaymentsClick }: DebtGridProps) => {
     const { formatCurrency } = useUserPreferences()
 
     if (debts.length === 0 && owedPaymentsTotal === 0) return null
@@ -35,7 +36,12 @@ const DebtGrid = ({ debts, onDebtClick, owedPaymentsTotal = 0 }: DebtGridProps) 
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {owedPaymentsTotal > 0 && (
-                    <div className="rounded-xl p-3.5 border border-purple-200 dark:border-purple-800 bg-purple-50/30 dark:bg-purple-900/10">
+                    <div
+                        onClick={onOwedPaymentsClick}
+                        className={`rounded-xl p-3.5 border border-purple-200 dark:border-purple-800 bg-purple-50/30 dark:bg-purple-900/10 ${
+                            onOwedPaymentsClick ? 'cursor-pointer hover:border-purple-400 dark:hover:border-purple-600 hover:shadow-sm transition-all' : ''
+                        }`}
+                    >
                         <div className="flex items-start justify-between mb-2.5">
                             <div className="min-w-0 flex-1 mr-2">
                                 <p className="text-sm font-medium text-secondary-900 dark:text-white truncate">Pagos de deudas</p>
