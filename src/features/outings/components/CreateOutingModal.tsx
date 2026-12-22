@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Calendar, FileText } from 'lucide-react'
+import { FileText } from 'lucide-react'
 import Modal from '../../../components/shared/modal/Modal'
+import DatePicker from '../../../components/shared/DatePicker'
 import { useOutings } from '../hooks/useOutings'
 
 interface Props {
@@ -52,15 +53,9 @@ const CreateOutingModal = ({ onClose, onCreated }: Props) => {
 
                 <div>
                     <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">
-                        <Calendar size={13} className="inline mr-1 mb-0.5" />
                         Fecha
                     </label>
-                    <input
-                        type="date"
-                        value={date}
-                        onChange={e => setDate(e.target.value)}
-                        className="w-full px-3 py-2.5 border border-secondary-200 dark:border-secondary-600 rounded-xl bg-white dark:bg-secondary-800 text-secondary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 text-sm"
-                    />
+                    <DatePicker value={date} onChange={setDate} />
                 </div>
 
                 <div>

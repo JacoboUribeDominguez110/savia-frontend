@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { X } from 'lucide-react'
+import DatePicker from '../../../components/shared/DatePicker'
 
 import type { Debt, OwedItem, DrawerMode, DebtCategory, PaymentFrequency, OwedStatus } from '../types/debts.types'
 import { calculateLoan, CATEGORY_LABELS, FREQUENCY_LABELS, formatCOP } from '../helpers/debts.helpers'
@@ -274,11 +275,11 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
                                         </div>
                                         <div>
                                             <Label>Fecha inicio</Label>
-                                            <Input type="date" value={debtForm.start_date} onChange={df('start_date')} />
+                                            <DatePicker value={debtForm.start_date} onChange={v => setDebtForm(p => ({ ...p, start_date: v }))} />
                                         </div>
                                         <div>
                                             <Label>Fecha fin</Label>
-                                            <Input type="date" value={debtForm.end_date} onChange={df('end_date')} />
+                                            <DatePicker value={debtForm.end_date} onChange={v => setDebtForm(p => ({ ...p, end_date: v }))} />
                                         </div>
                                     </>
                                 )}
@@ -365,15 +366,15 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
                             </div>
                             <div className="col-span-2">
                                 <Label>Fecha del préstamo</Label>
-                                <Input type="date" value={owedForm.loan_date} onChange={of('loan_date')} />
+                                <DatePicker value={owedForm.loan_date} onChange={v => setOwedForm(p => ({ ...p, loan_date: v }))} />
                             </div>
                             <div>
                                 <Label>Último pago</Label>
-                                <Input type="date" value={owedForm.last_payment_date} onChange={of('last_payment_date')} />
+                                <DatePicker value={owedForm.last_payment_date} onChange={v => setOwedForm(p => ({ ...p, last_payment_date: v }))} />
                             </div>
                             <div>
                                 <Label>Se espera para</Label>
-                                <Input type="date" value={owedForm.expected_payment_date} onChange={of('expected_payment_date')} />
+                                <DatePicker value={owedForm.expected_payment_date} onChange={v => setOwedForm(p => ({ ...p, expected_payment_date: v }))} />
                             </div>
                             <div className="col-span-2">
                                 <Label>Notas</Label>

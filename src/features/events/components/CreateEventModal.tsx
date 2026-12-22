@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { MapPin } from 'lucide-react'
 import Modal from '../../../components/shared/modal/Modal'
+import DatePicker from '../../../components/shared/DatePicker'
 import { useEvents } from '../hooks/useEvents'
 import type { Transaction } from '../../transactions/types/transactions.types'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
@@ -78,12 +79,7 @@ const CreateEventModal = ({ transactions, onClose, onCreated }: Props) => {
                         <label className="text-xs font-medium text-secondary-600 dark:text-secondary-400 block mb-1.5">
                             Fecha del evento
                         </label>
-                        <input
-                            type="date"
-                            value={date}
-                            onChange={e => setDate(e.target.value)}
-                            className="w-full px-3 py-2.5 border border-secondary-200 dark:border-secondary-600 rounded-xl bg-white dark:bg-secondary-700 text-sm text-secondary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
-                        />
+                        <DatePicker value={date} onChange={setDate} />
                     </div>
                 </div>
 

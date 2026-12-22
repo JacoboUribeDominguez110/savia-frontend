@@ -1,6 +1,7 @@
 import { useRef, useEffect } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import DatePicker from '../../../components/shared/DatePicker'
 
 import { useTransactionForm } from '../hooks/useTransactionForm'
 
@@ -82,12 +83,7 @@ const ExpenseForm = ({ onSuccess }: ExpenseFormProps) => {
 
                     <div>
                         <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">{t('common.date')}</label>
-                        <input
-                            type="date"
-                            value={form.date}
-                            onChange={e => setForm(f => ({ ...f, date: e.target.value }))}
-                            className="w-full px-4 py-2.5 border border-secondary-200 dark:border-secondary-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm bg-white dark:bg-secondary-700 text-secondary-700 dark:text-secondary-200"
-                        />
+                        <DatePicker value={form.date} onChange={v => setForm(f => ({ ...f, date: v }))} />
                     </div>
                 </div>
             )}
