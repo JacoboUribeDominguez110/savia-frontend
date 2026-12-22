@@ -70,6 +70,7 @@ const PlanningView = () => {
     const [expandedKeys, setExpandedKeys] = useState<Set<string>>(new Set())
     const [hypotheticalGoals, setHypotheticalGoals] = useState<{ id: string; name: string; amount: number }[]>([])
     const [distributionMode, setDistributionMode] = useState<'item' | 'category'>('item')
+    const [totalIncome, setTotalIncome] = useState(0)
     const [localSubitems, setLocalSubitems] = useState<Record<string, { name: string; amount: string; note?: string }[]>>(() => {
         try {
             const stored = localStorage.getItem(`savia_plan_subitems_${nextMonthYear()}`)
@@ -243,6 +244,10 @@ const PlanningView = () => {
     const fixedPlanned = fixedBudgetPlanned + fixedDebtPlanned + fixedGoalPlanned
 
     const totalPlanned = budgets.reduce((s, b) => s + getPlannedAmount(getKey(b.type, b.id), b.currentAmount), 0) + totalDebtPlanned + totalGoalsPlanned
+
+    const balanceSurplus = totalIncome - totalPlanned
+    const balancePct = totalIncome > 0 ? Math.min((totalPlanned / totalIncome) * 100, 100) : 0
+    const balanceBarColor = balancePct >= 100 ? 'bg-red-400' : balancePct > 80 ? 'bg-amber-400' : 'bg-primary-500 dark:bg-primary-400'
     const visibleBudgets = budgets.filter(b => !hiddenKeys.has(getKey(b.type, b.id)))
     const visibleDebts = debts.filter(d => !hiddenDebtKeys.has(d.id))
     const visibleGoals = activeGoals.filter(g => !hiddenGoalKeys.has(g.id))
@@ -274,8 +279,6 @@ const PlanningView = () => {
 
     return (
         <div className="space-y-6">
-            <IncomeDistributor monthYear={monthYear} totalPlanned={totalPlanned} fixedPlanned={fixedPlanned} />
-
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                     <div className="p-2.5 rounded-xl bg-primary-50 dark:bg-primary-900/20">
@@ -316,360 +319,403 @@ const PlanningView = () => {
                 </div>
             )}
 
-            {/* Presupuestos */}
-            <div className="bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-100 dark:border-secondary-700 overflow-hidden">
-                <div className="grid grid-cols-[1fr_auto_auto] text-xs font-medium text-secondary-500 dark:text-secondary-400 uppercase tracking-wide px-4 py-3 border-b border-secondary-100 dark:border-secondary-700 bg-secondary-50 dark:bg-secondary-700/50">
-                    <span>Presupuesto</span>
-                    <span className="text-right pr-6">Actual</span>
-                    <span className="text-right">Próximo mes</span>
+            {/* Grid 2 columnas: Ingresos+Presupuestos | Deudas+Objetivos */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+                {/* Columna izquierda: Ingresos + Presupuestos */}
+                <div className="space-y-4">
+                    <IncomeDistributor monthYear={monthYear} totalPlanned={totalPlanned} onTotalIncomeChange={setTotalIncome} className="h-72" />
+
+                    <div className="bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-100 dark:border-secondary-700 overflow-hidden h-72 flex flex-col">
+                        <div className="grid grid-cols-[1fr_auto_auto] text-xs font-medium text-secondary-500 dark:text-secondary-400 uppercase tracking-wide px-4 py-3 border-b border-secondary-100 dark:border-secondary-700 bg-secondary-50 dark:bg-secondary-700/50 shrink-0">
+                            <span>Presupuesto</span>
+                            <span className="text-right pr-6">Actual</span>
+                            <span className="text-right">Próximo mes</span>
+                        </div>
+
+                        <div className="divide-y divide-secondary-50 dark:divide-secondary-700/50 flex-1 overflow-y-auto min-h-0">
+                            {budgets.map(b => {
+                                const key = getKey(b.type, b.id)
+                                const isHidden = hiddenKeys.has(key)
+                                const isExpanded = expandedKeys.has(key)
+                                const planned = getPlannedAmount(key, b.currentAmount)
+                                const diff = planned - b.currentAmount
+                                const hasPlan = planMap.has(key) || localAmounts[key] !== undefined
+                                const subitems = localSubitems[key] ?? []
+                                const subitemTotal = subitems.reduce((s, si) => s + (parseFloat(si.amount) || 0), 0)
+                                const subitemDiff = planned - subitemTotal
+
+                                return (
+                                    <div key={key} className={`transition-colors ${isHidden ? 'opacity-40' : ''}`}>
+                                        <div className={`grid grid-cols-[auto_1fr_auto_auto] items-center px-4 py-3 ${!isHidden ? 'hover:bg-secondary-50 dark:hover:bg-secondary-700/30' : ''}`}>
+                                            <button
+                                                type="button"
+                                                onClick={() => toggleHidden(key)}
+                                                title={isHidden ? 'Mostrar en planificación' : 'Ocultar (fijo)'}
+                                                className="mr-3 text-secondary-300 dark:text-secondary-600 hover:text-secondary-500 dark:hover:text-secondary-400 transition-colors"
+                                            >
+                                                {isHidden ? <EyeOff size={14} /> : <Eye size={14} />}
+                                            </button>
+                                            <div className="min-w-0">
+                                                <p className="text-sm font-medium text-secondary-900 dark:text-white truncate">{b.name}</p>
+                                                <p className="text-xs text-secondary-400 dark:text-secondary-500">{b.categoryName}</p>
+                                                <span className={`inline-block mt-0.5 text-[10px] font-medium px-1.5 py-0.5 rounded-full ${
+                                                    b.type === 'scheduled'
+                                                        ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
+                                                        : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
+                                                }`}>
+                                                    {b.type === 'scheduled' ? 'Programado' : 'Variable'}
+                                                </span>
+                                            </div>
+                                            <div className="px-6 text-right">
+                                                <p className="text-sm text-secondary-500 dark:text-secondary-400">
+                                                    {formatCurrency(b.currentAmount)}
+                                                </p>
+                                            </div>
+                                            <div className="flex items-center gap-2">
+                                                {!isHidden && (
+                                                    <AmountInput
+                                                        value={getDisplayValue(key, b.currentAmount)}
+                                                        onChange={v => setLocalAmounts(prev => ({ ...prev, [key]: v }))}
+                                                        onBlur={() => handleBlur(b.type, b.id, b.currentAmount)}
+                                                    />
+                                                )}
+                                                {!isHidden && hasPlan && diff !== 0 && (
+                                                    <div className={`flex items-center gap-0.5 text-xs font-medium ${diff > 0 ? 'text-error' : 'text-primary-600'}`}>
+                                                        {diff > 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
+                                                        {formatCurrency(Math.abs(diff))}
+                                                    </div>
+                                                )}
+                                                {!isHidden && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => toggleExpand(key)}
+                                                        title={isExpanded ? 'Ocultar subitems' : 'Agregar subitems'}
+                                                        className="p-1 text-secondary-300 dark:text-secondary-600 hover:text-secondary-500 dark:hover:text-secondary-400 transition-colors"
+                                                    >
+                                                        {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                                                    </button>
+                                                )}
+                                            </div>
+                                        </div>
+                                        {isExpanded && !isHidden && (
+                                            <div className="border-t border-secondary-50 dark:border-secondary-700/50 bg-secondary-50/50 dark:bg-secondary-700/20 px-4 py-3 space-y-2">
+                                                {subitems.map((si, idx) => (
+                                                    <div key={idx} className="flex items-center gap-2">
+                                                        <input
+                                                            type="text"
+                                                            placeholder="Concepto"
+                                                            value={si.name}
+                                                            onChange={e => updateSubitem(key, idx, 'name', e.target.value)}
+                                                            className="flex-1 px-2 py-1.5 text-xs border border-secondary-200 dark:border-secondary-600 rounded-lg bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white placeholder-secondary-400 focus:outline-none focus:ring-1 focus:ring-primary-400"
+                                                        />
+                                                        <input
+                                                            type="number"
+                                                            placeholder="0"
+                                                            min="0"
+                                                            value={si.amount}
+                                                            onChange={e => updateSubitem(key, idx, 'amount', e.target.value)}
+                                                            className="w-28 px-2 py-1.5 text-xs text-right border border-secondary-200 dark:border-secondary-600 rounded-lg bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-primary-400"
+                                                        />
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => removeSubitem(key, idx)}
+                                                            className="p-1 text-secondary-300 dark:text-secondary-500 hover:text-red-500 transition-colors"
+                                                        >
+                                                            <X size={13} />
+                                                        </button>
+                                                    </div>
+                                                ))}
+                                                <div className="flex items-center justify-between pt-1">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => addSubitem(key)}
+                                                        className="flex items-center gap-1 text-xs font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 transition-colors"
+                                                    >
+                                                        <Plus size={12} /> Agregar subítem
+                                                    </button>
+                                                    {subitems.length > 0 && (
+                                                        <span className={`text-xs font-medium ${Math.abs(subitemDiff) < 1 ? 'text-primary-600 dark:text-primary-400' : 'text-amber-600 dark:text-amber-400'}`}>
+                                                            {Math.abs(subitemDiff) < 1 ? '✓ Cuadra' : `Faltan ${formatCurrency(subitemDiff)}`}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                )
+                            })}
+                        </div>
+                    </div>
                 </div>
 
-                <div className="divide-y divide-secondary-50 dark:divide-secondary-700/50">
-                    {budgets.map(b => {
-                        const key = getKey(b.type, b.id)
-                        const isHidden = hiddenKeys.has(key)
-                        const isExpanded = expandedKeys.has(key)
-                        const planned = getPlannedAmount(key, b.currentAmount)
-                        const diff = planned - b.currentAmount
-                        const hasPlan = planMap.has(key) || localAmounts[key] !== undefined
-                        const subitems = localSubitems[key] ?? []
-                        const subitemTotal = subitems.reduce((s, si) => s + (parseFloat(si.amount) || 0), 0)
-                        const subitemDiff = planned - subitemTotal
+                {/* Columna derecha: Deudas + Objetivos */}
+                <div className="space-y-4">
+                    {/* Deudas */}
+                    {debts.length > 0 && (
+                        <div className="bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-100 dark:border-secondary-700 overflow-hidden h-72 flex flex-col">
+                            <div className="grid grid-cols-[auto_1fr_auto_auto] text-xs font-medium text-secondary-500 dark:text-secondary-400 uppercase tracking-wide px-4 py-3 border-b border-secondary-100 dark:border-secondary-700 bg-secondary-50 dark:bg-secondary-700/50 shrink-0">
+                                <span className="mr-3" />
+                                <span className="flex items-center gap-1.5"><CreditCard size={13} /> Deudas</span>
+                                <span className="text-right pr-6">Cuota base</span>
+                                <span className="text-right">Próximo mes</span>
+                            </div>
+                            <div className="divide-y divide-secondary-50 dark:divide-secondary-700/50 flex-1 overflow-y-auto min-h-0">
+                                {debts.map(d => {
+                                    const isHidden = hiddenDebtKeys.has(d.id)
+                                    const planned = getDebtPlannedAmount(d.id, d.monthly_payment)
+                                    const diff = planned - d.monthly_payment
+                                    return (
+                                        <div key={d.id} className={`grid grid-cols-[auto_1fr_auto_auto] items-center px-4 py-3 transition-colors ${isHidden ? 'opacity-40' : 'hover:bg-secondary-50 dark:hover:bg-secondary-700/30'}`}>
+                                            <button
+                                                type="button"
+                                                onClick={() => toggleDebtHidden(d.id)}
+                                                title={isHidden ? 'Mostrar en distribución' : 'Ocultar de distribución'}
+                                                className="mr-3 text-secondary-300 dark:text-secondary-600 hover:text-secondary-500 dark:hover:text-secondary-400 transition-colors"
+                                            >
+                                                {isHidden ? <EyeOff size={14} /> : <Eye size={14} />}
+                                            </button>
+                                            <div className="min-w-0">
+                                                <p className="text-sm font-medium text-secondary-900 dark:text-white truncate">{d.name}</p>
+                                                <p className="text-xs text-secondary-400 dark:text-secondary-500">{d.creditor_name}</p>
+                                            </div>
+                                            <div className="px-6 text-right">
+                                                <p className="text-sm text-secondary-500 dark:text-secondary-400">
+                                                    {formatCurrency(d.monthly_payment)}
+                                                </p>
+                                            </div>
+                                            <div className="flex items-center gap-2">
+                                                {!isHidden && (
+                                                    <AmountInput
+                                                        value={getDebtDisplayValue(d.id, d.monthly_payment)}
+                                                        onChange={v => setDebtLocalAmounts(prev => ({ ...prev, [d.id]: v }))}
+                                                        onBlur={() => handleDebtBlur(d.id, d.monthly_payment)}
+                                                    />
+                                                )}
+                                                {!isHidden && diff !== 0 && (
+                                                    <div className={`flex items-center gap-0.5 text-xs font-medium ${diff > 0 ? 'text-error' : 'text-primary-600'}`}>
+                                                        {diff > 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
+                                                        {formatCurrency(Math.abs(diff))}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
+                                    )
+                                })}
+                            </div>
+                            <div className="px-4 py-2.5 border-t border-secondary-100 dark:border-secondary-700 flex items-center justify-between shrink-0">
+                                <span className="text-xs text-secondary-500 dark:text-secondary-400">Total deudas</span>
+                                <span className="text-sm font-semibold text-secondary-700 dark:text-secondary-300">{formatCurrency(totalDebtPlanned)}</span>
+                            </div>
+                        </div>
+                    )}
 
-                        return (
-                            <div key={key} className={`transition-colors ${isHidden ? 'opacity-40' : ''}`}>
-                                <div className={`grid grid-cols-[auto_1fr_auto_auto] items-center px-4 py-3 ${!isHidden ? 'hover:bg-secondary-50 dark:hover:bg-secondary-700/30' : ''}`}>
-                                    <button
-                                        type="button"
-                                        onClick={() => toggleHidden(key)}
-                                        title={isHidden ? 'Mostrar en planificación' : 'Ocultar (fijo)'}
-                                        className="mr-3 text-secondary-300 dark:text-secondary-600 hover:text-secondary-500 dark:hover:text-secondary-400 transition-colors"
-                                    >
-                                        {isHidden ? <EyeOff size={14} /> : <Eye size={14} />}
-                                    </button>
-                                    <div className="min-w-0">
-                                        <p className="text-sm font-medium text-secondary-900 dark:text-white truncate">{b.name}</p>
-                                        <p className="text-xs text-secondary-400 dark:text-secondary-500">{b.categoryName}</p>
-                                        <span className={`inline-block mt-0.5 text-[10px] font-medium px-1.5 py-0.5 rounded-full ${
-                                            b.type === 'scheduled'
-                                                ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
-                                                : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
-                                        }`}>
-                                            {b.type === 'scheduled' ? 'Programado' : 'Variable'}
-                                        </span>
-                                    </div>
-                                    <div className="px-6 text-right">
-                                        <p className="text-sm text-secondary-500 dark:text-secondary-400">
-                                            {formatCurrency(b.currentAmount)}
-                                        </p>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        {!isHidden && (
-                                            <AmountInput
-                                                value={getDisplayValue(key, b.currentAmount)}
-                                                onChange={v => setLocalAmounts(prev => ({ ...prev, [key]: v }))}
-                                                onBlur={() => handleBlur(b.type, b.id, b.currentAmount)}
-                                            />
-                                        )}
-                                        {!isHidden && hasPlan && diff !== 0 && (
-                                            <div className={`flex items-center gap-0.5 text-xs font-medium ${diff > 0 ? 'text-error' : 'text-primary-600'}`}>
-                                                {diff > 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
-                                                {formatCurrency(Math.abs(diff))}
-                                            </div>
-                                        )}
-                                        {!isHidden && (
+                    {/* Objetivos */}
+                    {(activeGoals.length > 0 || hypotheticalGoals.length > 0) && (
+                        <div className="bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-100 dark:border-secondary-700 overflow-hidden h-72 flex flex-col">
+                            <div className="grid grid-cols-[auto_1fr_auto_auto] text-xs font-medium text-secondary-500 dark:text-secondary-400 uppercase tracking-wide px-4 py-3 border-b border-secondary-100 dark:border-secondary-700 bg-secondary-50 dark:bg-secondary-700/50 shrink-0">
+                                <span className="mr-3" />
+                                <span className="flex items-center gap-1.5"><Target size={13} /> Objetivos</span>
+                                <span className="text-right pr-6">Aporte base</span>
+                                <span className="text-right">Próximo mes</span>
+                            </div>
+                            <div className="divide-y divide-secondary-50 dark:divide-secondary-700/50 flex-1 overflow-y-auto min-h-0">
+                                {activeGoals.map(g => {
+                                    const isHidden = hiddenGoalKeys.has(g.id)
+                                    const planned = getGoalPlannedAmount(g.id, g.monthlySavings ?? 0)
+                                    const diff = planned - (g.monthlySavings ?? 0)
+                                    return (
+                                        <div key={g.id} className={`grid grid-cols-[auto_1fr_auto_auto] items-center px-4 py-3 transition-colors ${isHidden ? 'opacity-40' : 'hover:bg-secondary-50 dark:hover:bg-secondary-700/30'}`}>
                                             <button
                                                 type="button"
-                                                onClick={() => toggleExpand(key)}
-                                                title={isExpanded ? 'Ocultar subitems' : 'Agregar subitems'}
-                                                className="p-1 text-secondary-300 dark:text-secondary-600 hover:text-secondary-500 dark:hover:text-secondary-400 transition-colors"
+                                                onClick={() => toggleGoalHidden(g.id)}
+                                                title={isHidden ? 'Mostrar en distribución' : 'Ocultar de distribución'}
+                                                className="mr-3 text-secondary-300 dark:text-secondary-600 hover:text-secondary-500 dark:hover:text-secondary-400 transition-colors"
                                             >
-                                                {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                                                {isHidden ? <EyeOff size={14} /> : <Eye size={14} />}
                                             </button>
-                                        )}
-                                    </div>
-                                </div>
-                                {isExpanded && !isHidden && (
-                                    <div className="border-t border-secondary-50 dark:border-secondary-700/50 bg-secondary-50/50 dark:bg-secondary-700/20 px-4 py-3 space-y-2">
-                                        {subitems.map((si, idx) => (
-                                            <div key={idx} className="flex items-center gap-2">
-                                                <input
-                                                    type="text"
-                                                    placeholder="Concepto"
-                                                    value={si.name}
-                                                    onChange={e => updateSubitem(key, idx, 'name', e.target.value)}
-                                                    className="flex-1 px-2 py-1.5 text-xs border border-secondary-200 dark:border-secondary-600 rounded-lg bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white placeholder-secondary-400 focus:outline-none focus:ring-1 focus:ring-primary-400"
-                                                />
-                                                <input
-                                                    type="number"
-                                                    placeholder="0"
-                                                    min="0"
-                                                    value={si.amount}
-                                                    onChange={e => updateSubitem(key, idx, 'amount', e.target.value)}
-                                                    className="w-28 px-2 py-1.5 text-xs text-right border border-secondary-200 dark:border-secondary-600 rounded-lg bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-primary-400"
-                                                />
-                                                <button
-                                                    type="button"
-                                                    onClick={() => removeSubitem(key, idx)}
-                                                    className="p-1 text-secondary-300 dark:text-secondary-500 hover:text-red-500 transition-colors"
-                                                >
-                                                    <X size={13} />
-                                                </button>
-                                            </div>
-                                        ))}
-                                        <div className="flex items-center justify-between pt-1">
-                                            <button
-                                                type="button"
-                                                onClick={() => addSubitem(key)}
-                                                className="flex items-center gap-1 text-xs font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 transition-colors"
-                                            >
-                                                <Plus size={12} /> Agregar subítem
-                                            </button>
-                                            {subitems.length > 0 && (
-                                                <span className={`text-xs font-medium ${Math.abs(subitemDiff) < 1 ? 'text-primary-600 dark:text-primary-400' : 'text-amber-600 dark:text-amber-400'}`}>
-                                                    {Math.abs(subitemDiff) < 1 ? '✓ Cuadra' : `Faltan ${formatCurrency(subitemDiff)}`}
+                                            <div className="min-w-0">
+                                                <p className="text-sm font-medium text-secondary-900 dark:text-white truncate">{g.title}</p>
+                                                <span className={`inline-block text-[10px] font-medium px-1.5 py-0.5 rounded-full mt-0.5 ${
+                                                    g.term === 'short' ? 'bg-primary-100 text-primary-700 dark:bg-primary-900/30 dark:text-primary-400'
+                                                    : g.term === 'medium' ? 'bg-accent-100 text-accent-700 dark:bg-accent-900/30 dark:text-accent-400'
+                                                    : 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
+                                                }`}>
+                                                    {g.term === 'short' ? 'Corto' : g.term === 'medium' ? 'Mediano' : 'Largo'}
                                                 </span>
-                                            )}
+                                            </div>
+                                            <div className="px-6 text-right">
+                                                <p className="text-sm text-secondary-500 dark:text-secondary-400">
+                                                    {formatCurrency(g.monthlySavings!)}
+                                                </p>
+                                            </div>
+                                            <div className="flex items-center gap-2">
+                                                {!isHidden && (
+                                                    <AmountInput
+                                                        value={getGoalDisplayValue(g.id, g.monthlySavings ?? 0)}
+                                                        onChange={v => setGoalLocalAmounts(prev => ({ ...prev, [g.id]: v }))}
+                                                        onBlur={() => handleGoalBlur(g.id, g.monthlySavings ?? 0)}
+                                                    />
+                                                )}
+                                                {!isHidden && diff !== 0 && (
+                                                    <div className={`flex items-center gap-0.5 text-xs font-medium ${diff > 0 ? 'text-error' : 'text-primary-600'}`}>
+                                                        {diff > 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
+                                                        {formatCurrency(Math.abs(diff))}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
+                                    )
+                                })}
+                                {hypotheticalGoals.map(g => (
+                                    <div key={g.id} className="grid grid-cols-[auto_1fr_auto_auto] items-center px-4 py-3 transition-colors hover:bg-secondary-50 dark:hover:bg-secondary-700/30">
+                                        <span className="mr-3 w-[14px]" />
+                                        <div className="min-w-0 flex items-center gap-2">
+                                            <input
+                                                type="text"
+                                                placeholder="Nombre del objetivo"
+                                                value={g.name}
+                                                onChange={e => setHypotheticalGoals(prev => prev.map(h => h.id === g.id ? { ...h, name: e.target.value } : h))}
+                                                className="flex-1 min-w-0 px-2 py-1 text-sm border border-secondary-200 dark:border-secondary-600 rounded-lg bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white placeholder-secondary-400 focus:outline-none focus:ring-1 focus:ring-primary-400"
+                                            />
+                                            <span className="inline-block text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 shrink-0">
+                                                Hipotético
+                                            </span>
+                                        </div>
+                                        <div className="px-6 text-right">
+                                            <span className="text-xs text-secondary-400">—</span>
+                                        </div>
+                                        <div className="flex items-center gap-2">
+                                            <input
+                                                type="number"
+                                                min="0"
+                                                step="1000"
+                                                value={g.amount || ''}
+                                                placeholder="0"
+                                                onChange={e => setHypotheticalGoals(prev => prev.map(h => h.id === g.id ? { ...h, amount: parseFloat(e.target.value) || 0 } : h))}
+                                                className="w-32 px-2 py-1.5 text-sm text-right border border-secondary-200 dark:border-secondary-600 rounded-lg bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-400"
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => setHypotheticalGoals(prev => prev.filter(h => h.id !== g.id))}
+                                                className="p-1 text-secondary-300 dark:text-secondary-500 hover:text-red-500 transition-colors"
+                                            >
+                                                <X size={14} />
+                                            </button>
                                         </div>
                                     </div>
-                                )}
+                                ))}
                             </div>
-                        )
-                    })}
+                            <div className="px-4 py-2.5 border-t border-secondary-100 dark:border-secondary-700 flex items-center justify-between shrink-0">
+                                <div className="flex items-center gap-3">
+                                    <span className="text-xs text-secondary-500 dark:text-secondary-400">Total objetivos</span>
+                                    <button
+                                        type="button"
+                                        onClick={() => setHypotheticalGoals(prev => [...prev, { id: `hyp-${Date.now()}`, name: '', amount: 0 }])}
+                                        className="flex items-center gap-1 text-xs font-medium text-secondary-400 dark:text-secondary-500 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+                                    >
+                                        <Plus size={11} /> Hipotético
+                                    </button>
+                                </div>
+                                <span className="text-sm font-semibold text-violet-600 dark:text-violet-400">{formatCurrency(totalGoalsPlanned)}</span>
+                            </div>
+                        </div>
+                    )}
+
                 </div>
             </div>
 
-            {/* Deudas */}
-            {debts.length > 0 && (
-                <div className="bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-100 dark:border-secondary-700 overflow-hidden">
-                    <div className="grid grid-cols-[auto_1fr_auto_auto] text-xs font-medium text-secondary-500 dark:text-secondary-400 uppercase tracking-wide px-4 py-3 border-b border-secondary-100 dark:border-secondary-700 bg-secondary-50 dark:bg-secondary-700/50">
-                        <span className="mr-3" />
-                        <span className="flex items-center gap-1.5"><CreditCard size={13} /> Deudas</span>
-                        <span className="text-right pr-6">Cuota base</span>
-                        <span className="text-right">Próximo mes</span>
-                    </div>
-                    <div className="divide-y divide-secondary-50 dark:divide-secondary-700/50">
-                        {debts.map(d => {
-                            const isHidden = hiddenDebtKeys.has(d.id)
-                            const planned = getDebtPlannedAmount(d.id, d.monthly_payment)
-                            const diff = planned - d.monthly_payment
-                            return (
-                                <div key={d.id} className={`grid grid-cols-[auto_1fr_auto_auto] items-center px-4 py-3 transition-colors ${isHidden ? 'opacity-40' : 'hover:bg-secondary-50 dark:hover:bg-secondary-700/30'}`}>
-                                    <button
-                                        type="button"
-                                        onClick={() => toggleDebtHidden(d.id)}
-                                        title={isHidden ? 'Mostrar en distribución' : 'Ocultar de distribución'}
-                                        className="mr-3 text-secondary-300 dark:text-secondary-600 hover:text-secondary-500 dark:hover:text-secondary-400 transition-colors"
-                                    >
-                                        {isHidden ? <EyeOff size={14} /> : <Eye size={14} />}
-                                    </button>
-                                    <div className="min-w-0">
-                                        <p className="text-sm font-medium text-secondary-900 dark:text-white truncate">{d.name}</p>
-                                        <p className="text-xs text-secondary-400 dark:text-secondary-500">{d.creditor_name}</p>
-                                    </div>
-                                    <div className="px-6 text-right">
-                                        <p className="text-sm text-secondary-500 dark:text-secondary-400">
-                                            {formatCurrency(d.monthly_payment)}
-                                        </p>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        {!isHidden && (
-                                            <AmountInput
-                                                value={getDebtDisplayValue(d.id, d.monthly_payment)}
-                                                onChange={v => setDebtLocalAmounts(prev => ({ ...prev, [d.id]: v }))}
-                                                onBlur={() => handleDebtBlur(d.id, d.monthly_payment)}
-                                            />
-                                        )}
-                                        {!isHidden && diff !== 0 && (
-                                            <div className={`flex items-center gap-0.5 text-xs font-medium ${diff > 0 ? 'text-error' : 'text-primary-600'}`}>
-                                                {diff > 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
-                                                {formatCurrency(Math.abs(diff))}
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-                            )
-                        })}
-                    </div>
-                    <div className="px-4 py-2.5 border-t border-secondary-100 dark:border-secondary-700 flex items-center justify-between">
-                        <span className="text-xs text-secondary-500 dark:text-secondary-400">Total deudas</span>
-                        <span className="text-sm font-semibold text-secondary-700 dark:text-secondary-300">{formatCurrency(totalDebtPlanned)}</span>
-                    </div>
-                </div>
-            )}
-
-            {/* Objetivos */}
-            {(activeGoals.length > 0 || hypotheticalGoals.length > 0) && (
-                <div className="bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-100 dark:border-secondary-700 overflow-hidden">
-                    <div className="grid grid-cols-[auto_1fr_auto_auto] text-xs font-medium text-secondary-500 dark:text-secondary-400 uppercase tracking-wide px-4 py-3 border-b border-secondary-100 dark:border-secondary-700 bg-secondary-50 dark:bg-secondary-700/50">
-                        <span className="mr-3" />
-                        <span className="flex items-center gap-1.5"><Target size={13} /> Objetivos</span>
-                        <span className="text-right pr-6">Aporte base</span>
-                        <span className="text-right">Próximo mes</span>
-                    </div>
-                    <div className="divide-y divide-secondary-50 dark:divide-secondary-700/50">
-                        {activeGoals.map(g => {
-                            const isHidden = hiddenGoalKeys.has(g.id)
-                            const planned = getGoalPlannedAmount(g.id, g.monthlySavings ?? 0)
-                            const diff = planned - (g.monthlySavings ?? 0)
-                            return (
-                                <div key={g.id} className={`grid grid-cols-[auto_1fr_auto_auto] items-center px-4 py-3 transition-colors ${isHidden ? 'opacity-40' : 'hover:bg-secondary-50 dark:hover:bg-secondary-700/30'}`}>
-                                    <button
-                                        type="button"
-                                        onClick={() => toggleGoalHidden(g.id)}
-                                        title={isHidden ? 'Mostrar en distribución' : 'Ocultar de distribución'}
-                                        className="mr-3 text-secondary-300 dark:text-secondary-600 hover:text-secondary-500 dark:hover:text-secondary-400 transition-colors"
-                                    >
-                                        {isHidden ? <EyeOff size={14} /> : <Eye size={14} />}
-                                    </button>
-                                    <div className="min-w-0">
-                                        <p className="text-sm font-medium text-secondary-900 dark:text-white truncate">{g.title}</p>
-                                        <span className={`inline-block text-[10px] font-medium px-1.5 py-0.5 rounded-full mt-0.5 ${
-                                            g.term === 'short' ? 'bg-primary-100 text-primary-700 dark:bg-primary-900/30 dark:text-primary-400'
-                                            : g.term === 'medium' ? 'bg-accent-100 text-accent-700 dark:bg-accent-900/30 dark:text-accent-400'
-                                            : 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
-                                        }`}>
-                                            {g.term === 'short' ? 'Corto' : g.term === 'medium' ? 'Mediano' : 'Largo'}
+            {/* Distribución del plan — full width, barras verticales */}
+            {allChartItems.length > 0 && totalPlanned > fixedPlanned && (() => {
+                const chartItems = distributionMode === 'item' ? sortedChartItems : categoryChartItems
+                const maxAmount = Math.max(...chartItems.map(i => i.amount), 1)
+                const CHART_H = 160
+                return (
+                    <div className="bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-100 dark:border-secondary-700 overflow-hidden">
+                        {/* Header con balance */}
+                        <div className="px-4 py-3 border-b border-secondary-100 dark:border-secondary-700 bg-secondary-50 dark:bg-secondary-700/50">
+                            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mb-2">
+                                <h4 className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide">
+                                    Distribución del plan
+                                </h4>
+                                {totalIncome > 0 && (
+                                    <div className="flex items-center gap-3 text-xs">
+                                        <span className="text-secondary-500 dark:text-secondary-400">
+                                            Ingreso <span className="font-semibold text-secondary-700 dark:text-secondary-300">{formatCurrency(totalIncome)}</span>
+                                        </span>
+                                        <span className="text-secondary-300 dark:text-secondary-600">→</span>
+                                        <span className="text-secondary-500 dark:text-secondary-400">
+                                            Planificado <span className="font-semibold text-secondary-700 dark:text-secondary-300">{formatCurrency(totalPlanned)}</span>
+                                        </span>
+                                        <span className={`flex items-center gap-0.5 font-semibold ${balanceSurplus >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-500'}`}>
+                                            {balanceSurplus >= 0 ? <TrendingDown size={12} /> : <TrendingUp size={12} />}
+                                            {formatCurrency(Math.abs(balanceSurplus))}
                                         </span>
                                     </div>
-                                    <div className="px-6 text-right">
-                                        <p className="text-sm text-secondary-500 dark:text-secondary-400">
-                                            {formatCurrency(g.monthlySavings!)}
-                                        </p>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        {!isHidden && (
-                                            <AmountInput
-                                                value={getGoalDisplayValue(g.id, g.monthlySavings ?? 0)}
-                                                onChange={v => setGoalLocalAmounts(prev => ({ ...prev, [g.id]: v }))}
-                                                onBlur={() => handleGoalBlur(g.id, g.monthlySavings ?? 0)}
-                                            />
-                                        )}
-                                        {!isHidden && diff !== 0 && (
-                                            <div className={`flex items-center gap-0.5 text-xs font-medium ${diff > 0 ? 'text-error' : 'text-primary-600'}`}>
-                                                {diff > 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
-                                                {formatCurrency(Math.abs(diff))}
+                                )}
+                            </div>
+                            {totalIncome > 0 && (
+                                <div className="w-full bg-secondary-200 dark:bg-secondary-600 rounded-full h-1.5 overflow-hidden">
+                                    <div className={`h-full rounded-full transition-all duration-300 ${balanceBarColor}`} style={{ width: `${balancePct}%` }} />
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Toggle + chart */}
+                        <div className="p-4 space-y-3">
+                            <div className="flex items-center gap-1 p-0.5 bg-secondary-100 dark:bg-secondary-700 rounded-lg w-fit">
+                                <button
+                                    type="button"
+                                    onClick={() => setDistributionMode('item')}
+                                    className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
+                                        distributionMode === 'item'
+                                            ? 'bg-white dark:bg-secondary-600 text-secondary-900 dark:text-white shadow-sm'
+                                            : 'text-secondary-500 dark:text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-300'
+                                    }`}
+                                >
+                                    Por ítem
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setDistributionMode('category')}
+                                    className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
+                                        distributionMode === 'category'
+                                            ? 'bg-white dark:bg-secondary-600 text-secondary-900 dark:text-white shadow-sm'
+                                            : 'text-secondary-500 dark:text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-300'
+                                    }`}
+                                >
+                                    Por categoría
+                                </button>
+                            </div>
+
+                            {/* Barras verticales */}
+                            <div className="overflow-x-auto">
+                                <div className="flex items-end gap-2 pb-1 min-w-fit" style={{ height: `${CHART_H + 20}px` }}>
+                                    {chartItems.map(item => {
+                                        const pct = (item.amount / maxAmount) * 100
+                                        const barH = Math.max(4, (pct / 100) * CHART_H)
+                                        return (
+                                            <div key={item.key} title={`${item.name}: ${formatCurrency(item.amount)}`} className="flex flex-col items-center gap-1 w-10 flex-shrink-0 h-full justify-end">
+                                                <span className="text-[10px] text-secondary-400 dark:text-secondary-500 leading-none">{Math.round(pct)}%</span>
+                                                <div
+                                                    className="w-full bg-primary-500 dark:bg-primary-400 rounded-t-sm transition-all duration-300"
+                                                    style={{ height: `${barH}px` }}
+                                                />
                                             </div>
-                                        )}
-                                    </div>
+                                        )
+                                    })}
                                 </div>
-                            )
-                        })}
-                        {hypotheticalGoals.map(g => (
-                            <div key={g.id} className="grid grid-cols-[auto_1fr_auto_auto] items-center px-4 py-3 transition-colors hover:bg-secondary-50 dark:hover:bg-secondary-700/30">
-                                <span className="mr-3 w-[14px]" />
-                                <div className="min-w-0 flex items-center gap-2">
-                                    <input
-                                        type="text"
-                                        placeholder="Nombre del objetivo"
-                                        value={g.name}
-                                        onChange={e => setHypotheticalGoals(prev => prev.map(h => h.id === g.id ? { ...h, name: e.target.value } : h))}
-                                        className="flex-1 min-w-0 px-2 py-1 text-sm border border-secondary-200 dark:border-secondary-600 rounded-lg bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white placeholder-secondary-400 focus:outline-none focus:ring-1 focus:ring-primary-400"
-                                    />
-                                    <span className="inline-block text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 shrink-0">
-                                        Hipotético
-                                    </span>
-                                </div>
-                                <div className="px-6 text-right">
-                                    <span className="text-xs text-secondary-400">—</span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <input
-                                        type="number"
-                                        min="0"
-                                        step="1000"
-                                        value={g.amount || ''}
-                                        placeholder="0"
-                                        onChange={e => setHypotheticalGoals(prev => prev.map(h => h.id === g.id ? { ...h, amount: parseFloat(e.target.value) || 0 } : h))}
-                                        className="w-32 px-2 py-1.5 text-sm text-right border border-secondary-200 dark:border-secondary-600 rounded-lg bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-400"
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={() => setHypotheticalGoals(prev => prev.filter(h => h.id !== g.id))}
-                                        className="p-1 text-secondary-300 dark:text-secondary-500 hover:text-red-500 transition-colors"
-                                    >
-                                        <X size={14} />
-                                    </button>
+                                <div className="flex gap-2 min-w-fit pt-1 border-t border-secondary-100 dark:border-secondary-700">
+                                    {chartItems.map(item => (
+                                        <span key={item.key} className="w-10 flex-shrink-0 text-[10px] text-secondary-500 dark:text-secondary-400 text-center truncate" title={item.name}>
+                                            {item.name}
+                                        </span>
+                                    ))}
                                 </div>
                             </div>
-                        ))}
-                    </div>
-                    <div className="px-4 py-2.5 border-t border-secondary-100 dark:border-secondary-700 flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                            <span className="text-xs text-secondary-500 dark:text-secondary-400">Total objetivos</span>
-                            <button
-                                type="button"
-                                onClick={() => setHypotheticalGoals(prev => [...prev, { id: `hyp-${Date.now()}`, name: '', amount: 0 }])}
-                                className="flex items-center gap-1 text-xs font-medium text-secondary-400 dark:text-secondary-500 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
-                            >
-                                <Plus size={11} /> Hipotético
-                            </button>
                         </div>
-                        <span className="text-sm font-semibold text-violet-600 dark:text-violet-400">{formatCurrency(totalGoalsPlanned)}</span>
                     </div>
-                </div>
-            )}
-
-            {/* Distribución del plan */}
-            {allChartItems.length > 0 && totalPlanned > fixedPlanned && (
-                <div className="bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-100 dark:border-secondary-700 p-4 space-y-3">
-                    <div className="flex items-center justify-between">
-                        <h4 className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide">
-                            Distribución del plan
-                        </h4>
-                        <span className="text-xs font-semibold text-secondary-700 dark:text-secondary-300">
-                            {formatCurrency(totalPlanned - fixedPlanned)}
-                        </span>
-                    </div>
-                    <div className="flex items-center gap-1 p-0.5 bg-secondary-100 dark:bg-secondary-700 rounded-lg w-fit">
-                        <button
-                            type="button"
-                            onClick={() => setDistributionMode('item')}
-                            className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
-                                distributionMode === 'item'
-                                    ? 'bg-white dark:bg-secondary-600 text-secondary-900 dark:text-white shadow-sm'
-                                    : 'text-secondary-500 dark:text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-300'
-                            }`}
-                        >
-                            Por ítem
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setDistributionMode('category')}
-                            className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
-                                distributionMode === 'category'
-                                    ? 'bg-white dark:bg-secondary-600 text-secondary-900 dark:text-white shadow-sm'
-                                    : 'text-secondary-500 dark:text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-300'
-                            }`}
-                        >
-                            Por categoría
-                        </button>
-                    </div>
-                    <div className="space-y-2">
-                        {(distributionMode === 'item' ? sortedChartItems : categoryChartItems).map(item => {
-                            const visibleTotal = totalPlanned - fixedPlanned
-                            const pct = visibleTotal > 0 ? (item.amount / visibleTotal) * 100 : 0
-
-                            return (
-                                <div key={item.key} className="flex items-center gap-2">
-                                    <span className="w-28 text-xs text-secondary-600 dark:text-secondary-400 truncate shrink-0 text-right" title={item.name}>
-                                        {item.name}
-                                    </span>
-                                    <div className="flex-1 bg-secondary-100 dark:bg-secondary-700 rounded-full h-3.5 overflow-hidden">
-                                        <div
-                                            className="h-full bg-primary-500 dark:bg-primary-400 rounded-full transition-all duration-300"
-                                            style={{ width: `${pct}%` }}
-                                        />
-                                    </div>
-                                    <span className="w-9 text-xs text-right text-secondary-500 dark:text-secondary-400 shrink-0">
-                                        {pct.toFixed(0)}%
-                                    </span>
-                                </div>
-                            )
-                        })}
-                    </div>
-                </div>
-            )}
+                )
+            })()}
 
             {budgets.length === 0 && (
                 <div className="text-center py-12 text-secondary-400">

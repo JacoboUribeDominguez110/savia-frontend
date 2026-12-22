@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react'
-import { Plus, Trash2, TrendingUp, TrendingDown } from 'lucide-react'
+import { useState, useEffect, useRef } from 'react'
+import { Plus, Trash2 } from 'lucide-react'
 import { useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
@@ -16,11 +16,13 @@ interface Props {
     monthYear: string
     totalPlanned: number
     fixedPlanned?: number
+    onTotalIncomeChange?: (total: number) => void
+    className?: string
 }
 
 const storageKey = (my: string) => `savia_plan_incomes_${my}`
 
-const IncomeDistributor = ({ monthYear, totalPlanned, fixedPlanned = 0 }: Props) => {
+const IncomeDistributor = ({ monthYear, totalPlanned, fixedPlanned = 0, onTotalIncomeChange, className }: Props) => {
     const salary = useSelector((state: RootState) => state.salary.salary)
     const { formatCurrency } = useUserPreferences()
     const navigate = useNavigate()
@@ -71,16 +73,18 @@ const IncomeDistributor = ({ monthYear, totalPlanned, fixedPlanned = 0 }: Props)
         persist([...sources, { id: crypto.randomUUID(), name: '', value: '' }])
 
     const totalIncome = sources.reduce((s, src) => s + (Number(src.value) || 0), 0)
-    const surplus = totalIncome - totalPlanned
-    const isPositive = surplus >= 0
-    const pct = totalIncome > 0 ? Math.min((totalPlanned / totalIncome) * 100, 100) : 0
-    const barColor = pct >= 100 ? 'bg-red-400' : pct > 80 ? 'bg-amber-400' : 'bg-primary-500 dark:bg-primary-400'
-    const availableForVisible = totalIncome - fixedPlanned
-    const showAvailable = fixedPlanned > 0 && totalIncome > 0
+
+    const prevTotalIncomeRef = useRef<number | null>(null)
+    useEffect(() => {
+        if (prevTotalIncomeRef.current !== totalIncome) {
+            prevTotalIncomeRef.current = totalIncome
+            onTotalIncomeChange?.(totalIncome)
+        }
+    }, [totalIncome, onTotalIncomeChange])
 
     if (sources.length === 0) {
         return (
-            <div className="bg-secondary-50 dark:bg-secondary-700/30 rounded-2xl border border-dashed border-secondary-200 dark:border-secondary-600 p-4 text-center space-y-1.5">
+            <div className={`bg-secondary-50 dark:bg-secondary-700/30 rounded-2xl border border-dashed border-secondary-200 dark:border-secondary-600 p-4 flex flex-col items-center justify-center gap-1.5 text-center ${className ?? ''}`}>
                 <p className="text-sm text-secondary-500 dark:text-secondary-400">¿Cuánto vas a recibir este mes?</p>
                 <button
                     type="button"
@@ -107,7 +111,7 @@ const IncomeDistributor = ({ monthYear, totalPlanned, fixedPlanned = 0 }: Props)
     }
 
     return (
-        <div className="bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-100 dark:border-secondary-700 overflow-hidden">
+        <div className={`bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-100 dark:border-secondary-700 overflow-hidden flex flex-col ${className ?? ''}`}>
             {/* Header */}
             <div className="px-4 py-3 border-b border-secondary-100 dark:border-secondary-700 bg-secondary-50 dark:bg-secondary-700/50 flex items-center justify-between">
                 <span className="text-xs font-medium text-secondary-500 dark:text-secondary-400 uppercase tracking-wide">
@@ -121,7 +125,7 @@ const IncomeDistributor = ({ monthYear, totalPlanned, fixedPlanned = 0 }: Props)
             </div>
 
             {/* Income rows */}
-            <div className="divide-y divide-secondary-50 dark:divide-secondary-700/50">
+            <div className="divide-y divide-secondary-50 dark:divide-secondary-700/50 flex-1 overflow-y-auto min-h-0">
                 {sources.map(src => (
                     <div key={src.id} className="flex items-center gap-2 px-4 py-2.5">
                         <input
@@ -155,7 +159,7 @@ const IncomeDistributor = ({ monthYear, totalPlanned, fixedPlanned = 0 }: Props)
             </div>
 
             {/* Add row */}
-            <div className="px-4 py-2.5 border-t border-secondary-100 dark:border-secondary-700">
+            <div className="px-4 py-2.5 border-t border-secondary-100 dark:border-secondary-700 shrink-0">
                 <button
                     type="button"
                     onClick={addSource}
@@ -165,43 +169,6 @@ const IncomeDistributor = ({ monthYear, totalPlanned, fixedPlanned = 0 }: Props)
                 </button>
             </div>
 
-            {/* Balance indicator */}
-            {totalIncome > 0 && (
-                <div className="px-4 py-3 border-t border-secondary-100 dark:border-secondary-700 space-y-2">
-                    <div className="flex items-center justify-between text-xs text-secondary-500 dark:text-secondary-400">
-                        <span>Planificado</span>
-                        <span className="font-medium text-secondary-700 dark:text-secondary-300">
-                            {formatCurrency(totalPlanned)}
-                        </span>
-                    </div>
-                    <div className="w-full bg-secondary-100 dark:bg-secondary-700 rounded-full h-2 overflow-hidden">
-                        <div
-                            className={`h-full rounded-full transition-all duration-300 ${barColor}`}
-                            style={{ width: `${pct}%` }}
-                        />
-                    </div>
-                    <div className="flex items-center justify-between">
-                        <span className="text-xs text-secondary-500 dark:text-secondary-400">
-                            {isPositive ? 'Sin asignar' : 'Déficit'}
-                        </span>
-                        <span className={`flex items-center gap-1 text-sm font-semibold ${isPositive ? 'text-green-600 dark:text-green-400' : 'text-red-500'}`}>
-                            {isPositive
-                                ? <TrendingDown size={13} />
-                                : <TrendingUp size={13} />
-                            }
-                            {formatCurrency(Math.abs(surplus))}
-                        </span>
-                    </div>
-                    {showAvailable && (
-                        <div className="flex items-center justify-between pt-1 border-t border-secondary-100 dark:border-secondary-700 mt-1">
-                            <span className="text-xs text-secondary-500 dark:text-secondary-400">Disponible para planificar</span>
-                            <span className={`text-sm font-semibold ${availableForVisible >= 0 ? 'text-primary-600 dark:text-primary-400' : 'text-red-500'}`}>
-                                {formatCurrency(Math.abs(availableForVisible))}
-                            </span>
-                        </div>
-                    )}
-                </div>
-            )}
         </div>
     )
 }
