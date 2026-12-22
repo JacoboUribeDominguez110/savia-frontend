@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { ChevronLeft, ChevronRight, History, Loader2 } from 'lucide-react'
 import { useUserPreferences } from '../../features/profile/context/UserPreferencesContext'
 import { fetchGoalHistory, type GoalHistoryItem } from '../../features/goals/api/goal-history.api'
+import { upsertGoalOverride } from '../../features/goals/api/goal-overrides.api'
 
 const prevMonth = (my: string): string => {
   const [y, m] = my.split('-').map(Number)
@@ -32,14 +33,29 @@ const GoalHistoryView = () => {
   const [monthYear, setMonthYear] = useState(() => prevMonth(currentMonthYear()))
   const [items, setItems] = useState<GoalHistoryItem[]>([])
   const [isLoading, setIsLoading] = useState(false)
+  const [localAmounts, setLocalAmounts] = useState<Record<string, string>>({})
 
   useEffect(() => {
     setIsLoading(true)
+    setLocalAmounts({})
     fetchGoalHistory(monthYear)
       .then(res => { if (res.success) setItems(res.data) })
       .catch(() => setItems([]))
       .finally(() => setIsLoading(false))
   }, [monthYear])
+
+  const handleBlur = useCallback(async (goalId: string, currentMonthlySavings: number) => {
+    const raw = localAmounts[goalId]
+    if (raw === undefined) return
+    const amount = parseFloat(raw) || 0
+    if (amount === currentMonthlySavings) {
+      setLocalAmounts(prev => { const n = { ...prev }; delete n[goalId]; return n })
+      return
+    }
+    await upsertGoalOverride(goalId, monthYear, amount).catch(() => { /* noop */ })
+    setItems(prev => prev.map(i => i.goal_id === goalId ? { ...i, monthly_savings: amount } : i))
+    setLocalAmounts(prev => { const n = { ...prev }; delete n[goalId]; return n })
+  }, [localAmounts, monthYear])
 
   const canGoForward = nextMonth(monthYear) <= currentMonthYear()
 
@@ -93,9 +109,20 @@ const GoalHistoryView = () => {
                   <p className="text-sm font-semibold text-violet-600 dark:text-violet-400">
                     +{formatCurrency(item.contributed_this_month)}
                   </p>
-                  <p className="text-xs text-secondary-400">
-                    Total acum.: {formatCurrency(item.total_contributed)}
-                  </p>
+                  {item.monthly_savings !== null && (
+                    <div className="flex items-center gap-1 justify-end mt-0.5">
+                      <span className="text-xs text-secondary-400">Planeado:</span>
+                      <input
+                        type="number"
+                        min="0"
+                        step="1000"
+                        value={localAmounts[item.goal_id] ?? String(item.monthly_savings)}
+                        onChange={e => setLocalAmounts(prev => ({ ...prev, [item.goal_id]: e.target.value }))}
+                        onBlur={() => handleBlur(item.goal_id, item.monthly_savings!)}
+                        className="w-24 px-1 py-0.5 text-xs text-right border border-secondary-200 dark:border-secondary-600 rounded bg-transparent text-secondary-400 dark:text-secondary-500 focus:outline-none focus:ring-1 focus:ring-primary-400 focus:bg-white dark:focus:bg-secondary-700"
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
             ))}
