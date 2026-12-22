@@ -11,6 +11,7 @@ import GoalsBudgetTable from './GoalsBudgetTable'
 import BudgetComparison from './BudgetComparison'
 import SnapshotEditor from './SnapshotEditor'
 import PlanningView from './PlanningView'
+import IncomeDistributor from './IncomeDistributor'
 import { useExpenses } from '../hooks/useExpenses'
 import { useDebts } from '../../debts/hooks/useDebts'
 import { useGoals } from '../../goals/hooks/useGoals'
@@ -152,6 +153,8 @@ const Expenses = () => {
             <ChevronRight size={16} />
           </button>
         </div>
+
+        <IncomeDistributor monthYear={selectedMonthYear} totalPlanned={grandTotal} />
 
         {isCurrentMonth && <SalaryProgress totalExpenses={grandTotal} />}
 
