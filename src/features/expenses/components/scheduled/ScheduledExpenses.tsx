@@ -85,7 +85,7 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
                         <tr className="border-b border-secondary-200 dark:border-secondary-700">
                             <th className="text-left py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">{t('common.name')}</th>
                             <th className="text-left py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Valor</th>
-                            <th className="text-left py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Vencimiento</th>
+                            <th className="text-left py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Vencimiento / Último pago</th>
                             <th className="text-left py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Categoría</th>
                             <th className="text-left py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Porcentaje</th>
                             <th className="text-right py-3 px-4 font-medium text-secondary-700 dark:text-secondary-300">Acciones</th>

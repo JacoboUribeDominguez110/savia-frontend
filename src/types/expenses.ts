@@ -12,6 +12,7 @@ export interface ScheduledExpense {
   updated_at: string
   category_color: string
   percentage: number
+  last_payment_date?: string | null
 }
 
 export interface VariableExpense {
