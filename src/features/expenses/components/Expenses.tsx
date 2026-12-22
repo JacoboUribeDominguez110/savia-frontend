@@ -163,7 +163,7 @@ const Expenses = () => {
           </button>
         </div>
 
-        <IncomeDistributor monthYear={selectedMonthYear} totalPlanned={grandTotal} />
+        <IncomeDistributor monthYear={selectedMonthYear} />
 
         {isCurrentMonth && <SalaryProgress totalExpenses={grandTotal} />}
 
