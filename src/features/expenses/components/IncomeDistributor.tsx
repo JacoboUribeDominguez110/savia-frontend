@@ -14,11 +14,12 @@ interface IncomeSource {
 interface Props {
     monthYear: string
     totalPlanned: number
+    fixedPlanned?: number
 }
 
 const storageKey = (my: string) => `savia_plan_incomes_${my}`
 
-const IncomeDistributor = ({ monthYear, totalPlanned }: Props) => {
+const IncomeDistributor = ({ monthYear, totalPlanned, fixedPlanned = 0 }: Props) => {
     const salary = useSelector((state: RootState) => state.salary.salary)
     const { formatCurrency } = useUserPreferences()
 
@@ -65,6 +66,8 @@ const IncomeDistributor = ({ monthYear, totalPlanned }: Props) => {
     const isPositive = surplus >= 0
     const pct = totalIncome > 0 ? Math.min((totalPlanned / totalIncome) * 100, 100) : 0
     const barColor = pct >= 100 ? 'bg-red-400' : pct > 80 ? 'bg-amber-400' : 'bg-primary-500 dark:bg-primary-400'
+    const availableForVisible = totalIncome - fixedPlanned
+    const showAvailable = fixedPlanned > 0 && totalIncome > 0
 
     if (sources.length === 0) {
         return (
@@ -167,6 +170,14 @@ const IncomeDistributor = ({ monthYear, totalPlanned }: Props) => {
                             {formatCurrency(Math.abs(surplus))}
                         </span>
                     </div>
+                    {showAvailable && (
+                        <div className="flex items-center justify-between pt-1 border-t border-secondary-100 dark:border-secondary-700 mt-1">
+                            <span className="text-xs text-secondary-500 dark:text-secondary-400">Disponible para planificar</span>
+                            <span className={`text-sm font-semibold ${availableForVisible >= 0 ? 'text-primary-600 dark:text-primary-400' : 'text-red-500'}`}>
+                                {formatCurrency(Math.abs(availableForVisible))}
+                            </span>
+                        </div>
+                    )}
                 </div>
             )}
         </div>

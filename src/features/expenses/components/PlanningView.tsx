@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react'
-import { CalendarClock, ArrowRight, TrendingUp, TrendingDown, Check, Loader2, AlertCircle } from 'lucide-react'
+import { CalendarClock, ArrowRight, TrendingUp, TrendingDown, Check, Loader2, AlertCircle, Eye, EyeOff, ChevronDown, ChevronUp, Plus, X } from 'lucide-react'
 import { useSelector } from 'react-redux'
 import { useExpenses } from '../hooks/useExpenses'
 import { useBudgetPlans } from '../hooks/useBudgetPlans'
@@ -53,6 +53,37 @@ const PlanningView = () => {
 
     const [localAmounts, setLocalAmounts] = useState<Record<string, string>>({})
     const [applied, setApplied] = useState(false)
+    const [hiddenKeys, setHiddenKeys] = useState<Set<string>>(new Set())
+    const [expandedKeys, setExpandedKeys] = useState<Set<string>>(new Set())
+    const [localSubitems, setLocalSubitems] = useState<Record<string, { name: string; amount: string; note?: string }[]>>(() => {
+        try {
+            const stored = localStorage.getItem(`savia_plan_subitems_${nextMonthYear()}`)
+            return stored ? JSON.parse(stored) : {}
+        } catch { return {} }
+    })
+
+    const toggleHidden = (key: string) =>
+        setHiddenKeys(prev => { const s = new Set(prev); s.has(key) ? s.delete(key) : s.add(key); return s })
+
+    const toggleExpand = (key: string) =>
+        setExpandedKeys(prev => { const s = new Set(prev); s.has(key) ? s.delete(key) : s.add(key); return s })
+
+    const persistSubitems = (next: Record<string, { name: string; amount: string; note?: string }[]>) => {
+        setLocalSubitems(next)
+        try { localStorage.setItem(`savia_plan_subitems_${monthYear}`, JSON.stringify(next)) } catch { /* noop */ }
+    }
+
+    const addSubitem = (key: string) =>
+        persistSubitems({ ...localSubitems, [key]: [...(localSubitems[key] ?? []), { name: '', amount: '' }] })
+
+    const updateSubitem = (key: string, idx: number, field: 'name' | 'amount' | 'note', val: string) =>
+        persistSubitems({
+            ...localSubitems,
+            [key]: (localSubitems[key] ?? []).map((s, i) => i === idx ? { ...s, [field]: val } : s),
+        })
+
+    const removeSubitem = (key: string, idx: number) =>
+        persistSubitems({ ...localSubitems, [key]: (localSubitems[key] ?? []).filter((_, i) => i !== idx) })
 
     const getKey = (type: string, id: number) => `${type}-${id}`
 
@@ -134,14 +165,18 @@ const PlanningView = () => {
     }
 
     const totalPlanned = budgets.reduce((s, b) => s + getPlannedAmount(getKey(b.type, b.id), b.currentAmount), 0)
-    const sortedByPlanned = [...budgets].sort((a, b) =>
+    const fixedPlanned = budgets
+        .filter(b => hiddenKeys.has(getKey(b.type, b.id)))
+        .reduce((s, b) => s + getPlannedAmount(getKey(b.type, b.id), b.currentAmount), 0)
+    const visibleBudgets = budgets.filter(b => !hiddenKeys.has(getKey(b.type, b.id)))
+    const sortedByPlanned = [...visibleBudgets].sort((a, b) =>
         getPlannedAmount(getKey(b.type, b.id), b.currentAmount) -
         getPlannedAmount(getKey(a.type, a.id), a.currentAmount)
     )
 
     return (
         <div className="space-y-6">
-            <IncomeDistributor monthYear={monthYear} totalPlanned={totalPlanned} />
+            <IncomeDistributor monthYear={monthYear} totalPlanned={totalPlanned} fixedPlanned={fixedPlanned} />
 
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
@@ -193,58 +228,127 @@ const PlanningView = () => {
                 <div className="divide-y divide-secondary-50 dark:divide-secondary-700/50">
                     {budgets.map(b => {
                         const key = getKey(b.type, b.id)
+                        const isHidden = hiddenKeys.has(key)
+                        const isExpanded = expandedKeys.has(key)
                         const planned = getPlannedAmount(key, b.currentAmount)
                         const diff = planned - b.currentAmount
                         const hasPlan = planMap.has(key) || localAmounts[key] !== undefined
+                        const subitems = localSubitems[key] ?? []
+                        const subitemTotal = subitems.reduce((s, si) => s + (parseFloat(si.amount) || 0), 0)
+                        const subitemDiff = planned - subitemTotal
 
                         return (
-                            <div key={key} className="grid grid-cols-[1fr_auto_auto] items-center px-4 py-3 hover:bg-secondary-50 dark:hover:bg-secondary-700/30 transition-colors">
-                                <div className="min-w-0">
-                                    <p className="text-sm font-medium text-secondary-900 dark:text-white truncate">{b.name}</p>
-                                    <p className="text-xs text-secondary-400 dark:text-secondary-500">{b.categoryName}</p>
+                            <div key={key} className={`transition-colors ${isHidden ? 'opacity-40' : ''}`}>
+                                <div className={`grid grid-cols-[auto_1fr_auto_auto] items-center px-4 py-3 ${!isHidden ? 'hover:bg-secondary-50 dark:hover:bg-secondary-700/30' : ''}`}>
+                                    <button
+                                        type="button"
+                                        onClick={() => toggleHidden(key)}
+                                        title={isHidden ? 'Mostrar en planificación' : 'Ocultar (fijo)'}
+                                        className="mr-3 text-secondary-300 dark:text-secondary-600 hover:text-secondary-500 dark:hover:text-secondary-400 transition-colors"
+                                    >
+                                        {isHidden ? <EyeOff size={14} /> : <Eye size={14} />}
+                                    </button>
+                                    <div className="min-w-0">
+                                        <p className="text-sm font-medium text-secondary-900 dark:text-white truncate">{b.name}</p>
+                                        <p className="text-xs text-secondary-400 dark:text-secondary-500">{b.categoryName}</p>
+                                    </div>
+                                    <div className="px-6 text-right">
+                                        <p className="text-sm text-secondary-500 dark:text-secondary-400">
+                                            {formatCurrency(b.currentAmount)}
+                                        </p>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        {!isHidden && (
+                                            <AmountInput
+                                                value={getDisplayValue(key, b.currentAmount)}
+                                                onChange={v => setLocalAmounts(prev => ({ ...prev, [key]: v }))}
+                                                onBlur={() => handleBlur(b.type, b.id, b.currentAmount)}
+                                            />
+                                        )}
+                                        {!isHidden && hasPlan && diff !== 0 && (
+                                            <div className={`flex items-center gap-0.5 text-xs font-medium ${diff > 0 ? 'text-error' : 'text-primary-600'}`}>
+                                                {diff > 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
+                                                {formatCurrency(Math.abs(diff))}
+                                            </div>
+                                        )}
+                                        {!isHidden && (
+                                            <button
+                                                type="button"
+                                                onClick={() => toggleExpand(key)}
+                                                title={isExpanded ? 'Ocultar subitems' : 'Agregar subitems'}
+                                                className="p-1 text-secondary-300 dark:text-secondary-600 hover:text-secondary-500 dark:hover:text-secondary-400 transition-colors"
+                                            >
+                                                {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                                            </button>
+                                        )}
+                                    </div>
                                 </div>
-                                <div className="px-6 text-right">
-                                    <p className="text-sm text-secondary-500 dark:text-secondary-400">
-                                        {formatCurrency(b.currentAmount)}
-                                    </p>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <AmountInput
-                                        value={getDisplayValue(key, b.currentAmount)}
-                                        onChange={v => setLocalAmounts(prev => ({ ...prev, [key]: v }))}
-                                        onBlur={() => handleBlur(b.type, b.id, b.currentAmount)}
-                                    />
-                                    {hasPlan && diff !== 0 && (
-                                        <div className={`flex items-center gap-0.5 text-xs font-medium ${diff > 0 ? 'text-error' : 'text-primary-600'}`}>
-                                            {diff > 0
-                                                ? <TrendingUp size={12} />
-                                                : <TrendingDown size={12} />
-                                            }
-                                            {formatCurrency(Math.abs(diff))}
+                                {isExpanded && !isHidden && (
+                                    <div className="border-t border-secondary-50 dark:border-secondary-700/50 bg-secondary-50/50 dark:bg-secondary-700/20 px-4 py-3 space-y-2">
+                                        {subitems.map((si, idx) => (
+                                            <div key={idx} className="flex items-center gap-2">
+                                                <input
+                                                    type="text"
+                                                    placeholder="Concepto"
+                                                    value={si.name}
+                                                    onChange={e => updateSubitem(key, idx, 'name', e.target.value)}
+                                                    className="flex-1 px-2 py-1.5 text-xs border border-secondary-200 dark:border-secondary-600 rounded-lg bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white placeholder-secondary-400 focus:outline-none focus:ring-1 focus:ring-primary-400"
+                                                />
+                                                <input
+                                                    type="number"
+                                                    placeholder="0"
+                                                    min="0"
+                                                    value={si.amount}
+                                                    onChange={e => updateSubitem(key, idx, 'amount', e.target.value)}
+                                                    className="w-28 px-2 py-1.5 text-xs text-right border border-secondary-200 dark:border-secondary-600 rounded-lg bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-primary-400"
+                                                />
+                                                <button
+                                                    type="button"
+                                                    onClick={() => removeSubitem(key, idx)}
+                                                    className="p-1 text-secondary-300 dark:text-secondary-500 hover:text-red-500 transition-colors"
+                                                >
+                                                    <X size={13} />
+                                                </button>
+                                            </div>
+                                        ))}
+                                        <div className="flex items-center justify-between pt-1">
+                                            <button
+                                                type="button"
+                                                onClick={() => addSubitem(key)}
+                                                className="flex items-center gap-1 text-xs font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 transition-colors"
+                                            >
+                                                <Plus size={12} /> Agregar subítem
+                                            </button>
+                                            {subitems.length > 0 && (
+                                                <span className={`text-xs font-medium ${Math.abs(subitemDiff) < 1 ? 'text-primary-600 dark:text-primary-400' : 'text-amber-600 dark:text-amber-400'}`}>
+                                                    {Math.abs(subitemDiff) < 1 ? '✓ Cuadra' : `Faltan ${formatCurrency(subitemDiff)}`}
+                                                </span>
+                                            )}
                                         </div>
-                                    )}
-                                </div>
+                                    </div>
+                                )}
                             </div>
                         )
                     })}
                 </div>
             </div>
 
-            {budgets.length > 0 && totalPlanned > 0 && (
+            {visibleBudgets.length > 0 && totalPlanned > fixedPlanned && (
                 <div className="bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-100 dark:border-secondary-700 p-4 space-y-3">
                     <div className="flex items-center justify-between">
                         <h4 className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide">
                             Distribución del plan
                         </h4>
                         <span className="text-xs font-semibold text-secondary-700 dark:text-secondary-300">
-                            {formatCurrency(totalPlanned)}
+                            {formatCurrency(totalPlanned - fixedPlanned)}
                         </span>
                     </div>
                     <div className="space-y-2">
                         {sortedByPlanned.map(b => {
                             const key = getKey(b.type, b.id)
                             const amount = getPlannedAmount(key, b.currentAmount)
-                            const pct = (amount / totalPlanned) * 100
+                            const visibleTotal = totalPlanned - fixedPlanned
+                            const pct = visibleTotal > 0 ? (amount / visibleTotal) * 100 : 0
 
                             return (
                                 <div key={key} className="flex items-center gap-2">
