@@ -168,6 +168,7 @@ export const useGoals = () => {
     }))
     await apiUpdate(id, { is_active: newIsActive })
     invalidateGoalsCache()
+    queryClient.invalidateQueries({ queryKey: ['spending-analysis'] })
   }
 
   const handleMarkAsEmergencyFund = async (id: string, _term: GoalTerm) => {
