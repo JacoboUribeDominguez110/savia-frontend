@@ -12,12 +12,15 @@ import {
 type Tab = 'users' | 'feedback'
 
 const StatusBadge = ({ status }: { status: FeedbackReport['status'] }) => {
-    const map = {
+    const map: Record<FeedbackReport['status'], string> = {
         pending: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
         accepted: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
         discarded: 'bg-secondary-100 text-secondary-500 dark:bg-secondary-700 dark:text-secondary-400',
+        applied: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400',
     }
-    const labels = { pending: 'Pendiente', accepted: 'Aceptado', discarded: 'Descartado' }
+    const labels: Record<FeedbackReport['status'], string> = {
+        pending: 'Pendiente', accepted: 'Aceptado', discarded: 'Descartado', applied: 'Aplicado',
+    }
     return (
         <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${map[status]}`}>
             {labels[status]}
@@ -212,6 +215,63 @@ const UsersTab = () => {
     )
 }
 
+const FeedbackCard = ({
+    r,
+    onStatusChange,
+    isPending,
+}: {
+    r: FeedbackReport
+    onStatusChange: (id: string, status: FeedbackReport['status']) => void
+    isPending: boolean
+}) => (
+    <div className="rounded-xl border border-secondary-200 dark:border-secondary-700 bg-white dark:bg-secondary-800/50 p-4 space-y-2">
+        <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-2 flex-wrap">
+                <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${r.type === 'bug' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' : 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'}`}>
+                    {r.type === 'bug' ? 'Bug' : 'Mejora'}
+                </span>
+                {r.module && <span className="text-xs text-secondary-500 dark:text-secondary-400">{r.module}</span>}
+                <SeverityBadge severity={r.severity} />
+            </div>
+            <StatusBadge status={r.status} />
+        </div>
+        <p className="text-sm text-secondary-800 dark:text-secondary-200">{r.description}</p>
+        {r.motivation && <p className="text-xs text-secondary-500 dark:text-secondary-400 italic">{r.motivation}</p>}
+        <div className="flex items-center justify-between pt-1">
+            <span className="text-xs text-secondary-400">{r.user_name} · {new Date(r.created_at).toLocaleDateString('es-CO')}</span>
+            <div className="flex gap-2">
+                {r.status === 'pending' && (
+                    <>
+                        <button
+                            onClick={() => onStatusChange(r.id, 'accepted')}
+                            disabled={isPending}
+                            className="text-xs px-3 py-1 bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 rounded-lg hover:bg-green-200 dark:hover:bg-green-900/50 transition-colors disabled:opacity-60"
+                        >
+                            Aceptar
+                        </button>
+                        <button
+                            onClick={() => onStatusChange(r.id, 'discarded')}
+                            disabled={isPending}
+                            className="text-xs px-3 py-1 bg-secondary-100 text-secondary-500 dark:bg-secondary-700 dark:text-secondary-400 rounded-lg hover:bg-secondary-200 dark:hover:bg-secondary-600 transition-colors disabled:opacity-60"
+                        >
+                            Descartar
+                        </button>
+                    </>
+                )}
+                {r.status === 'accepted' && (
+                    <button
+                        onClick={() => onStatusChange(r.id, 'applied')}
+                        disabled={isPending}
+                        className="text-xs px-3 py-1 bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400 rounded-lg hover:bg-indigo-200 dark:hover:bg-indigo-900/50 transition-colors disabled:opacity-60"
+                    >
+                        Aplicar
+                    </button>
+                )}
+            </div>
+        </div>
+    </div>
+)
+
 const FeedbackTab = () => {
     const queryClient = useQueryClient()
     const { data, isLoading } = useQuery({
@@ -231,50 +291,35 @@ const FeedbackTab = () => {
         </div>
     )
 
-    const reports: FeedbackReport[] = data ?? []
+    const handleStatus = (id: string, status: FeedbackReport['status']) =>
+        statusMutation.mutate({ id, status })
+
+    const visible = ((data ?? []) as FeedbackReport[]).filter(r => r.status !== 'applied')
+    const pending = visible.filter(r => r.status === 'pending')
+    const accepted = visible.filter(r => r.status === 'accepted')
+
+    if (visible.length === 0) return (
+        <p className="text-center text-sm text-secondary-400 py-12">No hay reportes de feedback</p>
+    )
 
     return (
-        <div className="space-y-3">
-            {reports.length === 0 && (
-                <p className="text-center text-sm text-secondary-400 py-12">No hay reportes de feedback</p>
-            )}
-            {reports.map(r => (
-                <div key={r.id} className="rounded-xl border border-secondary-200 dark:border-secondary-700 bg-white dark:bg-secondary-800/50 p-4 space-y-2">
-                    <div className="flex items-start justify-between gap-3">
-                        <div className="flex items-center gap-2 flex-wrap">
-                            <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${r.type === 'bug' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' : 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'}`}>
-                                {r.type === 'bug' ? 'Bug' : 'Mejora'}
-                            </span>
-                            {r.module && <span className="text-xs text-secondary-500 dark:text-secondary-400">{r.module}</span>}
-                            <SeverityBadge severity={r.severity} />
-                        </div>
-                        <StatusBadge status={r.status} />
-                    </div>
-                    <p className="text-sm text-secondary-800 dark:text-secondary-200">{r.description}</p>
-                    {r.motivation && <p className="text-xs text-secondary-500 dark:text-secondary-400 italic">{r.motivation}</p>}
-                    <div className="flex items-center justify-between pt-1">
-                        <span className="text-xs text-secondary-400">{r.user_name} · {new Date(r.created_at).toLocaleDateString('es-CO')}</span>
-                        {r.status === 'pending' && (
-                            <div className="flex gap-2">
-                                <button
-                                    onClick={() => statusMutation.mutate({ id: r.id, status: 'accepted' })}
-                                    disabled={statusMutation.isPending}
-                                    className="text-xs px-3 py-1 bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 rounded-lg hover:bg-green-200 dark:hover:bg-green-900/50 transition-colors disabled:opacity-60"
-                                >
-                                    Aceptar
-                                </button>
-                                <button
-                                    onClick={() => statusMutation.mutate({ id: r.id, status: 'discarded' })}
-                                    disabled={statusMutation.isPending}
-                                    className="text-xs px-3 py-1 bg-secondary-100 text-secondary-500 dark:bg-secondary-700 dark:text-secondary-400 rounded-lg hover:bg-secondary-200 dark:hover:bg-secondary-600 transition-colors disabled:opacity-60"
-                                >
-                                    Descartar
-                                </button>
-                            </div>
-                        )}
-                    </div>
+        <div className="space-y-6">
+            {pending.length > 0 && (
+                <div className="space-y-3">
+                    <h3 className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide">Pendientes</h3>
+                    {pending.map(r => (
+                        <FeedbackCard key={r.id} r={r} onStatusChange={handleStatus} isPending={statusMutation.isPending} />
+                    ))}
                 </div>
-            ))}
+            )}
+            {accepted.length > 0 && (
+                <div className="space-y-3">
+                    <h3 className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide">Aceptados</h3>
+                    {accepted.map(r => (
+                        <FeedbackCard key={r.id} r={r} onStatusChange={handleStatus} isPending={statusMutation.isPending} />
+                    ))}
+                </div>
+            )}
         </div>
     )
 }

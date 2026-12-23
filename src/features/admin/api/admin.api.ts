@@ -30,7 +30,7 @@ export interface FeedbackReport {
     description: string
     severity: 'low' | 'medium' | 'high' | null
     motivation: string | null
-    status: 'pending' | 'accepted' | 'discarded'
+    status: 'pending' | 'accepted' | 'discarded' | 'applied'
     created_at: string
 }
 
