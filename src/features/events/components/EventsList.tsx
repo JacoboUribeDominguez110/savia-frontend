@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { MapPin, ChevronRight, Trash2, TrendingDown, TrendingUp, HelpCircle, ChevronDown, BarChart2 } from 'lucide-react'
-import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip } from 'recharts'
+import { MapPin, ChevronRight, ChevronLeft, Trash2, TrendingDown, TrendingUp, HelpCircle, ChevronDown, BarChart2, Calendar, Zap } from 'lucide-react'
 import { useEvents } from '../hooks/useEvents'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import EventDetailModal from './EventDetailModal'
@@ -14,9 +13,17 @@ const MONTH_NAMES: Record<string, string> = {
     '09': 'Septiembre', '10': 'Octubre', '11': 'Noviembre', '12': 'Diciembre',
 }
 
+const DAY_NAMES = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
+
 function monthLabel(monthYear: string): string {
     const [year, month] = monthYear.split('-')
     return `${MONTH_NAMES[month] ?? month} ${year}`
+}
+
+function stepMonth(monthYear: string, delta: number): string {
+    const [y, m] = monthYear.split('-').map(Number)
+    const d = new Date(y, m - 1 + delta, 1)
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
 }
 
 function eventNetSpend(event: EventWithTransactions): number {
@@ -33,8 +40,10 @@ const StatsPanel = ({ events }: StatsProps) => {
     const { formatCurrency } = useUserPreferences()
     const [open, setOpen] = useState(false)
 
+    if (events.length === 0) return null
+
     const totalNetSpend = events.reduce((s, e) => s + eventNetSpend(e), 0)
-    const avgPerEvent   = events.length > 0 ? totalNetSpend / events.length : 0
+    const avgPerEvent   = totalNetSpend / events.length
 
     const mostExpensive = events.reduce<EventWithTransactions | null>((max, e) =>
         eventNetSpend(e) > (max ? eventNetSpend(max) : 0) ? e : max, null)
@@ -50,14 +59,24 @@ const StatsPanel = ({ events }: StatsProps) => {
         .sort(([, a], [, b]) => b - a)
         .slice(0, 3)
 
-    const monthlyData = events.reduce<Record<string, number>>((acc, e) => {
-        const m = e.date.slice(0, 7)
-        acc[m] = (acc[m] ?? 0) + eventNetSpend(e)
+    // IDEA-104: days tendency
+    const dayCounts = events.reduce<Record<number, number>>((acc, e) => {
+        const day = new Date(e.date + 'T12:00:00').getDay()
+        acc[day] = (acc[day] ?? 0) + 1
         return acc
     }, {})
-    const chartData = Object.entries(monthlyData)
-        .sort(([a], [b]) => a.localeCompare(b))
-        .map(([m, amount]) => ({ name: monthLabel(m).split(' ')[0].slice(0, 3), amount: parseFloat(amount.toFixed(0)) }))
+    const topDays = Object.entries(dayCounts)
+        .sort(([, a], [, b]) => b - a)
+        .slice(0, 2)
+        .map(([d]) => DAY_NAMES[Number(d)])
+
+    // IDEA-104: frequency tendency (avg days between outings)
+    const sortedDates = events
+        .map(e => new Date(e.date + 'T12:00:00').getTime())
+        .sort()
+    const avgDays = sortedDates.length > 1
+        ? Math.round((sortedDates[sortedDates.length - 1] - sortedDates[0]) / (1000 * 60 * 60 * 24) / (sortedDates.length - 1))
+        : null
 
     return (
         <div className="bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-200 dark:border-secondary-700 overflow-hidden">
@@ -67,8 +86,8 @@ const StatsPanel = ({ events }: StatsProps) => {
                 className="flex items-center gap-2 w-full px-4 py-3 hover:bg-secondary-50 dark:hover:bg-secondary-700/50 transition-colors"
             >
                 <BarChart2 size={15} className="text-primary-500 shrink-0" />
-                <span className="text-sm font-semibold text-secondary-800 dark:text-secondary-200 flex-1 text-left">Análisis de salidas</span>
-                <span className="text-xs text-secondary-400 dark:text-secondary-500">{events.length} salidas · {formatCurrency(totalNetSpend)}</span>
+                <span className="text-sm font-semibold text-secondary-800 dark:text-secondary-200 flex-1 text-left">Análisis del mes</span>
+                <span className="text-xs text-secondary-400 dark:text-secondary-500">{events.length} salida{events.length !== 1 ? 's' : ''} · {formatCurrency(totalNetSpend)}</span>
                 <ChevronDown size={14} className={`text-secondary-400 transition-transform duration-200 ${open ? '' : '-rotate-90'}`} />
             </button>
 
@@ -86,6 +105,24 @@ const StatsPanel = ({ events }: StatsProps) => {
                                 <p className="text-xs text-secondary-400 dark:text-secondary-500">{formatCurrency(eventNetSpend(mostExpensive))}</p>
                             </div>
                         )}
+                        {topDays.length > 0 && (
+                            <div className="bg-secondary-50 dark:bg-secondary-700/50 rounded-xl p-3 flex items-start gap-2">
+                                <Calendar size={13} className="text-primary-400 mt-0.5 shrink-0" />
+                                <div>
+                                    <p className="text-xs text-secondary-500 dark:text-secondary-400 mb-0.5">Días habituales</p>
+                                    <p className="text-sm font-bold text-secondary-900 dark:text-white">{topDays.join(' · ')}</p>
+                                </div>
+                            </div>
+                        )}
+                        {avgDays !== null && (
+                            <div className="bg-secondary-50 dark:bg-secondary-700/50 rounded-xl p-3 flex items-start gap-2">
+                                <Zap size={13} className="text-amber-400 mt-0.5 shrink-0" />
+                                <div>
+                                    <p className="text-xs text-secondary-500 dark:text-secondary-400 mb-0.5">Frecuencia media</p>
+                                    <p className="text-sm font-bold text-secondary-900 dark:text-white">c/{avgDays} días</p>
+                                </div>
+                            </div>
+                        )}
                     </div>
 
                     {topCategories.length > 0 && (
@@ -101,26 +138,6 @@ const StatsPanel = ({ events }: StatsProps) => {
                             </div>
                         </div>
                     )}
-
-                    {chartData.length > 1 && (
-                        <div>
-                            <p className="text-xs font-medium text-secondary-500 dark:text-secondary-400 uppercase tracking-wider mb-2">Tendencia mensual</p>
-                            <div className="h-24">
-                                <ResponsiveContainer width="100%" height="100%">
-                                    <BarChart data={chartData} barSize={16} margin={{ top: 2, right: 0, left: 0, bottom: 0 }}>
-                                        <XAxis dataKey="name" tick={{ fontSize: 10, fill: '#94a3b8' }} axisLine={false} tickLine={false} dy={4} />
-                                        <YAxis hide />
-                                        <Tooltip
-                                            cursor={{ fill: '#f1f5f920' }}
-                                            formatter={(v) => [formatCurrency(Number(v)), 'Gasto']}
-                                            contentStyle={{ fontSize: 11, borderRadius: 8, border: '1px solid #e2e8f0' }}
-                                        />
-                                        <Bar dataKey="amount" fill="#22c55e" radius={[3, 3, 0, 0]} />
-                                    </BarChart>
-                                </ResponsiveContainer>
-                            </div>
-                        </div>
-                    )}
                 </div>
             )}
         </div>
@@ -131,27 +148,14 @@ const EventsList = () => {
     const { events, isLoading, eventsError, deleteEvent } = useEvents()
     const { formatCurrency } = useUserPreferences()
     const [selectedId, setSelectedId] = useState<string | null>(null)
-    const [collapsedMonths, setCollapsedMonths] = useState<Set<string>>(new Set())
+    const [currentMonth, setCurrentMonth] = useState(() => new Date().toISOString().slice(0, 7))
     const selected = selectedId ? (events.find(e => e.id === selectedId) ?? null) : null
     const tutorial = useTutorial('events')
 
+    const monthEvents = events.filter(e => e.date.slice(0, 7) === currentMonth)
+
     const dateLabel = (d: string) =>
         new Date(d + 'T00:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' })
-
-    const toggleMonth = (m: string) => setCollapsedMonths(prev => {
-        const next = new Set(prev)
-        if (next.has(m)) next.delete(m)
-        else next.add(m)
-        return next
-    })
-
-    // Group events by month (descending)
-    const eventsByMonth = events.reduce<Record<string, EventWithTransactions[]>>((acc, e) => {
-        const m = e.date.slice(0, 7)
-        ;(acc[m] ??= []).push(e)
-        return acc
-    }, {})
-    const monthKeys = Object.keys(eventsByMonth).sort().reverse()
 
     if (isLoading) return (
         <div className="py-16 text-center text-secondary-400 dark:text-secondary-500 text-sm">Cargando salidas...</div>
@@ -194,6 +198,25 @@ const EventsList = () => {
                 />
             )}
 
+            {/* Month navigation */}
+            <div className="flex items-center justify-between bg-white dark:bg-secondary-800 rounded-xl border border-secondary-200 dark:border-secondary-700 px-4 py-2.5">
+                <button
+                    onClick={() => setCurrentMonth(m => stepMonth(m, -1))}
+                    className="p-1.5 rounded-lg text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-200 hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors"
+                >
+                    <ChevronLeft size={16} />
+                </button>
+                <span className="text-sm font-semibold text-secondary-800 dark:text-secondary-200 capitalize">
+                    {monthLabel(currentMonth)}
+                </span>
+                <button
+                    onClick={() => setCurrentMonth(m => stepMonth(m, 1))}
+                    className="p-1.5 rounded-lg text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-200 hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors"
+                >
+                    <ChevronRight size={16} />
+                </button>
+            </div>
+
             {events.length === 0 ? (
                 <div className="bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-200 dark:border-secondary-700 p-10 text-center">
                     <div className="inline-flex p-4 rounded-full bg-secondary-100 dark:bg-secondary-700 mb-4">
@@ -206,91 +229,71 @@ const EventsList = () => {
                 </div>
             ) : (
                 <>
-                    <StatsPanel events={events} />
+                    <StatsPanel events={monthEvents} />
 
-                    {monthKeys.map(monthKey => {
-                        const monthEvents = eventsByMonth[monthKey]
-                        const isCollapsed = collapsedMonths.has(monthKey)
-                        const monthTotal = monthEvents.reduce((s, e) => s + eventNetSpend(e), 0)
-
-                        return (
-                            <div key={monthKey} className="space-y-2">
-                                <button
-                                    type="button"
-                                    onClick={() => toggleMonth(monthKey)}
-                                    className="flex items-center gap-2 w-full px-1 py-1 hover:opacity-75 transition-opacity"
-                                >
-                                    <ChevronDown size={13} className={`text-secondary-400 transition-transform duration-200 ${isCollapsed ? '-rotate-90' : ''}`} />
-                                    <span className="text-sm font-semibold text-secondary-700 dark:text-secondary-300 capitalize flex-1 text-left">
-                                        {monthLabel(monthKey)}
-                                    </span>
-                                    <span className="text-xs text-secondary-400 dark:text-secondary-500">
-                                        {monthEvents.length} {monthEvents.length === 1 ? 'salida' : 'salidas'} · {formatCurrency(monthTotal)}
-                                    </span>
-                                </button>
-
-                                {!isCollapsed && (
-                                    <div className="space-y-2">
-                                        {monthEvents.map(event => {
-                                            const expenses = event.transactions.filter(t => t.type === 'expense')
-                                            const incomes  = event.transactions.filter(t => t.type === 'income')
-                                            return (
-                                                <div key={event.id} className="bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-200 dark:border-secondary-700 overflow-hidden">
-                                                    <div className="flex items-center gap-3 p-4">
-                                                        <div className="p-2.5 rounded-xl bg-primary-50 dark:bg-primary-900/20 shrink-0">
-                                                            <MapPin size={16} className="text-primary-600 dark:text-primary-400" />
-                                                        </div>
-                                                        <button className="flex-1 text-left min-w-0" onClick={() => setSelectedId(event.id)}>
-                                                            <p className="text-sm font-semibold text-secondary-900 dark:text-white truncate">{event.name}</p>
-                                                            <div className="flex items-center gap-2 mt-0.5">
-                                                                <span className="text-xs text-secondary-400 dark:text-secondary-500">{dateLabel(event.date)}</span>
-                                                                <span className="text-xs text-secondary-300 dark:text-secondary-600">·</span>
-                                                                <span className="text-xs text-secondary-400 dark:text-secondary-500">
-                                                                    {event.transaction_count} mov.
-                                                                </span>
-                                                            </div>
-                                                        </button>
-                                                        <div className="flex items-center gap-2 shrink-0">
-                                                            <div className="text-right">
-                                                                {expenses.length > 0 && (
-                                                                    <div className="flex items-center gap-1 justify-end">
-                                                                        <TrendingDown size={11} className="text-red-400" />
-                                                                        <span className="text-sm font-bold text-secondary-800 dark:text-secondary-200">
-                                                                            {formatCurrency(expenses.reduce((s, t) => s + t.value, 0))}
-                                                                        </span>
-                                                                    </div>
-                                                                )}
-                                                                {incomes.length > 0 && (
-                                                                    <div className="flex items-center gap-1 justify-end">
-                                                                        <TrendingUp size={11} className="text-emerald-400" />
-                                                                        <span className="text-xs text-emerald-600 dark:text-emerald-400">
-                                                                            +{formatCurrency(incomes.reduce((s, t) => s + t.value, 0))}
-                                                                        </span>
-                                                                    </div>
-                                                                )}
-                                                            </div>
-                                                            <button
-                                                                onClick={() => setSelectedId(event.id)}
-                                                                className="p-1.5 text-secondary-300 hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors"
-                                                            >
-                                                                <ChevronRight size={15} />
-                                                            </button>
-                                                            <button
-                                                                onClick={() => deleteEvent(event.id)}
-                                                                className="p-1.5 text-secondary-300 hover:text-red-500 dark:hover:text-red-400 transition-colors"
-                                                            >
-                                                                <Trash2 size={13} />
-                                                            </button>
-                                                        </div>
-                                                    </div>
+                    {monthEvents.length === 0 ? (
+                        <div className="bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-200 dark:border-secondary-700 p-8 text-center">
+                            <p className="text-sm text-secondary-400 dark:text-secondary-500">Sin salidas en {monthLabel(currentMonth)}</p>
+                        </div>
+                    ) : (
+                        <div className="space-y-2">
+                            {monthEvents.map(event => {
+                                const expenses = event.transactions.filter(t => t.type === 'expense')
+                                const incomes  = event.transactions.filter(t => t.type === 'income')
+                                return (
+                                    <div key={event.id} className="bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-200 dark:border-secondary-700 overflow-hidden">
+                                        <div className="flex items-center gap-3 p-4">
+                                            <div className="p-2.5 rounded-xl bg-primary-50 dark:bg-primary-900/20 shrink-0">
+                                                <MapPin size={16} className="text-primary-600 dark:text-primary-400" />
+                                            </div>
+                                            <button className="flex-1 text-left min-w-0" onClick={() => setSelectedId(event.id)}>
+                                                <p className="text-sm font-semibold text-secondary-900 dark:text-white truncate">{event.name}</p>
+                                                <div className="flex items-center gap-2 mt-0.5">
+                                                    <span className="text-xs text-secondary-400 dark:text-secondary-500">{dateLabel(event.date)}</span>
+                                                    <span className="text-xs text-secondary-300 dark:text-secondary-600">·</span>
+                                                    <span className="text-xs text-secondary-400 dark:text-secondary-500">
+                                                        {event.transaction_count} mov.
+                                                    </span>
                                                 </div>
-                                            )
-                                        })}
+                                            </button>
+                                            <div className="flex items-center gap-2 shrink-0">
+                                                <div className="text-right">
+                                                    {expenses.length > 0 && (
+                                                        <div className="flex items-center gap-1 justify-end">
+                                                            <TrendingDown size={11} className="text-red-400" />
+                                                            <span className="text-sm font-bold text-secondary-800 dark:text-secondary-200">
+                                                                {formatCurrency(expenses.reduce((s, t) => s + t.value, 0))}
+                                                            </span>
+                                                        </div>
+                                                    )}
+                                                    {incomes.length > 0 && (
+                                                        <div className="flex items-center gap-1 justify-end">
+                                                            <TrendingUp size={11} className="text-emerald-400" />
+                                                            <span className="text-xs text-emerald-600 dark:text-emerald-400">
+                                                                +{formatCurrency(incomes.reduce((s, t) => s + t.value, 0))}
+                                                            </span>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                                <button
+                                                    onClick={() => setSelectedId(event.id)}
+                                                    className="p-1.5 text-secondary-300 hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors"
+                                                >
+                                                    <ChevronRight size={15} />
+                                                </button>
+                                                <button
+                                                    onClick={() => deleteEvent(event.id)}
+                                                    className="p-1.5 text-secondary-300 hover:text-red-500 dark:hover:text-red-400 transition-colors"
+                                                >
+                                                    <Trash2 size={13} />
+                                                </button>
+                                            </div>
+                                        </div>
                                     </div>
-                                )}
-                            </div>
-                        )
-                    })}
+                                )
+                            })}
+                        </div>
+                    )}
                 </>
             )}
 
