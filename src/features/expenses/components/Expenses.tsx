@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { CreditCard, Receipt, Calendar, TrendingUp, Target, CalendarClock, HelpCircle, ChevronLeft, ChevronRight } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { CreditCard, Receipt, Calendar, TrendingUp, Target, CalendarClock, HelpCircle, ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import ScheduledExpenses from './scheduled/ScheduledExpenses'
@@ -13,6 +13,7 @@ import SnapshotEditor from './SnapshotEditor'
 import PlanningView from './PlanningView'
 import IncomeDistributor from './IncomeDistributor'
 import { useExpenses } from '../hooks/useExpenses'
+import { useComparison } from '../hooks/useComparison'
 import { useDebts } from '../../debts/hooks/useDebts'
 import { useGoals } from '../../goals/hooks/useGoals'
 import { useTutorial } from '../../tutorials/useTutorial'
@@ -51,6 +52,8 @@ const Expenses = () => {
   }
   const [monthIndex, setMonthIndex] = useState(0)
   const [comparisonRefreshKey, setComparisonRefreshKey] = useState(0)
+  const [showComparison, setShowComparison] = useState(() => monthIndex !== 0)
+  useEffect(() => { setShowComparison(monthIndex !== 0) }, [monthIndex])
   const tutorial = useTutorial('budget')
   const { scheduledExpenses, variableExpenses, setScheduledExpenses, setVariableExpenses } = useExpenses()
   const { debts, monthlyPaymentTotal } = useDebts()
@@ -95,6 +98,10 @@ const Expenses = () => {
   const selectedMonthYear = getMonthYear(monthIndex)
   const selectedMonthLabel = getMonthLabel(monthIndex)
   const isCurrentMonth = monthIndex === 0
+
+  const { data: comparisonData } = useComparison(selectedMonthYear, comparisonRefreshKey)
+  const salaryPeriod: `month:${string}` = `month:${selectedMonthYear}`
+  const salaryTotalExpenses = isCurrentMonth ? grandTotal : (comparisonData?.total_spent ?? 0)
 
   return (
     <div className="space-y-8">
@@ -165,12 +172,25 @@ const Expenses = () => {
 
         <IncomeDistributor monthYear={selectedMonthYear} />
 
-        {isCurrentMonth && <SalaryProgress totalExpenses={grandTotal} />}
+        <SalaryProgress totalExpenses={salaryTotalExpenses} period={salaryPeriod} />
 
-        <BudgetComparison
-          monthYear={selectedMonthYear}
-          refreshKey={comparisonRefreshKey}
-        />
+        {isCurrentMonth ? (
+          <div>
+            <button
+              onClick={() => setShowComparison(v => !v)}
+              className="w-full flex items-center justify-between px-4 py-2.5 bg-white dark:bg-secondary-800 rounded-xl border border-secondary-200 dark:border-secondary-700 text-sm font-medium text-secondary-600 dark:text-secondary-400 hover:border-secondary-300 dark:hover:border-secondary-600 transition-colors"
+            >
+              <span>Comparativa del mes</span>
+              <ChevronDown size={16} className={`transition-transform ${showComparison ? 'rotate-180' : ''}`} />
+            </button>
+            {showComparison && <div className="mt-2"><BudgetComparison monthYear={selectedMonthYear} refreshKey={comparisonRefreshKey} /></div>}
+          </div>
+        ) : (
+          <BudgetComparison
+            monthYear={selectedMonthYear}
+            refreshKey={comparisonRefreshKey}
+          />
+        )}
 
         {isCurrentMonth && <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="bg-white dark:bg-secondary-800 rounded-xl shadow-sm border border-secondary-200 dark:border-secondary-700 p-6 hover:shadow-md transition-shadow duration-200">

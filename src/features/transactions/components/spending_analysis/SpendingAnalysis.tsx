@@ -11,6 +11,7 @@ import DebtGrid from './DebtGrid'
 import GoalGrid from './GoalGrid'
 import BudgetDrilldownModal from './BudgetDrilldownModal'
 import SpendingDestination from './SpendingDestination'
+import MonthlyComparison from './MonthlyComparison'
 
 import { generatePeriodOptions } from '../../types/transactions.types'
 import type { TransactionPeriod } from '../../types/transactions.types'
@@ -133,6 +134,7 @@ const SpendingAnalysis = () => {
 
             <GlobalHealth data={globalHealth} />
             <SpendingDestination budgetGrid={budgetGrid} debtGrid={debtGrid} goalGrid={goalGrid} />
+            <MonthlyComparison defaultPeriod={period} />
             <CategoryBreakdown categories={categoryBreakdown} totalSpent={globalHealth.spending_total} />
             <BudgetGrid budgets={budgetGrid} onBudgetClick={item => setSelected({ kind: 'budget', item })} />
             <DebtGrid  debts={debtGrid}    onDebtClick={item  => setSelected({ kind: 'debt',   item })} owedPaymentsTotal={owedPaymentsTotal} onOwedPaymentsClick={() => setSelected({ kind: 'owed' })} />

@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { TrendingUp, TrendingDown, Minus, CreditCard, Target, ArrowRight, ChevronLeft, ChevronRight, Pencil } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import { useSelector } from 'react-redux'
 import { useComparison } from '../hooks/useComparison'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
+import type { RootState } from '../../../store'
 import BudgetTransactionsModal from './BudgetTransactionsModal'
 import SnapshotEditor from './SnapshotEditor'
 import type { ComparisonItem } from '../api/expenses.api'
@@ -162,6 +164,8 @@ const BudgetComparison = ({ monthYear: externalMonthYear, refreshKey: externalRe
   const { data, isLoading } = useComparison(monthYear, comparisonKey)
   const { formatCurrency } = useUserPreferences()
   const navigate = useNavigate()
+  const salary = useSelector((state: RootState) => state.salary.salary)
+  const salaryAmount = salary ? parseFloat(salary.amount) : null
   const [selectedCategory, setSelectedCategory] = useState<ComparisonItem | null>(null)
 
   const overBudgetCount = data?.rows.filter(r => rowStatus(r) === 'over').length ?? 0
@@ -260,6 +264,31 @@ const BudgetComparison = ({ monthYear: externalMonthYear, refreshKey: externalRe
         <div className="w-[72px] text-right text-xs font-medium text-secondary-500 dark:text-secondary-400 uppercase tracking-wide">Uso</div>
         <div className="w-5 shrink-0" />
       </div>
+
+      {/* Salary context strip */}
+      {data && !isLoading && salaryAmount && salaryAmount > 0 && (() => {
+        const totalBudgeted = data.total_budgeted
+        const diff = salaryAmount - totalBudgeted
+        const isOver = diff < 0
+        const pct = Math.min((totalBudgeted / salaryAmount) * 100, 100)
+        return (
+          <div className="px-6 py-2.5 bg-secondary-50 dark:bg-secondary-900/50 border-b border-secondary-100 dark:border-secondary-700 flex items-center gap-4 text-xs">
+            <div className="flex items-center gap-1.5 text-secondary-500 dark:text-secondary-400 shrink-0">
+              <span>Salario:</span>
+              <span className="font-semibold text-secondary-700 dark:text-secondary-300">{formatCurrency(salaryAmount)}</span>
+            </div>
+            <div className="flex-1 h-1.5 bg-secondary-200 dark:bg-secondary-700 rounded-full overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all ${isOver ? 'bg-red-400' : pct > 85 ? 'bg-amber-400' : 'bg-primary-500'}`}
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+            <span className={`font-semibold shrink-0 ${isOver ? 'text-red-500 dark:text-red-400' : 'text-primary-600 dark:text-primary-400'}`}>
+              {isOver ? '−' : '+'}{formatCurrency(Math.abs(diff))} {isOver ? 'sobre salario' : 'disponible'}
+            </span>
+          </div>
+        )
+      })()}
 
       {/* Rows */}
       <div className="px-6">

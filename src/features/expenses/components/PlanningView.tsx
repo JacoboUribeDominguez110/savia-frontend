@@ -794,27 +794,46 @@ const PlanningView = () => {
                                     return result
                                 })
                                 return (
-                                    <div className="flex items-start gap-4">
-                                        <svg width="140" height="140" viewBox="0 0 140 140" className="shrink-0">
-                                            {slices.map((s, i) => (
-                                                <path key={i} d={s.path} fill={s.color} opacity={0.85} />
-                                            ))}
-                                        </svg>
-                                        <div className="flex-1 space-y-1.5 min-w-0 py-1">
-                                            {slices.map((s, i) => (
-                                                <div key={i} className="flex items-center justify-between gap-2 min-w-0">
-                                                    <div className="flex items-center gap-1.5 min-w-0">
-                                                        <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: s.color }} />
-                                                        <span className="text-xs text-secondary-700 dark:text-secondary-300 truncate">{s.item.name}</span>
+                                    <>
+                                        <div className="flex items-start gap-4">
+                                            <svg width="140" height="140" viewBox="0 0 140 140" className="shrink-0">
+                                                {slices.map((s, i) => (
+                                                    <path key={i} d={s.path} fill={s.color} opacity={0.85} />
+                                                ))}
+                                            </svg>
+                                            <div className="flex-1 space-y-1.5 min-w-0 py-1">
+                                                {slices.map((s, i) => (
+                                                    <div key={i} className="flex items-center justify-between gap-2 min-w-0">
+                                                        <div className="flex items-center gap-1.5 min-w-0">
+                                                            <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: s.color }} />
+                                                            <span className="text-xs text-secondary-700 dark:text-secondary-300 truncate">{s.item.name}</span>
+                                                        </div>
+                                                        <div className="text-right shrink-0">
+                                                            <span className="text-xs font-semibold text-secondary-700 dark:text-secondary-200">{s.pctIncome.toFixed(1)}%</span>
+                                                            <span className="text-[10px] text-secondary-400 dark:text-secondary-500 ml-1">{totalIncome > 0 ? 'del ingreso' : ''}</span>
+                                                        </div>
                                                     </div>
-                                                    <div className="text-right shrink-0">
-                                                        <span className="text-xs font-semibold text-secondary-700 dark:text-secondary-200">{s.pctIncome.toFixed(1)}%</span>
-                                                        <span className="text-[10px] text-secondary-400 dark:text-secondary-500 ml-1">{totalIncome > 0 ? 'del ingreso' : ''}</span>
-                                                    </div>
-                                                </div>
-                                            ))}
+                                                ))}
+                                            </div>
                                         </div>
-                                    </div>
+                                        <div className="mt-3 pt-3 border-t border-secondary-100 dark:border-secondary-700">
+                                            <p className="text-[10px] font-semibold text-secondary-400 dark:text-secondary-500 uppercase tracking-wide mb-2">Distribución sugerida</p>
+                                            <div className="space-y-1.5">
+                                                {[
+                                                    { label: 'Necesidades básicas', pct: 50, color: '#6366f1' },
+                                                    { label: 'Discrecional', pct: 20, color: '#8b5cf6' },
+                                                    { label: 'Deudas', pct: 10, color: '#f59e0b' },
+                                                    { label: 'Ahorro / inversión', pct: 20, color: '#10b981' },
+                                                ].map(item => (
+                                                    <div key={item.label} className="flex items-center gap-2">
+                                                        <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: item.color }} />
+                                                        <span className="text-xs text-secondary-500 dark:text-secondary-400 flex-1 truncate">{item.label}</span>
+                                                        <span className="text-xs font-semibold text-secondary-600 dark:text-secondary-300">{item.pct}%</span>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </>
                                 )
                             })()}
                         </div>

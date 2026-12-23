@@ -6,6 +6,7 @@ import type { RootState } from '../../../store'
 
 interface SalaryProgressProps {
     totalExpenses: number
+    period?: `month:${string}`
 }
 
 const currentMonthPeriod = (): `month:${string}` => {
@@ -14,9 +15,9 @@ const currentMonthPeriod = (): `month:${string}` => {
     return `month:${ym}`
 }
 
-const SalaryProgress = ({ totalExpenses }: SalaryProgressProps) => {
+const SalaryProgress = ({ totalExpenses, period }: SalaryProgressProps) => {
     const salary = useSelector((state: RootState) => state.salary.salary)
-    const { linked, available, unlinked } = useIncomeSummary(currentMonthPeriod())
+    const { linked, available, unlinked } = useIncomeSummary(period ?? currentMonthPeriod())
 
     if (!salary) return null
 
@@ -49,7 +50,7 @@ const SalaryProgress = ({ totalExpenses }: SalaryProgressProps) => {
                         Consumo del salario
                     </h3>
                     <p className="text-xs text-secondary-400 dark:text-secondary-500 mt-0.5">
-                        {hasExtraIncome ? 'Gastos estimados vs ingresos del mes' : 'Gastos estimados vs salario mensual'}
+                        {hasExtraIncome ? 'Gastos vs ingresos del mes' : 'Gastos vs salario mensual'}
                     </p>
                 </div>
                 <div className="bg-primary-50 dark:bg-primary-900/30 p-2 rounded-lg">
@@ -91,7 +92,7 @@ const SalaryProgress = ({ totalExpenses }: SalaryProgressProps) => {
                     <p className="text-sm font-semibold text-secondary-700 dark:text-secondary-200">{fmt(totalIncome)}</p>
                 </div>
                 <div>
-                    <p className="text-xs text-secondary-400 dark:text-secondary-500 mb-0.5">Total gastos estimados</p>
+                    <p className="text-xs text-secondary-400 dark:text-secondary-500 mb-0.5">Total gastos</p>
                     <p className="text-sm font-semibold text-secondary-700 dark:text-secondary-200">{fmt(totalExpenses)}</p>
                 </div>
             </div>
