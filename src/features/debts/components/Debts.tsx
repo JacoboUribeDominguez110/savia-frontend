@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { ChevronDown, ChevronUp, RotateCcw } from 'lucide-react'
+import { useState, useMemo } from 'react'
+import { ChevronDown, ChevronUp, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { useDebts } from '../hooks/useDebts'
@@ -11,6 +11,11 @@ import DebtSidebar from './DebtSidebar'
 import DebtInsights from './DebtInsights'
 import DebtDrawer from './DebtDrawer'
 import DebtHistoryView from './DebtHistoryView'
+
+const currentMonthYear = () => new Date().toISOString().slice(0, 7)
+const prevMonthStr = (my: string) => { const [y, m] = my.split('-').map(Number); return new Date(y, m - 2, 1).toISOString().slice(0, 7) }
+const nextMonthStr = (my: string) => { const [y, m] = my.split('-').map(Number); return new Date(y, m, 1).toISOString().slice(0, 7) }
+const monthLabelStr = (my: string) => { const [y, m] = my.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString('es-CO', { month: 'long', year: 'numeric' }) }
 
 const Debts = () => {
     const { t } = useTranslation()
@@ -27,7 +32,8 @@ const Debts = () => {
     const [drawer, setDrawer] = useState<DrawerMode>({ open: false })
     const [showArchivedOwed, setShowArchivedOwed] = useState(false)
     const [showArchivedDebts, setShowArchivedDebts] = useState(false)
-    const [showHistory, setShowHistory] = useState(false)
+    const [selectedMonth, setSelectedMonth] = useState(currentMonthYear)
+    const isCurrentMonth = useMemo(() => selectedMonth === currentMonthYear(), [selectedMonth])
 
     const closeDrawer = () => setDrawer({ open: false })
 
@@ -70,6 +76,46 @@ const Debts = () => {
                 <h1 className="text-2xl font-bold text-secondary-900 dark:text-white">{t('debts.title')}</h1>
                 <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-0.5">{t('debts.subtitle')}</p>
             </div>
+
+            {/* Month navigation */}
+            <div className="flex items-center gap-2">
+                <button
+                    onClick={() => setSelectedMonth(prevMonthStr(selectedMonth))}
+                    className="p-1.5 rounded-lg hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors"
+                >
+                    <ChevronLeft size={16} className="text-secondary-500" />
+                </button>
+                <span className="text-sm font-semibold text-secondary-700 dark:text-secondary-300 w-44 text-center capitalize">
+                    {monthLabelStr(selectedMonth)}
+                </span>
+                <button
+                    onClick={() => setSelectedMonth(nextMonthStr(selectedMonth))}
+                    disabled={selectedMonth >= currentMonthYear()}
+                    className="p-1.5 rounded-lg hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                >
+                    <ChevronRight size={16} className="text-secondary-500" />
+                </button>
+                {!isCurrentMonth && (
+                    <button
+                        onClick={() => setSelectedMonth(currentMonthYear())}
+                        className="ml-2 text-xs font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 transition-colors"
+                    >
+                        Ir a hoy
+                    </button>
+                )}
+            </div>
+
+            {/* Past month: history view */}
+            {!isCurrentMonth && (
+                <DebtHistoryView
+                    monthYear={selectedMonth}
+                    onMonthYearChange={setSelectedMonth}
+                    hideNavigation
+                />
+            )}
+
+            {/* Current month: full view */}
+            {isCurrentMonth && (<>
 
             {/* Hero */}
             <DebtHero
@@ -193,21 +239,7 @@ const Debts = () => {
                 onSaveOwed={handleSaveOwed}
             />
 
-            {/* Histórico de pagos por mes */}
-            <div>
-                <button
-                    onClick={() => setShowHistory(prev => !prev)}
-                    className="flex items-center gap-2 text-sm text-secondary-500 dark:text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-200 transition-colors"
-                >
-                    {showHistory ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-                    Histórico de pagos por mes
-                </button>
-                {showHistory && (
-                    <div className="mt-3">
-                        <DebtHistoryView />
-                    </div>
-                )}
-            </div>
+            </>)}
         </div>
     )
 }

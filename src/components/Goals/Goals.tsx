@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -23,7 +23,7 @@ import {
 import { CSS } from '@dnd-kit/utilities'
 import {
   GripVertical, Plus, Edit2, Trash2, Target, Clock, Compass,
-  LayoutGrid, Columns, TrendingUp, TrendingDown, Minus, CheckCircle2, Power, Shield, ArrowRight, Archive, RotateCcw, ChevronDown, ChevronUp,
+  LayoutGrid, Columns, TrendingUp, TrendingDown, Minus, CheckCircle2, Power, Shield, ArrowRight, Archive, RotateCcw, ChevronDown, ChevronUp, ChevronLeft, ChevronRight,
 } from 'lucide-react'
 import {
   LineChart,
@@ -1008,6 +1008,25 @@ const GoalForm = ({ initialData, initialTerm, onConfirm, onCancel }: GoalFormPro
   )
 }
 
+// ─── Month nav helpers ────────────────────────────────────────────────────────
+
+const currentMonthYear = () => new Date().toISOString().slice(0, 7)
+
+const prevMonthYear = (my: string): string => {
+  const [y, m] = my.split('-').map(Number)
+  return new Date(y, m - 2, 1).toISOString().slice(0, 7)
+}
+
+const nextMonthYear = (my: string): string => {
+  const [y, m] = my.split('-').map(Number)
+  return new Date(y, m, 1).toISOString().slice(0, 7)
+}
+
+const monthLabel = (my: string): string => {
+  const [y, m] = my.split('-').map(Number)
+  return new Date(y, m - 1, 1).toLocaleDateString('es-CO', { month: 'long', year: 'numeric' })
+}
+
 // ─── Main view ────────────────────────────────────────────────────────────────
 
 const Goals = () => {
@@ -1016,7 +1035,8 @@ const Goals = () => {
   const { columns, setColumns, isLoading: goalsLoading, archivedGoals, loadArchived, handleCreate, handleUpdate, handleDelete: deleteGoal, handleTermChange, handleToggleActive, handleArchive, handleUnarchive, handleMarkAsEmergencyFund } = useGoals()
   const [view, setView] = useState<ViewMode>('cards')
   const [showArchived, setShowArchived] = useState(false)
-  const [showGoalHistory, setShowGoalHistory] = useState(false)
+  const [selectedMonth, setSelectedMonth] = useState(currentMonthYear)
+  const isCurrentMonth = useMemo(() => selectedMonth === currentMonthYear(), [selectedMonth])
   const [activeItem, setActiveItem] = useState<{ goal: Goal; term: Term } | null>(null)
   const [overColumn, setOverColumn] = useState<Term | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -1159,153 +1179,182 @@ const Goals = () => {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <div className="flex items-center gap-0.5 bg-secondary-100 dark:bg-secondary-700 rounded-lg p-1">
-            <button
-              onClick={() => setView('cards')}
-              title={t('goals.viewCards')}
-              className={`p-1.5 rounded-md transition-colors ${
-                view === 'cards' ? 'bg-white dark:bg-secondary-600 shadow-sm text-secondary-900 dark:text-white' : 'text-secondary-400 hover:text-secondary-600 dark:hover:text-secondary-200'
-              }`}
-            >
-              <LayoutGrid size={16} />
-            </button>
-            <button
-              onClick={() => setView('kanban')}
-              title={t('goals.viewKanban')}
-              className={`p-1.5 rounded-md transition-colors ${
-                view === 'kanban' ? 'bg-white dark:bg-secondary-600 shadow-sm text-secondary-900 dark:text-white' : 'text-secondary-400 hover:text-secondary-600 dark:hover:text-secondary-200'
-              }`}
-            >
-              <Columns size={16} />
-            </button>
-          </div>
-
-          <button
-            onClick={() => openCreate('short')}
-            className="flex items-center gap-2 px-4 py-2.5 bg-primary-600 text-white rounded-xl text-sm font-medium hover:bg-primary-700 transition-colors shadow-sm"
-          >
-            <Plus size={16} />
-            {t('goals.newGoal')}
-          </button>
-        </div>
-      </div>
-
-      {/* Cards view */}
-      {view === 'cards' && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {allGoals.map(({ goal, term }) => (
-            <GoalProgressCard
-              key={goal.id}
-              goal={goal}
-              term={term}
-              isNew={goal.id === newGoalId}
-              onClick={() => setDetailGoal({ goal, term })}
-              onEdit={() => openEdit(goal, term)}
-              onDelete={() => handleDelete(term, goal.id)}
-              onToggle={() => handleToggleActive(goal.id, term)}
-              onArchive={() => handleArchive(goal.id, term)}
-              onMarkEmergencyFund={() => handleMarkAsEmergencyFund(goal.id, term)}
-            />
-          ))}
-          {allGoals.length === 0 && (
-            <div className="col-span-3 text-center py-16 text-secondary-400 text-sm">
-              {t('goals.emptyState')}
-            </div>
+          {isCurrentMonth && (
+            <>
+              <div className="flex items-center gap-0.5 bg-secondary-100 dark:bg-secondary-700 rounded-lg p-1">
+                <button
+                  onClick={() => setView('cards')}
+                  title={t('goals.viewCards')}
+                  className={`p-1.5 rounded-md transition-colors ${
+                    view === 'cards' ? 'bg-white dark:bg-secondary-600 shadow-sm text-secondary-900 dark:text-white' : 'text-secondary-400 hover:text-secondary-600 dark:hover:text-secondary-200'
+                  }`}
+                >
+                  <LayoutGrid size={16} />
+                </button>
+                <button
+                  onClick={() => setView('kanban')}
+                  title={t('goals.viewKanban')}
+                  className={`p-1.5 rounded-md transition-colors ${
+                    view === 'kanban' ? 'bg-white dark:bg-secondary-600 shadow-sm text-secondary-900 dark:text-white' : 'text-secondary-400 hover:text-secondary-600 dark:hover:text-secondary-200'
+                  }`}
+                >
+                  <Columns size={16} />
+                </button>
+              </div>
+              <button
+                onClick={() => openCreate('short')}
+                className="flex items-center gap-2 px-4 py-2.5 bg-primary-600 text-white rounded-xl text-sm font-medium hover:bg-primary-700 transition-colors shadow-sm"
+              >
+                <Plus size={16} />
+                {t('goals.newGoal')}
+              </button>
+            </>
           )}
         </div>
-      )}
+      </div>
 
-      {/* Kanban view */}
-      {view === 'kanban' && (
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCorners}
-          onDragStart={handleDragStart}
-          onDragOver={handleDragOver}
-          onDragEnd={handleDragEnd}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {TERMS.map((term) => (
-              <GoalColumn
-                key={term}
-                term={term}
-                goals={columns[term]}
-                isOver={overColumn === term}
-                newGoalId={newGoalId}
-                onAdd={() => openCreate(term)}
-                onEdit={(goal) => openEdit(goal, term)}
-                onDelete={(id) => handleDelete(term, id)}
-                onToggle={(id) => handleToggleActive(id, term)}
-                onArchive={(id) => handleArchive(id, term)}
-                onDetail={(goal) => setDetailGoal({ goal, term })}
-                onMarkEmergencyFund={(id) => handleMarkAsEmergencyFund(id, term)}
-              />
-            ))}
-          </div>
-
-          <DragOverlay dropAnimation={{ duration: 150, easing: 'ease' }}>
-            {activeItem && (
-              <GoalCardOverlay goal={activeItem.goal} term={activeItem.term} />
-            )}
-          </DragOverlay>
-        </DndContext>
-      )}
-
-      {/* Archived goals section */}
-      <div className="border border-secondary-200 dark:border-secondary-700 rounded-xl overflow-hidden">
+      {/* Month navigation */}
+      <div className="flex items-center gap-2">
         <button
-          onClick={toggleArchived}
-          className="w-full flex items-center justify-between px-4 py-3 bg-secondary-50 dark:bg-secondary-800 hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors text-sm font-medium text-secondary-600 dark:text-secondary-300"
+          onClick={() => setSelectedMonth(prevMonthYear(selectedMonth))}
+          className="p-1.5 rounded-lg hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors"
         >
-          <span className="flex items-center gap-2">
-            <Archive size={15} />
-            Objetivos archivados
-          </span>
-          {showArchived ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+          <ChevronLeft size={16} className="text-secondary-500" />
         </button>
-        {showArchived && (
-          <div className="divide-y divide-secondary-100 dark:divide-secondary-700">
-            {archivedGoals.length === 0 ? (
-              <p className="text-xs text-secondary-400 text-center py-6">No hay objetivos archivados</p>
-            ) : (
-              archivedGoals.map(goal => (
-                <div key={goal.id} className="flex items-center justify-between px-4 py-3 bg-white dark:bg-secondary-800">
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-secondary-700 dark:text-secondary-300 truncate">{goal.title}</p>
-                    {goal.description && (
-                      <p className="text-xs text-secondary-400 truncate">{goal.description}</p>
-                    )}
-                  </div>
-                  <button
-                    onClick={() => handleUnarchive(goal.id)}
-                    title="Restaurar objetivo"
-                    className="ml-3 flex items-center gap-1.5 shrink-0 text-xs font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors"
-                  >
-                    <RotateCcw size={13} />
-                    Restaurar
-                  </button>
+        <span className="text-sm font-semibold text-secondary-700 dark:text-secondary-300 w-44 text-center capitalize">
+          {monthLabel(selectedMonth)}
+        </span>
+        <button
+          onClick={() => setSelectedMonth(nextMonthYear(selectedMonth))}
+          disabled={selectedMonth >= currentMonthYear()}
+          className="p-1.5 rounded-lg hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+        >
+          <ChevronRight size={16} className="text-secondary-500" />
+        </button>
+        {!isCurrentMonth && (
+          <button
+            onClick={() => setSelectedMonth(currentMonthYear())}
+            className="ml-2 text-xs font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 transition-colors"
+          >
+            Ir a hoy
+          </button>
+        )}
+      </div>
+
+      {/* Past month: history view */}
+      {!isCurrentMonth && (
+        <GoalHistoryView
+          monthYear={selectedMonth}
+          onMonthYearChange={setSelectedMonth}
+          hideNavigation
+        />
+      )}
+
+      {/* Current month: full CRUD UI */}
+      {isCurrentMonth && (
+        <>
+          {/* Cards view */}
+          {view === 'cards' && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {allGoals.map(({ goal, term }) => (
+                <GoalProgressCard
+                  key={goal.id}
+                  goal={goal}
+                  term={term}
+                  isNew={goal.id === newGoalId}
+                  onClick={() => setDetailGoal({ goal, term })}
+                  onEdit={() => openEdit(goal, term)}
+                  onDelete={() => handleDelete(term, goal.id)}
+                  onToggle={() => handleToggleActive(goal.id, term)}
+                  onArchive={() => handleArchive(goal.id, term)}
+                  onMarkEmergencyFund={() => handleMarkAsEmergencyFund(goal.id, term)}
+                />
+              ))}
+              {allGoals.length === 0 && (
+                <div className="col-span-3 text-center py-16 text-secondary-400 text-sm">
+                  {t('goals.emptyState')}
                 </div>
-              ))
+              )}
+            </div>
+          )}
+
+          {/* Kanban view */}
+          {view === 'kanban' && (
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCorners}
+              onDragStart={handleDragStart}
+              onDragOver={handleDragOver}
+              onDragEnd={handleDragEnd}
+            >
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                {TERMS.map((term) => (
+                  <GoalColumn
+                    key={term}
+                    term={term}
+                    goals={columns[term]}
+                    isOver={overColumn === term}
+                    newGoalId={newGoalId}
+                    onAdd={() => openCreate(term)}
+                    onEdit={(goal) => openEdit(goal, term)}
+                    onDelete={(id) => handleDelete(term, id)}
+                    onToggle={(id) => handleToggleActive(id, term)}
+                    onArchive={(id) => handleArchive(id, term)}
+                    onDetail={(goal) => setDetailGoal({ goal, term })}
+                    onMarkEmergencyFund={(id) => handleMarkAsEmergencyFund(id, term)}
+                  />
+                ))}
+              </div>
+
+              <DragOverlay dropAnimation={{ duration: 150, easing: 'ease' }}>
+                {activeItem && (
+                  <GoalCardOverlay goal={activeItem.goal} term={activeItem.term} />
+                )}
+              </DragOverlay>
+            </DndContext>
+          )}
+
+          {/* Archived goals section */}
+          <div className="border border-secondary-200 dark:border-secondary-700 rounded-xl overflow-hidden">
+            <button
+              onClick={toggleArchived}
+              className="w-full flex items-center justify-between px-4 py-3 bg-secondary-50 dark:bg-secondary-800 hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors text-sm font-medium text-secondary-600 dark:text-secondary-300"
+            >
+              <span className="flex items-center gap-2">
+                <Archive size={15} />
+                Objetivos archivados
+              </span>
+              {showArchived ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+            </button>
+            {showArchived && (
+              <div className="divide-y divide-secondary-100 dark:divide-secondary-700">
+                {archivedGoals.length === 0 ? (
+                  <p className="text-xs text-secondary-400 text-center py-6">No hay objetivos archivados</p>
+                ) : (
+                  archivedGoals.map(goal => (
+                    <div key={goal.id} className="flex items-center justify-between px-4 py-3 bg-white dark:bg-secondary-800">
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-secondary-700 dark:text-secondary-300 truncate">{goal.title}</p>
+                        {goal.description && (
+                          <p className="text-xs text-secondary-400 truncate">{goal.description}</p>
+                        )}
+                      </div>
+                      <button
+                        onClick={() => handleUnarchive(goal.id)}
+                        title="Restaurar objetivo"
+                        className="ml-3 flex items-center gap-1.5 shrink-0 text-xs font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors"
+                      >
+                        <RotateCcw size={13} />
+                        Restaurar
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
             )}
           </div>
-        )}
-      </div>
-
-      {/* Histórico de aportes por mes */}
-      <div>
-        <button
-          onClick={() => setShowGoalHistory(prev => !prev)}
-          className="flex items-center gap-2 text-sm text-secondary-500 dark:text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-200 transition-colors"
-        >
-          {showGoalHistory ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-          Histórico de aportes por mes
-        </button>
-        {showGoalHistory && (
-          <div className="mt-3">
-            <GoalHistoryView />
-          </div>
-        )}
-      </div>
+        </>
+      )}
 
       {/* Detail modal */}
       {detailGoal && (

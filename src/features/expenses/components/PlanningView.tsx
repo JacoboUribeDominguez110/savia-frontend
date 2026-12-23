@@ -96,6 +96,25 @@ const PlanningView = () => {
     const deleteGoalFromPlanner = (id: string) =>
         setDeletedGoalKeys(prev => { const s = new Set(prev); s.add(id); try { localStorage.setItem(`savia_plan_deleted_goals_${monthYear}`, JSON.stringify([...s])) } catch {} return s })
 
+    const toggleAllBudgets = () => {
+        const anyHidden = budgets.some(b => hiddenKeys.has(getKey(b.type, b.id)))
+        const next = anyHidden ? new Set<string>() : new Set(budgets.map(b => getKey(b.type, b.id)))
+        setHiddenKeys(next)
+        try { localStorage.setItem(`savia_plan_hidden_budgets_${monthYear}`, JSON.stringify([...next])) } catch {}
+    }
+    const toggleAllDebts = () => {
+        const anyHidden = debts.some(d => hiddenDebtKeys.has(d.id))
+        const next = anyHidden ? new Set<string>() : new Set(debts.map(d => d.id))
+        setHiddenDebtKeys(next)
+        try { localStorage.setItem(`savia_plan_hidden_debts_${monthYear}`, JSON.stringify([...next])) } catch {}
+    }
+    const toggleAllGoals = () => {
+        const anyHidden = activeGoals.some(g => hiddenGoalKeys.has(g.id))
+        const next = anyHidden ? new Set<string>() : new Set(activeGoals.map(g => g.id))
+        setHiddenGoalKeys(next)
+        try { localStorage.setItem(`savia_plan_hidden_goals_${monthYear}`, JSON.stringify([...next])) } catch {}
+    }
+
     const toggleExpand = (key: string) =>
         setExpandedKeys(prev => { const s = new Set(prev); s.has(key) ? s.delete(key) : s.add(key); return s })
 
@@ -338,7 +357,14 @@ const PlanningView = () => {
 
                     <div className="bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-100 dark:border-secondary-700 overflow-hidden h-72 flex flex-col">
                         <div className="grid grid-cols-[1fr_auto_auto] text-xs font-medium text-secondary-500 dark:text-secondary-400 uppercase tracking-wide px-4 py-3 border-b border-secondary-100 dark:border-secondary-700 bg-secondary-50 dark:bg-secondary-700/50 shrink-0">
-                            <span>Presupuesto</span>
+                            <div className="flex items-center gap-2">
+                                <span>Presupuesto</span>
+                                {budgets.length > 0 && (
+                                    <button type="button" onClick={toggleAllBudgets} className="normal-case tracking-normal font-medium text-secondary-400 dark:text-secondary-500 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                                        {budgets.some(b => hiddenKeys.has(getKey(b.type, b.id))) ? 'Mostrar todos' : 'Ocultar todos'}
+                                    </button>
+                                )}
+                            </div>
                             <span className="text-right pr-6">Actual</span>
                             <span className="text-right">Próximo mes</span>
                         </div>
@@ -470,7 +496,12 @@ const PlanningView = () => {
                         <div className="bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-100 dark:border-secondary-700 overflow-hidden h-72 flex flex-col">
                             <div className="grid grid-cols-[auto_1fr_auto_auto] text-xs font-medium text-secondary-500 dark:text-secondary-400 uppercase tracking-wide px-4 py-3 border-b border-secondary-100 dark:border-secondary-700 bg-secondary-50 dark:bg-secondary-700/50 shrink-0">
                                 <span className="mr-3" />
-                                <span className="flex items-center gap-1.5"><CreditCard size={13} /> Deudas</span>
+                                <div className="flex items-center gap-2">
+                                    <span className="flex items-center gap-1.5"><CreditCard size={13} /> Deudas</span>
+                                    <button type="button" onClick={toggleAllDebts} className="normal-case tracking-normal font-medium text-secondary-400 dark:text-secondary-500 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                                        {debts.some(d => hiddenDebtKeys.has(d.id)) ? 'Mostrar todos' : 'Ocultar todos'}
+                                    </button>
+                                </div>
                                 <span className="text-right pr-6">Cuota base</span>
                                 <span className="text-right">Próximo mes</span>
                             </div>
@@ -529,7 +560,14 @@ const PlanningView = () => {
                         <div className="bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-100 dark:border-secondary-700 overflow-hidden h-72 flex flex-col">
                             <div className="grid grid-cols-[auto_1fr_auto_auto] text-xs font-medium text-secondary-500 dark:text-secondary-400 uppercase tracking-wide px-4 py-3 border-b border-secondary-100 dark:border-secondary-700 bg-secondary-50 dark:bg-secondary-700/50 shrink-0">
                                 <span className="mr-3" />
-                                <span className="flex items-center gap-1.5"><Target size={13} /> Objetivos</span>
+                                <div className="flex items-center gap-2">
+                                    <span className="flex items-center gap-1.5"><Target size={13} /> Objetivos</span>
+                                    {activeGoals.length > 0 && (
+                                        <button type="button" onClick={toggleAllGoals} className="normal-case tracking-normal font-medium text-secondary-400 dark:text-secondary-500 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                                            {activeGoals.some(g => hiddenGoalKeys.has(g.id)) ? 'Mostrar todos' : 'Ocultar todos'}
+                                        </button>
+                                    )}
+                                </div>
                                 <span className="text-right pr-6">Aporte base</span>
                                 <span className="text-right">Próximo mes</span>
                             </div>

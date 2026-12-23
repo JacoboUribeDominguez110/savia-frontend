@@ -35,8 +35,8 @@ const NotificationItem = ({ n }: { n: AppNotification }) => {
                 }
             </div>
             <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-secondary-800 truncate">{n.title}</p>
-                <p className="text-xs text-secondary-500 mt-0.5">{n.body}</p>
+                <p className="text-sm font-medium text-secondary-800 dark:text-secondary-100 truncate">{n.title}</p>
+                <p className="text-xs text-secondary-500 dark:text-secondary-400 mt-0.5">{n.body}</p>
             </div>
             <SeverityIcon severity={n.severity} />
         </div>

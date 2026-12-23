@@ -22,10 +22,18 @@ const monthLabel = (my: string): string => {
 
 const currentMonthYear = () => new Date().toISOString().slice(0, 7)
 
-const DebtHistoryView = () => {
+interface DebtHistoryViewProps {
+  monthYear?: string
+  onMonthYearChange?: (my: string) => void
+  hideNavigation?: boolean
+}
+
+const DebtHistoryView = ({ monthYear: externalMonth, onMonthYearChange, hideNavigation }: DebtHistoryViewProps = {}) => {
   const { formatCurrency } = useUserPreferences()
   const queryClient = useQueryClient()
-  const [monthYear, setMonthYear] = useState(() => prevMonth(currentMonthYear()))
+  const [internalMonth, setInternalMonth] = useState(() => prevMonth(currentMonthYear()))
+  const monthYear = externalMonth ?? internalMonth
+  const setMonthYear = onMonthYearChange ?? setInternalMonth
   const [items, setItems] = useState<DebtHistoryItem[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [overrides, setOverrides] = useState<Map<string, number>>(new Map())
@@ -77,26 +85,28 @@ const DebtHistoryView = () => {
       <div className="flex items-center justify-between px-4 py-3 border-b border-secondary-100 dark:border-secondary-700 bg-secondary-50 dark:bg-secondary-700/50">
         <div className="flex items-center gap-2">
           <History size={15} className="text-secondary-400" />
-          <span className="text-sm font-medium text-secondary-700 dark:text-secondary-300">Histórico de pagos</span>
+          <span className="text-sm font-medium text-secondary-700 dark:text-secondary-300">Pagos del mes</span>
         </div>
-        <div className="flex items-center gap-1">
-          <button
-            onClick={() => setMonthYear(prevMonth(monthYear))}
-            className="p-1.5 rounded-lg hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors"
-          >
-            <ChevronLeft size={15} className="text-secondary-500" />
-          </button>
-          <span className="text-sm font-medium text-secondary-700 dark:text-secondary-300 w-36 text-center capitalize">
-            {monthLabel(monthYear)}
-          </span>
-          <button
-            onClick={() => setMonthYear(nextMonth(monthYear))}
-            disabled={!canGoForward}
-            className="p-1.5 rounded-lg hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-          >
-            <ChevronRight size={15} className="text-secondary-500" />
-          </button>
-        </div>
+        {!hideNavigation && (
+          <div className="flex items-center gap-1">
+            <button
+              onClick={() => setMonthYear(prevMonth(monthYear))}
+              className="p-1.5 rounded-lg hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors"
+            >
+              <ChevronLeft size={15} className="text-secondary-500" />
+            </button>
+            <span className="text-sm font-medium text-secondary-700 dark:text-secondary-300 w-36 text-center capitalize">
+              {monthLabel(monthYear)}
+            </span>
+            <button
+              onClick={() => setMonthYear(nextMonth(monthYear))}
+              disabled={!canGoForward}
+              className="p-1.5 rounded-lg hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+            >
+              <ChevronRight size={15} className="text-secondary-500" />
+            </button>
+          </div>
+        )}
       </div>
 
       {isLoading ? (
