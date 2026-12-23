@@ -15,12 +15,11 @@ interface MonthlyComparisonProps {
 }
 
 const prevMonthOf = (period: TransactionPeriod): TransactionPeriod => {
-    if (typeof period === 'string' && period.startsWith('month:')) {
-        const [year, month] = period.slice(6).split('-').map(Number)
-        const d = new Date(year, month - 2, 1)
-        return `month:${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
-    }
-    return 'last_month'
+    const base = period.startsWith('month:') ? period.slice(6).split('-').map(Number) : null
+    const d = base
+        ? new Date(base[0], base[1] - 2, 1)
+        : new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)
+    return `month:${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
 }
 
 const MonthlyComparison = ({ defaultPeriod }: MonthlyComparisonProps) => {
