@@ -220,6 +220,7 @@
     "createPocket": "Create pocket",
     "noExpenses": "No expenses yet",
     "manage": "Manage",
+    "viewTransactions": "View transactions",
     "assignModal": {
       "title": "Manage expenses",
       "pocketLabel": "Pocket:",

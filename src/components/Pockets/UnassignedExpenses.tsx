@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Inbox, ChevronDown, ChevronUp, Calendar, TrendingUp, CreditCard } from 'lucide-react'
+import { Inbox, ChevronDown, ChevronUp, Calendar, TrendingUp, CreditCard, Target } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { usePocketExpenses } from '../../hooks/pockets/usePocketExpenses'
@@ -12,6 +12,7 @@ const GROUP_CONFIG = [
   { key: 'scheduled' as const, labelKey: 'pockets.assignModal.tabScheduled', Icon: Calendar, color: 'text-info', bg: 'bg-info/10' },
   { key: 'variable' as const, labelKey: 'pockets.assignModal.tabVariable', Icon: TrendingUp, color: 'text-accent-600', bg: 'bg-accent/10' },
   { key: 'debts' as const, labelKey: 'pockets.assignModal.tabDebts', Icon: CreditCard, color: 'text-red-500', bg: 'bg-red-50' },
+  { key: 'goals' as const, labelKey: 'pockets.assignModal.tabGoals', Icon: Target, color: 'text-violet-500', bg: 'bg-violet-50 dark:bg-violet-900/20' },
 ]
 
 interface GroupProps {
@@ -64,9 +65,12 @@ const UnassignedExpenses = ({ userId }: Props) => {
     scheduled: (allExpenses?.scheduled ?? []).filter(e => e.pocket_id === null),
     variable: (allExpenses?.variable ?? []).filter(e => e.pocket_id === null),
     debts: (allExpenses?.debts ?? []).filter(e => e.pocket_id === null),
+    goals: (allExpenses?.goals ?? []).filter(e => e.pocket_id === null),
   }
 
-  const totalUnassigned = unassigned.scheduled.length + unassigned.variable.length + unassigned.debts.length
+  const totalUnassigned =
+    unassigned.scheduled.length + unassigned.variable.length +
+    unassigned.debts.length + unassigned.goals.length
 
   if (totalUnassigned === 0) return null
 
@@ -83,7 +87,7 @@ const UnassignedExpenses = ({ userId }: Props) => {
           <div className="text-left">
             <p className="text-sm font-semibold text-secondary-900 dark:text-white">{t('pockets.unassigned.title')}</p>
             <p className="text-xs text-secondary-500 dark:text-secondary-400">
-              {totalUnassigned} gasto{totalUnassigned !== 1 ? 's' : ''} aún no asignado{totalUnassigned !== 1 ? 's' : ''}
+              {totalUnassigned} ítem{totalUnassigned !== 1 ? 's' : ''} aún no asignado{totalUnassigned !== 1 ? 's' : ''}
             </p>
           </div>
         </div>
@@ -98,7 +102,7 @@ const UnassignedExpenses = ({ userId }: Props) => {
       {expanded && (
         <div className="px-6 pb-5 pt-1 border-t border-secondary-100 dark:border-secondary-700">
           <p className="text-xs text-secondary-400 mb-4 mt-3">
-            Abre el modal "Gestionar" de un bolsillo para asignar estos gastos.
+            Abre el modal "Gestionar" de un bolsillo para asignar estos ítems.
           </p>
           {GROUP_CONFIG.map(({ key, labelKey, Icon, color, bg }) => (
             <Group

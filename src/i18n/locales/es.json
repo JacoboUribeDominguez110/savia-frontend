@@ -220,6 +220,7 @@
     "createPocket": "Crear bolsillo",
     "noExpenses": "Sin gastos aún",
     "manage": "Gestionar",
+    "viewTransactions": "Ver transacciones",
     "assignModal": {
       "title": "Gestionar gastos",
       "pocketLabel": "Bolsillo:",

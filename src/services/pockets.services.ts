@@ -8,7 +8,7 @@ export interface PocketExpenseItem {
   amount: number
   pocket_id: string | null
   pocket_name: string | null
-  type: 'scheduled' | 'variable' | 'debt'
+  type: 'scheduled' | 'variable' | 'debt' | 'goal'
 }
 
 export interface AllPocketExpenses {
