@@ -16,6 +16,7 @@ export interface Goal {
   isArchived?: boolean
   term?: GoalTerm
   pocketId?: string
+  startMonth?: string
 }
 
 export type GoalColumns = Record<GoalTerm, Goal[]>
@@ -40,6 +41,7 @@ const toGoal = (dto: ReturnType<typeof Object.assign>): Goal => ({
   isArchived: dto.is_archived ?? false,
   term: dto.term ?? undefined,
   pocketId: dto.pocket_id ?? undefined,
+  startMonth: dto.start_month ?? undefined,
 })
 
 export const useGoals = () => {
@@ -76,6 +78,7 @@ export const useGoals = () => {
         monthly_savings: data.monthlySavings ?? null,
         target_date: data.targetDate ?? null,
         term,
+        start_month: data.startMonth ?? null,
       })
       if (res.success) {
         const realGoal = toGoal(res.data)
@@ -114,6 +117,7 @@ export const useGoals = () => {
       monthly_savings: data.monthlySavings ?? null,
       target_date: data.targetDate ?? null,
       term,
+      start_month: data.startMonth ?? null,
     })
   }
 

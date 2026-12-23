@@ -904,6 +904,7 @@ const GoalForm = ({ initialData, initialTerm, onConfirm, onCancel }: GoalFormPro
   const [amount, setAmount] = useState(initialData?.amount?.toString() ?? '')
   const [monthlySavings, setMonthlySavings] = useState(initialData?.monthlySavings?.toString() ?? '')
   const [targetDate, setTargetDate] = useState(initialData?.targetDate ?? '')
+  const [startMonth, setStartMonth] = useState(initialData?.startMonth ?? '')
   const [term, setTerm] = useState<Term>(initialTerm)
 
   const parseOpt = (val: string) => {
@@ -919,6 +920,7 @@ const GoalForm = ({ initialData, initialTerm, onConfirm, onCancel }: GoalFormPro
       amount: parseOpt(amount),
       monthlySavings: parseOpt(monthlySavings),
       targetDate: targetDate || undefined,
+      startMonth: startMonth || undefined,
       isActive: initialData?.isActive ?? true,
       isEmergencyFund: initialData?.isEmergencyFund ?? false,
     }, term)
@@ -985,6 +987,10 @@ const GoalForm = ({ initialData, initialTerm, onConfirm, onCancel }: GoalFormPro
           <div>
             <label className="block text-xs font-medium text-secondary-600 dark:text-secondary-300 mb-1.5">{t('goals.form.targetDate')}</label>
             <input type="month" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} className={inputClass} />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-secondary-600 dark:text-secondary-300 mb-1.5">Mes de inicio (opcional)</label>
+            <input type="month" value={startMonth} onChange={(e) => setStartMonth(e.target.value)} className={inputClass} />
           </div>
         </div>
       </div>

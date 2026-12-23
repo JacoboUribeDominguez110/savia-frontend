@@ -65,6 +65,7 @@ export const useDebts = () => {
       start_date: debt.start_date || undefined,
       end_date: debt.end_date || undefined,
       due_date: debt.due_date || undefined,
+      start_month: debt.start_month ?? null,
     }
     const res = await apiCreateDebt(payload)
     if (res.success) {
@@ -88,6 +89,7 @@ export const useDebts = () => {
       start_date: debt.start_date || undefined,
       end_date: debt.end_date || undefined,
       due_date: debt.due_date || undefined,
+      start_month: debt.start_month ?? null,
     }
     const res = await apiUpdateDebt(id, payload)
     if (res.success) {

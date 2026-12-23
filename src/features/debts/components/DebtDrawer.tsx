@@ -31,6 +31,7 @@ interface DebtForm {
     name: string; creditor_name: string; original_value: string; current_value: string
     interest_rate: string; payment_frequency: PaymentFrequency; start_date: string
     end_date: string; due_date: string; category: DebtCategory; monthly_payment: string
+    start_month: string
 }
 
 interface OwedForm {
@@ -43,7 +44,7 @@ interface CalcForm { principal: string; ea: string; months: string }
 
 const emptyDebt: DebtForm = {
     name: '', creditor_name: '', original_value: '', current_value: '', interest_rate: '',
-    payment_frequency: 'monthly', start_date: '', end_date: '', due_date: '', category: 'personal', monthly_payment: '',
+    payment_frequency: 'monthly', start_date: '', end_date: '', due_date: '', category: 'personal', monthly_payment: '', start_month: '',
 }
 
 const emptyOwed = (direction: 'lent' | 'borrowed' = 'lent'): OwedForm => ({
@@ -76,6 +77,7 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
                 interest_rate: String(d.interest_rate), payment_frequency: d.payment_frequency,
                 start_date: d.start_date ?? '', end_date: d.end_date ?? '',
                 due_date: String(d.due_date), category: d.category, monthly_payment: String(d.monthly_payment),
+                start_month: d.start_month ?? '',
             })
         } else if (drawer.type === 'owed' && drawer.mode === 'edit') {
             const o = drawer.item
@@ -137,6 +139,7 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
             due_date: parseInt(debtForm.due_date) || 1,
             category: debtForm.category,
             monthly_payment: parseFloat(debtForm.monthly_payment) || 0,
+            start_month: debtForm.start_month || null,
         })
     }
 
@@ -280,6 +283,10 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
                                         <div>
                                             <Label>Fecha fin</Label>
                                             <DatePicker value={debtForm.end_date} onChange={v => setDebtForm(p => ({ ...p, end_date: v }))} />
+                                        </div>
+                                        <div className="col-span-2">
+                                            <Label>Mes de inicio en historial (opcional)</Label>
+                                            <Input type="month" value={debtForm.start_month} onChange={df('start_month')} />
                                         </div>
                                     </>
                                 )}

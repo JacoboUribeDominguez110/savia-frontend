@@ -22,6 +22,7 @@ export interface Debt {
     start_date: string | null
     end_date: string | null
     due_date: number | null
+    start_month?: string | null
     category: DebtCategory
     is_archived?: boolean
     linked_transactions?: DebtTransaction[]

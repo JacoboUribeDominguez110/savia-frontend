@@ -19,6 +19,7 @@ export interface CreateDebtPayload {
   start_date?: string
   end_date?: string
   due_date?: number
+  start_month?: string | null
 }
 
 export interface UpdateDebtPayload extends Partial<CreateDebtPayload> {

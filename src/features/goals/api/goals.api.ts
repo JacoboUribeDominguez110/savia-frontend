@@ -20,6 +20,7 @@ export interface GoalDto {
   is_emergency_fund: boolean
   is_archived: boolean
   pocket_id: string | null
+  start_month?: string | null
   created_at: string
   updated_at: string
 }
@@ -41,6 +42,7 @@ export interface CreateGoalPayload {
   monthly_savings?: number | null
   target_date?: string | null
   term: GoalTerm
+  start_month?: string | null
 }
 
 export interface UpdateGoalPayload {
@@ -54,6 +56,7 @@ export interface UpdateGoalPayload {
   is_active?: boolean
   is_archived?: boolean
   pocket_id?: string | null
+  start_month?: string | null
 }
 
 export const fetchGoals = () =>
