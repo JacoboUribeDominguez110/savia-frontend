@@ -43,10 +43,18 @@ const Transactions = () => {
     })
     const [period, setPeriod] = useState<TransactionPeriod>(() => {
         if (searchParams.has('goal_id') || searchParams.has('date')) return 'all_time'
+        try {
+            const saved = sessionStorage.getItem('savia_tx_period') as TransactionPeriod
+            if (saved) return saved
+        } catch { /* noop */ }
         const now = new Date()
         return `month:${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
     })
-    const [budgetFilter, setBudgetFilter] = useState<string>(() => searchParams.get('budget_id') ?? '')
+    const [budgetFilter, setBudgetFilter] = useState<string>(() => {
+        const fromUrl = searchParams.get('budget_id')
+        if (fromUrl !== null) return fromUrl
+        try { return sessionStorage.getItem('savia_tx_budget') ?? '' } catch { return '' }
+    })
     const [goalFilter, setGoalFilter] = useState<string>(() => searchParams.get('goal_id') ?? '')
     const [dateFilter, setDateFilter] = useState<string>(() => searchParams.get('date') ?? '')
     const [tcOnly, setTcOnly] = useState(false)
@@ -64,10 +72,24 @@ const Transactions = () => {
         try { sessionStorage.setItem(TAB_KEY, activeTab) } catch { /* noop */ }
     }, [activeTab])
 
+    useEffect(() => {
+        try { sessionStorage.setItem('savia_tx_period', period) } catch { /* noop */ }
+    }, [period])
+
+    useEffect(() => {
+        try { sessionStorage.setItem('savia_tx_budget', budgetFilter) } catch { /* noop */ }
+    }, [budgetFilter])
+
     const clearDeepFilter = (key: 'goal_id' | 'date' | 'budget_id') => {
         setSearchParams(prev => { prev.delete(key); return prev })
         if (key === 'goal_id') setGoalFilter('')
-        if (key === 'date') { setDateFilter(''); const n = new Date(); setPeriod(`month:${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}`) }
+        if (key === 'date') {
+            setDateFilter('')
+            const n = new Date()
+            const newPeriod = `month:${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}` as TransactionPeriod
+            setPeriod(newPeriod)
+            try { sessionStorage.setItem('savia_tx_period', newPeriod) } catch { /* noop */ }
+        }
         if (key === 'budget_id') setBudgetFilter('')
     }
 
@@ -414,7 +436,7 @@ const Transactions = () => {
                 <CreateEventModal
                     transactions={selectedTransactions}
                     onClose={() => setShowCreateEvent(false)}
-                    onCreated={exitSelectionMode}
+                    onCreated={() => { exitSelectionMode(); refetch() }}
                 />
             )}
         </div>

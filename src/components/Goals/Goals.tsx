@@ -23,7 +23,7 @@ import {
 import { CSS } from '@dnd-kit/utilities'
 import {
   GripVertical, Plus, Edit2, Trash2, Target, Clock, Compass,
-  LayoutGrid, Columns, TrendingUp, TrendingDown, Minus, CheckCircle2, Power, Shield, ArrowRight, Archive, RotateCcw, ChevronDown, ChevronUp, ChevronLeft, ChevronRight,
+  LayoutGrid, Columns, TrendingUp, TrendingDown, Minus, CheckCircle2, Power, Shield, ArrowRight, Archive, RotateCcw, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Lightbulb, X,
 } from 'lucide-react'
 import {
   LineChart,
@@ -40,6 +40,7 @@ import Modal from '../shared/modal/Modal'
 import { useUserPreferences } from '../../features/profile/context/UserPreferencesContext'
 import { useGoals } from '../../features/goals/hooks/useGoals'
 import type { Goal } from '../../features/goals/hooks/useGoals'
+import type { GoalTerm } from '../../features/goals/api/goals.api'
 import GoalHistoryView from './GoalHistoryView'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -1038,7 +1039,7 @@ const monthLabel = (my: string): string => {
 const Goals = () => {
   const { t } = useTranslation()
   const { formatCurrency } = useUserPreferences()
-  const { columns, setColumns, isLoading: goalsLoading, archivedGoals, loadArchived, handleCreate, handleUpdate, handleDelete: deleteGoal, handleTermChange, handleToggleActive, handleArchive, handleUnarchive, handleMarkAsEmergencyFund } = useGoals()
+  const { columns, setColumns, isLoading: goalsLoading, archivedGoals, loadArchived, handleCreate, handleUpdate, handleDelete: deleteGoal, handleTermChange, handleToggleActive, handleArchive, handleUnarchive, handleMarkAsEmergencyFund, ideas, ideasLoading, handleCreateIdea, handleDeleteIdea, handleConvertIdeaToGoal } = useGoals()
   const [view, setView] = useState<ViewMode>('cards')
   const [showArchived, setShowArchived] = useState(false)
   const [selectedMonth, setSelectedMonth] = useState(currentMonthYear)
@@ -1050,6 +1051,10 @@ const Goals = () => {
   const [editingGoal, setEditingGoal] = useState<{ goal: Goal; term: Term } | null>(null)
   const [detailGoal, setDetailGoal] = useState<{ goal: Goal; term: Term } | null>(null)
   const [newGoalId, setNewGoalId] = useState<string | null>(null)
+  const [showIdeaForm, setShowIdeaForm] = useState(false)
+  const [newIdeaTitle, setNewIdeaTitle] = useState('')
+  const [newIdeaAmount, setNewIdeaAmount] = useState('')
+  const [convertingIdea, setConvertingIdea] = useState<string | null>(null)
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
@@ -1361,6 +1366,148 @@ const Goals = () => {
           </div>
         </>
       )}
+
+      {/* Ideas section */}
+      <div className="border border-secondary-200 dark:border-secondary-700 rounded-2xl bg-white dark:bg-secondary-800 overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-secondary-100 dark:border-secondary-700">
+          <div className="flex items-center gap-2">
+            <Lightbulb size={16} className="text-amber-500" />
+            <h2 className="text-base font-semibold text-secondary-900 dark:text-white">Ideas</h2>
+            {ideas.length > 0 && (
+              <span className="text-xs text-secondary-400 dark:text-secondary-500 font-medium">({ideas.length})</span>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowIdeaForm(v => !v)}
+            className="flex items-center gap-1.5 text-xs text-primary-600 dark:text-primary-400 hover:text-primary-700 transition-colors font-medium"
+          >
+            <Plus size={13} />
+            Nueva idea
+          </button>
+        </div>
+
+        {showIdeaForm && (
+          <div className="px-5 py-3 border-b border-secondary-100 dark:border-secondary-700 bg-secondary-50 dark:bg-secondary-700/30">
+            <div className="flex gap-2">
+              <input
+                type="text"
+                placeholder="¿En qué invertirías?"
+                value={newIdeaTitle}
+                onChange={e => setNewIdeaTitle(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' && newIdeaTitle.trim()) {
+                    handleCreateIdea(newIdeaTitle.trim(), newIdeaAmount ? parseFloat(newIdeaAmount) : null)
+                    setNewIdeaTitle('')
+                    setNewIdeaAmount('')
+                    setShowIdeaForm(false)
+                  }
+                }}
+                autoFocus
+                className="flex-1 px-3 py-2 text-sm border border-secondary-200 dark:border-secondary-600 rounded-lg bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+              />
+              <div className="relative">
+                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-secondary-400 text-sm">$</span>
+                <input
+                  type="number"
+                  placeholder="Monto"
+                  value={newIdeaAmount}
+                  onChange={e => setNewIdeaAmount(e.target.value)}
+                  className="w-28 pl-6 pr-3 py-2 text-sm border border-secondary-200 dark:border-secondary-600 rounded-lg bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (newIdeaTitle.trim()) {
+                    handleCreateIdea(newIdeaTitle.trim(), newIdeaAmount ? parseFloat(newIdeaAmount) : null)
+                    setNewIdeaTitle('')
+                    setNewIdeaAmount('')
+                    setShowIdeaForm(false)
+                  }
+                }}
+                disabled={!newIdeaTitle.trim()}
+                className="px-3 py-2 text-xs font-medium bg-primary-500 text-white rounded-lg hover:bg-primary-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              >
+                Guardar
+              </button>
+              <button
+                type="button"
+                onClick={() => { setShowIdeaForm(false); setNewIdeaTitle(''); setNewIdeaAmount('') }}
+                className="px-3 py-2 text-xs text-secondary-400 hover:text-secondary-600 transition-colors"
+              >
+                Cancelar
+              </button>
+            </div>
+          </div>
+        )}
+
+        {ideasLoading ? (
+          <div className="py-8 flex justify-center">
+            <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-primary-500" />
+          </div>
+        ) : ideas.length === 0 ? (
+          <div className="py-8 text-center text-sm text-secondary-400 dark:text-secondary-500">
+            Sin ideas aún. ¡Anota en qué te gustaría invertir!
+          </div>
+        ) : (
+          <ul className="divide-y divide-secondary-50 dark:divide-secondary-700">
+            {ideas.map(idea => (
+              <li key={idea.id} className="flex items-center gap-3 px-5 py-3">
+                <Lightbulb size={14} className="text-amber-400 shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-secondary-800 dark:text-secondary-200 truncate">{idea.title}</p>
+                  {idea.amount && (
+                    <p className="text-xs text-secondary-400 dark:text-secondary-500">{formatCurrency(idea.amount)}</p>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  {convertingIdea === idea.id ? (
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs text-secondary-500">Término:</span>
+                      {(['short', 'medium', 'long'] as GoalTerm[]).map(term => (
+                        <button
+                          key={term}
+                          type="button"
+                          onClick={() => { handleConvertIdeaToGoal(idea.id, term); setConvertingIdea(null) }}
+                          className="text-xs px-2 py-1 rounded-lg border border-secondary-200 dark:border-secondary-600 hover:border-primary-400 hover:text-primary-600 transition-colors text-secondary-600 dark:text-secondary-300"
+                        >
+                          {term === 'short' ? 'Corto' : term === 'medium' ? 'Medio' : 'Largo'}
+                        </button>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={() => setConvertingIdea(null)}
+                        className="text-secondary-400 hover:text-secondary-600 transition-colors ml-1"
+                      >
+                        <X size={12} />
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setConvertingIdea(idea.id)}
+                        title="Convertir en objetivo"
+                        className="text-secondary-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+                      >
+                        <ArrowRight size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteIdea(idea.id)}
+                        className="text-secondary-300 hover:text-red-500 transition-colors"
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
 
       {/* Detail modal */}
       {detailGoal && (

@@ -8,6 +8,7 @@ import { useTransactionDetail } from '../hooks/useTransactionDetail'
 import { useEvents } from '../../events/hooks/useEvents'
 import { addTransactionToEvent, removeTransactionFromEvent } from '../../events/api/events.api'
 import { useReimbursements } from '../hooks/useReimbursements'
+import { useIncomeReimbursements } from '../hooks/useIncomeReimbursements'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import SplitTransactionModal from './SplitTransactionModal'
 
@@ -107,6 +108,99 @@ const ReimbursementsSection = ({ expenseId, expenseValue }: ReimbursementsSectio
                                                 <p className="text-[10px] text-secondary-400 dark:text-secondary-500">{income.date}</p>
                                             </div>
                                             <span className="text-xs font-semibold text-primary-600 dark:text-primary-400 shrink-0 ml-2">{formatCurrency(income.value)}</span>
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                            <button
+                                type="button"
+                                onClick={() => setShowPicker(false)}
+                                className="text-xs text-secondary-400 hover:text-secondary-600 transition-colors"
+                            >
+                                Cancelar
+                            </button>
+                        </div>
+                    )}
+                </>
+            )}
+        </div>
+    )
+}
+
+const IncomeReimbursementsSection = ({ incomeId }: { incomeId: string }) => {
+    const { formatCurrency } = useUserPreferences()
+    const { linkedExpenses, linkableExpenses, isLoading, isLoadingLinkable, link, unlink } = useIncomeReimbursements(incomeId)
+    const [showPicker, setShowPicker] = useState(false)
+
+    return (
+        <div className="border border-secondary-100 dark:border-secondary-600 rounded-xl p-4 space-y-3">
+            <div className="flex items-center gap-2">
+                <ArrowDownLeft size={15} className="text-secondary-400 dark:text-secondary-500 shrink-0" />
+                <span className="text-sm font-medium text-secondary-700 dark:text-secondary-300">Reembolsa</span>
+            </div>
+
+            {isLoading ? (
+                <div className="flex justify-center py-2">
+                    <Loader2 size={16} className="animate-spin text-secondary-400" />
+                </div>
+            ) : (
+                <>
+                    {linkedExpenses.length > 0 && (
+                        <div className="space-y-1.5">
+                            {linkedExpenses.map(e => (
+                                <div key={e.expense_id} className="flex items-center justify-between py-1 px-2 bg-primary-50 dark:bg-primary-900/10 rounded-lg">
+                                    <div className="min-w-0">
+                                        <p className="text-xs font-medium text-secondary-800 dark:text-secondary-200 truncate">{e.display_name ?? e.name}</p>
+                                        <p className="text-[10px] text-secondary-400 dark:text-secondary-500">{e.date}</p>
+                                    </div>
+                                    <div className="flex items-center gap-2 shrink-0 ml-2">
+                                        <span className="text-xs font-semibold text-primary-600 dark:text-primary-400">{formatCurrency(e.value)}</span>
+                                        <button
+                                            type="button"
+                                            onClick={() => unlink.mutate(e.expense_id)}
+                                            disabled={unlink.isPending}
+                                            className="text-red-400 hover:text-red-600 transition-colors disabled:opacity-40"
+                                        >
+                                            <X size={12} />
+                                        </button>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+
+                    {!showPicker ? (
+                        <button
+                            type="button"
+                            onClick={() => setShowPicker(true)}
+                            className="flex items-center gap-1.5 text-xs text-primary-600 dark:text-primary-400 hover:text-primary-700 transition-colors"
+                        >
+                            <Plus size={12} />
+                            Vincular a un gasto
+                        </button>
+                    ) : (
+                        <div className="space-y-2">
+                            {isLoadingLinkable ? (
+                                <div className="flex justify-center py-2">
+                                    <Loader2 size={14} className="animate-spin text-secondary-400" />
+                                </div>
+                            ) : linkableExpenses.length === 0 ? (
+                                <p className="text-xs text-secondary-400 dark:text-secondary-500 text-center py-1">Sin gastos disponibles</p>
+                            ) : (
+                                <div className="max-h-40 overflow-y-auto space-y-1 pr-0.5">
+                                    {linkableExpenses.map(expense => (
+                                        <button
+                                            key={expense.id}
+                                            type="button"
+                                            onClick={() => { link.mutate(expense.id); setShowPicker(false) }}
+                                            disabled={link.isPending}
+                                            className="w-full flex items-center justify-between px-3 py-2 rounded-lg border border-secondary-100 dark:border-secondary-600 hover:border-primary-300 hover:bg-primary-50 dark:hover:bg-primary-900/10 transition-colors text-left disabled:opacity-40"
+                                        >
+                                            <div className="min-w-0">
+                                                <p className="text-xs font-medium text-secondary-800 dark:text-secondary-200 truncate">{expense.display_name ?? expense.name}</p>
+                                                <p className="text-[10px] text-secondary-400 dark:text-secondary-500">{expense.date}</p>
+                                            </div>
+                                            <span className="text-xs font-semibold text-primary-600 dark:text-primary-400 shrink-0 ml-2">{formatCurrency(expense.value)}</span>
                                         </button>
                                     ))}
                                 </div>
@@ -340,6 +434,9 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
                             )}
                         </div>
                     )}
+                    {transaction.type === 'income' && (
+                        <IncomeReimbursementsSection incomeId={transaction.id} />
+                    )}
                 </div>
             </Modal>
         )
@@ -442,7 +539,7 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
                     />
                 </div>
 
-                {(transaction.type === 'expense' || (transaction.type === 'income' && pendingLentItems.length > 0)) && (
+                {(transaction.type === 'expense' || transaction.type === 'income') && (
                     <button type="button" onClick={() => setAdvancedView(true)}
                         className="w-full flex items-center justify-between px-4 py-2.5 border border-secondary-100 dark:border-secondary-700 rounded-xl hover:bg-secondary-50 dark:hover:bg-secondary-700/50 transition-colors text-sm text-secondary-600 dark:text-secondary-300">
                         <div className="flex items-center gap-2">

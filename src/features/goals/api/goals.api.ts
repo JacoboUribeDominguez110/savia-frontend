@@ -19,6 +19,7 @@ export interface GoalDto {
   is_active: boolean
   is_emergency_fund: boolean
   is_archived: boolean
+  is_idea?: boolean
   pocket_id: string | null
   start_month?: string | null
   created_at: string
@@ -43,6 +44,7 @@ export interface CreateGoalPayload {
   target_date?: string | null
   term: GoalTerm
   start_month?: string | null
+  is_idea?: boolean
 }
 
 export interface UpdateGoalPayload {
@@ -55,6 +57,7 @@ export interface UpdateGoalPayload {
   term?: GoalTerm
   is_active?: boolean
   is_archived?: boolean
+  is_idea?: boolean
   pocket_id?: string | null
   start_month?: string | null
 }
@@ -82,3 +85,6 @@ export const markGoalAsEmergencyFund = (id: string) =>
 
 export const unmarkGoalAsEmergencyFund = () =>
   webServices.SetData<ApiResponse<void>>({ endpoint: '/api/goals/emergency-fund', method: 'DELETE', data: {} })
+
+export const fetchGoalIdeas = () =>
+  webServices.GetData<ApiResponse<GoalDto[]>>({ endpoint: '/api/goals/ideas' })

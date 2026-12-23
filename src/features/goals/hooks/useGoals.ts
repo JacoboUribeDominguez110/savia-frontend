@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { fetchGoals, fetchArchivedGoals, createGoal as apiCreate, updateGoal as apiUpdate, deleteGoal as apiDelete, markGoalAsEmergencyFund as apiMark, unmarkGoalAsEmergencyFund as apiUnmark } from '../api/goals.api'
+import { fetchGoals, fetchArchivedGoals, fetchGoalIdeas, createGoal as apiCreate, updateGoal as apiUpdate, deleteGoal as apiDelete, markGoalAsEmergencyFund as apiMark, unmarkGoalAsEmergencyFund as apiUnmark } from '../api/goals.api'
 import type { GoalTerm } from '../api/goals.api'
 
 export interface Goal {
@@ -14,6 +14,7 @@ export interface Goal {
   isActive: boolean
   isEmergencyFund: boolean
   isArchived?: boolean
+  isIdea?: boolean
   term?: GoalTerm
   pocketId?: string
   startMonth?: string
@@ -39,6 +40,7 @@ const toGoal = (dto: ReturnType<typeof Object.assign>): Goal => ({
   isActive: dto.is_active ?? true,
   isEmergencyFund: dto.is_emergency_fund ?? false,
   isArchived: dto.is_archived ?? false,
+  isIdea: dto.is_idea ?? false,
   term: dto.term ?? undefined,
   pocketId: dto.pocket_id ?? undefined,
   startMonth: dto.start_month ?? undefined,
@@ -47,6 +49,7 @@ const toGoal = (dto: ReturnType<typeof Object.assign>): Goal => ({
 export const useGoals = () => {
   const [columns, setColumns] = useState<GoalColumns>(EMPTY)
   const [archivedGoals, setArchivedGoals] = useState<Goal[]>([])
+  const [ideas, setIdeas] = useState<Goal[]>([])
   const queryClient = useQueryClient()
 
   const { data: rawGoals, isLoading } = useQuery({
@@ -61,6 +64,17 @@ export const useGoals = () => {
     for (const g of rawGoals) grouped[g.term as GoalTerm].push(toGoal(g))
     setColumns(grouped)
   }, [rawGoals])
+
+  const { data: rawIdeas, isLoading: ideasLoading } = useQuery({
+    queryKey: ['goal-ideas'],
+    queryFn: () => fetchGoalIdeas().then(r => r.data),
+    staleTime: 30_000,
+  })
+
+  useEffect(() => {
+    if (!Array.isArray(rawIdeas)) return
+    setIdeas(rawIdeas.map(toGoal))
+  }, [rawIdeas])
 
   const invalidateGoalsCache = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: ['goals'] })
@@ -192,5 +206,35 @@ export const useGoals = () => {
     await apiUnmark()
   }
 
-  return { columns, setColumns, isLoading, archivedGoals, loadArchived, handleCreate, handleUpdate, handleDelete, handleTermChange, handleToggleActive, handleArchive, handleUnarchive, handleMarkAsEmergencyFund, handleUnmarkEmergencyFund }
+  const handleCreateIdea = async (title: string, amount?: number | null) => {
+    const tempId = `temp-${Date.now()}`
+    const tempIdea: Goal = { id: tempId, title, amount: amount ?? undefined, isActive: false, isEmergencyFund: false, isIdea: true }
+    setIdeas(prev => [tempIdea, ...prev])
+    try {
+      const res = await apiCreate({ title, amount: amount ?? null, term: 'short', is_idea: true })
+      if (res.success) {
+        const realIdea = toGoal(res.data)
+        setIdeas(prev => prev.map(i => i.id === tempId ? realIdea : i))
+      } else {
+        setIdeas(prev => prev.filter(i => i.id !== tempId))
+      }
+    } catch {
+      setIdeas(prev => prev.filter(i => i.id !== tempId))
+    }
+  }
+
+  const handleDeleteIdea = async (id: string) => {
+    setIdeas(prev => prev.filter(i => i.id !== id))
+    await apiDelete(id)
+  }
+
+  const handleConvertIdeaToGoal = async (id: string, term: GoalTerm) => {
+    const idea = ideas.find(i => i.id === id)
+    if (!idea) return
+    setIdeas(prev => prev.filter(i => i.id !== id))
+    await apiUpdate(id, { is_idea: false, is_active: true, term })
+    invalidateGoalsCache()
+  }
+
+  return { columns, setColumns, isLoading, archivedGoals, loadArchived, handleCreate, handleUpdate, handleDelete, handleTermChange, handleToggleActive, handleArchive, handleUnarchive, handleMarkAsEmergencyFund, handleUnmarkEmergencyFund, ideas, ideasLoading, handleCreateIdea, handleDeleteIdea, handleConvertIdeaToGoal }
 }

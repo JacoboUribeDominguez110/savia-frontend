@@ -203,6 +203,19 @@ export const unlinkReimbursement = (expenseId: string, incomeId: string, userId:
         data: { user_id: userId },
     })
 
+export interface LinkedExpenseItem {
+    expense_id: string
+    name: string
+    display_name?: string | null
+    value: number
+    date: string
+}
+
+export const getLinkedExpenses = (incomeId: string) =>
+    webServices.GetData<ApiResponse<LinkedExpenseItem[]>>({
+        endpoint: `/api/transactions/${incomeId}/linked-expenses`,
+    })
+
 export interface LinkedExpenseRef {
     id: string
     name: string
