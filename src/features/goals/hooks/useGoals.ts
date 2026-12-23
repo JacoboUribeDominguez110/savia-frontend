@@ -236,5 +236,10 @@ export const useGoals = () => {
     invalidateGoalsCache()
   }
 
-  return { columns, setColumns, isLoading, archivedGoals, loadArchived, handleCreate, handleUpdate, handleDelete, handleTermChange, handleToggleActive, handleArchive, handleUnarchive, handleMarkAsEmergencyFund, handleUnmarkEmergencyFund, ideas, ideasLoading, handleCreateIdea, handleDeleteIdea, handleConvertIdeaToGoal }
+  const handleUpdateIdea = async (id: string, title: string, amount: number | null) => {
+    setIdeas(prev => prev.map(i => i.id === id ? { ...i, title, amount: amount ?? undefined } : i))
+    await apiUpdate(id, { title, amount })
+  }
+
+  return { columns, setColumns, isLoading, archivedGoals, loadArchived, handleCreate, handleUpdate, handleDelete, handleTermChange, handleToggleActive, handleArchive, handleUnarchive, handleMarkAsEmergencyFund, handleUnmarkEmergencyFund, ideas, ideasLoading, handleCreateIdea, handleDeleteIdea, handleConvertIdeaToGoal, handleUpdateIdea }
 }

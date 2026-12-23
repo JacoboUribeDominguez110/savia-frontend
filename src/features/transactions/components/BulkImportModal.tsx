@@ -265,6 +265,19 @@ const BulkImportModal = ({ onClose, onSuccess }: BulkImportModalProps) => {
                                 </div>
                             </div>
                         )}
+                        {(result.tc_payments_skipped ?? 0) > 0 && (
+                            <div className="flex items-start gap-3 rounded-xl p-3 border bg-blue-50 border-blue-200 dark:bg-blue-900/20 dark:border-blue-700/50">
+                                <CreditCard size={16} className="shrink-0 mt-0.5 text-blue-400" />
+                                <div>
+                                    <p className="text-sm font-medium text-blue-700 dark:text-blue-300">
+                                        {result.tc_payments_skipped} pago{(result.tc_payments_skipped ?? 0) !== 1 ? 's' : ''} de TC omitido{(result.tc_payments_skipped ?? 0) !== 1 ? 's' : ''}
+                                    </p>
+                                    <p className="text-xs mt-0.5 text-blue-500 dark:text-blue-400">
+                                        Estos movimientos ya están registrados como cargos individuales de la tarjeta
+                                    </p>
+                                </div>
+                            </div>
+                        )}
                     </div>
                 )}
 

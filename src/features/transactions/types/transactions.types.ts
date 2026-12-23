@@ -45,6 +45,7 @@ export interface BulkImportResult {
     categorized: number
     uncategorized_groups: MerchantGroup[]
     anonymous_transfers: AnonymousTransfer[]
+    tc_payments_skipped?: number
 }
 
 export interface Transaction {
