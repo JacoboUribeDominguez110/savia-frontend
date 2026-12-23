@@ -3,7 +3,7 @@ import { TUTORIALS } from './tutorials.config'
 import type { TutorialConfig } from './tutorials.config'
 
 const STORAGE_PREFIX = 'savia_tutorial_seen_'
-const VERSION = 'v1'
+const VERSION = 'v2'
 
 export const useTutorial = (moduleId: string) => {
     const storageKey = `${STORAGE_PREFIX}${moduleId}_${VERSION}`

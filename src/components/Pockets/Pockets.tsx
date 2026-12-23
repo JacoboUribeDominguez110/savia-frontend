@@ -1,4 +1,4 @@
-import { Wallet, Plus, ShoppingBag } from 'lucide-react'
+import { Wallet, Plus, ShoppingBag, HelpCircle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import Modal from '../shared/modal/Modal'
@@ -8,6 +8,8 @@ import UnassignedExpenses from './UnassignedExpenses'
 
 import { usePockets } from '../../hooks/pockets/usePockets'
 import { useUserPreferences } from '../../features/profile/context/UserPreferencesContext'
+import { useTutorial } from '../../features/tutorials/useTutorial'
+import TutorialModal from '../../features/tutorials/TutorialModal'
 
 const Pockets = () => {
   const {
@@ -27,13 +29,32 @@ const Pockets = () => {
   } = usePockets()
   const { formatCurrency } = useUserPreferences()
   const { t } = useTranslation()
+  const tutorial = useTutorial('pockets')
 
   return (
     <div className="flex flex-col gap-6">
+      {tutorial.isOpen && tutorial.config && (
+        <TutorialModal
+          config={tutorial.config}
+          step={tutorial.step}
+          onNext={tutorial.next}
+          onPrev={tutorial.prev}
+          onClose={tutorial.close}
+        />
+      )}
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-secondary-900 dark:text-white">{t('pockets.title')}</h1>
-          <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-0.5">{t('pockets.subtitle')}</p>
+        <div className="flex items-start gap-2">
+          <div>
+            <h1 className="text-2xl font-bold text-secondary-900 dark:text-white">{t('pockets.title')}</h1>
+            <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-0.5">{t('pockets.subtitle')}</p>
+          </div>
+          <button
+            onClick={tutorial.open}
+            className="p-1.5 text-secondary-300 dark:text-secondary-600 hover:text-primary-500 dark:hover:text-primary-400 transition-colors mt-1"
+            title="Cómo usar Bolsillos"
+          >
+            <HelpCircle size={18} />
+          </button>
         </div>
         <button
           onClick={() => setIsModalOpen(true)}

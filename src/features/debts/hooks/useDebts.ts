@@ -117,6 +117,7 @@ export const useDebts = () => {
       last_payment_date: item.last_payment_date ?? undefined,
       expected_payment_date: item.expected_payment_date ?? undefined,
       notes: item.notes || undefined,
+      linked_user_id: item.linked_user_id ?? null,
     }
     const res = await apiCreateOwed(payload)
     if (res.success) {
@@ -136,6 +137,7 @@ export const useDebts = () => {
       expected_payment_date: item.expected_payment_date ?? undefined,
       notes: item.notes || undefined,
       status: item.status,
+      linked_user_id: item.linked_user_id ?? null,
     }
     const res = await apiUpdateOwed(id, payload)
     if (res.success) {

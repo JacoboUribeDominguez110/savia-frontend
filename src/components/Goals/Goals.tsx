@@ -23,7 +23,7 @@ import {
 import { CSS } from '@dnd-kit/utilities'
 import {
   GripVertical, Plus, Edit2, Trash2, Target, Clock, Compass,
-  LayoutGrid, Columns, TrendingUp, TrendingDown, Minus, CheckCircle2, Power, Shield, ArrowRight, Archive, RotateCcw, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Lightbulb, X,
+  LayoutGrid, Columns, TrendingUp, TrendingDown, Minus, CheckCircle2, Power, Shield, ArrowRight, Archive, RotateCcw, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Lightbulb, X, HelpCircle,
 } from 'lucide-react'
 import {
   LineChart,
@@ -42,6 +42,8 @@ import { useGoals } from '../../features/goals/hooks/useGoals'
 import type { Goal } from '../../features/goals/hooks/useGoals'
 import type { GoalTerm } from '../../features/goals/api/goals.api'
 import GoalHistoryView from './GoalHistoryView'
+import { useTutorial } from '../../features/tutorials/useTutorial'
+import TutorialModal from '../../features/tutorials/TutorialModal'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -1056,6 +1058,7 @@ const Goals = () => {
   const [newIdeaAmount, setNewIdeaAmount] = useState('')
   const [convertingIdea, setConvertingIdea] = useState<string | null>(null)
   const [editingIdea, setEditingIdea] = useState<Goal | null>(null)
+  const tutorial = useTutorial('goals')
   const [editIdeaTitle, setEditIdeaTitle] = useState('')
   const [editIdeaAmount, setEditIdeaAmount] = useState('')
 
@@ -1181,15 +1184,33 @@ const Goals = () => {
 
   return (
     <div className="flex flex-col gap-6 pb-20">
+      {tutorial.isOpen && tutorial.config && (
+        <TutorialModal
+          config={tutorial.config}
+          step={tutorial.step}
+          onNext={tutorial.next}
+          onPrev={tutorial.prev}
+          onClose={tutorial.close}
+        />
+      )}
       {/* Page header */}
       <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-secondary-900 dark:text-white">{t('goals.title')}</h1>
-          <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-0.5">
-            {t('goals.subtitle', { count: totalGoals })}
-            {totalAmount > 0 && ` · ${formatCurrency(totalAmount)} proyectados`}
-            {totalSaved > 0 && ` · ${formatCurrency(totalSaved)} ahorrados`}
-          </p>
+        <div className="flex items-start gap-2">
+          <div>
+            <h1 className="text-2xl font-bold text-secondary-900 dark:text-white">{t('goals.title')}</h1>
+            <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-0.5">
+              {t('goals.subtitle', { count: totalGoals })}
+              {totalAmount > 0 && ` · ${formatCurrency(totalAmount)} proyectados`}
+              {totalSaved > 0 && ` · ${formatCurrency(totalSaved)} ahorrados`}
+            </p>
+          </div>
+          <button
+            onClick={tutorial.open}
+            className="p-1.5 text-secondary-300 dark:text-secondary-600 hover:text-primary-500 dark:hover:text-primary-400 transition-colors mt-1 shrink-0"
+            title="Cómo usar Objetivos"
+          >
+            <HelpCircle size={18} />
+          </button>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">

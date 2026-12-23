@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronDown, ChevronUp, Check, Pencil, Trash2, Archive } from 'lucide-react'
+import { ChevronDown, ChevronUp, Check, Pencil, Trash2, Archive, UserCheck } from 'lucide-react'
 import type { OwedItem } from '../types/debts.types'
 import { formatCOP, formatDate, getInitials } from '../helpers/debts.helpers'
 
@@ -38,6 +38,12 @@ const OwedCard = ({ item, onEdit, onDelete, onMarkPaid, onArchive }: OwedCardPro
                                     : 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400'
                             }`}>
                                 {item.direction === 'lent' ? 'Presté' : 'Me prestaron'}
+                            </span>
+                        )}
+                        {item.linked_user_name && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-400">
+                                <UserCheck size={9} />
+                                {item.linked_user_name}
                             </span>
                         )}
                         {isPaid && (

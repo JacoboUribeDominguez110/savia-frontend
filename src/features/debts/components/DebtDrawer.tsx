@@ -1,9 +1,11 @@
 import { useState, useEffect, useMemo } from 'react'
 import { X } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
 import DatePicker from '../../../components/shared/DatePicker'
 
 import type { Debt, OwedItem, DrawerMode, DebtCategory, PaymentFrequency, OwedStatus } from '../types/debts.types'
 import { calculateLoan, CATEGORY_LABELS, FREQUENCY_LABELS, formatCOP } from '../helpers/debts.helpers'
+import { fetchPlatformUsers } from '../api/debts.api'
 
 // ─── Field helpers ─────────────────────────────────────────────────────────────
 
@@ -37,7 +39,7 @@ interface DebtForm {
 interface OwedForm {
     name: string; amount: string; loan_date: string; last_payment_date: string
     expected_payment_date: string; notes: string; status: OwedStatus
-    direction: 'lent' | 'borrowed'
+    direction: 'lent' | 'borrowed'; linked_user_id: string
 }
 
 interface CalcForm { principal: string; ea: string; months: string }
@@ -48,7 +50,7 @@ const emptyDebt: DebtForm = {
 }
 
 const emptyOwed = (direction: 'lent' | 'borrowed' = 'lent'): OwedForm => ({
-    name: '', amount: '', loan_date: '', last_payment_date: '', expected_payment_date: '', notes: '', status: 'pending', direction,
+    name: '', amount: '', loan_date: '', last_payment_date: '', expected_payment_date: '', notes: '', status: 'pending', direction, linked_user_id: '',
 })
 
 // ─── Drawer ────────────────────────────────────────────────────────────────────
@@ -65,6 +67,13 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
     const [debtForm, setDebtForm] = useState<DebtForm>(emptyDebt)
     const [owedForm, setOwedForm] = useState<OwedForm>(emptyOwed())
     const [calcForm, setCalcForm] = useState<CalcForm>({ principal: '', ea: '', months: '' })
+
+    const { data: platformUsersRes } = useQuery({
+        queryKey: ['platform-users'],
+        queryFn: fetchPlatformUsers,
+        staleTime: 5 * 60 * 1000,
+    })
+    const platformUsers = platformUsersRes?.data ?? []
 
     useEffect(() => {
         if (!drawer.open) return
@@ -88,6 +97,7 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
                 expected_payment_date: o.expected_payment_date ?? '',
                 notes: o.notes ?? '', status: o.status,
                 direction: o.direction ?? 'lent',
+                linked_user_id: o.linked_user_id ?? '',
             })
         } else {
             setDebtForm(emptyDebt)
@@ -152,6 +162,7 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
             last_payment_date: owedForm.last_payment_date || null,
             expected_payment_date: owedForm.expected_payment_date || null,
             notes: owedForm.notes, status: owedForm.status,
+            linked_user_id: owedForm.linked_user_id || null,
         })
     }
 
@@ -367,6 +378,17 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
                                 <Label>Nombre *</Label>
                                 <Input placeholder="ej. Juan García" value={owedForm.name} onChange={of('name')} />
                             </div>
+                            {platformUsers.length > 0 && (
+                                <div className="col-span-2">
+                                    <Label>Usuario Savia (opcional)</Label>
+                                    <Select value={owedForm.linked_user_id} onChange={of('linked_user_id')}>
+                                        <option value="">Sin vincular</option>
+                                        {platformUsers.map(u => (
+                                            <option key={u.id} value={u.id}>{u.full_name} · {u.email}</option>
+                                        ))}
+                                    </Select>
+                                </div>
+                            )}
                             <div className="col-span-2">
                                 <Label>Monto *</Label>
                                 <Input type="number" min="0" placeholder="0" value={owedForm.amount} onChange={of('amount')} />

@@ -40,6 +40,8 @@ export interface OwedItem {
     last_payment_date: string | null
     expected_payment_date: string | null
     notes: string | null
+    linked_user_id?: string | null
+    linked_user_name?: string | null
     status: OwedStatus
     is_archived?: boolean
     created_at?: string

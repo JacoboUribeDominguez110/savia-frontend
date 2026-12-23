@@ -10,9 +10,10 @@ import type { ScheduledExpense } from '../../../../types/expenses'
 interface ScheduledExpensesProps {
     expenses: ScheduledExpense[]
     setExpenses: (expenses: ScheduledExpense[]) => void
+    monthYear: string
 }
 
-const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) => {
+const ScheduledExpenses = ({ expenses, setExpenses, monthYear }: ScheduledExpensesProps) => {
     const { t } = useTranslation()
     const {
         isAddingNew, editingId, formData, setFormData, errors,
@@ -102,6 +103,7 @@ const ScheduledExpenses = ({ expenses, setExpenses }: ScheduledExpensesProps) =>
                                     isLoading={isLoading}
                                     isAddingNew={isAddingNew}
                                     editingId={editingId}
+                                    monthYear={monthYear}
                                     onEdit={handleEdit}
                                     onDelete={handleDelete}
                                 />

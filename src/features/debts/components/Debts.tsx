@@ -1,8 +1,10 @@
 import { useState, useMemo } from 'react'
-import { ChevronDown, ChevronUp, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react'
+import { ChevronDown, ChevronUp, ChevronLeft, ChevronRight, RotateCcw, HelpCircle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { useDebts } from '../hooks/useDebts'
+import { useTutorial } from '../../tutorials/useTutorial'
+import TutorialModal from '../../tutorials/TutorialModal'
 import type { Debt, OwedItem, DrawerMode } from '../types/debts.types'
 
 import DebtHero from './DebtHero'
@@ -35,6 +37,7 @@ const Debts = () => {
     const [selectedMonth, setSelectedMonth] = useState(currentMonthYear)
     const isCurrentMonth = useMemo(() => selectedMonth === currentMonthYear(), [selectedMonth])
 
+    const tutorial = useTutorial('debts')
     const closeDrawer = () => setDrawer({ open: false })
 
     const handleSaveDebt = (data: Omit<Debt, 'id'>) => {
@@ -71,10 +74,28 @@ const Debts = () => {
 
     return (
         <div className="flex flex-col gap-8">
+            {tutorial.isOpen && tutorial.config && (
+                <TutorialModal
+                    config={tutorial.config}
+                    step={tutorial.step}
+                    onNext={tutorial.next}
+                    onPrev={tutorial.prev}
+                    onClose={tutorial.close}
+                />
+            )}
             {/* Page header */}
-            <div>
-                <h1 className="text-2xl font-bold text-secondary-900 dark:text-white">{t('debts.title')}</h1>
-                <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-0.5">{t('debts.subtitle')}</p>
+            <div className="flex items-start gap-2">
+                <div>
+                    <h1 className="text-2xl font-bold text-secondary-900 dark:text-white">{t('debts.title')}</h1>
+                    <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-0.5">{t('debts.subtitle')}</p>
+                </div>
+                <button
+                    onClick={tutorial.open}
+                    className="p-1.5 text-secondary-300 dark:text-secondary-600 hover:text-primary-500 dark:hover:text-primary-400 transition-colors mt-1"
+                    title="Cómo usar Deudas"
+                >
+                    <HelpCircle size={18} />
+                </button>
             </div>
 
             {/* Month navigation */}

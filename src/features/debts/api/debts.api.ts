@@ -26,6 +26,12 @@ export interface UpdateDebtPayload extends Partial<CreateDebtPayload> {
   is_archived?: boolean
 }
 
+export interface PlatformUser {
+  id: string
+  full_name: string
+  email: string
+}
+
 export interface CreateOwedPayload {
   name: string
   amount: number
@@ -34,6 +40,7 @@ export interface CreateOwedPayload {
   last_payment_date?: string
   expected_payment_date?: string
   notes?: string
+  linked_user_id?: string | null
 }
 
 export interface UpdateOwedPayload extends Partial<CreateOwedPayload> {
@@ -70,3 +77,6 @@ export const fetchArchivedOwedItems = () =>
 
 export const fetchArchivedDebts = () =>
   webServices.GetData<ApiResponse<Debt[]>>({ endpoint: '/api/debts/archived' })
+
+export const fetchPlatformUsers = () =>
+  webServices.GetData<ApiResponse<PlatformUser[]>>({ endpoint: '/api/users/list' })

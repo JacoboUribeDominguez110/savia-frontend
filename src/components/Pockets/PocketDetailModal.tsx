@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { X, Pencil, Check, Settings2, ArrowRight, Trash2 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import { type Pocket, POCKET_COLOR_CONFIG } from '../../data/pockets'
 import PocketAssignModal from './PocketAssignModal'
+import { fetchPocketContribution } from '../../features/expenses/api/expenses.api'
 
 const fmt = (n: number) =>
     new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(n)
@@ -23,8 +24,17 @@ const PocketDetailModal = ({ pocket, userId, onClose, onDelete, onRename, onRefe
     const [isEditingName, setIsEditingName] = useState(false)
     const [confirmDelete, setConfirmDelete] = useState(false)
     const [showAssign, setShowAssign] = useState(false)
+    const [monthContribution, setMonthContribution] = useState<number | null>(null)
     const navigate = useNavigate()
     const { t } = useTranslation()
+
+    const currentMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`
+
+    useEffect(() => {
+        fetchPocketContribution(pocket.id, currentMonth)
+            .then(res => setMonthContribution(res.data?.total ?? null))
+            .catch(() => setMonthContribution(null))
+    }, [pocket.id, currentMonth])
 
     const colors = POCKET_COLOR_CONFIG[pocket.color]
     const total = pocket.expenses.reduce((s, e) => s + e.amount, 0)
@@ -104,6 +114,11 @@ const PocketDetailModal = ({ pocket, userId, onClose, onDelete, onRename, onRefe
                     <p className="text-xs text-secondary-500 dark:text-secondary-400 mt-1">
                         {count} ítem{count !== 1 ? 's' : ''} asignado{count !== 1 ? 's' : ''}
                     </p>
+                    {monthContribution != null && monthContribution > 0 && (
+                        <p className="text-xs text-primary-600 dark:text-primary-400 mt-1.5">
+                            Aporte este mes: {fmt(monthContribution)}
+                        </p>
+                    )}
                 </div>
 
                 {/* Actions */}

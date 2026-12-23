@@ -235,6 +235,7 @@ const Expenses = () => {
           <ScheduledExpenses
             expenses={scheduledExpenses}
             setExpenses={setScheduledExpenses}
+            monthYear={selectedMonthYear}
           />
 
           <DebtBudgetTable />

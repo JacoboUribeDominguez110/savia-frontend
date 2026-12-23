@@ -13,6 +13,7 @@ export interface ScheduledExpense {
   category_color: string
   percentage: number
   last_payment_date?: string | null
+  pocket_id?: string | null
 }
 
 export interface VariableExpense {

@@ -149,6 +149,25 @@ export const fetchCategoryTransactions = (
         },
     })
 
+export const fetchContribution = (expenseId: number, month: string) =>
+  webServices.GetData<ApiResponse<{ amount: number | null }>>({
+    endpoint: `/api/expenses/scheduled/${expenseId}/contribution`,
+    params: { month },
+  })
+
+export const upsertContribution = (expenseId: number, month: string, amount: number) =>
+  webServices.SetData<ApiResponse<{ amount: number }>>({
+    endpoint: `/api/expenses/scheduled/${expenseId}/contribution`,
+    method: 'PUT',
+    data: { month, amount },
+  })
+
+export const fetchPocketContribution = (pocketId: string, month: string) =>
+  webServices.GetData<ApiResponse<{ total: number }>>({
+    endpoint: `/api/expenses/pocket-contribution/${pocketId}`,
+    params: { month },
+  })
+
 export const fetchHistoricalComparison = (monthYear: string) =>
     webServices.GetData<ApiResponse<ComparisonResult>>({
         endpoint: `/api/expenses/comparison/history/${monthYear}`,

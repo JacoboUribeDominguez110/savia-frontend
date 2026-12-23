@@ -39,6 +39,12 @@ const TutorialModal = ({ config, step, onNext, onPrev, onClose }: Props) => {
                     <p className="text-sm text-secondary-500 dark:text-secondary-400 leading-relaxed">
                         {current.description}
                     </p>
+                    {current.action && (
+                        <div className="mt-3 flex items-start gap-2 bg-primary-50 dark:bg-primary-900/20 rounded-lg px-3 py-2">
+                            <span className="text-primary-500 text-sm shrink-0">👉</span>
+                            <p className="text-xs font-medium text-primary-700 dark:text-primary-300 leading-relaxed">{current.action}</p>
+                        </div>
+                    )}
                 </div>
 
                 <div className="flex items-center justify-between px-4 py-3 border-t border-secondary-100 dark:border-secondary-700">
