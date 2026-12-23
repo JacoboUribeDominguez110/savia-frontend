@@ -23,7 +23,7 @@ import {
 import { CSS } from '@dnd-kit/utilities'
 import {
   GripVertical, Plus, Edit2, Trash2, Target, Clock, Compass,
-  LayoutGrid, Columns, TrendingUp, TrendingDown, Minus, CheckCircle2, Power, Shield, ArrowRight, Archive, RotateCcw, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Lightbulb, X, HelpCircle,
+  LayoutGrid, Columns, TrendingUp, TrendingDown, Minus, CheckCircle2, Power, Shield, ArrowRight, Archive, RotateCcw, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Lightbulb, X, HelpCircle, Filter,
 } from 'lucide-react'
 import {
   LineChart,
@@ -1036,6 +1036,35 @@ const monthLabel = (my: string): string => {
   return new Date(y, m - 1, 1).toLocaleDateString('es-CO', { month: 'long', year: 'numeric' })
 }
 
+// ─── Idea helpers ─────────────────────────────────────────────────────────────
+
+const IDEA_CATEGORIES = ['travel', 'tech', 'home', 'education', 'health', 'other'] as const
+type IdeaCategory = typeof IDEA_CATEGORIES[number]
+
+const IDEA_CATEGORY_LABELS: Record<IdeaCategory, string> = {
+  travel: 'Viajes',
+  tech: 'Tecnología',
+  home: 'Hogar',
+  education: 'Educación',
+  health: 'Salud',
+  other: 'Otro',
+}
+
+const calcProjectedPrice = (amount: number, ratePercent: number, deadlineDate: string): number => {
+  const now = new Date()
+  const [y, m, d] = deadlineDate.split('-').map(Number)
+  const deadline = new Date(y, m - 1, d ?? 1)
+  const months = Math.max(0, (deadline.getFullYear() - now.getFullYear()) * 12 + (deadline.getMonth() - now.getMonth()))
+  return amount * Math.pow(1 + ratePercent / 100 / 12, months)
+}
+
+const formatDeadlineLabel = (deadlineDate: string): string => {
+  const parts = deadlineDate.split('-')
+  const y = Number(parts[0])
+  const m = Number(parts[1]) - 1
+  return new Date(y, m, 1).toLocaleDateString('es-CO', { month: 'short', year: 'numeric' })
+}
+
 // ─── Main view ────────────────────────────────────────────────────────────────
 
 const Goals = () => {
@@ -1061,6 +1090,14 @@ const Goals = () => {
   const tutorial = useTutorial('goals')
   const [editIdeaTitle, setEditIdeaTitle] = useState('')
   const [editIdeaAmount, setEditIdeaAmount] = useState('')
+  const [editIdeaCategory, setEditIdeaCategory] = useState<string>('')
+  const [editIdeaDeadline, setEditIdeaDeadline] = useState<string>('')
+  const [editIdeaInterestRate, setEditIdeaInterestRate] = useState<string>('')
+  const [newIdeaCategory, setNewIdeaCategory] = useState<string>('')
+  const [newIdeaDeadline, setNewIdeaDeadline] = useState<string>('')
+  const [newIdeaInterestRate, setNewIdeaInterestRate] = useState<string>('')
+  const [ideaCategoryFilter, setIdeaCategoryFilter] = useState<string>('all')
+  const [ideaWithPriceFilter, setIdeaWithPriceFilter] = useState(false)
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
@@ -1412,56 +1449,87 @@ const Goals = () => {
         </div>
 
         {showIdeaForm && (
-          <div className="px-5 py-3 border-b border-secondary-100 dark:border-secondary-700 bg-secondary-50 dark:bg-secondary-700/30">
-            <div className="flex gap-2">
+          <div className="px-5 py-4 border-b border-secondary-100 dark:border-secondary-700 bg-secondary-50 dark:bg-secondary-700/30">
+            <div className="flex flex-col gap-3">
               <input
                 type="text"
                 placeholder="¿En qué invertirías?"
                 value={newIdeaTitle}
                 onChange={e => setNewIdeaTitle(e.target.value)}
-                onKeyDown={e => {
-                  if (e.key === 'Enter' && newIdeaTitle.trim()) {
-                    handleCreateIdea(newIdeaTitle.trim(), newIdeaAmount ? parseFloat(newIdeaAmount) : null)
-                    setNewIdeaTitle('')
-                    setNewIdeaAmount('')
-                    setShowIdeaForm(false)
-                  }
-                }}
                 autoFocus
-                className="flex-1 px-3 py-2 text-sm border border-secondary-200 dark:border-secondary-600 rounded-lg bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="w-full px-3 py-2 text-sm border border-secondary-200 dark:border-secondary-600 rounded-lg bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
               />
-              <div className="relative">
-                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-secondary-400 text-sm">$</span>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="relative">
+                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-secondary-400 text-xs">$</span>
+                  <input
+                    type="number"
+                    placeholder="Monto (opcional)"
+                    value={newIdeaAmount}
+                    onChange={e => setNewIdeaAmount(e.target.value)}
+                    className="w-full pl-6 pr-3 py-2 text-sm border border-secondary-200 dark:border-secondary-600 rounded-lg bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  />
+                </div>
                 <input
-                  type="number"
-                  placeholder="Monto"
-                  value={newIdeaAmount}
-                  onChange={e => setNewIdeaAmount(e.target.value)}
-                  className="w-28 pl-6 pr-3 py-2 text-sm border border-secondary-200 dark:border-secondary-600 rounded-lg bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  type="month"
+                  placeholder="¿Para cuándo?"
+                  value={newIdeaDeadline}
+                  onChange={e => setNewIdeaDeadline(e.target.value)}
+                  className="w-full px-3 py-2 text-sm border border-secondary-200 dark:border-secondary-600 rounded-lg bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
                 />
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  if (newIdeaTitle.trim()) {
-                    handleCreateIdea(newIdeaTitle.trim(), newIdeaAmount ? parseFloat(newIdeaAmount) : null)
-                    setNewIdeaTitle('')
-                    setNewIdeaAmount('')
-                    setShowIdeaForm(false)
-                  }
-                }}
-                disabled={!newIdeaTitle.trim()}
-                className="px-3 py-2 text-xs font-medium bg-primary-500 text-white rounded-lg hover:bg-primary-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-              >
-                Guardar
-              </button>
-              <button
-                type="button"
-                onClick={() => { setShowIdeaForm(false); setNewIdeaTitle(''); setNewIdeaAmount('') }}
-                className="px-3 py-2 text-xs text-secondary-400 hover:text-secondary-600 transition-colors"
-              >
-                Cancelar
-              </button>
+              {newIdeaAmount && (
+                <div className="relative">
+                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-secondary-400 text-xs">%</span>
+                  <input
+                    type="number"
+                    placeholder="Tasa de inflación anual (opcional)"
+                    min="0"
+                    step="0.1"
+                    value={newIdeaInterestRate}
+                    onChange={e => setNewIdeaInterestRate(e.target.value)}
+                    className="w-full pl-7 pr-3 py-2 text-sm border border-secondary-200 dark:border-secondary-600 rounded-lg bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  />
+                </div>
+              )}
+              <div className="flex flex-wrap gap-1.5">
+                {IDEA_CATEGORIES.map(cat => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setNewIdeaCategory(prev => prev === cat ? '' : cat)}
+                    className={`px-2.5 py-1 text-xs rounded-full border transition-colors ${
+                      newIdeaCategory === cat
+                        ? 'bg-amber-100 dark:bg-amber-900/30 border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-400'
+                        : 'border-secondary-200 dark:border-secondary-600 text-secondary-500 dark:text-secondary-400 hover:border-amber-300 hover:text-amber-600'
+                    }`}
+                  >
+                    {IDEA_CATEGORY_LABELS[cat]}
+                  </button>
+                ))}
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (newIdeaTitle.trim()) {
+                      handleCreateIdea(newIdeaTitle.trim(), newIdeaAmount ? parseFloat(newIdeaAmount) : null, newIdeaCategory || null, newIdeaDeadline || null, newIdeaInterestRate ? parseFloat(newIdeaInterestRate) : null)
+                      setNewIdeaTitle(''); setNewIdeaAmount(''); setNewIdeaCategory(''); setNewIdeaDeadline(''); setNewIdeaInterestRate(''); setShowIdeaForm(false)
+                    }
+                  }}
+                  disabled={!newIdeaTitle.trim()}
+                  className="flex-1 py-2 text-xs font-medium bg-primary-500 text-white rounded-lg hover:bg-primary-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                >
+                  Guardar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setShowIdeaForm(false); setNewIdeaTitle(''); setNewIdeaAmount(''); setNewIdeaCategory(''); setNewIdeaDeadline(''); setNewIdeaInterestRate('') }}
+                  className="px-4 py-2 text-xs text-secondary-400 hover:text-secondary-600 transition-colors"
+                >
+                  Cancelar
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -1474,127 +1542,227 @@ const Goals = () => {
           <div className="py-8 text-center text-sm text-secondary-400 dark:text-secondary-500">
             Sin ideas aún. ¡Anota en qué te gustaría invertir!
           </div>
-        ) : (
-          <ul className="divide-y divide-secondary-50 dark:divide-secondary-700">
-            {ideas.map(idea => (
-              <li key={idea.id} className="px-5 py-3">
-                {editingIdea?.id === idea.id ? (
-                  <div className="flex gap-2 w-full">
-                    <input
-                      type="text"
-                      value={editIdeaTitle}
-                      onChange={e => setEditIdeaTitle(e.target.value)}
-                      onKeyDown={e => {
-                        if (e.key === 'Enter' && editIdeaTitle.trim()) {
-                          handleUpdateIdea(idea.id, editIdeaTitle.trim(), editIdeaAmount ? parseFloat(editIdeaAmount) : null)
-                          setEditingIdea(null)
-                        }
-                        if (e.key === 'Escape') setEditingIdea(null)
-                      }}
-                      autoFocus
-                      className="flex-1 px-3 py-1.5 text-sm border border-secondary-200 dark:border-secondary-600 rounded-lg bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
-                    />
-                    <div className="relative">
-                      <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-secondary-400 text-sm">$</span>
-                      <input
-                        type="number"
-                        placeholder="Monto"
-                        value={editIdeaAmount}
-                        onChange={e => setEditIdeaAmount(e.target.value)}
-                        className="w-28 pl-6 pr-3 py-1.5 text-sm border border-secondary-200 dark:border-secondary-600 rounded-lg bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
-                      />
-                    </div>
+        ) : (() => {
+          const presentCategories = [...new Set(ideas.map(i => i.ideaCategory).filter(Boolean))] as string[]
+          const filteredIdeas = ideas.filter(i => {
+            if (ideaWithPriceFilter && !i.amount) return false
+            if (ideaCategoryFilter !== 'all' && i.ideaCategory !== ideaCategoryFilter) return false
+            return true
+          })
+          return (
+            <>
+              {(presentCategories.length > 0 || ideas.some(i => i.amount)) && (
+                <div className="px-5 py-2 border-b border-secondary-50 dark:border-secondary-700 flex items-center gap-2 flex-wrap">
+                  <Filter size={12} className="text-secondary-400 shrink-0" />
+                  <button
+                    type="button"
+                    onClick={() => setIdeaCategoryFilter('all')}
+                    className={`px-2.5 py-0.5 text-xs rounded-full border transition-colors ${ideaCategoryFilter === 'all' ? 'bg-secondary-700 dark:bg-secondary-200 border-secondary-700 dark:border-secondary-200 text-white dark:text-secondary-900' : 'border-secondary-200 dark:border-secondary-600 text-secondary-500 hover:border-secondary-400'}`}
+                  >
+                    Todas
+                  </button>
+                  {presentCategories.map(cat => (
                     <button
+                      key={cat}
                       type="button"
-                      onClick={() => {
-                        if (editIdeaTitle.trim()) {
-                          handleUpdateIdea(idea.id, editIdeaTitle.trim(), editIdeaAmount ? parseFloat(editIdeaAmount) : null)
-                          setEditingIdea(null)
-                        }
-                      }}
-                      disabled={!editIdeaTitle.trim()}
-                      className="px-3 py-1.5 text-xs font-medium bg-primary-500 text-white rounded-lg hover:bg-primary-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                      onClick={() => setIdeaCategoryFilter(prev => prev === cat ? 'all' : cat)}
+                      className={`px-2.5 py-0.5 text-xs rounded-full border transition-colors ${ideaCategoryFilter === cat ? 'bg-amber-100 dark:bg-amber-900/30 border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-400' : 'border-secondary-200 dark:border-secondary-600 text-secondary-500 hover:border-amber-300 hover:text-amber-600'}`}
                     >
-                      Guardar
+                      {IDEA_CATEGORY_LABELS[cat as IdeaCategory] ?? cat}
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => setEditingIdea(null)}
-                      className="px-3 py-1.5 text-xs text-secondary-400 hover:text-secondary-600 transition-colors"
-                    >
-                      Cancelar
-                    </button>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-3">
-                    <Lightbulb size={14} className="text-amber-400 shrink-0" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-secondary-800 dark:text-secondary-200 truncate">{idea.title}</p>
-                      <p className="text-xs text-secondary-400 dark:text-secondary-500">
-                        {idea.amount ? formatCurrency(idea.amount) : 'Sin precio definido'}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      {convertingIdea === idea.id ? (
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-xs text-secondary-500">Término:</span>
-                          {(['short', 'medium', 'long'] as GoalTerm[]).map(term => (
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => setIdeaWithPriceFilter(v => !v)}
+                    className={`ml-auto px-2.5 py-0.5 text-xs rounded-full border transition-colors ${ideaWithPriceFilter ? 'bg-primary-100 dark:bg-primary-900/30 border-primary-300 text-primary-700 dark:text-primary-400' : 'border-secondary-200 dark:border-secondary-600 text-secondary-500 hover:border-primary-300 hover:text-primary-600'}`}
+                  >
+                    Solo con precio
+                  </button>
+                </div>
+              )}
+              <ul className="divide-y divide-secondary-50 dark:divide-secondary-700">
+                {filteredIdeas.map(idea => (
+                  <li key={idea.id} className="px-5 py-3">
+                    {editingIdea?.id === idea.id ? (
+                      <div className="flex flex-col gap-2.5 w-full">
+                        <input
+                          type="text"
+                          value={editIdeaTitle}
+                          onChange={e => setEditIdeaTitle(e.target.value)}
+                          onKeyDown={e => {
+                            if (e.key === 'Escape') setEditingIdea(null)
+                          }}
+                          autoFocus
+                          className="w-full px-3 py-1.5 text-sm border border-secondary-200 dark:border-secondary-600 rounded-lg bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+                        />
+                        <div className="grid grid-cols-2 gap-2">
+                          <div className="relative">
+                            <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-secondary-400 text-xs">$</span>
+                            <input
+                              type="number"
+                              placeholder="Monto (opcional)"
+                              value={editIdeaAmount}
+                              onChange={e => setEditIdeaAmount(e.target.value)}
+                              className="w-full pl-6 pr-3 py-1.5 text-sm border border-secondary-200 dark:border-secondary-600 rounded-lg bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+                            />
+                          </div>
+                          <input
+                            type="month"
+                            value={editIdeaDeadline}
+                            onChange={e => setEditIdeaDeadline(e.target.value)}
+                            className="w-full px-3 py-1.5 text-sm border border-secondary-200 dark:border-secondary-600 rounded-lg bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+                          />
+                        </div>
+                        {editIdeaAmount && (
+                          <div className="relative">
+                            <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-secondary-400 text-xs">%</span>
+                            <input
+                              type="number"
+                              placeholder="Tasa de inflación anual"
+                              min="0"
+                              step="0.1"
+                              value={editIdeaInterestRate}
+                              onChange={e => setEditIdeaInterestRate(e.target.value)}
+                              className="w-full pl-7 pr-3 py-1.5 text-sm border border-secondary-200 dark:border-secondary-600 rounded-lg bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+                            />
+                          </div>
+                        )}
+                        <div className="flex flex-wrap gap-1.5">
+                          {IDEA_CATEGORIES.map(cat => (
                             <button
-                              key={term}
+                              key={cat}
                               type="button"
-                              onClick={() => { handleConvertIdeaToGoal(idea.id, term); setConvertingIdea(null) }}
-                              className="text-xs px-2 py-1 rounded-lg border border-secondary-200 dark:border-secondary-600 hover:border-primary-400 hover:text-primary-600 transition-colors text-secondary-600 dark:text-secondary-300"
+                              onClick={() => setEditIdeaCategory(prev => prev === cat ? '' : cat)}
+                              className={`px-2.5 py-0.5 text-xs rounded-full border transition-colors ${
+                                editIdeaCategory === cat
+                                  ? 'bg-amber-100 dark:bg-amber-900/30 border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-400'
+                                  : 'border-secondary-200 dark:border-secondary-600 text-secondary-500 hover:border-amber-300 hover:text-amber-600'
+                              }`}
                             >
-                              {term === 'short' ? 'Corto' : term === 'medium' ? 'Medio' : 'Largo'}
+                              {IDEA_CATEGORY_LABELS[cat]}
                             </button>
                           ))}
-                          <button
-                            type="button"
-                            onClick={() => setConvertingIdea(null)}
-                            className="text-secondary-400 hover:text-secondary-600 transition-colors ml-1"
-                          >
-                            <X size={12} />
-                          </button>
                         </div>
-                      ) : (
-                        <>
+                        <div className="flex gap-2">
                           <button
                             type="button"
                             onClick={() => {
-                              setConvertingIdea(null)
-                              setEditingIdea(idea)
-                              setEditIdeaTitle(idea.title)
-                              setEditIdeaAmount(idea.amount?.toString() ?? '')
+                              if (editIdeaTitle.trim()) {
+                                handleUpdateIdea(idea.id, editIdeaTitle.trim(), editIdeaAmount ? parseFloat(editIdeaAmount) : null, editIdeaCategory || null, editIdeaDeadline || null, editIdeaInterestRate ? parseFloat(editIdeaInterestRate) : null)
+                                setEditingIdea(null)
+                              }
                             }}
-                            title="Editar idea"
-                            className="text-secondary-300 hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors"
+                            disabled={!editIdeaTitle.trim()}
+                            className="flex-1 py-1.5 text-xs font-medium bg-primary-500 text-white rounded-lg hover:bg-primary-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                           >
-                            <Edit2 size={13} />
+                            Guardar
                           </button>
                           <button
                             type="button"
-                            onClick={() => setConvertingIdea(idea.id)}
-                            title="Convertir en objetivo"
-                            className="text-secondary-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+                            onClick={() => setEditingIdea(null)}
+                            className="px-4 py-1.5 text-xs text-secondary-400 hover:text-secondary-600 transition-colors"
                           >
-                            <ArrowRight size={14} />
+                            Cancelar
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteIdea(idea.id)}
-                            className="text-secondary-300 hover:text-red-500 transition-colors"
-                          >
-                            <Trash2 size={13} />
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-start gap-3">
+                        <Lightbulb size={14} className="text-amber-400 shrink-0 mt-0.5" />
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <p className="text-sm font-medium text-secondary-800 dark:text-secondary-200">{idea.title}</p>
+                            {idea.ideaCategory && (
+                              <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 border border-amber-100 dark:border-amber-800">
+                                {IDEA_CATEGORY_LABELS[idea.ideaCategory as IdeaCategory] ?? idea.ideaCategory}
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                            <p className="text-xs text-secondary-400 dark:text-secondary-500">
+                              {idea.amount ? formatCurrency(idea.amount) : 'Sin precio definido'}
+                            </p>
+                            {idea.amount && idea.ideaInterestRate && idea.ideaDeadline && (() => {
+                              const projected = calcProjectedPrice(idea.amount, idea.ideaInterestRate, idea.ideaDeadline + '-01')
+                              if (Math.abs(projected - idea.amount) < 1) return null
+                              return <span className="text-xs text-amber-500 dark:text-amber-400">→ {formatCurrency(Math.round(projected))} en {formatDeadlineLabel(idea.ideaDeadline)}</span>
+                            })()}
+                            {idea.ideaDeadline && !idea.ideaInterestRate && (
+                              <span className="text-xs text-secondary-400 dark:text-secondary-500">Para {formatDeadlineLabel(idea.ideaDeadline)}</span>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          {convertingIdea === idea.id ? (
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-xs text-secondary-500">Término:</span>
+                              {(['short', 'medium', 'long'] as GoalTerm[]).map(term => (
+                                <button
+                                  key={term}
+                                  type="button"
+                                  onClick={() => { handleConvertIdeaToGoal(idea.id, term); setConvertingIdea(null) }}
+                                  className="text-xs px-2 py-1 rounded-lg border border-secondary-200 dark:border-secondary-600 hover:border-primary-400 hover:text-primary-600 transition-colors text-secondary-600 dark:text-secondary-300"
+                                >
+                                  {term === 'short' ? 'Corto' : term === 'medium' ? 'Medio' : 'Largo'}
+                                </button>
+                              ))}
+                              <button
+                                type="button"
+                                onClick={() => setConvertingIdea(null)}
+                                className="text-secondary-400 hover:text-secondary-600 transition-colors ml-1"
+                              >
+                                <X size={12} />
+                              </button>
+                            </div>
+                          ) : (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setConvertingIdea(null)
+                                  setEditingIdea(idea)
+                                  setEditIdeaTitle(idea.title)
+                                  setEditIdeaAmount(idea.amount?.toString() ?? '')
+                                  setEditIdeaCategory(idea.ideaCategory ?? '')
+                                  setEditIdeaDeadline(idea.ideaDeadline ?? '')
+                                  setEditIdeaInterestRate(idea.ideaInterestRate?.toString() ?? '')
+                                }}
+                                title="Editar idea"
+                                className="text-secondary-300 hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors"
+                              >
+                                <Edit2 size={13} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConvertingIdea(idea.id)}
+                                title="Convertir en objetivo"
+                                className="text-secondary-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+                              >
+                                <ArrowRight size={14} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteIdea(idea.id)}
+                                className="text-secondary-300 hover:text-red-500 transition-colors"
+                              >
+                                <Trash2 size={13} />
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </li>
+                ))}
+                {filteredIdeas.length === 0 && (
+                  <li className="px-5 py-6 text-center text-sm text-secondary-400 dark:text-secondary-500">
+                    No hay ideas que coincidan con los filtros.
+                  </li>
                 )}
-              </li>
-            ))}
-          </ul>
-        )}
+              </ul>
+            </>
+          )
+        })()}
       </div>
 
       {/* Detail modal */}

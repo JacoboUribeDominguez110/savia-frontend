@@ -18,6 +18,9 @@ export interface Goal {
   term?: GoalTerm
   pocketId?: string
   startMonth?: string
+  ideaCategory?: string | null
+  ideaDeadline?: string | null
+  ideaInterestRate?: number | null
 }
 
 export type GoalColumns = Record<GoalTerm, Goal[]>
@@ -44,6 +47,9 @@ const toGoal = (dto: ReturnType<typeof Object.assign>): Goal => ({
   term: dto.term ?? undefined,
   pocketId: dto.pocket_id ?? undefined,
   startMonth: dto.start_month ?? undefined,
+  ideaCategory: dto.idea_category ?? null,
+  ideaDeadline: dto.idea_deadline ? String(dto.idea_deadline).slice(0, 7) : null,
+  ideaInterestRate: dto.idea_interest_rate ?? null,
 })
 
 export const useGoals = () => {
@@ -206,12 +212,12 @@ export const useGoals = () => {
     await apiUnmark()
   }
 
-  const handleCreateIdea = async (title: string, amount?: number | null) => {
+  const handleCreateIdea = async (title: string, amount?: number | null, ideaCategory?: string | null, ideaDeadline?: string | null, ideaInterestRate?: number | null) => {
     const tempId = `temp-${Date.now()}`
-    const tempIdea: Goal = { id: tempId, title, amount: amount ?? undefined, isActive: false, isEmergencyFund: false, isIdea: true }
+    const tempIdea: Goal = { id: tempId, title, amount: amount ?? undefined, isActive: false, isEmergencyFund: false, isIdea: true, ideaCategory, ideaDeadline, ideaInterestRate }
     setIdeas(prev => [tempIdea, ...prev])
     try {
-      const res = await apiCreate({ title, amount: amount ?? null, term: 'short', is_idea: true })
+      const res = await apiCreate({ title, amount: amount ?? null, term: 'short', is_idea: true, idea_category: ideaCategory ?? null, idea_deadline: ideaDeadline ? ideaDeadline + '-01' : null, idea_interest_rate: ideaInterestRate ?? null })
       if (res.success) {
         const realIdea = toGoal(res.data)
         setIdeas(prev => prev.map(i => i.id === tempId ? realIdea : i))
@@ -236,9 +242,9 @@ export const useGoals = () => {
     invalidateGoalsCache()
   }
 
-  const handleUpdateIdea = async (id: string, title: string, amount: number | null) => {
-    setIdeas(prev => prev.map(i => i.id === id ? { ...i, title, amount: amount ?? undefined } : i))
-    await apiUpdate(id, { title, amount })
+  const handleUpdateIdea = async (id: string, title: string, amount: number | null, ideaCategory?: string | null, ideaDeadline?: string | null, ideaInterestRate?: number | null) => {
+    setIdeas(prev => prev.map(i => i.id === id ? { ...i, title, amount: amount ?? undefined, ideaCategory, ideaDeadline, ideaInterestRate } : i))
+    await apiUpdate(id, { title, amount, idea_category: ideaCategory ?? null, idea_deadline: ideaDeadline ? ideaDeadline + '-01' : null, idea_interest_rate: ideaInterestRate ?? null })
   }
 
   return { columns, setColumns, isLoading, archivedGoals, loadArchived, handleCreate, handleUpdate, handleDelete, handleTermChange, handleToggleActive, handleArchive, handleUnarchive, handleMarkAsEmergencyFund, handleUnmarkEmergencyFund, ideas, ideasLoading, handleCreateIdea, handleDeleteIdea, handleConvertIdeaToGoal, handleUpdateIdea }

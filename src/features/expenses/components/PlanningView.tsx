@@ -9,6 +9,7 @@ import { useUserPreferences } from '../../profile/context/UserPreferencesContext
 import { useDebts } from '../../debts/hooks/useDebts'
 import { useGoals } from '../../goals/hooks/useGoals'
 import IncomeDistributor from './IncomeDistributor'
+import { IdeasPlannerSection } from './GoalsBudgetTable'
 import type { RootState } from '../../../store'
 
 const nextMonthYear = (): string => {
@@ -840,6 +841,8 @@ const PlanningView = () => {
                     </div>
                 )
             })()}
+
+            <IdeasPlannerSection />
 
             {budgets.length === 0 && (
                 <div className="text-center py-12 text-secondary-400">

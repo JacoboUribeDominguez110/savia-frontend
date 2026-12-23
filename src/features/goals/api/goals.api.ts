@@ -22,6 +22,9 @@ export interface GoalDto {
   is_idea?: boolean
   pocket_id: string | null
   start_month?: string | null
+  idea_category?: string | null
+  idea_deadline?: string | null
+  idea_interest_rate?: number | null
   created_at: string
   updated_at: string
 }
@@ -45,6 +48,9 @@ export interface CreateGoalPayload {
   term: GoalTerm
   start_month?: string | null
   is_idea?: boolean
+  idea_category?: string | null
+  idea_deadline?: string | null
+  idea_interest_rate?: number | null
 }
 
 export interface UpdateGoalPayload {
@@ -60,6 +66,9 @@ export interface UpdateGoalPayload {
   is_idea?: boolean
   pocket_id?: string | null
   start_month?: string | null
+  idea_category?: string | null
+  idea_deadline?: string | null
+  idea_interest_rate?: number | null
 }
 
 export const fetchGoals = () =>
