@@ -8,6 +8,8 @@ interface DebtGridProps {
     onDebtClick?: (debt: DebtGridItem) => void
     owedPaymentsTotal?: number
     onOwedPaymentsClick?: () => void
+    informalLoansCount?: number
+    onInformalLoansClick?: () => void
 }
 
 const DEBT_CATEGORY_LABEL: Record<string, string> = {
@@ -19,10 +21,10 @@ const DEBT_CATEGORY_LABEL: Record<string, string> = {
     otro:      'Otro',
 }
 
-const DebtGrid = ({ debts, onDebtClick, owedPaymentsTotal = 0, onOwedPaymentsClick }: DebtGridProps) => {
+const DebtGrid = ({ debts, onDebtClick, owedPaymentsTotal = 0, onOwedPaymentsClick, informalLoansCount = 0, onInformalLoansClick }: DebtGridProps) => {
     const { formatCurrency } = useUserPreferences()
 
-    if (debts.length === 0 && owedPaymentsTotal === 0) return null
+    if (debts.length === 0 && owedPaymentsTotal === 0 && informalLoansCount === 0) return null
 
     return (
         <div className="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-200 dark:border-secondary-700 shadow-sm p-5">
@@ -55,6 +57,29 @@ const DebtGrid = ({ debts, onDebtClick, owedPaymentsTotal = 0, onOwedPaymentsCli
                         <div className="flex justify-between text-xs text-secondary-400 dark:text-secondary-500">
                             <span className="font-semibold text-purple-700 dark:text-purple-400">{formatCurrency(owedPaymentsTotal)}</span>
                             <span>pagado este período</span>
+                        </div>
+                    </div>
+                )}
+                {informalLoansCount > 0 && (
+                    <div
+                        onClick={onInformalLoansClick}
+                        className={`rounded-xl p-3.5 border border-blue-200 dark:border-blue-800 bg-blue-50/30 dark:bg-blue-900/10 ${
+                            onInformalLoansClick ? 'cursor-pointer hover:border-blue-400 dark:hover:border-blue-600 hover:shadow-sm transition-all' : ''
+                        }`}
+                    >
+                        <div className="flex items-start justify-between mb-2.5">
+                            <div className="min-w-0 flex-1 mr-2">
+                                <p className="text-sm font-medium text-secondary-900 dark:text-white truncate">Préstamos informales</p>
+                                <p className="text-xs text-secondary-400 dark:text-secondary-500 mt-0.5">Movimientos vinculados a cobros</p>
+                            </div>
+                            <span className="text-xs font-semibold px-1.5 py-0.5 rounded-full border flex-shrink-0 border-blue-200 dark:border-blue-700 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">
+                                {informalLoansCount} mov.
+                            </span>
+                        </div>
+                        <div className="h-1.5 bg-secondary-100 dark:bg-secondary-700 rounded-full overflow-hidden mb-2" />
+                        <div className="flex justify-between text-xs text-secondary-400 dark:text-secondary-500">
+                            <span className="font-semibold text-blue-700 dark:text-blue-400">Ver por período</span>
+                            <span>clic para analizar</span>
                         </div>
                     </div>
                 )}

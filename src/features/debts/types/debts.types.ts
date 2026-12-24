@@ -43,6 +43,7 @@ export interface OwedItem {
     notes: string | null
     linked_user_id?: string | null
     linked_user_name?: string | null
+    linked_transaction_ids?: string[]
     status: OwedStatus
     is_archived?: boolean
     created_at?: string

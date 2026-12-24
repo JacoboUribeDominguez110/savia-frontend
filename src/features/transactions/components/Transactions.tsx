@@ -11,6 +11,8 @@ import CategorizationReviewModal from './CategorizationReviewModal'
 import SpendingAnalysis from './spending_analysis/SpendingAnalysis'
 import IncomesTab from './IncomesTab'
 import CreateEventModal from '../../events/components/CreateEventModal'
+import FilterPopover from './FilterPopover'
+import type { ActiveFilter } from './FilterPopover'
 
 import { useTransactions } from '../hooks/useTransactions'
 import { exportTransactionsToCsv } from '../utils/export.utils'
@@ -19,6 +21,8 @@ import { useUncategorizedBadge } from '../hooks/useUncategorizedBadge'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import { useTutorial } from '../../tutorials/useTutorial'
 import TutorialModal from '../../tutorials/TutorialModal'
+import { useGoals } from '../../goals/hooks/useGoals'
+import { useDebts } from '../../debts/hooks/useDebts'
 
 import type { Transaction, TransactionPeriod } from '../types/transactions.types'
 import { generatePeriodOptions } from '../types/transactions.types'
@@ -50,10 +54,19 @@ const Transactions = () => {
         const now = new Date()
         return `month:${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
     })
-    const [budgetFilter, setBudgetFilter] = useState<string>(() => {
-        const fromUrl = searchParams.get('budget_id')
-        if (fromUrl !== null) return fromUrl
-        try { return sessionStorage.getItem('savia_tx_budget') ?? '' } catch { return '' }
+    const [activeFilter, setActiveFilter] = useState<ActiveFilter | null>(() => {
+        const budgetFromUrl = searchParams.get('budget_id')
+        if (budgetFromUrl) return { type: 'budget', id: budgetFromUrl }
+        try {
+            const saved = sessionStorage.getItem('savia_tx_filter')
+            if (saved) {
+                const parsed = JSON.parse(saved) as ActiveFilter
+                if (parsed?.type && parsed?.id) return parsed
+            }
+            const legacy = sessionStorage.getItem('savia_tx_budget')
+            if (legacy) return { type: 'budget', id: legacy }
+        } catch { /* noop */ }
+        return null
     })
     const [goalFilter, setGoalFilter] = useState<string>(() => searchParams.get('goal_id') ?? '')
     const [dateFilter, setDateFilter] = useState<string>(() => searchParams.get('date') ?? '')
@@ -77,8 +90,11 @@ const Transactions = () => {
     }, [period])
 
     useEffect(() => {
-        try { sessionStorage.setItem('savia_tx_budget', budgetFilter) } catch { /* noop */ }
-    }, [budgetFilter])
+        try {
+            if (activeFilter) sessionStorage.setItem('savia_tx_filter', JSON.stringify(activeFilter))
+            else sessionStorage.removeItem('savia_tx_filter')
+        } catch { /* noop */ }
+    }, [activeFilter])
 
     const clearDeepFilter = (key: 'goal_id' | 'date' | 'budget_id') => {
         setSearchParams(prev => { prev.delete(key); return prev })
@@ -90,7 +106,7 @@ const Transactions = () => {
             setPeriod(newPeriod)
             try { sessionStorage.setItem('savia_tx_period', newPeriod) } catch { /* noop */ }
         }
-        if (key === 'budget_id') setBudgetFilter('')
+        if (key === 'budget_id') setActiveFilter(null)
     }
 
     const [selected, setSelected] = useState<Transaction | null>(null)
@@ -113,6 +129,8 @@ const Transactions = () => {
     const { formatCurrency } = useUserPreferences()
     const { transactions, isLoading, error, refetch } = useTransactions(period)
     const { groups: uncategorizedGroups, anonymousTransfers, count: uncategorizedCount, refetch: refetchBadge } = useUncategorizedBadge()
+    const { columns: goalColumns } = useGoals()
+    const { debts: debtList } = useDebts()
 
     const savedScrollRef = useRef(0)
     const handleTransactionSuccess = () => {
@@ -142,12 +160,30 @@ const Transactions = () => {
         return options.sort((a, b) => a.name.localeCompare(b.name, 'es'))
     }, [transactions])
 
+    const goalOptions = useMemo(() =>
+        Object.values(goalColumns).flat()
+            .filter(g => !g.isIdea && !g.isArchived)
+            .map(g => ({ id: g.id, name: g.title }))
+            .sort((a, b) => a.name.localeCompare(b.name, 'es')),
+        [goalColumns],
+    )
+
+    const debtOptions = useMemo(() =>
+        debtList
+            .filter(d => !d.is_archived)
+            .map(d => ({ id: d.id, name: d.name }))
+            .sort((a, b) => a.name.localeCompare(b.name, 'es')),
+        [debtList],
+    )
+
     const hasTcTransactions = useMemo(() => transactions.some(t => t.payment_source === 'tc'), [transactions])
 
     const filteredTransactions = useMemo(() => {
         let result = transactions
         if (tcOnly) result = result.filter(t => t.payment_source === 'tc')
-        if (budgetFilter) result = result.filter(t => String(t.budget_id) === budgetFilter)
+        if (activeFilter?.type === 'budget') result = result.filter(t => String(t.budget_id) === activeFilter.id)
+        if (activeFilter?.type === 'goal') result = result.filter(t => t.goal_id === activeFilter.id)
+        if (activeFilter?.type === 'debt') result = result.filter(t => t.debt_id === activeFilter.id)
         if (goalFilter) result = result.filter(t => t.goal_id === goalFilter)
         if (dateFilter) result = result.filter(t => t.date.startsWith(dateFilter))
         const min = minValue !== '' ? parseFloat(minValue) : null
@@ -155,7 +191,7 @@ const Transactions = () => {
         if (min !== null) result = result.filter(t => t.value >= min)
         if (max !== null) result = result.filter(t => t.value <= max)
         return result
-    }, [transactions, budgetFilter, goalFilter, dateFilter, tcOnly, minValue, maxValue])
+    }, [transactions, activeFilter, goalFilter, dateFilter, tcOnly, minValue, maxValue])
 
     const { income, totalExpenses } = useMemo(() => ({
         income: filteredTransactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.value, 0),
@@ -277,7 +313,7 @@ const Transactions = () => {
                             <p className="text-xs font-semibold text-secondary-400 dark:text-secondary-500 uppercase tracking-wide">Período</p>
                             <select
                                 value={period}
-                                onChange={e => { setPeriod(e.target.value as TransactionPeriod); setBudgetFilter(''); setTcOnly(false) }}
+                                onChange={e => { setPeriod(e.target.value as TransactionPeriod); setActiveFilter(null); setTcOnly(false) }}
                                 className="w-full text-sm border border-secondary-200 dark:border-secondary-700 rounded-lg px-2.5 py-1.5 bg-white dark:bg-secondary-700 text-secondary-700 dark:text-secondary-200 focus:outline-none focus:ring-2 focus:ring-primary-500 cursor-pointer"
                             >
                                 {generatePeriodOptions().map(opt => (
@@ -286,21 +322,16 @@ const Transactions = () => {
                             </select>
                         </div>
 
-                        {budgetOptions.length > 0 && (
-                            <div className="space-y-1.5">
-                                <p className="text-xs font-semibold text-secondary-400 dark:text-secondary-500 uppercase tracking-wide">Presupuesto</p>
-                                <select
-                                    value={budgetFilter}
-                                    onChange={e => setBudgetFilter(e.target.value)}
-                                    className={`w-full text-sm border rounded-lg px-2.5 py-1.5 bg-white dark:bg-secondary-700 text-secondary-700 dark:text-secondary-200 focus:outline-none focus:ring-2 focus:ring-primary-500 cursor-pointer ${budgetFilter ? 'border-primary-400 dark:border-primary-500' : 'border-secondary-200 dark:border-secondary-700'}`}
-                                >
-                                    <option value="">Todos</option>
-                                    {budgetOptions.map(b => (
-                                        <option key={b.id} value={b.id}>{b.name}</option>
-                                    ))}
-                                </select>
-                            </div>
-                        )}
+                        <div className="space-y-1.5">
+                            <p className="text-xs font-semibold text-secondary-400 dark:text-secondary-500 uppercase tracking-wide">Filtrar por</p>
+                            <FilterPopover
+                                activeFilter={activeFilter}
+                                onChange={setActiveFilter}
+                                budgets={budgetOptions}
+                                goals={goalOptions}
+                                debts={debtOptions}
+                            />
+                        </div>
 
                         <div className="space-y-1.5">
                             <div className="flex items-center justify-between">
@@ -345,7 +376,7 @@ const Transactions = () => {
                                 <Calendar size={14} className="text-secondary-400" />
                                 <select
                                     value={period}
-                                    onChange={e => { setPeriod(e.target.value as TransactionPeriod); setBudgetFilter(''); setTcOnly(false) }}
+                                    onChange={e => { setPeriod(e.target.value as TransactionPeriod); setActiveFilter(null); setTcOnly(false) }}
                                     className="text-sm border border-secondary-200 dark:border-secondary-700 rounded-lg px-3 py-1.5 bg-white dark:bg-secondary-800 text-secondary-700 dark:text-secondary-200 focus:outline-none"
                                 >
                                     {generatePeriodOptions().map(opt => (
@@ -363,6 +394,13 @@ const Transactions = () => {
                                     TC
                                 </button>
                             )}
+                            <FilterPopover
+                                activeFilter={activeFilter}
+                                onChange={setActiveFilter}
+                                budgets={budgetOptions}
+                                goals={goalOptions}
+                                debts={debtOptions}
+                            />
                         </div>
 
                         {(goalFilter || dateFilter) && (

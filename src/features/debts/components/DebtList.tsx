@@ -1,5 +1,7 @@
-import { Plus, Archive } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { Plus, Archive, ChevronDown, ChevronUp, UserCheck } from 'lucide-react'
 import type { Debt, OwedItem } from '../types/debts.types'
+import { formatCOP, getInitials } from '../helpers/debts.helpers'
 import DebtCard from './DebtCard'
 import OwedCard from './OwedCard'
 
@@ -21,6 +23,41 @@ interface DebtListProps {
     onBatchArchiveResolved: () => void
 }
 
+interface PersonGroup {
+    key: string
+    displayName: string
+    linked_user_id?: string | null
+    linked_user_name?: string | null
+    items: OwedItem[]
+    totalPending: number
+    hasOverdue: boolean
+}
+
+function buildPersonGroups(lentItems: OwedItem[]): PersonGroup[] {
+    const map = new Map<string, PersonGroup>()
+    for (const item of lentItems) {
+        const key = item.linked_user_id ?? item.name.toLowerCase().trim()
+        const existing = map.get(key)
+        const isOverdue = item.status !== 'paid' && !!item.expected_payment_date && new Date(item.expected_payment_date) < new Date()
+        if (existing) {
+            existing.items.push(item)
+            if (item.status === 'pending') existing.totalPending += item.amount
+            if (isOverdue) existing.hasOverdue = true
+        } else {
+            map.set(key, {
+                key,
+                displayName: item.name,
+                linked_user_id: item.linked_user_id,
+                linked_user_name: item.linked_user_name,
+                items: [item],
+                totalPending: item.status === 'pending' ? item.amount : 0,
+                hasOverdue: isOverdue,
+            })
+        }
+    }
+    return Array.from(map.values())
+}
+
 const DebtList = ({
     debts, owedItems, activeTab, onTabChange,
     onOpenAddDebt, onOpenAddOwed, onOpenAddBorrowed,
@@ -30,6 +67,24 @@ const DebtList = ({
 }: DebtListProps) => {
     const lentItems = owedItems.filter(o => o.direction !== 'borrowed')
     const borrowedItems = owedItems.filter(o => o.direction === 'borrowed')
+    const personGroups = buildPersonGroups(lentItems)
+
+    const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set())
+
+    useEffect(() => {
+        setExpandedGroups(prev => {
+            const next = new Set(prev)
+            personGroups.forEach(g => { if (g.items.length === 1) next.add(g.key) })
+            return next
+        })
+    }, [owedItems])
+
+    const toggleGroup = (key: string) =>
+        setExpandedGroups(prev => {
+            const next = new Set(prev)
+            next.has(key) ? next.delete(key) : next.add(key)
+            return next
+        })
 
     const tabs = [
         { key: 'debts' as const, label: 'Mis deudas', count: debts.length },
@@ -112,19 +167,120 @@ const DebtList = ({
 
                 {activeTab === 'owed' && (
                     <>
-                        {lentItems.length === 0 && (
+                        {personGroups.length === 0 && (
                             <p className="text-sm text-secondary-400 text-center py-8">Nadie te debe dinero</p>
                         )}
-                        {lentItems.map(item => (
-                            <OwedCard
-                                key={item.id}
-                                item={item}
-                                onEdit={onEditOwed}
-                                onDelete={onDeleteOwed}
-                                onMarkPaid={onMarkOwedPaid}
-                                onArchive={onArchiveOwed}
-                            />
-                        ))}
+
+                        {personGroups.map((group, idx) => {
+                            const isExpanded = expandedGroups.has(group.key)
+                            const isSingle = group.items.length === 1
+
+                            // Net balance for Savia-linked users (IDEA-124)
+                            const borrowedFromPerson = group.linked_user_id
+                                ? borrowedItems.filter(o => o.linked_user_id === group.linked_user_id && o.status === 'pending')
+                                : []
+                            const totalBorrowed = borrowedFromPerson.reduce((s, o) => s + o.amount, 0)
+                            const net = group.totalPending - totalBorrowed
+                            const hasNet = !!group.linked_user_id
+
+                            return (
+                                <div key={group.key}>
+                                    {idx > 0 && <div className="border-t border-secondary-100 dark:border-secondary-700 my-1" />}
+
+                                    <div className={`rounded-xl border overflow-hidden ${
+                                        group.hasOverdue
+                                            ? 'border-red-200 dark:border-red-800'
+                                            : 'border-secondary-100 dark:border-secondary-600'
+                                    } bg-white dark:bg-secondary-700`}>
+                                        {/* Group header */}
+                                        <button
+                                            onClick={() => toggleGroup(group.key)}
+                                            className="w-full px-4 py-3 flex items-center gap-3 text-left hover:bg-secondary-50 dark:hover:bg-secondary-600/50 transition-colors"
+                                        >
+                                            <div className="w-8 h-8 rounded-full bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center shrink-0">
+                                                <span className="text-[11px] font-bold text-primary-700 dark:text-primary-400">
+                                                    {getInitials(group.displayName)}
+                                                </span>
+                                            </div>
+
+                                            <div className="flex-1 min-w-0">
+                                                <div className="flex items-center gap-1.5 flex-wrap">
+                                                    <span className="text-sm font-semibold text-secondary-900 dark:text-white truncate">
+                                                        {group.displayName}
+                                                    </span>
+                                                    {group.linked_user_name && (
+                                                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-400 shrink-0">
+                                                            <UserCheck size={9} />
+                                                            {group.linked_user_name}
+                                                        </span>
+                                                    )}
+                                                    {group.hasOverdue && (
+                                                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-red-100 text-red-600 shrink-0">Vencido</span>
+                                                    )}
+                                                </div>
+                                                <p className="text-xs text-secondary-400 dark:text-secondary-500 mt-0.5">
+                                                    {group.items.length} {group.items.length === 1 ? 'registro' : 'registros'}
+                                                    {hasNet && totalBorrowed > 0 && (
+                                                        <span className={`ml-2 font-medium ${net > 0 ? 'text-primary-600' : net < 0 ? 'text-orange-500' : 'text-secondary-400'}`}>
+                                                            · {net > 0 ? `Neto a favor: ${formatCOP(net)}` : net < 0 ? `Neto a deber: ${formatCOP(-net)}` : 'Saldado'}
+                                                        </span>
+                                                    )}
+                                                </p>
+                                            </div>
+
+                                            <div className="text-right shrink-0 flex items-center gap-2">
+                                                <span className="text-sm font-bold text-primary-600">
+                                                    {formatCOP(group.totalPending)}
+                                                </span>
+                                                {!isSingle && (
+                                                    <span className="text-secondary-400 dark:text-secondary-500">
+                                                        {isExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                                                    </span>
+                                                )}
+                                            </div>
+                                        </button>
+
+                                        {/* Expanded: individual cards */}
+                                        {(isExpanded || isSingle) && (
+                                            <div className="px-3 pb-3 pt-1 space-y-2 border-t border-secondary-100 dark:border-secondary-600">
+                                                {group.items.map(item => (
+                                                    <OwedCard
+                                                        key={item.id}
+                                                        item={item}
+                                                        onEdit={onEditOwed}
+                                                        onDelete={onDeleteOwed}
+                                                        onMarkPaid={onMarkOwedPaid}
+                                                        onArchive={onArchiveOwed}
+                                                    />
+                                                ))}
+
+                                                {/* IDEA-124: net summary for Savia-linked users with borrowed items */}
+                                                {hasNet && borrowedFromPerson.length > 0 && (
+                                                    <div className="mt-2 p-3 rounded-lg bg-secondary-50 dark:bg-secondary-800 border border-secondary-100 dark:border-secondary-700 text-xs space-y-1">
+                                                        <p className="font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide mb-2">Resumen con {group.displayName}</p>
+                                                        <div className="flex justify-between">
+                                                            <span className="text-secondary-500 dark:text-secondary-400">Me deben</span>
+                                                            <span className="font-medium text-secondary-800 dark:text-secondary-200">{formatCOP(group.totalPending)}</span>
+                                                        </div>
+                                                        <div className="flex justify-between">
+                                                            <span className="text-secondary-500 dark:text-secondary-400">Debo</span>
+                                                            <span className="font-medium text-orange-600">{formatCOP(totalBorrowed)}</span>
+                                                        </div>
+                                                        <div className="flex justify-between pt-1 border-t border-secondary-200 dark:border-secondary-600">
+                                                            <span className="font-semibold text-secondary-600 dark:text-secondary-300">Saldo neto</span>
+                                                            <span className={`font-bold ${net > 0 ? 'text-primary-600' : net < 0 ? 'text-orange-500' : 'text-secondary-400'}`}>
+                                                                {net > 0 ? formatCOP(net) : net < 0 ? `-${formatCOP(-net)}` : 'Saldado'}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            )
+                        })}
+
                         {lentItems.filter(o => o.status === 'paid').length > 0 && (
                             <button
                                 onClick={onBatchArchiveResolved}

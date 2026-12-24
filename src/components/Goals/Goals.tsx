@@ -37,6 +37,7 @@ import {
 } from 'recharts'
 
 import Modal from '../shared/modal/Modal'
+import MonthPicker from '../shared/MonthPicker'
 import { useUserPreferences } from '../../features/profile/context/UserPreferencesContext'
 import { useGoals } from '../../features/goals/hooks/useGoals'
 import type { Goal } from '../../features/goals/hooks/useGoals'
@@ -989,11 +990,11 @@ const GoalForm = ({ initialData, initialTerm, onConfirm, onCancel }: GoalFormPro
           </div>
           <div>
             <label className="block text-xs font-medium text-secondary-600 dark:text-secondary-300 mb-1.5">{t('goals.form.targetDate')}</label>
-            <input type="month" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} className={inputClass} />
+            <MonthPicker value={targetDate} onChange={setTargetDate} />
           </div>
           <div>
             <label className="block text-xs font-medium text-secondary-600 dark:text-secondary-300 mb-1.5">Mes de inicio (opcional)</label>
-            <input type="month" value={startMonth} onChange={(e) => setStartMonth(e.target.value)} className={inputClass} />
+            <MonthPicker value={startMonth} onChange={setStartMonth} clearable placeholder="Sin mes de inicio" />
           </div>
         </div>
       </div>
@@ -1038,7 +1039,7 @@ const monthLabel = (my: string): string => {
 
 // ─── Idea helpers ─────────────────────────────────────────────────────────────
 
-const IDEA_CATEGORIES = ['travel', 'tech', 'home', 'education', 'health', 'other'] as const
+const IDEA_CATEGORIES = ['travel', 'tech', 'home', 'education', 'health', 'vehicle', 'experiences', 'personal_style', 'entertainment', 'other'] as const
 type IdeaCategory = typeof IDEA_CATEGORIES[number]
 
 const IDEA_CATEGORY_LABELS: Record<IdeaCategory, string> = {
@@ -1047,6 +1048,10 @@ const IDEA_CATEGORY_LABELS: Record<IdeaCategory, string> = {
   home: 'Hogar',
   education: 'Educación',
   health: 'Salud',
+  vehicle: 'Vehículo',
+  experiences: 'Experiencias',
+  personal_style: 'Estilo personal',
+  entertainment: 'Entretenimiento',
   other: 'Otro',
 }
 
@@ -1470,12 +1475,11 @@ const Goals = () => {
                     className="w-full pl-6 pr-3 py-2 text-sm border border-secondary-200 dark:border-secondary-600 rounded-lg bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
                   />
                 </div>
-                <input
-                  type="month"
-                  placeholder="¿Para cuándo?"
+                <MonthPicker
                   value={newIdeaDeadline}
-                  onChange={e => setNewIdeaDeadline(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-secondary-200 dark:border-secondary-600 rounded-lg bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  onChange={setNewIdeaDeadline}
+                  clearable
+                  placeholder="¿Para cuándo?"
                 />
               </div>
               {newIdeaAmount && (
@@ -1606,11 +1610,12 @@ const Goals = () => {
                               className="w-full pl-6 pr-3 py-1.5 text-sm border border-secondary-200 dark:border-secondary-600 rounded-lg bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
                             />
                           </div>
-                          <input
-                            type="month"
+                          <MonthPicker
                             value={editIdeaDeadline}
-                            onChange={e => setEditIdeaDeadline(e.target.value)}
-                            className="w-full px-3 py-1.5 text-sm border border-secondary-200 dark:border-secondary-600 rounded-lg bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+                            onChange={setEditIdeaDeadline}
+                            clearable
+                            compact
+                            placeholder="¿Para cuándo?"
                           />
                         </div>
                         {editIdeaAmount && (

@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 
 import { useSpendingAnalysis } from '../../hooks/useSpendingAnalysis'
 import { fetchGoals } from '../../../goals/api/goals.api'
+import { useDebts } from '../../../debts/hooks/useDebts'
 import GlobalHealth from './GlobalHealth'
 import CategoryBreakdown from './CategoryBreakdown'
 import BudgetGrid from './BudgetGrid'
@@ -22,6 +23,7 @@ type SelectedItem =
     | { kind: 'debt';   item: DebtGridItem }
     | { kind: 'goal';   item: GoalGridItem }
     | { kind: 'owed' }
+    | { kind: 'informal_loans' }
 
 const PERIOD_KEY = 'savia_analysis_period'
 
@@ -41,6 +43,11 @@ const SpendingAnalysis = () => {
     }, [period])
     const [selected, setSelected] = useState<SelectedItem | null>(null)
     const { globalHealth, categoryBreakdown, budgetGrid, debtGrid, goalGrid, owedPaymentsTotal, isLoading, error } = useSpendingAnalysis(period)
+    const { owedItems } = useDebts()
+    const informalLoansCount = useMemo(
+        () => owedItems.reduce((sum, o) => sum + (o.linked_transaction_ids?.length ?? 0), 0),
+        [owedItems]
+    )
 
     const { data: allGoalsData } = useQuery({
         queryKey: ['goals'],
@@ -84,6 +91,12 @@ const SpendingAnalysis = () => {
             title: 'Pagos de deudas',
             subtitle: 'Deudas informales',
             filterOwedItems: true as const,
+        }
+        if (selected.kind === 'informal_loans') return {
+            title: 'Préstamos informales',
+            subtitle: 'Movimientos vinculados a cobros pendientes',
+            filterInformalLoans: true as const,
+            filterOwedItems: false as const,
         }
         return {
             title: selected.item.name,
@@ -137,7 +150,7 @@ const SpendingAnalysis = () => {
             <MonthlyComparison defaultPeriod={period} />
             <CategoryBreakdown categories={categoryBreakdown} totalSpent={globalHealth.spending_total} />
             <BudgetGrid budgets={budgetGrid} onBudgetClick={item => setSelected({ kind: 'budget', item })} />
-            <DebtGrid  debts={debtGrid}    onDebtClick={item  => setSelected({ kind: 'debt',   item })} owedPaymentsTotal={owedPaymentsTotal} onOwedPaymentsClick={() => setSelected({ kind: 'owed' })} />
+            <DebtGrid  debts={debtGrid}    onDebtClick={item  => setSelected({ kind: 'debt',   item })} owedPaymentsTotal={owedPaymentsTotal} onOwedPaymentsClick={() => setSelected({ kind: 'owed' })} informalLoansCount={informalLoansCount} onInformalLoansClick={() => setSelected({ kind: 'informal_loans' })} />
             <GoalGrid  goals={goalGrid}    onGoalClick={item  => setSelected({ kind: 'goal',   item })} />
 
             {selected && modalProps && (

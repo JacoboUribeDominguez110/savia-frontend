@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ArrowRightLeft, Receipt, X, Pencil, Check, CheckCircle2, MapPin, ChevronDown, Tag } from 'lucide-react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useQueryClient } from '@tanstack/react-query'
@@ -11,6 +11,7 @@ import { SPENDING_ANALYSIS_QUERY_KEY } from '../../hooks/useSpendingAnalysis'
 import { useUserPreferences } from '../../../profile/context/UserPreferencesContext'
 import { useEvents } from '../../../events/hooks/useEvents'
 import { addTransactionToEvent } from '../../../events/api/events.api'
+import { useDebts } from '../../../debts/hooks/useDebts'
 import type { TransferTarget } from '../../types/spending-analysis.types'
 import type { TransactionPeriod } from '../../types/transactions.types'
 import type { Transaction } from '../../types/transactions.types'
@@ -24,19 +25,31 @@ interface Props {
     filterField?: FilterField
     filterId?: number | string
     filterOwedItems?: boolean
+    filterInformalLoans?: boolean
     period: TransactionPeriod
     availableTargets: TransferTarget[]
     onClose: () => void
 }
 
-const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, filterOwedItems, period, availableTargets, onClose }: Props) => {
+const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, filterOwedItems, filterInformalLoans, period, availableTargets, onClose }: Props) => {
     const { formatCurrency } = useUserPreferences()
     const dispatch = useDispatch()
     const queryClient = useQueryClient()
     const userId = useSelector((state: RootState) => state.shared.user_id)
 
     const { transactions, isLoading } = useTransactions(period)
+    const { owedItems } = useDebts()
     const { events } = useEvents()
+
+    const informalLoanMap = useMemo(() => {
+        const map = new Map<string, string>()
+        for (const o of owedItems) {
+            for (const txId of o.linked_transaction_ids ?? []) {
+                map.set(txId, o.name)
+            }
+        }
+        return map
+    }, [owedItems])
     const [transferringId, setTransferringId] = useState<string | null>(null)
     const [transferring, setTransferring] = useState(false)
     const [linkingEventTxId, setLinkingEventTxId] = useState<string | null>(null)
@@ -46,7 +59,9 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, filterOw
     const [savingAlias, setSavingAlias] = useState(false)
     const storageKey = filterOwedItems
         ? 'savia_reviewed_owed_items'
-        : `savia_reviewed_${filterField}_${filterId}`
+        : filterInformalLoans
+            ? 'savia_reviewed_informal_loans'
+            : `savia_reviewed_${filterField}_${filterId}`
 
     const [reviewedIds, setReviewedIds] = useState<Set<string>>(() => {
         try {
@@ -75,6 +90,7 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, filterOw
 
     const filtered = transactions.filter(t => {
         if (filterOwedItems) return t.owed_item_id !== null
+        if (filterInformalLoans) return informalLoanMap.has(t.id)
         if (!filterField || filterId === undefined) return false
         const val = t[filterField]
         return val !== null && String(val) === String(filterId)
@@ -281,12 +297,19 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, filterOw
                                                 </button>
                                             </div>
                                         )}
-                                        <p className="text-xs text-secondary-400 dark:text-secondary-500 mt-0.5">
-                                            {tx.display_name && (
-                                                <span className="mr-1">{tx.name} ·</span>
+                                        <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                                            <p className="text-xs text-secondary-400 dark:text-secondary-500">
+                                                {tx.display_name && (
+                                                    <span className="mr-1">{tx.name} ·</span>
+                                                )}
+                                                {new Date(tx.date.slice(0, 10) + 'T12:00:00').toLocaleDateString('es-CO', { day: '2-digit', month: 'short' })}
+                                            </p>
+                                            {filterInformalLoans && informalLoanMap.has(tx.id) && (
+                                                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">
+                                                    {informalLoanMap.get(tx.id)}
+                                                </span>
                                             )}
-                                            {new Date(tx.date.slice(0, 10) + 'T12:00:00').toLocaleDateString('es-CO', { day: '2-digit', month: 'short' })}
-                                        </p>
+                                        </div>
                                     </div>
                                     <div className="shrink-0 text-right">
                                         {tx.total_reimbursed > 0 ? (

@@ -84,3 +84,9 @@ export const fetchPlatformUsers = () =>
 
 export const batchArchiveResolvedOwed = () =>
   webServices.SetData<ApiResponse<{ count: number }>>({ endpoint: '/api/debts/owed/batch-archive', method: 'POST' })
+
+export const linkTransactionToOwedItem = (owedItemId: string, transactionId: string) =>
+  webServices.SetData<ApiResponse<null>>({ endpoint: `/api/debts/owed/${owedItemId}/transactions`, method: 'POST', data: { transaction_id: transactionId } })
+
+export const unlinkTransactionFromOwedItem = (owedItemId: string, transactionId: string) =>
+  webServices.SetData<ApiResponse<null>>({ endpoint: `/api/debts/owed/${owedItemId}/transactions/${transactionId}`, method: 'DELETE' })

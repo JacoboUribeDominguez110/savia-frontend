@@ -3,6 +3,7 @@ import { X } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { useSelector } from 'react-redux'
 import DatePicker from '../../../components/shared/DatePicker'
+import MonthPicker from '../../../components/shared/MonthPicker'
 
 import type { Debt, OwedItem, DrawerMode, DebtCategory, PaymentFrequency, OwedStatus } from '../types/debts.types'
 import { calculateLoan, CATEGORY_LABELS, FREQUENCY_LABELS, formatCOP } from '../helpers/debts.helpers'
@@ -113,11 +114,12 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
             })
         } else if (drawer.type === 'owed' && drawer.mode === 'edit') {
             const o = drawer.item
+            const toDate = (s: string | null | undefined) => s ? s.split('T')[0] : ''
             setOwedForm({
                 name: o.name, amount: String(o.amount),
-                loan_date: o.loan_date ?? '',
-                last_payment_date: o.last_payment_date ?? '',
-                expected_payment_date: o.expected_payment_date ?? '',
+                loan_date: toDate(o.loan_date),
+                last_payment_date: toDate(o.last_payment_date),
+                expected_payment_date: toDate(o.expected_payment_date),
                 notes: o.notes ?? '', status: o.status,
                 direction: o.direction ?? 'lent',
                 linked_user_id: o.linked_user_id ?? '',
@@ -321,7 +323,7 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
                                         </div>
                                         <div className="col-span-2">
                                             <Label>Mes de inicio en historial (opcional)</Label>
-                                            <Input type="month" value={debtForm.start_month} onChange={df('start_month')} />
+                                            <MonthPicker value={debtForm.start_month} onChange={v => setDebtForm(p => ({ ...p, start_month: v }))} clearable placeholder="Sin mes de inicio" />
                                         </div>
                                     </>
                                 )}

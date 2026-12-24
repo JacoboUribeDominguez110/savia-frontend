@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { Trash2, Handshake, X, ArrowDownLeft, Plus, Loader2, Scissors, MapPin, Link2, ChevronLeft, CreditCard, Target, Wallet } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query'
+import { useSelector } from 'react-redux'
+import { Trash2, Handshake, X, ArrowDownLeft, Plus, Loader2, Scissors, MapPin, Link2, ChevronLeft, CreditCard, Target, Wallet, Landmark } from 'lucide-react'
 import DatePicker from '../../../components/shared/DatePicker'
 import { useTranslation } from 'react-i18next'
 
@@ -11,6 +13,9 @@ import { useReimbursements } from '../hooks/useReimbursements'
 import { useIncomeReimbursements } from '../hooks/useIncomeReimbursements'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import SplitTransactionModal from './SplitTransactionModal'
+import { linkTransactionToOwedItem, unlinkTransactionFromOwedItem } from '../../debts/api/debts.api'
+import type { OwedItem } from '../../debts/types/debts.types'
+import type { RootState } from '../../../store'
 
 import type { Transaction } from '../types/transactions.types'
 
@@ -220,6 +225,87 @@ const IncomeReimbursementsSection = ({ incomeId }: { incomeId: string }) => {
     )
 }
 
+interface OwedLinkSectionProps {
+    transactionId: string
+    owedItems: OwedItem[]
+}
+
+const OwedLinkSection = ({ transactionId, owedItems }: OwedLinkSectionProps) => {
+    const [showPicker, setShowPicker] = useState(false)
+    const [loading, setLoading] = useState(false)
+    const queryClient = useQueryClient()
+    const userId = useSelector((state: RootState) => state.shared.user_id)
+
+    const lendItems = owedItems.filter(o => o.status === 'pending' && o.direction === 'lent')
+    const linked = owedItems.find(o => o.linked_transaction_ids?.includes(transactionId))
+
+    const invalidate = () => queryClient.invalidateQueries({ queryKey: ['debts', userId] })
+
+    const handleLink = async (owedItemId: string) => {
+        setLoading(true)
+        try {
+            await linkTransactionToOwedItem(owedItemId, transactionId)
+            await invalidate()
+            setShowPicker(false)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const handleUnlink = async () => {
+        if (!linked) return
+        setLoading(true)
+        try {
+            await unlinkTransactionFromOwedItem(linked.id, transactionId)
+            await invalidate()
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    return (
+        <div className="border border-secondary-100 dark:border-secondary-600 rounded-xl p-4 space-y-3">
+            <div className="flex items-center gap-2">
+                <Landmark size={15} className="text-secondary-400 dark:text-secondary-500 shrink-0" />
+                <span className="text-sm font-medium text-secondary-700 dark:text-secondary-300">Cobro pendiente</span>
+            </div>
+            {linked ? (
+                <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-blue-600 dark:text-blue-400">{linked.name}</span>
+                    <button type="button" onClick={handleUnlink} disabled={loading}
+                        className="flex items-center gap-1.5 text-xs text-red-400 hover:text-red-600 disabled:opacity-40 transition-colors">
+                        <X size={12} />{loading ? 'Quitando...' : 'Desvincular'}
+                    </button>
+                </div>
+            ) : !showPicker ? (
+                <button type="button" onClick={() => setShowPicker(true)}
+                    className="flex items-center gap-1.5 text-xs text-blue-600 dark:text-blue-400 hover:text-blue-700 transition-colors">
+                    <Plus size={12} />Vincular a cobro pendiente
+                </button>
+            ) : (
+                <div className="space-y-2">
+                    {lendItems.length === 0 ? (
+                        <p className="text-xs text-secondary-400 dark:text-secondary-500 text-center py-1">Sin cobros pendientes activos</p>
+                    ) : (
+                        <div className="max-h-40 overflow-y-auto space-y-1 pr-0.5">
+                            {lendItems.map(o => (
+                                <button key={o.id} type="button" onClick={() => handleLink(o.id)} disabled={loading}
+                                    className="w-full flex items-center justify-between px-3 py-2 rounded-lg border border-secondary-100 dark:border-secondary-600 hover:border-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/10 transition-colors text-left disabled:opacity-40">
+                                    <span className="text-xs font-medium text-secondary-800 dark:text-secondary-200 truncate">{o.name}</span>
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                    <button type="button" onClick={() => setShowPicker(false)}
+                        className="text-xs text-secondary-400 hover:text-secondary-600 transition-colors">
+                        Cancelar
+                    </button>
+                </div>
+            )}
+        </div>
+    )
+}
+
 const TransactionDetailModal = ({ transaction, onClose, onSuccess }: TransactionDetailModalProps) => {
     if (!transaction) return null
 
@@ -400,6 +486,9 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
                     )}
                     {transaction.type === 'expense' && (
                         <ReimbursementsSection expenseId={transaction.id} expenseValue={transaction.value} />
+                    )}
+                    {transaction.type === 'expense' && (
+                        <OwedLinkSection transactionId={transaction.id} owedItems={owedItems} />
                     )}
                     {transaction.type === 'income' && pendingLentItems.length > 0 && (
                         <div className="border border-secondary-100 dark:border-secondary-600 rounded-xl p-4 space-y-3">

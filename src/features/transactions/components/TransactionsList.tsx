@@ -1,7 +1,9 @@
+import { useMemo } from 'react'
 import { TrendingUp, TrendingDown, Search, ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import { useTransactionsList, PER_PAGE_OPTIONS } from '../hooks/useTransactionsList'
+import { useDebts } from '../../debts/hooks/useDebts'
 import type { Transaction, TransactionType } from '../types/transactions.types'
 
 interface TransactionsListProps {
@@ -33,6 +35,18 @@ const TransactionsList = ({ transactions, isLoading, error, onTransactionClick, 
         totalPages, start, rangeEnd,
     } = useTransactionsList(transactions)
     const { formatCurrency } = useUserPreferences()
+    const { owedItems } = useDebts()
+
+    // Map: transactionId → owed_item name (for informal loan badge)
+    const informalLoanMap = useMemo(() => {
+        const map = new Map<string, string>()
+        for (const o of owedItems) {
+            for (const txId of o.linked_transaction_ids ?? []) {
+                map.set(txId, o.name)
+            }
+        }
+        return map
+    }, [owedItems])
 
     const renderList = () => {
         if (isLoading) return (
@@ -95,6 +109,11 @@ const TransactionsList = ({ transactions, isLoading, error, onTransactionClick, 
                                 {transaction.owed_item_id && (
                                     <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-teal-100 dark:bg-teal-900/30 text-teal-700 dark:text-teal-400">
                                         Préstamo
+                                    </span>
+                                )}
+                                {!transaction.owed_item_id && informalLoanMap.has(transaction.id) && (
+                                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">
+                                        Préstamo · {informalLoanMap.get(transaction.id)}
                                     </span>
                                 )}
                                 {transaction.event_name && (
