@@ -38,10 +38,13 @@ const DebtHistoryView = ({ monthYear: externalMonth, onMonthYearChange, hideNavi
   const [isLoading, setIsLoading] = useState(false)
   const [overrides, setOverrides] = useState<Map<string, number>>(new Map())
   const [localAmounts, setLocalAmounts] = useState<Record<string, string>>({})
+  const [balanceSnapshots, setBalanceSnapshots] = useState<Map<string, number | null>>(new Map())
+  const [localBalances, setLocalBalances] = useState<Record<string, string>>({})
 
   useEffect(() => {
     setIsLoading(true)
     setLocalAmounts({})
+    setLocalBalances({})
     Promise.all([
       fetchDebtHistory(monthYear),
       fetchDebtOverrides(monthYear),
@@ -50,8 +53,13 @@ const DebtHistoryView = ({ monthYear: externalMonth, onMonthYearChange, hideNavi
         if (histRes.success) setItems(histRes.data)
         if (ovRes.success) {
           const map = new Map<string, number>()
-          ovRes.data.forEach(o => map.set(o.debt_id, o.amount))
+          const bsMap = new Map<string, number | null>()
+          ovRes.data.forEach(o => {
+            map.set(o.debt_id, o.amount)
+            bsMap.set(o.debt_id, o.balance_snapshot)
+          })
           setOverrides(map)
+          setBalanceSnapshots(bsMap)
         }
       })
       .catch(() => setItems([]))
@@ -68,6 +76,12 @@ const DebtHistoryView = ({ monthYear: externalMonth, onMonthYearChange, hideNavi
     return String(overrides.get(debtId) ?? snapshot)
   }
 
+  const getBalanceInputValue = (debtId: string): string => {
+    if (localBalances[debtId] !== undefined) return localBalances[debtId]
+    const snap = balanceSnapshots.get(debtId)
+    return snap != null ? String(snap) : ''
+  }
+
   const handleBlur = useCallback(async (debtId: string, _snapshot: number) => {
     const raw = localAmounts[debtId]
     if (raw === undefined) return
@@ -77,6 +91,16 @@ const DebtHistoryView = ({ monthYear: externalMonth, onMonthYearChange, hideNavi
     setLocalAmounts(prev => { const n = { ...prev }; delete n[debtId]; return n })
     queryClient.invalidateQueries({ queryKey: ['spending-analysis'] })
   }, [localAmounts, monthYear, queryClient])
+
+  const handleBalanceBlur = useCallback(async (debtId: string) => {
+    const raw = localBalances[debtId]
+    if (raw === undefined) return
+    const snap = raw === '' ? null : (parseFloat(raw) || 0)
+    setBalanceSnapshots(prev => { const m = new Map(prev); m.set(debtId, snap); return m })
+    const currentAmount = overrides.get(debtId) ?? 0
+    await upsertDebtOverride(debtId, monthYear, currentAmount, snap).catch(() => {})
+    setLocalBalances(prev => { const n = { ...prev }; delete n[debtId]; return n })
+  }, [localBalances, monthYear, overrides])
 
   const canGoForward = nextMonth(monthYear) <= currentMonthYear()
 
@@ -151,6 +175,21 @@ const DebtHistoryView = ({ monthYear: externalMonth, onMonthYearChange, hideNavi
                             className="w-24 px-1 py-0.5 text-xs text-right border border-secondary-200 dark:border-secondary-600 rounded bg-transparent dark:bg-transparent text-secondary-500 dark:text-secondary-400 focus:outline-none focus:ring-1 focus:ring-primary-400 focus:bg-white dark:focus:bg-secondary-700"
                           />
                           <span className="text-xs text-secondary-400">programado</span>
+                        </div>
+                      )}
+                      {item.category === 'tarjeta' && (
+                        <div className="flex items-center gap-1 justify-end mt-1">
+                          <span className="text-xs text-secondary-400">Saldo est.</span>
+                          <input
+                            type="number"
+                            min="0"
+                            step="1000"
+                            value={getBalanceInputValue(item.debt_id)}
+                            placeholder="—"
+                            onChange={e => setLocalBalances(prev => ({ ...prev, [item.debt_id]: e.target.value }))}
+                            onBlur={() => handleBalanceBlur(item.debt_id)}
+                            className="w-24 px-1 py-0.5 text-xs text-right border border-secondary-200 dark:border-secondary-600 rounded bg-transparent dark:bg-transparent text-secondary-500 dark:text-secondary-400 focus:outline-none focus:ring-1 focus:ring-primary-400 focus:bg-white dark:focus:bg-secondary-700"
+                          />
                         </div>
                       )}
                     </div>

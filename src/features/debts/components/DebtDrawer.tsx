@@ -1,11 +1,14 @@
 import { useState, useEffect, useMemo } from 'react'
 import { X } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
+import { useSelector } from 'react-redux'
 import DatePicker from '../../../components/shared/DatePicker'
 
 import type { Debt, OwedItem, DrawerMode, DebtCategory, PaymentFrequency, OwedStatus } from '../types/debts.types'
 import { calculateLoan, CATEGORY_LABELS, FREQUENCY_LABELS, formatCOP } from '../helpers/debts.helpers'
 import { fetchPlatformUsers } from '../api/debts.api'
+import { getTransactions } from '../../transactions/api/transactions.api'
+import type { RootState } from '../../../store'
 
 // ─── Field helpers ─────────────────────────────────────────────────────────────
 
@@ -67,6 +70,11 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
     const [debtForm, setDebtForm] = useState<DebtForm>(emptyDebt)
     const [owedForm, setOwedForm] = useState<OwedForm>(emptyOwed())
     const [calcForm, setCalcForm] = useState<CalcForm>({ principal: '', ea: '', months: '' })
+    const [linkedTransactionId, setLinkedTransactionId] = useState<string | null>(null)
+    const [txSearch, setTxSearch] = useState('')
+    const [showTxPicker, setShowTxPicker] = useState(false)
+
+    const userId = useSelector((state: RootState) => state.shared.user_id)
 
     const { data: platformUsersRes } = useQuery({
         queryKey: ['platform-users'],
@@ -75,8 +83,23 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
     })
     const platformUsers = platformUsersRes?.data ?? []
 
+    const isNewDebt = drawer.open && drawer.type === 'debt' && drawer.mode === 'add'
+    const { data: txRes } = useQuery({
+        queryKey: ['transactions-for-debt-link', userId, 'all_time'],
+        queryFn: () => getTransactions(userId, 'all_time'),
+        enabled: isNewDebt,
+        staleTime: 2 * 60 * 1000,
+    })
+    const availableTxs = (txRes?.data ?? []).filter(t => t.type === 'expense' && !t.debt_id)
+    const filteredTxs = txSearch
+        ? availableTxs.filter(t => (t.name ?? '').toLowerCase().includes(txSearch.toLowerCase()))
+        : availableTxs.slice(0, 30)
+
     useEffect(() => {
         if (!drawer.open) return
+        setLinkedTransactionId(null)
+        setTxSearch('')
+        setShowTxPicker(false)
         setDebtTab('manual')
         if (drawer.type === 'debt' && drawer.mode === 'edit') {
             const d = drawer.debt
@@ -150,6 +173,7 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
             category: debtForm.category,
             monthly_payment: parseFloat(debtForm.monthly_payment) || 0,
             start_month: debtForm.start_month || null,
+            linked_transaction_id: linkedTransactionId ?? undefined,
         })
     }
 
@@ -302,6 +326,56 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
                                     </>
                                 )}
                             </div>
+
+                            {isNewDebt && (
+                                <div>
+                                    <label className="block text-xs font-medium text-secondary-600 dark:text-secondary-300 mb-1">Vincular a transacción pasada (opcional)</label>
+                                    {linkedTransactionId ? (
+                                        <div className="flex items-center gap-2 p-2 bg-primary-50 dark:bg-primary-900/20 rounded-lg border border-primary-200 dark:border-primary-800">
+                                            <span className="flex-1 text-xs text-primary-700 dark:text-primary-300 truncate">
+                                                {availableTxs.find(t => t.id === linkedTransactionId)?.name ?? linkedTransactionId}
+                                            </span>
+                                            <button type="button" onClick={() => setLinkedTransactionId(null)} className="text-xs text-secondary-400 hover:text-secondary-600">✕</button>
+                                        </div>
+                                    ) : (
+                                        <>
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowTxPicker(p => !p)}
+                                                className="w-full text-left text-sm border border-dashed border-secondary-300 dark:border-secondary-600 rounded-lg px-3 py-2 text-secondary-400 dark:text-secondary-500 hover:border-primary-400 hover:text-primary-600 transition-colors"
+                                            >
+                                                {showTxPicker ? 'Ocultar transacciones' : 'Seleccionar transacción...'}
+                                            </button>
+                                            {showTxPicker && (
+                                                <div className="mt-1 border border-secondary-200 dark:border-secondary-600 rounded-lg overflow-hidden">
+                                                    <input
+                                                        type="text"
+                                                        placeholder="Buscar..."
+                                                        value={txSearch}
+                                                        onChange={e => setTxSearch(e.target.value)}
+                                                        className="w-full px-3 py-2 text-sm border-b border-secondary-200 dark:border-secondary-600 bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white outline-none"
+                                                    />
+                                                    <div className="max-h-40 overflow-y-auto">
+                                                        {filteredTxs.length === 0 ? (
+                                                            <p className="text-xs text-secondary-400 text-center py-3">Sin resultados</p>
+                                                        ) : filteredTxs.map(t => (
+                                                            <button
+                                                                key={t.id}
+                                                                type="button"
+                                                                onClick={() => { setLinkedTransactionId(t.id); setShowTxPicker(false); setTxSearch('') }}
+                                                                className="w-full text-left px-3 py-2 text-xs hover:bg-secondary-50 dark:hover:bg-secondary-700 transition-colors border-b border-secondary-100 dark:border-secondary-700 last:border-0"
+                                                            >
+                                                                <span className="font-medium text-secondary-700 dark:text-secondary-300">{t.name}</span>
+                                                                <span className="ml-2 text-secondary-400">{formatCOP(t.value)} · {new Date(t.date + 'T12:00:00').toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: '2-digit' })}</span>
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </>
+                                    )}
+                                </div>
+                            )}
                         </>
                     )}
 

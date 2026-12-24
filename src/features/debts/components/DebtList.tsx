@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react'
+import { Plus, Archive } from 'lucide-react'
 import type { Debt, OwedItem } from '../types/debts.types'
 import DebtCard from './DebtCard'
 import OwedCard from './OwedCard'
@@ -18,6 +18,7 @@ interface DebtListProps {
     onDeleteOwed: (id: string) => void
     onMarkOwedPaid: (id: string) => void
     onArchiveOwed: (id: string) => void
+    onBatchArchiveResolved: () => void
 }
 
 const DebtList = ({
@@ -25,6 +26,7 @@ const DebtList = ({
     onOpenAddDebt, onOpenAddOwed, onOpenAddBorrowed,
     onEditDebt, onDeleteDebt, onArchiveDebt,
     onEditOwed, onDeleteOwed, onMarkOwedPaid, onArchiveOwed,
+    onBatchArchiveResolved,
 }: DebtListProps) => {
     const lentItems = owedItems.filter(o => o.direction !== 'borrowed')
     const borrowedItems = owedItems.filter(o => o.direction === 'borrowed')
@@ -123,6 +125,14 @@ const DebtList = ({
                                 onArchive={onArchiveOwed}
                             />
                         ))}
+                        {lentItems.filter(o => o.status === 'paid').length > 0 && (
+                            <button
+                                onClick={onBatchArchiveResolved}
+                                className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-medium text-secondary-500 border border-dashed border-secondary-200 dark:border-secondary-600 hover:border-orange-400 hover:text-orange-600 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors"
+                            >
+                                <Archive size={12} /> Archivar {lentItems.filter(o => o.status === 'paid').length} resueltos
+                            </button>
+                        )}
                         <button
                             onClick={onOpenAddOwed}
                             className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-medium text-secondary-500 border border-dashed border-secondary-300 hover:border-primary-400 hover:text-primary-600 hover:bg-primary-50 transition-colors mt-1"

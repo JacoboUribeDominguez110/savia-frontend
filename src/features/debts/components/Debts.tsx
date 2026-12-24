@@ -26,6 +26,7 @@ const Debts = () => {
         addDebt, updateDebt, removeDebt,
         addOwedItem, updateOwedItem, removeOwedItem, markOwedPaid,
         archiveOwedItem, unarchiveOwedItem, loadArchivedOwed,
+        batchArchiveResolved,
         archiveDebt, unarchiveDebt, loadArchivedDebts,
         totalDebt, totalOwed, netBalance, monthlyPaymentTotal,
     } = useDebts()
@@ -166,6 +167,7 @@ const Debts = () => {
                         onDeleteOwed={removeOwedItem}
                         onMarkOwedPaid={markOwedPaid}
                         onArchiveOwed={handleArchiveOwed}
+                        onBatchArchiveResolved={batchArchiveResolved}
                     />
 
                     {/* Archived debts section */}

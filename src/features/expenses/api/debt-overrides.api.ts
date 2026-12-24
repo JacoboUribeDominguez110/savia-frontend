@@ -7,6 +7,7 @@ export interface DebtOverride {
   user_id: string
   month_year: string
   amount: number
+  balance_snapshot: number | null
   created_at: string
   updated_at: string
 }
@@ -16,11 +17,11 @@ export const fetchDebtOverrides = (monthYear: string) =>
     endpoint: `/api/debts/overrides?month_year=${monthYear}`,
   })
 
-export const upsertDebtOverride = (debtId: string, monthYear: string, amount: number) =>
+export const upsertDebtOverride = (debtId: string, monthYear: string, amount: number, balanceSnapshot?: number | null) =>
   webServices.SetData<ApiResponse<DebtOverride>>({
     endpoint: `/api/debts/overrides/${debtId}`,
     method: 'PUT',
-    data: { month_year: monthYear, amount },
+    data: { month_year: monthYear, amount, ...(balanceSnapshot !== undefined ? { balance_snapshot: balanceSnapshot } : {}) },
   })
 
 export const deleteDebtOverride = (debtId: string, monthYear: string) =>

@@ -26,6 +26,7 @@ export interface Debt {
     category: DebtCategory
     is_archived?: boolean
     linked_transactions?: DebtTransaction[]
+    linked_transaction_id?: string | null
     created_at?: string
     updated_at?: string
 }

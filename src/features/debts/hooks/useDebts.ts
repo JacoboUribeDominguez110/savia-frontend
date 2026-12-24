@@ -13,6 +13,7 @@ import {
   updateOwedItem as apiUpdateOwed,
   markOwedItemPaid as apiMarkPaid,
   deleteOwedItem as apiDeleteOwed,
+  batchArchiveResolvedOwed,
 } from '../api/debts.api'
 
 import type { RootState } from '../../../store'
@@ -66,6 +67,7 @@ export const useDebts = () => {
       end_date: debt.end_date || undefined,
       due_date: debt.due_date || undefined,
       start_month: debt.start_month ?? null,
+      linked_transaction_id: debt.linked_transaction_id ?? undefined,
     }
     const res = await apiCreateDebt(payload)
     if (res.success) {
@@ -218,6 +220,16 @@ export const useDebts = () => {
     queryClient.invalidateQueries({ queryKey: DEBTS_KEY(userId) })
   }
 
+  const batchArchiveResolved = async () => {
+    const res = await batchArchiveResolvedOwed()
+    if (res.success) {
+      setDebtsCache(queryClient, userId, (old) => ({
+        ...old,
+        owedItems: old.owedItems.filter((o) => o.status !== 'paid'),
+      }))
+    }
+  }
+
   const totalDebt = debts.reduce((sum, d) => sum + d.current_value, 0)
   const totalOwed = owedItems.filter((o) => o.status === 'pending' && o.direction !== 'borrowed').reduce((sum, o) => sum + o.amount, 0)
   const netBalance = totalOwed - totalDebt
@@ -240,6 +252,7 @@ export const useDebts = () => {
     archiveOwedItem,
     unarchiveOwedItem,
     loadArchivedOwed,
+    batchArchiveResolved,
     archiveDebt,
     unarchiveDebt,
     loadArchivedDebts,

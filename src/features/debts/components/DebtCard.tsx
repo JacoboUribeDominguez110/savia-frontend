@@ -12,6 +12,7 @@ interface DebtCardProps {
 
 const DebtCard = ({ debt, onEdit, onDelete, onArchive }: DebtCardProps) => {
     const [expanded, setExpanded] = useState(false)
+    const [confirmDelete, setConfirmDelete] = useState(false)
     const isCard = debt.category === 'tarjeta'
     const paid = debt.original_value - debt.current_value
     const percentPaid = Math.max(0, Math.min(100, (paid / debt.original_value) * 100))
@@ -37,7 +38,7 @@ const DebtCard = ({ debt, onEdit, onDelete, onArchive }: DebtCardProps) => {
     return (
         <div className="bg-white dark:bg-secondary-700 rounded-xl border border-secondary-100 dark:border-secondary-600 shadow-sm overflow-hidden">
             <button
-                onClick={() => setExpanded(e => !e)}
+                onClick={() => { setExpanded(e => !e); setConfirmDelete(false) }}
                 className="w-full px-5 py-4 flex items-center gap-4 text-left hover:bg-secondary-50 dark:hover:bg-secondary-600/50 transition-colors"
             >
                 <div className="w-2 h-2 rounded-full bg-red-400 shrink-0 mt-0.5" />
@@ -125,12 +126,29 @@ const DebtCard = ({ debt, onEdit, onDelete, onArchive }: DebtCardProps) => {
                                 <Archive size={13} /> Archivar
                             </button>
                         )}
-                        <button
-                            onClick={() => onDelete(debt.id)}
-                            className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-sm font-medium text-red-500 border border-red-100 dark:border-red-900/50 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
-                        >
-                            <Trash2 size={13} /> Eliminar
-                        </button>
+                        {!confirmDelete ? (
+                            <button
+                                onClick={() => setConfirmDelete(true)}
+                                className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-sm font-medium text-red-500 border border-red-100 dark:border-red-900/50 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                            >
+                                <Trash2 size={13} /> Eliminar
+                            </button>
+                        ) : (
+                            <div className="flex-1 flex gap-1">
+                                <button
+                                    onClick={() => setConfirmDelete(false)}
+                                    className="flex-1 py-2 rounded-lg text-xs font-medium text-secondary-500 border border-secondary-200 dark:border-secondary-600 hover:bg-secondary-50 dark:hover:bg-secondary-700 transition-colors"
+                                >
+                                    Cancelar
+                                </button>
+                                <button
+                                    onClick={() => { onDelete(debt.id); setConfirmDelete(false) }}
+                                    className="flex-1 py-2 rounded-lg text-xs font-medium text-white bg-red-500 hover:bg-red-600 transition-colors"
+                                >
+                                    ¿Eliminar?
+                                </button>
+                            </div>
+                        )}
                     </div>
                 </div>
             )}

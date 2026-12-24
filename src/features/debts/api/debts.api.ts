@@ -20,6 +20,7 @@ export interface CreateDebtPayload {
   end_date?: string
   due_date?: number
   start_month?: string | null
+  linked_transaction_id?: string | null
 }
 
 export interface UpdateDebtPayload extends Partial<CreateDebtPayload> {
@@ -80,3 +81,6 @@ export const fetchArchivedDebts = () =>
 
 export const fetchPlatformUsers = () =>
   webServices.GetData<ApiResponse<PlatformUser[]>>({ endpoint: '/api/users/list' })
+
+export const batchArchiveResolvedOwed = () =>
+  webServices.SetData<ApiResponse<{ count: number }>>({ endpoint: '/api/debts/owed/batch-archive', method: 'POST' })
