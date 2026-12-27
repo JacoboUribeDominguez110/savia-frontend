@@ -367,7 +367,7 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
         form, setForm, isLoading, isDeleting, isValid, handleSubmit, handleDelete, activeBudgets, archivedBudgets, debts, activeGoals, owedItems,
         loanName, setLoanName, loanDirection, setLoanDirection,
         isMarkingLoan, isUnmarkingLoan, handleMarkAsLoan, handleUnmarkLoan,
-        selectedOwedItemId, setSelectedOwedItemId, markPaidOnLink, setMarkPaidOnLink,
+        selectedOwedItemId, setSelectedOwedItemId,
         isLinkingPayment, handleLinkPayment,
     } = useTransactionDetail(transaction, {
         onSuccess: () => { onSuccess(); onClose() },
