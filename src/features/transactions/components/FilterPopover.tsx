@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { Filter, Check, X, ChevronDown } from 'lucide-react'
 
-export type FilterType = 'budget' | 'goal' | 'debt'
+export type FilterType = 'budget' | 'goal' | 'debt' | 'category'
 
 export interface ActiveFilter {
     type: FilterType
@@ -20,27 +20,31 @@ interface FilterPopoverProps {
     budgets: FilterOption[]
     goals: FilterOption[]
     debts: FilterOption[]
+    categories: FilterOption[]
 }
 
 const TAB_LABELS: Record<FilterType, string> = {
     budget: 'Presupuesto',
     goal: 'Objetivo',
     debt: 'Deuda',
+    category: 'Categoría',
 }
 
 const BADGE_COLORS: Record<FilterType, string> = {
     budget: 'bg-primary-50 dark:bg-primary-900/20 border-primary-200 dark:border-primary-800 text-primary-700 dark:text-primary-300',
     goal: 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300',
     debt: 'bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800 text-orange-700 dark:text-orange-300',
+    category: 'bg-teal-50 dark:bg-teal-900/20 border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-300',
 }
 
 const EMPTY_LABELS: Record<FilterType, string> = {
     budget: 'Sin presupuestos en este período',
     goal: 'Sin objetivos',
     debt: 'Sin deudas',
+    category: 'Sin categorías en este período',
 }
 
-const FilterPopover = ({ activeFilter, onChange, budgets, goals, debts }: FilterPopoverProps) => {
+const FilterPopover = ({ activeFilter, onChange, budgets, goals, debts, categories }: FilterPopoverProps) => {
     const [open, setOpen] = useState(false)
     const [tab, setTab] = useState<FilterType>(activeFilter?.type ?? 'budget')
     const [dropdownPos, setDropdownPos] = useState({ top: 0, left: 0 })
@@ -59,7 +63,7 @@ const FilterPopover = ({ activeFilter, onChange, budgets, goals, debts }: Filter
         return () => document.removeEventListener('mousedown', handler)
     }, [open])
 
-    const optionsMap: Record<FilterType, FilterOption[]> = { budget: budgets, goal: goals, debt: debts }
+    const optionsMap: Record<FilterType, FilterOption[]> = { budget: budgets, goal: goals, debt: debts, category: categories }
 
     const handleSelect = (type: FilterType, id: string) => {
         if (activeFilter?.type === type && activeFilter.id === id) {
@@ -87,10 +91,10 @@ const FilterPopover = ({ activeFilter, onChange, budgets, goals, debts }: Filter
         <div
             ref={dropdownRef}
             style={{ position: 'fixed', top: dropdownPos.top, left: dropdownPos.left, zIndex: 9999 }}
-            className="w-64 bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-200 dark:border-secondary-700 shadow-xl overflow-hidden"
+            className="w-80 bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-200 dark:border-secondary-700 shadow-xl overflow-hidden"
         >
             <div className="flex border-b border-secondary-100 dark:border-secondary-700">
-                {(['budget', 'goal', 'debt'] as FilterType[]).map(t => (
+                {(['budget', 'goal', 'debt', 'category'] as FilterType[]).map(t => (
                     <button
                         key={t}
                         type="button"

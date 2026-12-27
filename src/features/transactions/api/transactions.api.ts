@@ -231,6 +231,7 @@ export interface IncomeSummaryItem {
     is_reimbursement: boolean
     is_pending_reimbursement: boolean
     linked_expenses: LinkedExpenseRef[]
+    linked_cobro_name: string | null
 }
 
 export interface IncomeSummaryResult {

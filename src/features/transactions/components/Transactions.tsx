@@ -31,6 +31,9 @@ type Tab = 'transactions' | 'analysis' | 'incomes'
 
 const TAB_KEY = 'savia_tx_tab'
 
+const getEffectiveCategory = (t: { category_name: string | null; goal_id: string | null; debt_id: string | null }) =>
+    t.category_name ?? (t.goal_id ? 'Objetivos' : t.debt_id ? 'Deudas / Compromisos' : 'Sin categoría')
+
 const Transactions = () => {
     const { t } = useTranslation()
     const TABS: { id: Tab; label: string; icon: typeof LayoutList }[] = [
@@ -160,6 +163,19 @@ const Transactions = () => {
         return options.sort((a, b) => a.name.localeCompare(b.name, 'es'))
     }, [transactions])
 
+    const categoryOptions = useMemo(() => {
+        const seen = new Set<string>()
+        const options: { id: string; name: string }[] = []
+        for (const t of transactions) {
+            const catName = getEffectiveCategory(t)
+            if (!seen.has(catName)) {
+                seen.add(catName)
+                options.push({ id: catName, name: catName })
+            }
+        }
+        return options.sort((a, b) => a.name.localeCompare(b.name, 'es'))
+    }, [transactions])
+
     const goalOptions = useMemo(() =>
         Object.values(goalColumns).flat()
             .filter(g => !g.isIdea && !g.isArchived)
@@ -184,6 +200,7 @@ const Transactions = () => {
         if (activeFilter?.type === 'budget') result = result.filter(t => String(t.budget_id) === activeFilter.id)
         if (activeFilter?.type === 'goal') result = result.filter(t => t.goal_id === activeFilter.id)
         if (activeFilter?.type === 'debt') result = result.filter(t => t.debt_id === activeFilter.id)
+        if (activeFilter?.type === 'category') result = result.filter(t => getEffectiveCategory(t) === activeFilter.id)
         if (goalFilter) result = result.filter(t => t.goal_id === goalFilter)
         if (dateFilter) result = result.filter(t => t.date.startsWith(dateFilter))
         const min = minValue !== '' ? parseFloat(minValue) : null
@@ -330,6 +347,7 @@ const Transactions = () => {
                                 budgets={budgetOptions}
                                 goals={goalOptions}
                                 debts={debtOptions}
+                                categories={categoryOptions}
                             />
                         </div>
 
@@ -400,6 +418,7 @@ const Transactions = () => {
                                 budgets={budgetOptions}
                                 goals={goalOptions}
                                 debts={debtOptions}
+                                categories={categoryOptions}
                             />
                         </div>
 
@@ -429,6 +448,7 @@ const Transactions = () => {
                             selectionMode={selectionMode}
                             selectedIds={selectedIds}
                             onToggleSelect={toggleSelect}
+                            groupByBudget={activeFilter?.type === 'category'}
                         />
                     </div>
                 </div>

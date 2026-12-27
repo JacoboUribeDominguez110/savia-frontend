@@ -34,13 +34,13 @@ const IncomeCard = ({ item, formatCurrency, onMarkAvailable, onMarkUsed, onAssig
     const displayName = item.display_name ?? item.name
     const date = item.date.slice(0, 10)
 
-    const iconBg = item.is_reimbursement
+    const iconBg = (item.is_reimbursement || item.linked_cobro_name)
         ? 'bg-blue-50 dark:bg-blue-900/20'
         : item.is_pending_reimbursement
             ? 'bg-amber-50 dark:bg-amber-900/20'
             : 'bg-green-50 dark:bg-green-900/20'
 
-    const icon = item.is_reimbursement
+    const icon = (item.is_reimbursement || item.linked_cobro_name)
         ? <Link size={15} className="text-blue-500 dark:text-blue-400" />
         : item.is_pending_reimbursement
             ? <Bookmark size={15} className="text-amber-500 dark:text-amber-400" />
@@ -66,6 +66,11 @@ const IncomeCard = ({ item, formatCurrency, onMarkAvailable, onMarkUsed, onAssig
                     {item.is_reimbursement && item.linked_expenses.length > 0 && (
                         <span className="text-xs text-blue-500 dark:text-blue-400 truncate">
                             reembolso de {item.linked_expenses.map(e => e.name).join(', ')}
+                        </span>
+                    )}
+                    {item.linked_cobro_name && (
+                        <span className="text-xs text-blue-500 dark:text-blue-400 truncate">
+                            cobro · {item.linked_cobro_name}
                         </span>
                     )}
                 </div>
@@ -275,7 +280,7 @@ const IncomesTab = () => {
                             >
                                 <h3 className="text-sm font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide flex items-center gap-2">
                                     <Link size={13} />
-                                    Reembolso asignado ({visibleLinked.length})
+                                    Reembolso / Cobro asignado ({visibleLinked.length})
                                 </h3>
                                 <ChevronDown
                                     size={15}

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts'
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react'
 
@@ -14,7 +15,15 @@ interface MonthlySpendingCardProps {
 
 const MonthlySpendingCard = ({ data, isLoading }: MonthlySpendingCardProps) => {
     const { formatCurrency } = useUserPreferences()
+    const navigate = useNavigate()
     const [showRest, setShowRest] = useState(false)
+
+    const handlePieClick = (entry: { name: string }) => {
+        try {
+            sessionStorage.setItem('savia_tx_filter', JSON.stringify({ type: 'category', id: entry.name }))
+        } catch { /* noop */ }
+        navigate('/transactions')
+    }
     if (isLoading) {
         return (
             <div className="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-200 dark:border-secondary-700 shadow-sm p-6 space-y-4">
@@ -90,6 +99,8 @@ const MonthlySpendingCard = ({ data, isLoading }: MonthlySpendingCardProps) => {
                                     innerRadius={40}
                                     outerRadius={70}
                                     paddingAngle={2}
+                                    onClick={handlePieClick}
+                                    style={{ cursor: 'pointer' }}
                                 >
                                     {pieData.map((entry, i) => (
                                         <Cell key={i} fill={entry.color} />
@@ -109,7 +120,11 @@ const MonthlySpendingCard = ({ data, isLoading }: MonthlySpendingCardProps) => {
                     </div>
                     <div className="mt-2 space-y-1">
                         {(showRest ? pieData : pieData.slice(0, 4)).map((entry, i) => (
-                            <div key={i} className="flex items-center justify-between gap-2">
+                            <div
+                                key={i}
+                                className="flex items-center justify-between gap-2 cursor-pointer hover:opacity-70 transition-opacity"
+                                onClick={() => handlePieClick({ name: entry.name })}
+                            >
                                 <div className="flex items-center gap-1.5 min-w-0">
                                     <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: entry.color }} />
                                     <span className="text-xs text-secondary-500 dark:text-secondary-400 truncate">{entry.name}</span>
