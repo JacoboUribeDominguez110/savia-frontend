@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronDown, ChevronUp, Check, Pencil, Trash2, Archive, UserCheck } from 'lucide-react'
+import { ChevronDown, ChevronUp, Check, Pencil, Trash2, Archive, UserCheck, List } from 'lucide-react'
 import type { OwedItem } from '../types/debts.types'
 import { formatCOP, formatDate, getInitials } from '../helpers/debts.helpers'
 
@@ -9,9 +9,10 @@ interface OwedCardProps {
     onDelete: (id: string) => void
     onMarkPaid: (id: string) => void
     onArchive?: (id: string) => void
+    onViewDetail?: (item: OwedItem) => void
 }
 
-const OwedCard = ({ item, onEdit, onDelete, onMarkPaid, onArchive }: OwedCardProps) => {
+const OwedCard = ({ item, onEdit, onDelete, onMarkPaid, onArchive, onViewDetail }: OwedCardProps) => {
     const [expanded, setExpanded] = useState(false)
     const isPaid = item.status === 'paid'
     const isOverdue = !isPaid && !!item.expected_payment_date && new Date(item.expected_payment_date) < new Date()
@@ -111,6 +112,15 @@ const OwedCard = ({ item, onEdit, onDelete, onMarkPaid, onArchive }: OwedCardPro
                                 className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-sm font-medium text-orange-600 dark:text-orange-400 border border-orange-200 dark:border-orange-800 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors"
                             >
                                 <Archive size={13} /> Archivar
+                            </button>
+                        )}
+                        {onViewDetail && (
+                            <button
+                                onClick={() => onViewDetail(item)}
+                                className="flex items-center justify-center px-3 py-2 rounded-lg text-sm font-medium text-secondary-500 dark:text-secondary-400 border border-secondary-200 dark:border-secondary-500 hover:bg-secondary-50 dark:hover:bg-secondary-600 transition-colors"
+                                title="Ver detalle"
+                            >
+                                <List size={13} />
                             </button>
                         )}
                         <button

@@ -21,6 +21,7 @@ interface DebtListProps {
     onMarkOwedPaid: (id: string) => void
     onArchiveOwed: (id: string) => void
     onBatchArchiveResolved: () => void
+    onViewOwedDetail: (item: OwedItem) => void
 }
 
 interface PersonGroup {
@@ -63,7 +64,7 @@ const DebtList = ({
     onOpenAddDebt, onOpenAddOwed, onOpenAddBorrowed,
     onEditDebt, onDeleteDebt, onArchiveDebt,
     onEditOwed, onDeleteOwed, onMarkOwedPaid, onArchiveOwed,
-    onBatchArchiveResolved,
+    onBatchArchiveResolved, onViewOwedDetail,
 }: DebtListProps) => {
     const lentItems = owedItems.filter(o => o.direction !== 'borrowed')
     const borrowedItems = owedItems.filter(o => o.direction === 'borrowed')
@@ -154,6 +155,7 @@ const DebtList = ({
                                 onDelete={onDeleteOwed}
                                 onMarkPaid={onMarkOwedPaid}
                                 onArchive={onArchiveOwed}
+                                onViewDetail={onViewOwedDetail}
                             />
                         ))}
                         <button
@@ -251,6 +253,7 @@ const DebtList = ({
                                                         onDelete={onDeleteOwed}
                                                         onMarkPaid={onMarkOwedPaid}
                                                         onArchive={onArchiveOwed}
+                                                        onViewDetail={onViewOwedDetail}
                                                     />
                                                 ))}
 

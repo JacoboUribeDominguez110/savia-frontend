@@ -13,6 +13,7 @@ import DebtSidebar from './DebtSidebar'
 import DebtInsights from './DebtInsights'
 import DebtDrawer from './DebtDrawer'
 import DebtHistoryView from './DebtHistoryView'
+import OwedItemDetailModal from './OwedItemDetailModal'
 
 const currentMonthYear = () => new Date().toISOString().slice(0, 7)
 const prevMonthStr = (my: string) => { const [y, m] = my.split('-').map(Number); return new Date(y, m - 2, 1).toISOString().slice(0, 7) }
@@ -33,6 +34,7 @@ const Debts = () => {
 
     const [activeTab, setActiveTab] = useState<'debts' | 'owed'>('debts')
     const [drawer, setDrawer] = useState<DrawerMode>({ open: false })
+    const [detailItem, setDetailItem] = useState<OwedItem | null>(null)
     const [showArchivedOwed, setShowArchivedOwed] = useState(false)
     const [showArchivedDebts, setShowArchivedDebts] = useState(false)
     const [selectedMonth, setSelectedMonth] = useState(currentMonthYear)
@@ -168,6 +170,7 @@ const Debts = () => {
                         onMarkOwedPaid={markOwedPaid}
                         onArchiveOwed={handleArchiveOwed}
                         onBatchArchiveResolved={batchArchiveResolved}
+                        onViewOwedDetail={setDetailItem}
                     />
 
                     {/* Archived debts section */}
@@ -261,6 +264,15 @@ const Debts = () => {
                 onSaveDebt={handleSaveDebt}
                 onSaveOwed={handleSaveOwed}
             />
+
+            {/* Owed item detail modal */}
+            {detailItem && (
+                <OwedItemDetailModal
+                    item={detailItem}
+                    onClose={() => setDetailItem(null)}
+                    onMarkPaid={(id) => { markOwedPaid(id); setDetailItem(null) }}
+                />
+            )}
 
             </>)}
         </div>

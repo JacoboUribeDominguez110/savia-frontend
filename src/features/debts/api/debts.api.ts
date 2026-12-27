@@ -2,6 +2,28 @@ import webServices from '../../../utils/webservices'
 import type { ApiResponse } from '../../../types/api'
 import type { Debt, OwedItem } from '../types/debts.types'
 
+export interface OwedOriginTransaction {
+  id: string
+  name: string
+  value: number
+  date: string
+}
+
+export interface OwedPaymentTransaction {
+  id: string
+  transaction_id: string
+  name: string
+  value: number
+  date: string
+}
+
+export interface OwedItemTransactionsResponse {
+  origin: OwedOriginTransaction | null
+  payments: OwedPaymentTransaction[]
+  total_paid: number
+  pending_balance: number
+}
+
 export interface AllDebtsResponse {
   debts: Debt[]
   owedItems: OwedItem[]
@@ -90,3 +112,6 @@ export const linkTransactionToOwedItem = (owedItemId: string, transactionId: str
 
 export const unlinkTransactionFromOwedItem = (owedItemId: string, transactionId: string) =>
   webServices.SetData<ApiResponse<null>>({ endpoint: `/api/debts/owed/${owedItemId}/transactions/${transactionId}`, method: 'DELETE' })
+
+export const fetchOwedItemTransactions = (owedItemId: string) =>
+  webServices.GetData<ApiResponse<OwedItemTransactionsResponse>>({ endpoint: `/api/debts/owed/${owedItemId}/transactions` })
