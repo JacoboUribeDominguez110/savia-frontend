@@ -1,4 +1,6 @@
 import { useState, useMemo } from 'react'
+import { useSelector } from 'react-redux'
+import type { RootState } from '../../store'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -1096,6 +1098,17 @@ const Goals = () => {
   const [ideaCategoryFilter, setIdeaCategoryFilter] = useState<string>('all')
   const [ideaWithPriceFilter, setIdeaWithPriceFilter] = useState(false)
 
+  const baseFree = useSelector((s: RootState) => s.projections.data?.summary.free_money ?? 0)
+  const topIdeas = useMemo(() => {
+    const withPrice = ideas.filter(i => i.amount && i.amount > 0)
+    if (withPrice.length === 0) return [] as Array<Goal & { months: number }>
+    const di = baseFree > 0 ? Math.round(baseFree / withPrice.length) : 0
+    return [...withPrice]
+      .sort((a, b) => di > 0 ? Math.ceil(a.amount! / di) - Math.ceil(b.amount! / di) : a.amount! - b.amount!)
+      .slice(0, 2)
+      .map(i => ({ ...i, months: di > 0 ? Math.ceil(i.amount! / di) : 0 }))
+  }, [ideas, baseFree])
+
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
   )
@@ -1573,6 +1586,28 @@ const Goals = () => {
                   Cancelar
                 </button>
               </div>
+            </div>
+          </div>
+        )}
+
+        {!ideasLoading && topIdeas.length > 0 && (
+          <div className="mx-5 my-3 bg-primary-50 dark:bg-primary-900/20 border border-primary-100 dark:border-primary-800 rounded-xl p-3">
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-xs font-semibold text-primary-700 dark:text-primary-400">Ideas más accesibles</p>
+              <button onClick={() => navigate('/projections?tab=ideas')} className="flex items-center gap-1 text-xs font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 transition-colors">
+                Simular <ArrowRight size={11} />
+              </button>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              {topIdeas.map(idea => (
+                <div key={idea.id} className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-medium text-secondary-800 dark:text-secondary-200 truncate">{idea.title}</span>
+                  <div className="flex items-center gap-2 shrink-0 text-xs">
+                    {idea.months > 0 && <span className="font-semibold text-primary-600 dark:text-primary-400">{idea.months} mes{idea.months !== 1 ? 'es' : ''}</span>}
+                    <span className="text-secondary-400">{formatCurrency(idea.amount!)}</span>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}
