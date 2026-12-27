@@ -1,12 +1,13 @@
 import FinancialHero from './FinancialHero'
 import MonthlySpendingCard from './MonthlySpendingCard'
-import PocketsSummary from './PocketsSummary'
-import PaymentSchedule from './PaymentSchedule/PaymentSchedule'
 import FinancialTrendChart from './FinancialTrendChart'
 import FinancialInsights from './FinancialInsights'
 import EmergencyFundWidget from './EmergencyFundWidget'
 import SavingsStreakWidget from './SavingsStreakWidget'
 import OutingReminder from '../../outings/components/OutingReminder'
+import DashboardKPIs from './DashboardKPIs'
+import BudgetVsRealChart from './BudgetVsRealChart'
+import SurplusEvolutionChart from './SurplusEvolutionChart'
 
 import { useDashboard } from '../hooks/useDashboard'
 
@@ -24,6 +25,10 @@ const Dashboard = () => {
                 <FinancialHero data={financialHero} isLoading={isLoading} />
             </div>
 
+            <div className="lg:col-span-3">
+                <DashboardKPIs financialHero={financialHero} isLoading={isLoading} />
+            </div>
+
             <div className="lg:col-span-2">
                 <EmergencyFundWidget />
             </div>
@@ -32,19 +37,20 @@ const Dashboard = () => {
                 <SavingsStreakWidget />
             </div>
 
-            <div className="lg:col-span-3">
-                <PaymentSchedule />
+            <div className="lg:col-span-2 h-full">
+                <FinancialTrendChart data={financialTrend} isLoading={isLoading} />
             </div>
 
-            <div className="lg:col-span-3">
-                <PocketsSummary />
-            </div>
-
-            <div className="lg:col-span-1">
+            <div className="lg:col-span-1 h-full">
                 <MonthlySpendingCard data={monthlySpending} isLoading={isLoading} />
             </div>
-            <div className="lg:col-span-2">
-                <FinancialTrendChart data={financialTrend} isLoading={isLoading} />
+
+            <div className="lg:col-span-3">
+                <BudgetVsRealChart />
+            </div>
+
+            <div className="lg:col-span-3">
+                <SurplusEvolutionChart />
             </div>
 
             <div className="lg:col-span-3">

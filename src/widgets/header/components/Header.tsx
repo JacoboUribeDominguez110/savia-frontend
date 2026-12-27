@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { DollarSign, TrendingUp, ArrowLeftRight, Receipt, Sparkles, Check, Moon, Sun, CalendarDays, Shield } from 'lucide-react'
+import { DollarSign, TrendingUp, ArrowLeftRight, Receipt, Sparkles, Check, Moon, Sun, CalendarDays, Shield, Bell } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
@@ -121,6 +121,7 @@ const Header = () => {
                             <NavItem to="/expenses" icon={Receipt} label={t('nav.expenses')} />
                             <NavItem to="/transactions" icon={ArrowLeftRight} label={t('nav.transactions')} />
                             <NavItem to="/history" icon={CalendarDays} label={t('nav.history')} />
+                            <NavItem to="/reminders" icon={Bell} label="Recordatorios" />
                             {isAdmin && <NavItem to="/admin" icon={Shield} label="Admin" />}
                         </div>
                     </div>

@@ -60,7 +60,7 @@ const FinancialTrendChart = ({ data, isLoading }: FinancialTrendChartProps) => {
     const trendLabel = trendUp ? 'aumentando' : 'mejorando'
 
     return (
-        <div className="bg-secondary-900 rounded-xl shadow-sm p-6">
+        <div className="bg-secondary-900 rounded-xl shadow-sm p-6 h-full flex flex-col">
             <div className="flex items-start justify-between mb-1">
                 <div>
                     <p className="text-xs font-semibold text-white/40 uppercase tracking-wide">Tendencia Financiera</p>
@@ -81,7 +81,7 @@ const FinancialTrendChart = ({ data, isLoading }: FinancialTrendChartProps) => {
                 </div>
             </div>
 
-            <div className="h-52 mt-5">
+            <div className="flex-1 mt-5 min-h-0">
                 <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={chartData} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />

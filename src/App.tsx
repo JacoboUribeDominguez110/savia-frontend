@@ -29,6 +29,7 @@ import InstallPrompt from './components/InstallPrompt'
 import ServerWakeupOverlay from './components/ServerWakeupOverlay'
 import AdminPanel from './features/admin/components/AdminPanel'
 import FeedbackButton from './features/feedback/components/FeedbackButton'
+import Reminders from './features/reminders/components/Reminders'
 import { tokenStorage } from './features/auth/utils/token.storage'
 import webServices from './utils/webservices'
 import { clearCredentials } from './features/auth/store/auth.slice'
@@ -95,6 +96,7 @@ function App() {
                 <Route path="/events" element={<EventsList />} />
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/settings" element={<Settings />} />
+                <Route path="/reminders" element={<Reminders />} />
                 <Route path="/admin" element={<AdminPanel />} />
                 <Route path="/drafts" element={<DraftsPanel />} />
                 <Route path="*" element={<Navigate to="/dashboard" replace />} />
