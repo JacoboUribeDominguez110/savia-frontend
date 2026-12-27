@@ -71,4 +71,5 @@ export interface Transaction {
     created_at: string
     event_id: string | null
     event_name: string | null
+    linked_cobro_name: string | null
 }

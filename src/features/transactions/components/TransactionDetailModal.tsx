@@ -34,6 +34,7 @@ const ReimbursementsSection = ({ expenseId, expenseValue }: ReimbursementsSectio
     const { formatCurrency } = useUserPreferences()
     const { reimbursements, linkableIncomes, isLoading, isLoadingLinkable, link, unlink, totalReimbursed } = useReimbursements(expenseId)
     const [showPicker, setShowPicker] = useState(false)
+    const [search, setSearch] = useState('')
 
     const netAmount = Math.max(expenseValue - totalReimbursed, 0)
 
@@ -84,7 +85,7 @@ const ReimbursementsSection = ({ expenseId, expenseValue }: ReimbursementsSectio
                     {!showPicker ? (
                         <button
                             type="button"
-                            onClick={() => setShowPicker(true)}
+                            onClick={() => { setShowPicker(true); setSearch('') }}
                             className="flex items-center gap-1.5 text-xs text-primary-600 dark:text-primary-400 hover:text-primary-700 transition-colors"
                         >
                             <Plus size={12} />
@@ -96,26 +97,43 @@ const ReimbursementsSection = ({ expenseId, expenseValue }: ReimbursementsSectio
                                 <div className="flex justify-center py-2">
                                     <Loader2 size={14} className="animate-spin text-secondary-400" />
                                 </div>
-                            ) : linkableIncomes.length === 0 ? (
-                                <p className="text-xs text-secondary-400 dark:text-secondary-500 text-center py-1">Sin ingresos disponibles</p>
                             ) : (
-                                <div className="max-h-40 overflow-y-auto space-y-1 pr-0.5">
-                                    {linkableIncomes.map(income => (
-                                        <button
-                                            key={income.income_id}
-                                            type="button"
-                                            onClick={() => { link.mutate(income.income_id); setShowPicker(false) }}
-                                            disabled={link.isPending}
-                                            className="w-full flex items-center justify-between px-3 py-2 rounded-lg border border-secondary-100 dark:border-secondary-600 hover:border-primary-300 hover:bg-primary-50 dark:hover:bg-primary-900/10 transition-colors text-left disabled:opacity-40"
-                                        >
-                                            <div className="min-w-0">
-                                                <p className="text-xs font-medium text-secondary-800 dark:text-secondary-200 truncate">{income.name}</p>
-                                                <p className="text-[10px] text-secondary-400 dark:text-secondary-500">{income.date}</p>
+                                <>
+                                    <input
+                                        type="text"
+                                        value={search}
+                                        onChange={e => setSearch(e.target.value)}
+                                        placeholder="Buscar ingreso..."
+                                        autoFocus
+                                        className="w-full px-3 py-1.5 text-xs border border-secondary-200 dark:border-secondary-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white placeholder-secondary-400"
+                                    />
+                                    {(() => {
+                                        const filtered = linkableIncomes.filter(i =>
+                                            i.name.toLowerCase().includes(search.toLowerCase())
+                                        )
+                                        return filtered.length === 0 ? (
+                                            <p className="text-xs text-secondary-400 dark:text-secondary-500 text-center py-1">Sin resultados</p>
+                                        ) : (
+                                            <div className="max-h-40 overflow-y-auto space-y-1 pr-0.5">
+                                                {filtered.map(income => (
+                                                    <button
+                                                        key={income.income_id}
+                                                        type="button"
+                                                        onClick={() => { link.mutate(income.income_id); setShowPicker(false) }}
+                                                        disabled={link.isPending}
+                                                        className="w-full flex items-center justify-between px-3 py-2 rounded-lg border border-secondary-100 dark:border-secondary-600 hover:border-primary-300 hover:bg-primary-50 dark:hover:bg-primary-900/10 transition-colors text-left disabled:opacity-40"
+                                                    >
+                                                        <div className="min-w-0">
+                                                            <p className="text-xs font-medium text-secondary-800 dark:text-secondary-200 truncate">{income.name}</p>
+                                                            <p className="text-[10px] text-secondary-400 dark:text-secondary-500">{income.date}</p>
+                                                        </div>
+                                                        <span className="text-xs font-semibold text-primary-600 dark:text-primary-400 shrink-0 ml-2">{formatCurrency(income.value)}</span>
+                                                    </button>
+                                                ))}
                                             </div>
-                                            <span className="text-xs font-semibold text-primary-600 dark:text-primary-400 shrink-0 ml-2">{formatCurrency(income.value)}</span>
-                                        </button>
-                                    ))}
-                                </div>
+                                        )
+                                    })()}
+                                </>
                             )}
                             <button
                                 type="button"
@@ -136,6 +154,7 @@ const IncomeReimbursementsSection = ({ incomeId }: { incomeId: string }) => {
     const { formatCurrency } = useUserPreferences()
     const { linkedExpenses, linkableExpenses, isLoading, isLoadingLinkable, link, unlink } = useIncomeReimbursements(incomeId)
     const [showPicker, setShowPicker] = useState(false)
+    const [search, setSearch] = useState('')
 
     return (
         <div className="border border-secondary-100 dark:border-secondary-600 rounded-xl p-4 space-y-3">
@@ -177,7 +196,7 @@ const IncomeReimbursementsSection = ({ incomeId }: { incomeId: string }) => {
                     {!showPicker ? (
                         <button
                             type="button"
-                            onClick={() => setShowPicker(true)}
+                            onClick={() => { setShowPicker(true); setSearch('') }}
                             className="flex items-center gap-1.5 text-xs text-primary-600 dark:text-primary-400 hover:text-primary-700 transition-colors"
                         >
                             <Plus size={12} />
@@ -189,26 +208,43 @@ const IncomeReimbursementsSection = ({ incomeId }: { incomeId: string }) => {
                                 <div className="flex justify-center py-2">
                                     <Loader2 size={14} className="animate-spin text-secondary-400" />
                                 </div>
-                            ) : linkableExpenses.length === 0 ? (
-                                <p className="text-xs text-secondary-400 dark:text-secondary-500 text-center py-1">Sin gastos disponibles</p>
                             ) : (
-                                <div className="max-h-40 overflow-y-auto space-y-1 pr-0.5">
-                                    {linkableExpenses.map(expense => (
-                                        <button
-                                            key={expense.id}
-                                            type="button"
-                                            onClick={() => { link.mutate(expense.id); setShowPicker(false) }}
-                                            disabled={link.isPending}
-                                            className="w-full flex items-center justify-between px-3 py-2 rounded-lg border border-secondary-100 dark:border-secondary-600 hover:border-primary-300 hover:bg-primary-50 dark:hover:bg-primary-900/10 transition-colors text-left disabled:opacity-40"
-                                        >
-                                            <div className="min-w-0">
-                                                <p className="text-xs font-medium text-secondary-800 dark:text-secondary-200 truncate">{expense.display_name ?? expense.name}</p>
-                                                <p className="text-[10px] text-secondary-400 dark:text-secondary-500">{expense.date}</p>
+                                <>
+                                    <input
+                                        type="text"
+                                        value={search}
+                                        onChange={e => setSearch(e.target.value)}
+                                        placeholder="Buscar gasto..."
+                                        autoFocus
+                                        className="w-full px-3 py-1.5 text-xs border border-secondary-200 dark:border-secondary-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white placeholder-secondary-400"
+                                    />
+                                    {(() => {
+                                        const filtered = linkableExpenses.filter(e =>
+                                            (e.display_name ?? e.name).toLowerCase().includes(search.toLowerCase())
+                                        )
+                                        return filtered.length === 0 ? (
+                                            <p className="text-xs text-secondary-400 dark:text-secondary-500 text-center py-1">Sin resultados</p>
+                                        ) : (
+                                            <div className="max-h-40 overflow-y-auto space-y-1 pr-0.5">
+                                                {filtered.map(expense => (
+                                                    <button
+                                                        key={expense.id}
+                                                        type="button"
+                                                        onClick={() => { link.mutate(expense.id); setShowPicker(false) }}
+                                                        disabled={link.isPending}
+                                                        className="w-full flex items-center justify-between px-3 py-2 rounded-lg border border-secondary-100 dark:border-secondary-600 hover:border-primary-300 hover:bg-primary-50 dark:hover:bg-primary-900/10 transition-colors text-left disabled:opacity-40"
+                                                    >
+                                                        <div className="min-w-0">
+                                                            <p className="text-xs font-medium text-secondary-800 dark:text-secondary-200 truncate">{expense.display_name ?? expense.name}</p>
+                                                            <p className="text-[10px] text-secondary-400 dark:text-secondary-500">{expense.date}</p>
+                                                        </div>
+                                                        <span className="text-xs font-semibold text-primary-600 dark:text-primary-400 shrink-0 ml-2">{formatCurrency(expense.value)}</span>
+                                                    </button>
+                                                ))}
                                             </div>
-                                            <span className="text-xs font-semibold text-primary-600 dark:text-primary-400 shrink-0 ml-2">{formatCurrency(expense.value)}</span>
-                                        </button>
-                                    ))}
-                                </div>
+                                        )
+                                    })()}
+                                </>
                             )}
                             <button
                                 type="button"
@@ -326,6 +362,7 @@ interface FormProps {
 
 const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) => {
     const { t } = useTranslation()
+    const { formatCurrency } = useUserPreferences()
     const {
         form, setForm, isLoading, isDeleting, isValid, handleSubmit, handleDelete, activeBudgets, archivedBudgets, debts, activeGoals, owedItems,
         loanName, setLoanName, loanDirection, setLoanDirection,
@@ -342,6 +379,14 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
     const [showSplit, setShowSplit] = useState(false)
     const [assignView, setAssignView] = useState<null | 'budget' | 'debt' | 'goal'>(null)
     const [advancedView, setAdvancedView] = useState(false)
+    const [dismissedSuggestions, setDismissedSuggestions] = useState<string[]>([])
+
+    const suggestedCobros = pendingLentItems.filter(o =>
+        !transaction.linked_cobro_name &&
+        transaction.value > 0 &&
+        Math.abs(o.amount - transaction.value) / transaction.value <= 0.2 &&
+        !dismissedSuggestions.includes(o.id)
+    )
 
     const [localEventId, setLocalEventId] = useState(transaction.event_id)
     const [localEventName, setLocalEventName] = useState(transaction.event_name)
@@ -487,7 +532,7 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
                     {transaction.type === 'expense' && (
                         <ReimbursementsSection expenseId={transaction.id} expenseValue={transaction.value} />
                     )}
-                    {transaction.type === 'expense' && (
+                    {transaction.type === 'expense' && !transaction.owed_item_id && (
                         <OwedLinkSection transactionId={transaction.id} owedItems={owedItems} />
                     )}
                     {transaction.type === 'income' && pendingLentItems.length > 0 && (
@@ -511,10 +556,6 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
                                         <option value="">Seleccionar préstamo...</option>
                                         {pendingLentItems.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}
                                     </select>
-                                    <label className="flex items-center gap-2 cursor-pointer">
-                                        <input type="checkbox" checked={markPaidOnLink} onChange={e => setMarkPaidOnLink(e.target.checked)} className="w-3.5 h-3.5 rounded accent-primary-500" />
-                                        <span className="text-xs text-secondary-500 dark:text-secondary-400">Marcar deuda como pagada</span>
-                                    </label>
                                     <button type="button" onClick={handleLinkPayment} disabled={!selectedOwedItemId || isLinkingPayment}
                                         className="w-full py-2 text-xs font-medium bg-primary-500 text-white rounded-lg hover:bg-primary-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
                                         {isLinkingPayment ? 'Vinculando...' : 'Vincular pago'}
@@ -616,6 +657,33 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
                         )}
                     </div>
                 )}
+
+                {transaction.linked_cobro_name && (
+                    <div className="flex items-center gap-2 px-3 py-2 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-100 dark:border-blue-800">
+                        <Landmark size={13} className="text-blue-500 dark:text-blue-400 shrink-0" />
+                        <span className="text-xs font-medium text-blue-600 dark:text-blue-400">Cobro: {transaction.linked_cobro_name}</span>
+                    </div>
+                )}
+
+                {transaction.type === 'income' && suggestedCobros.slice(0, 2).map(o => (
+                    <div key={o.id} className="flex items-center gap-2 px-3 py-2.5 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-100 dark:border-blue-800">
+                        <Landmark size={13} className="text-blue-500 dark:text-blue-400 shrink-0" />
+                        <button
+                            type="button"
+                            onClick={() => { setAdvancedView(true); setSelectedOwedItemId(o.id) }}
+                            className="flex-1 text-xs text-blue-600 dark:text-blue-400 text-left hover:underline"
+                        >
+                            ¿Paga el cobro "{o.name}" ({formatCurrency(o.amount)})?
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setDismissedSuggestions(d => [...d, o.id])}
+                            className="text-secondary-400 hover:text-secondary-600 dark:hover:text-secondary-300 transition-colors shrink-0"
+                        >
+                            <X size={12} />
+                        </button>
+                    </div>
+                ))}
 
                 <div>
                     <label className="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">Notas</label>

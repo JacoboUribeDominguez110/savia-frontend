@@ -1,7 +1,14 @@
-import { X, Check, ArrowDownRight, ArrowUpRight, Loader2 } from 'lucide-react'
+import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { useSelector } from 'react-redux'
+import { X, Check, ArrowDownRight, ArrowUpRight, Loader2, Plus } from 'lucide-react'
 import type { OwedItem } from '../types/debts.types'
 import { useOwedItemTransactions } from '../hooks/useOwedItemTransactions'
 import { formatCOP, formatDate } from '../helpers/debts.helpers'
+import { linkTransactionToOwedItem } from '../api/debts.api'
+import { fetchIncomeSummary } from '../../transactions/api/transactions.api'
+import type { IncomeSummaryItem } from '../../transactions/api/transactions.api'
+import type { RootState } from '../../../store'
 
 interface OwedItemDetailModalProps {
     item: OwedItem
@@ -12,10 +19,47 @@ interface OwedItemDetailModalProps {
 const OwedItemDetailModal = ({ item, onClose, onMarkPaid }: OwedItemDetailModalProps) => {
     const { detail, isLoading } = useOwedItemTransactions(item.id)
     const isPaid = item.status === 'paid'
+    const queryClient = useQueryClient()
+    const userId = useSelector((state: RootState) => state.shared.user_id)
+
+    const [showPaymentPicker, setShowPaymentPicker] = useState(false)
+    const [pickerIncomes, setPickerIncomes] = useState<IncomeSummaryItem[]>([])
+    const [pickerLoading, setPickerLoading] = useState(false)
+    const [linkingId, setLinkingId] = useState<string | null>(null)
+    const [pickerSearch, setPickerSearch] = useState('')
 
     const handleMarkPaid = () => {
         onMarkPaid(item.id)
         onClose()
+    }
+
+    const handleOpenPicker = async () => {
+        setPickerLoading(true)
+        setPickerSearch('')
+        try {
+            const res = await fetchIncomeSummary(userId)
+            const all = [
+                ...(res.data?.linked ?? []),
+                ...(res.data?.available ?? []),
+                ...(res.data?.unlinked ?? []),
+            ]
+            const alreadyLinked = new Set(detail?.payments.map(p => p.transaction_id) ?? [])
+            setPickerIncomes(all.filter(i => !alreadyLinked.has(i.id)))
+            setShowPaymentPicker(true)
+        } finally {
+            setPickerLoading(false)
+        }
+    }
+
+    const handleLinkIncome = async (incomeId: string) => {
+        setLinkingId(incomeId)
+        try {
+            await linkTransactionToOwedItem(item.id, incomeId)
+            await queryClient.invalidateQueries({ queryKey: ['owed-item-transactions', item.id] })
+            setShowPaymentPicker(false)
+        } finally {
+            setLinkingId(null)
+        }
     }
 
     return (
@@ -93,6 +137,52 @@ const OwedItemDetailModal = ({ item, onClose, onMarkPaid }: OwedItemDetailModalP
                                 )}
                             </div>
 
+                            {/* Inline income picker */}
+                            {showPaymentPicker && (
+                                <div className="border border-secondary-100 dark:border-secondary-600 rounded-xl p-4 space-y-3">
+                                    <p className="text-xs font-semibold text-secondary-400 dark:text-secondary-500 uppercase tracking-wide">Vincular ingreso como pago</p>
+                                    <input
+                                        type="text"
+                                        value={pickerSearch}
+                                        onChange={e => setPickerSearch(e.target.value)}
+                                        placeholder="Buscar ingreso..."
+                                        autoFocus
+                                        className="w-full px-3 py-1.5 text-xs border border-secondary-200 dark:border-secondary-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white placeholder-secondary-400"
+                                    />
+                                    {(() => {
+                                        const filtered = pickerIncomes.filter(i =>
+                                            (i.display_name ?? i.name).toLowerCase().includes(pickerSearch.toLowerCase())
+                                        )
+                                        return filtered.length === 0 ? (
+                                            <p className="text-sm text-secondary-400 dark:text-secondary-500 italic py-1">Sin resultados</p>
+                                        ) : (
+                                            <div className="max-h-48 overflow-y-auto space-y-1 pr-0.5">
+                                                {filtered.map(income => (
+                                                    <button
+                                                        key={income.id}
+                                                        type="button"
+                                                        onClick={() => handleLinkIncome(income.id)}
+                                                        disabled={linkingId !== null}
+                                                        className="w-full flex items-center justify-between px-3 py-2 rounded-lg border border-secondary-100 dark:border-secondary-600 hover:border-primary-300 hover:bg-primary-50 dark:hover:bg-primary-900/10 transition-colors text-left disabled:opacity-40"
+                                                    >
+                                                        <div className="min-w-0">
+                                                            <p className="text-xs font-medium text-secondary-800 dark:text-secondary-200 truncate">
+                                                                {income.display_name ?? income.name}
+                                                            </p>
+                                                            <p className="text-[10px] text-secondary-400 dark:text-secondary-500">{income.date}</p>
+                                                        </div>
+                                                        <div className="flex items-center gap-1.5 shrink-0 ml-2">
+                                                            {linkingId === income.id && <Loader2 size={12} className="animate-spin text-secondary-400" />}
+                                                            <span className="text-xs font-semibold text-primary-600 dark:text-primary-400">{formatCOP(income.value)}</span>
+                                                        </div>
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        )
+                                    })()}
+                                </div>
+                            )}
+
                             {/* Balance summary */}
                             <div className="rounded-xl border border-secondary-100 dark:border-secondary-600 overflow-hidden">
                                 <div className="flex justify-between px-4 py-2.5 bg-secondary-50 dark:bg-secondary-700/50">
@@ -122,13 +212,32 @@ const OwedItemDetailModal = ({ item, onClose, onMarkPaid }: OwedItemDetailModalP
 
                 {/* Footer */}
                 {!isPaid && (
-                    <div className="px-5 py-4 border-t border-secondary-100 dark:border-secondary-700 shrink-0">
-                        <button
-                            onClick={handleMarkPaid}
-                            className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium text-primary-600 dark:text-primary-400 border border-primary-200 dark:border-primary-800 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors"
-                        >
-                            <Check size={15} /> Marcar como pagado
-                        </button>
+                    <div className="px-5 py-4 border-t border-secondary-100 dark:border-secondary-700 shrink-0 space-y-2">
+                        {showPaymentPicker ? (
+                            <button
+                                onClick={() => setShowPaymentPicker(false)}
+                                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium text-secondary-500 dark:text-secondary-400 border border-secondary-200 dark:border-secondary-600 hover:bg-secondary-50 dark:hover:bg-secondary-700/50 transition-colors"
+                            >
+                                Cancelar
+                            </button>
+                        ) : (
+                            <>
+                                <button
+                                    onClick={handleMarkPaid}
+                                    className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium text-primary-600 dark:text-primary-400 border border-primary-200 dark:border-primary-800 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors"
+                                >
+                                    <Check size={15} /> Marcar como pagado
+                                </button>
+                                <button
+                                    onClick={handleOpenPicker}
+                                    disabled={pickerLoading}
+                                    className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium text-secondary-600 dark:text-secondary-300 border border-secondary-200 dark:border-secondary-600 hover:bg-secondary-50 dark:hover:bg-secondary-700/50 transition-colors disabled:opacity-40"
+                                >
+                                    {pickerLoading ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}
+                                    Registrar pago
+                                </button>
+                            </>
+                        )}
                     </div>
                 )}
             </div>

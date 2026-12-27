@@ -150,9 +150,9 @@ export const useTransactionDetail = (transaction: Transaction, { onSuccess }: Us
         if (!selectedOwedItemId) return
         try {
             setIsLinkingPayment(true)
-            await linkPaymentToOwedItem(transaction.id, { owed_item_id: selectedOwedItemId, mark_paid: markPaidOnLink })
+            await linkPaymentToOwedItem(transaction.id, { owed_item_id: selectedOwedItemId })
             await invalidateDebts()
-            showSuccess('Pago vinculado', markPaidOnLink ? 'Vinculado y marcado como pagado' : 'Pago vinculado correctamente')
+            showSuccess('Pago vinculado', 'Pago vinculado correctamente')
             onSuccess()
         } catch {
             showError('Error', 'No se pudo vincular el pago')

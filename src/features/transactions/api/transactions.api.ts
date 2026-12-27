@@ -153,7 +153,7 @@ export const unmarkTransactionAsLoan = (id: string) =>
         method: 'DELETE',
     })
 
-export const linkPaymentToOwedItem = (id: string, data: { owed_item_id: string; mark_paid: boolean }) =>
+export const linkPaymentToOwedItem = (id: string, data: { owed_item_id: string; mark_paid?: boolean }) =>
     webServices.SetData<ApiResponse<null>>({
         endpoint: `/api/transactions/${id}/link-payment`,
         data,

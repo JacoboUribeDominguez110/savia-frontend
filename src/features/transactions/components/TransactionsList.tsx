@@ -111,11 +111,15 @@ const TransactionsList = ({ transactions, isLoading, error, onTransactionClick, 
                                         Préstamo
                                     </span>
                                 )}
-                                {!transaction.owed_item_id && informalLoanMap.has(transaction.id) && (
+                                {transaction.linked_cobro_name ? (
+                                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">
+                                        Cobro · {transaction.linked_cobro_name}
+                                    </span>
+                                ) : (!transaction.owed_item_id && informalLoanMap.has(transaction.id)) ? (
                                     <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">
                                         Préstamo · {informalLoanMap.get(transaction.id)}
                                     </span>
-                                )}
+                                ) : null}
                                 {transaction.event_name && (
                                     <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400">
                                         {transaction.event_name}
