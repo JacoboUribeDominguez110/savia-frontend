@@ -51,11 +51,10 @@ const SpendingAnalysis = () => {
 
     const { data: allGoalsData } = useQuery({
         queryKey: ['goals'],
-        queryFn: fetchGoals,
-        select: res => res.data,
-        staleTime: 0,
+        queryFn: () => fetchGoals().then(r => r.data),
+        staleTime: 30_000,
     })
-    const allActiveGoals = allGoalsData?.filter(g => g.is_active) ?? []
+    const allActiveGoals = (allGoalsData ?? []).filter(g => g.is_active)
 
     const periodLabel = generatePeriodOptions().find(o => o.value === period)?.label ?? ''
 

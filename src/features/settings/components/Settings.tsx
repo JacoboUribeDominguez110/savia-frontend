@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Sun, Moon, Globe, Check, Loader2, Languages, Tag, ArrowRightLeft } from 'lucide-react'
+import { Sun, Moon, Globe, Check, Loader2, Languages, Tag, ArrowRightLeft, Lightbulb } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { useTheme } from '../context/ThemeContext'
@@ -7,6 +7,7 @@ import { useProfile } from '../../profile/hooks/useProfile'
 import { SUPPORTED_CURRENCIES, SUPPORTED_TIMEZONES } from '../../profile/types/profile.types'
 import CategoryManager from '../../categories/components/CategoryManager'
 import CategorizationRulesManager from './CategorizationRulesManager'
+import IdeaCategoriesManager from './IdeaCategoriesManager'
 
 const SUPPORTED_LANGUAGES = [
   { value: 'es', label: 'Español', flag: '🇨🇴' },
@@ -235,6 +236,11 @@ const Settings = () => {
             {/* Categorías */}
             <SectionCard icon={Tag} title="Categorías" description="Crea, renombra, cambia el color y reordena tus categorías de presupuesto">
                 <CategoryManager />
+            </SectionCard>
+
+            {/* Categorías de ideas */}
+            <SectionCard icon={Lightbulb} title="Categorías de ideas" description="Gestiona las categorías para organizar tus ideas en Objetivos">
+                <IdeaCategoriesManager />
             </SectionCard>
 
             {/* Reglas de import */}
