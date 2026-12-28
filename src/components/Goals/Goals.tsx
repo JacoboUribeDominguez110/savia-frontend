@@ -1064,6 +1064,7 @@ const formatDeadlineLabel = (deadlineDate: string): string => {
 const Goals = () => {
   const { t } = useTranslation()
   const { formatCurrency } = useUserPreferences()
+  const navigate = useNavigate()
   const { columns, setColumns, isLoading: goalsLoading, archivedGoals, loadArchived, handleCreate, handleUpdate, handleDelete: deleteGoal, handleTermChange, handleToggleActive, handleArchive, handleUnarchive, handleMarkAsEmergencyFund, ideas, ideasLoading, handleCreateIdea, handleDeleteIdea, handleConvertIdeaToGoal, handleUpdateIdea } = useGoals()
   const { categories: ideaCategories, getLabelForKey: getCategoryLabel, handleCreate: createCategory } = useGoalCategories()
   const [showNewCategoryForm, setShowNewCategoryForm] = useState(false)
