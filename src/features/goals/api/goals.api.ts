@@ -71,6 +71,7 @@ export interface UpdateGoalPayload {
   idea_category?: string | null
   idea_deadline?: string | null
   idea_interest_rate?: number | null
+  priority_score?: number | null
 }
 
 export const fetchGoals = () =>

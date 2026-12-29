@@ -5,6 +5,7 @@ import { Lightbulb, ChevronDown, ChevronUp, Sparkles, Clock, AlertTriangle, Arro
 
 import { fetchGoalIdeas, updateGoal } from '../../goals/api/goals.api'
 import type { GoalDto } from '../../goals/api/goals.api'
+import type { ApiResponse } from '../../../types/api'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
 import { useGoalCategories } from '../../goals/hooks/useGoalCategories'
 
@@ -76,8 +77,8 @@ const IdeasTab = ({ baseFree, loading }: IdeasTabProps) => {
 
   const [scoreOverrides, setScoreOverrides] = useState<Record<string, number>>({})
 
-  const scoreMutation = useMutation({
-    mutationFn: ({ id, score }: { id: string; score: number | null }) =>
+  const scoreMutation = useMutation<ApiResponse<GoalDto>, Error, { id: string; score: number | null }>({
+    mutationFn: ({ id, score }) =>
       updateGoal(id, { priority_score: score }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['goal-ideas'] }),
     onError: (_err: unknown, { id }: { id: string }) =>
