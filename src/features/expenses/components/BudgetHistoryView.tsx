@@ -132,8 +132,8 @@ const BudgetHistoryView = () => {
                                 width={56}
                             />
                             <Tooltip
-                                formatter={(value: number, name: string) => [
-                                    formatCurrency(value),
+                                formatter={(value: number | undefined, name: string) => [
+                                    formatCurrency(value ?? 0),
                                     name === 'spent' ? 'Gastado' : 'Planificado',
                                 ]}
                                 contentStyle={{
