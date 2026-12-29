@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CreditCard, Receipt, Calendar, TrendingUp, Target, CalendarClock, HelpCircle, ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react'
+import { CreditCard, Receipt, Calendar, TrendingUp, Target, CalendarClock, HelpCircle, ChevronLeft, ChevronRight, ChevronDown, BarChart2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import ScheduledExpenses from './scheduled/ScheduledExpenses'
@@ -12,6 +12,7 @@ import BudgetComparison from './BudgetComparison'
 import SnapshotEditor from './SnapshotEditor'
 import PlanningView from './PlanningView'
 import IncomeDistributor from './IncomeDistributor'
+import BudgetHistoryView from './BudgetHistoryView'
 import { useExpenses } from '../hooks/useExpenses'
 import { useComparison } from '../hooks/useComparison'
 import { useDebts } from '../../debts/hooks/useDebts'
@@ -21,7 +22,7 @@ import TutorialModal from '../../tutorials/TutorialModal'
 
 import type { CategoryDisplayItem } from '../api/expenses.adapter'
 
-type ExpensesTab = 'budgets' | 'planning'
+type ExpensesTab = 'budgets' | 'planning' | 'history'
 
 const MAX_MONTHS = 12
 
@@ -43,7 +44,7 @@ const Expenses = () => {
   const [tab, setTab] = useState<ExpensesTab>(() => {
     try {
       const stored = sessionStorage.getItem('savia_expenses_tab') as ExpensesTab | null
-      return stored === 'budgets' || stored === 'planning' ? stored : 'budgets'
+      return stored === 'budgets' || stored === 'planning' || stored === 'history' ? stored : 'budgets'
     } catch { return 'budgets' }
   })
   const handleTabChange = (t: ExpensesTab) => {
@@ -143,10 +144,19 @@ const Expenses = () => {
             <CalendarClock size={14} />
             Planificar
           </button>
+          <button
+            onClick={() => handleTabChange('history')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg transition-all ${tab === 'history' ? 'bg-white dark:bg-secondary-600 text-secondary-900 dark:text-white shadow-sm' : 'text-secondary-500 dark:text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-200'}`}
+          >
+            <BarChart2 size={14} />
+            Histórico
+          </button>
         </div>
       </div>
 
       {tab === 'planning' && <PlanningView />}
+
+      {tab === 'history' && <BudgetHistoryView />}
 
       {tab === 'budgets' && <>
         {/* Month navigator */}
