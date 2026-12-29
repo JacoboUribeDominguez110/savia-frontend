@@ -25,6 +25,7 @@ export interface GoalDto {
   idea_category?: string | null
   idea_deadline?: string | null
   idea_interest_rate?: number | null
+  priority_score?: number | null
   created_at: string
   updated_at: string
 }
@@ -51,6 +52,7 @@ export interface CreateGoalPayload {
   idea_category?: string | null
   idea_deadline?: string | null
   idea_interest_rate?: number | null
+  priority_score?: number | null
 }
 
 export interface UpdateGoalPayload {
