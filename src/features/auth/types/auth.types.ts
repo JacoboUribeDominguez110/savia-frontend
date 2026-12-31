@@ -10,6 +10,7 @@ export interface AuthUser {
     is_admin: boolean
     is_beta_tester: boolean
     must_change_password: boolean
+    balance_adjustment: number
 }
 
 export interface LoginResponse {

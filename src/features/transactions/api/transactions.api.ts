@@ -19,6 +19,7 @@ export interface UpdateTransactionPayload {
     notes?: string | null
     display_name?: string | null
     is_pending_reimbursement?: boolean
+    charge_type?: 'payment' | 'charge'
 }
 
 export const updateTransaction = (id: string, data: UpdateTransactionPayload) =>
@@ -64,7 +65,7 @@ export const detectImportColumns = (userId: string, file: File) => {
     })
 }
 
-export const bulkImportTransactions = (userId: string, file: File, columnMapping?: { date_col: number; name_col: number; value_col: number }, paymentSource?: string) => {
+export const bulkImportTransactions = (userId: string, file: File, columnMapping?: { date_col: number; name_col: number; value_col: number }, paymentSource?: string, tcDebtId?: string) => {
     const formData = new FormData()
     formData.append('file', file)
     if (columnMapping) {
@@ -73,11 +74,26 @@ export const bulkImportTransactions = (userId: string, file: File, columnMapping
     if (paymentSource) {
         formData.append('payment_source', paymentSource)
     }
+    if (tcDebtId) {
+        formData.append('tc_debt_id', tcDebtId)
+    }
     return webServices.SetData<ApiResponse<BulkImportResult>>({
         endpoint: `/api/transactions/bulk-import/${userId}`,
         data: formData,
     })
 }
+
+export const fetchUnlinkedTC = (userId: string) =>
+    webServices.GetData<ApiResponse<{ id: string; name: string; value: number; date: string; display_name: string | null }[]>>({
+        endpoint: `/api/transactions/unlinked-tc/${userId}`,
+    })
+
+export const batchLinkDebt = (userId: string, transactionIds: string[], debtId: string, chargeType: 'payment' | 'charge') =>
+    webServices.SetData<ApiResponse<{ count: number }>>({
+        endpoint: `/api/transactions/batch-link-debt/${userId}`,
+        method: 'PATCH',
+        data: { transaction_ids: transactionIds, debt_id: debtId, charge_type: chargeType },
+    })
 
 export interface BulkCategorizeAssignment {
     transaction_ids: string[]

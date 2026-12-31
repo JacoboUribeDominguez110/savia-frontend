@@ -10,6 +10,7 @@ import ColumnMappingStep from './ColumnMappingStep'
 import { useBulkImport } from '../hooks/useBulkImport'
 import { getImportHint } from '../api/transactions.api'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
+import { useDebts } from '../../debts/hooks/useDebts'
 import type { RootState } from '../../../store'
 import type { ImportHint } from '../api/transactions.api'
 
@@ -52,10 +53,12 @@ const BulkImportModal = ({ onClose, onSuccess }: BulkImportModalProps) => {
     const { t } = useTranslation()
     const navigate = useNavigate()
     const inputRef = useRef<HTMLInputElement>(null)
-    const { file, isLoading, isDetecting, result, error, isBlocked, columnDetection, needsMapping, isTcMismatch, sourceType, setSourceType, handleFileChange, handleSubmit, reset } = useBulkImport(onSuccess)
+    const { file, isLoading, isDetecting, result, error, isBlocked, columnDetection, needsMapping, isTcMismatch, sourceType, setSourceType, tcDebtId, setTcDebtId, handleFileChange, handleSubmit, reset } = useBulkImport(onSuccess)
     const [showReview, setShowReview] = useState(false)
     const userId = useSelector((state: RootState) => state.shared.user_id)
     const { formatDate } = useUserPreferences()
+    const { debts } = useDebts()
+    const tcDebts = debts.filter(d => d.category === 'tarjeta' && !d.is_archived)
     const [hint, setHint] = useState<ImportHint | null>(null)
 
     useEffect(() => {
@@ -172,6 +175,24 @@ const BulkImportModal = ({ onClose, onSuccess }: BulkImportModalProps) => {
                         >
                             Cambiar a TC
                         </button>
+                    </div>
+                )}
+
+                {sourceType === 'bancolombia_tc' && tcDebts.length > 0 && (
+                    <div>
+                        <label className="block text-xs font-medium text-secondary-700 dark:text-secondary-300 mb-1.5">
+                            Vincular a tarjeta (opcional)
+                        </label>
+                        <select
+                            value={tcDebtId}
+                            onChange={e => setTcDebtId(e.target.value)}
+                            className="w-full px-3 py-2 text-sm border border-secondary-200 dark:border-secondary-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 bg-white dark:bg-secondary-700 text-secondary-900 dark:text-white"
+                        >
+                            <option value="">Sin vincular</option>
+                            {tcDebts.map(d => (
+                                <option key={d.id} value={d.id}>{d.name} · {d.creditor_name}</option>
+                            ))}
+                        </select>
                     </div>
                 )}
 

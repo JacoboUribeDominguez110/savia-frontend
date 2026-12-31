@@ -37,7 +37,7 @@ interface DebtForm {
     name: string; creditor_name: string; original_value: string; current_value: string
     interest_rate: string; payment_frequency: PaymentFrequency; start_date: string
     end_date: string; due_date: string; category: DebtCategory; monthly_payment: string
-    start_month: string
+    start_month: string; initial_balance: string
 }
 
 interface OwedForm {
@@ -50,7 +50,7 @@ interface CalcForm { principal: string; ea: string; months: string }
 
 const emptyDebt: DebtForm = {
     name: '', creditor_name: '', original_value: '', current_value: '', interest_rate: '',
-    payment_frequency: 'monthly', start_date: '', end_date: '', due_date: '', category: 'personal', monthly_payment: '', start_month: '',
+    payment_frequency: 'monthly', start_date: '', end_date: '', due_date: '', category: 'personal', monthly_payment: '', start_month: '', initial_balance: '',
 }
 
 const emptyOwed = (direction: 'lent' | 'borrowed' = 'lent'): OwedForm => ({
@@ -111,6 +111,7 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
                 start_date: d.start_date ?? '', end_date: d.end_date ?? '',
                 due_date: String(d.due_date), category: d.category, monthly_payment: String(d.monthly_payment),
                 start_month: d.start_month ?? '',
+                initial_balance: d.initial_balance != null ? String(d.initial_balance) : '',
             })
         } else if (drawer.type === 'owed' && drawer.mode === 'edit') {
             const o = drawer.item
@@ -176,6 +177,7 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
             monthly_payment: parseFloat(debtForm.monthly_payment) || 0,
             start_month: debtForm.start_month || null,
             linked_transaction_id: linkedTransactionId ?? undefined,
+            initial_balance: isCard && debtForm.initial_balance ? (parseFloat(debtForm.initial_balance) || undefined) : undefined,
         })
     }
 
@@ -281,6 +283,10 @@ const DebtDrawer = ({ drawer, onClose, onSaveDebt, onSaveOwed }: DebtDrawerProps
                                         <div className="col-span-2">
                                             <Label>Día de corte</Label>
                                             <Input type="number" min="1" max="31" placeholder="ej. 15" value={debtForm.due_date} onChange={df('due_date')} />
+                                        </div>
+                                        <div className="col-span-2">
+                                            <Label>Saldo inicial (antes de Savia)</Label>
+                                            <Input type="number" min="0" placeholder="Dejar vacío si no aplica" value={debtForm.initial_balance} onChange={df('initial_balance')} />
                                         </div>
                                     </>
                                 ) : (

@@ -22,6 +22,8 @@ interface UseBulkImportResult {
     isTcMismatch: boolean
     sourceType: ImportSourceType
     setSourceType: (s: ImportSourceType) => void
+    tcDebtId: string
+    setTcDebtId: (id: string) => void
     handleFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void
     handleSubmit: (mapping?: ConfirmedMapping) => Promise<void>
     reset: () => void
@@ -39,6 +41,7 @@ export const useBulkImport = (onSuccess: () => void): UseBulkImportResult => {
     const [columnDetection, setColumnDetection] = useState<ColumnDetectionResult | null>(null)
     const [needsMapping, setNeedsMapping] = useState(false)
     const [sourceType, setSourceType] = useState<ImportSourceType>('bancolombia')
+    const [tcDebtId, setTcDebtId] = useState('')
 
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const selected = e.target.files?.[0] ?? null
@@ -83,7 +86,7 @@ export const useBulkImport = (onSuccess: () => void): UseBulkImportResult => {
                         ? (columnDetection.mapping as ConfirmedMapping)
                         : undefined))
 
-            const response = await bulkImportTransactions(userId, file, resolvedMapping, paymentSource)
+            const response = await bulkImportTransactions(userId, file, resolvedMapping, paymentSource, tcDebtId || undefined)
             setResult(response.data)
             setNeedsMapping(false)
             onSuccess()
@@ -106,11 +109,12 @@ export const useBulkImport = (onSuccess: () => void): UseBulkImportResult => {
         setIsBlocked(false)
         setColumnDetection(null)
         setNeedsMapping(false)
+        setTcDebtId('')
     }
 
     const isTcMismatch = sourceType === 'bancolombia' && (columnDetection?.is_tc_format ?? false)
 
-    return { file, isLoading, isDetecting, result, error, isBlocked, columnDetection, needsMapping, isTcMismatch, sourceType, setSourceType, handleFileChange, handleSubmit, reset }
+    return { file, isLoading, isDetecting, result, error, isBlocked, columnDetection, needsMapping, isTcMismatch, sourceType, setSourceType, tcDebtId, setTcDebtId, handleFileChange, handleSubmit, reset }
 }
 
 function isCompleteMapping(m: { date_col: number | null; name_col: number | null; value_col: number | null }): boolean {

@@ -475,6 +475,26 @@ const TransactionDetailForm = ({ transaction, onClose, onSuccess }: FormProps) =
                             </button>
                         ))}
                     </div>
+                    {assignView === 'debt' && form.debt_id && (
+                        <div className="p-3 border border-secondary-100 dark:border-secondary-700 rounded-xl space-y-2">
+                            <p className="text-xs font-medium text-secondary-500 dark:text-secondary-400">Tipo de cargo TC</p>
+                            <div className="flex gap-2">
+                                {(['payment', 'charge'] as const).map(ct => (
+                                    <button key={ct} type="button"
+                                        onClick={() => setForm(f => ({ ...f, charge_type: ct }))}
+                                        className={`flex-1 py-2 text-xs font-medium rounded-lg border transition-colors ${
+                                            form.charge_type === ct
+                                                ? ct === 'charge'
+                                                    ? 'border-red-400 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400'
+                                                    : 'border-primary-400 bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300'
+                                                : 'border-secondary-100 dark:border-secondary-700 text-secondary-500 dark:text-secondary-400 hover:bg-secondary-50 dark:hover:bg-secondary-700'
+                                        }`}>
+                                        {ct === 'payment' ? 'Pago' : 'Cargo'}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    )}
                     <button type="button" onClick={() => setAssignView(null)}
                         className="w-full py-2.5 bg-primary-500 text-white font-medium rounded-xl hover:bg-primary-600 transition-colors text-sm">
                         Confirmar

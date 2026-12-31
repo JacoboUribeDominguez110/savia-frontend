@@ -14,6 +14,7 @@ import {
   markOwedItemPaid as apiMarkPaid,
   deleteOwedItem as apiDeleteOwed,
   batchArchiveResolvedOwed,
+  updateDebtBalanceAdjustment as apiUpdateBalanceAdjustment,
 } from '../api/debts.api'
 
 import type { RootState } from '../../../store'
@@ -68,6 +69,7 @@ export const useDebts = () => {
       due_date: debt.due_date || undefined,
       start_month: debt.start_month ?? null,
       linked_transaction_id: debt.linked_transaction_id ?? undefined,
+      initial_balance: debt.initial_balance ?? undefined,
     }
     const res = await apiCreateDebt(payload)
     if (res.success) {
@@ -92,6 +94,7 @@ export const useDebts = () => {
       end_date: debt.end_date || undefined,
       due_date: debt.due_date || undefined,
       start_month: debt.start_month ?? null,
+      initial_balance: debt.initial_balance ?? undefined,
     }
     const res = await apiUpdateDebt(id, payload)
     if (res.success) {
@@ -220,6 +223,16 @@ export const useDebts = () => {
     queryClient.invalidateQueries({ queryKey: DEBTS_KEY(userId) })
   }
 
+  const adjustDebtBalance = async (id: string, balance_adjustment: number) => {
+    const res = await apiUpdateBalanceAdjustment(id, balance_adjustment)
+    if (res.success) {
+      setDebtsCache(queryClient, userId, (old) => ({
+        ...old,
+        debts: old.debts.map((d) => (d.id === id ? res.data : d)),
+      }))
+    }
+  }
+
   const batchArchiveResolved = async () => {
     const res = await batchArchiveResolvedOwed()
     if (res.success) {
@@ -230,7 +243,7 @@ export const useDebts = () => {
     }
   }
 
-  const totalDebt = debts.reduce((sum, d) => sum + d.current_value, 0)
+  const totalDebt = debts.reduce((sum, d) => sum + (d.category === 'tarjeta' && d.calculated_balance != null ? d.calculated_balance : d.current_value), 0)
   const totalOwed = owedItems.filter((o) => o.status === 'pending' && o.direction !== 'borrowed').reduce((sum, o) => sum + o.amount, 0)
   const netBalance = totalOwed - totalDebt
   const monthlyPaymentTotal = debts.reduce((sum, d) => sum + d.monthly_payment, 0)
@@ -252,6 +265,7 @@ export const useDebts = () => {
     archiveOwedItem,
     unarchiveOwedItem,
     loadArchivedOwed,
+    adjustDebtBalance,
     batchArchiveResolved,
     archiveDebt,
     unarchiveDebt,

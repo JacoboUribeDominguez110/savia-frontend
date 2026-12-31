@@ -58,6 +58,7 @@ export const useTransactionDetail = (transaction: Transaction, { onSuccess }: Us
         debt_id: transaction.debt_id ?? '',
         goal_id: transaction.goal_id ?? '',
         notes: transaction.notes ?? '',
+        charge_type: transaction.charge_type ?? 'payment' as 'payment' | 'charge',
     })
     const [isLoading, setIsLoading] = useState(false)
     const [isDeleting, setIsDeleting] = useState(false)
@@ -89,6 +90,7 @@ export const useTransactionDetail = (transaction: Transaction, { onSuccess }: Us
                     budget_id: form.budget_id ? Number(form.budget_id) : null,
                     debt_id: form.debt_id || null,
                     goal_id: form.goal_id || null,
+                    ...(form.debt_id && { charge_type: form.charge_type }),
                 }),
                 notes: form.notes.trim() || null,
             })

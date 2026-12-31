@@ -23,8 +23,11 @@ const authSlice = createSlice({
             state.user = null
             state.token = null
         },
+        setBalanceAdjustment: (state, action: PayloadAction<number>) => {
+            if (state.user) state.user.balance_adjustment = action.payload
+        },
     },
 })
 
-export const { setCredentials, clearCredentials } = authSlice.actions
+export const { setCredentials, clearCredentials, setBalanceAdjustment } = authSlice.actions
 export default authSlice.reducer

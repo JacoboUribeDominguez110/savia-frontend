@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowRightLeft, Receipt, X, Pencil, Check, CheckCircle2, MapPin, ChevronDown, Tag } from 'lucide-react'
+import { ArrowRightLeft, Receipt, X, Pencil, Check, CheckCircle2, MapPin, ChevronDown, Tag, Search } from 'lucide-react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useQueryClient } from '@tanstack/react-query'
 
@@ -26,12 +26,17 @@ interface Props {
     filterId?: number | string
     filterOwedItems?: boolean
     filterInformalLoans?: boolean
+    filterCostoFinanciero?: boolean
+    filterSinCategoria?: boolean
+    filterDiscrecional?: boolean
+    filterDeudasCompromisos?: boolean
+    filterCategoryName?: string
     period: TransactionPeriod
     availableTargets: TransferTarget[]
     onClose: () => void
 }
 
-const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, filterOwedItems, filterInformalLoans, period, availableTargets, onClose }: Props) => {
+const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, filterOwedItems, filterInformalLoans, filterCostoFinanciero, filterSinCategoria, filterDiscrecional, filterDeudasCompromisos, filterCategoryName, period, availableTargets, onClose }: Props) => {
     const { formatCurrency } = useUserPreferences()
     const dispatch = useDispatch()
     const queryClient = useQueryClient()
@@ -73,6 +78,7 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, filterOw
         try { return sessionStorage.getItem(`${storageKey}_hide`) === '1' } catch { return false }
     })
     const [collapsedEvents, setCollapsedEvents] = useState<Set<string>>(new Set())
+    const [searchQuery, setSearchQuery] = useState('')
 
     useEffect(() => {
         try {
@@ -89,13 +95,24 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, filterOw
     })
 
     const filtered = transactions.filter(t => {
+        if (filterCostoFinanciero) return t.type === 'expense' && t.charge_type === 'charge' && t.debt_id !== null && !t.category_name && !t.goal_id
+        if (filterSinCategoria) return t.type === 'expense' && !t.category_name && !t.goal_id && !t.debt_id
+        if (filterDiscrecional) return t.type === 'expense' && t.goal_id !== null
+        if (filterDeudasCompromisos) return t.type === 'expense' && t.debt_id !== null && t.charge_type !== 'charge'
+        if (filterCategoryName) return t.type === 'expense' && t.category_name === filterCategoryName
         if (filterOwedItems) return t.owed_item_id !== null
         if (filterInformalLoans) return informalLoanMap.has(t.id)
         if (!filterField || filterId === undefined) return false
         const val = t[filterField]
-        return val !== null && String(val) === String(filterId)
+        if (val === null || String(val) !== String(filterId)) return false
+        if (filterField === 'debt_id' && t.charge_type === 'charge') return false
+        return true
     })
-    const visible = hideReviewed ? filtered.filter(t => !reviewedIds.has(t.id)) : filtered
+    const afterHide = hideReviewed ? filtered.filter(t => !reviewedIds.has(t.id)) : filtered
+    const q = searchQuery.trim().toLowerCase()
+    const visible = q
+        ? afterHide.filter(t => (t.display_name ?? t.name).toLowerCase().includes(q))
+        : afterHide
     const total = filtered.reduce((s, t) => s + (t.value - (t.total_reimbursed ?? 0)), 0)
     const reviewedCount = reviewedIds.size
 
@@ -184,6 +201,25 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, filterOw
 
                 <p className="text-xs text-secondary-500 dark:text-secondary-400 -mt-1">{subtitle}</p>
 
+                <div className="relative">
+                    <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary-400 pointer-events-none" />
+                    <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={e => setSearchQuery(e.target.value)}
+                        placeholder="Filtrar por nombre..."
+                        className="w-full pl-8 pr-3 py-1.5 text-sm border border-secondary-200 dark:border-secondary-600 rounded-lg bg-white dark:bg-secondary-700 text-secondary-800 dark:text-secondary-200 placeholder-secondary-400 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                    />
+                    {searchQuery && (
+                        <button
+                            onClick={() => setSearchQuery('')}
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-secondary-400 hover:text-secondary-600 dark:hover:text-secondary-300"
+                        >
+                            <X size={12} />
+                        </button>
+                    )}
+                </div>
+
                 {reviewedCount > 0 && (
                     <div className="flex items-center justify-between -mt-2">
                         <span className="text-xs text-secondary-400 dark:text-secondary-500 flex items-center gap-1">
@@ -229,10 +265,17 @@ const BudgetDrilldownModal = ({ title, subtitle, filterField, filterId, filterOw
                         </div>
                     ) : visible.length === 0 ? (
                         <div className="text-center py-10">
-                            <CheckCircle2 size={32} className="mx-auto text-primary-300 dark:text-primary-700 mb-2" />
-                            <p className="text-sm text-secondary-400 dark:text-secondary-500">
-                                Todas revisadas
-                            </p>
+                            {q ? (
+                                <>
+                                    <Search size={32} className="mx-auto text-secondary-300 dark:text-secondary-600 mb-2" />
+                                    <p className="text-sm text-secondary-400 dark:text-secondary-500">Sin resultados para "{searchQuery}"</p>
+                                </>
+                            ) : (
+                                <>
+                                    <CheckCircle2 size={32} className="mx-auto text-primary-300 dark:text-primary-700 mb-2" />
+                                    <p className="text-sm text-secondary-400 dark:text-secondary-500">Todas revisadas</p>
+                                </>
+                            )}
                         </div>
                     ) : (
                         renderItems.map((item) => {

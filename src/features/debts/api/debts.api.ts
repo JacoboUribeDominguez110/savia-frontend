@@ -43,10 +43,12 @@ export interface CreateDebtPayload {
   due_date?: number
   start_month?: string | null
   linked_transaction_id?: string | null
+  initial_balance?: number | null
 }
 
 export interface UpdateDebtPayload extends Partial<CreateDebtPayload> {
   is_archived?: boolean
+  initial_balance?: number | null
 }
 
 export interface PlatformUser {
@@ -115,3 +117,6 @@ export const unlinkTransactionFromOwedItem = (owedItemId: string, transactionId:
 
 export const fetchOwedItemTransactions = (owedItemId: string) =>
   webServices.GetData<ApiResponse<OwedItemTransactionsResponse>>({ endpoint: `/api/debts/owed/${owedItemId}/transactions` })
+
+export const updateDebtBalanceAdjustment = (id: string, balance_adjustment: number) =>
+  webServices.SetData<ApiResponse<Debt>>({ endpoint: `/api/debts/${id}/balance-adjustment`, method: 'PATCH', data: { balance_adjustment } })

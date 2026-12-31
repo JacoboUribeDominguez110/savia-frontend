@@ -28,3 +28,10 @@ export const updateSalary = (amount: number) =>
         data: { amount },
         method: 'PUT',
     })
+
+export const updateBalanceAdjustment = (adjustment: number) =>
+    webServices.SetData<ApiResponse<{ balance_adjustment: number }>>({
+        endpoint: '/api/users/balance-adjustment',
+        data: { adjustment },
+        method: 'PATCH',
+    })

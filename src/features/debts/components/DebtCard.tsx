@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronDown, ChevronUp, Pencil, Trash2, ArrowDownLeft, Archive } from 'lucide-react'
+import { ChevronDown, ChevronUp, Pencil, Trash2, ArrowDownLeft, ArrowUpRight, Archive } from 'lucide-react'
 import type { Debt } from '../types/debts.types'
 import { formatCOP, formatDate, CATEGORY_LABELS, CATEGORY_COLORS, FREQUENCY_LABELS } from '../helpers/debts.helpers'
 
@@ -8,17 +8,23 @@ interface DebtCardProps {
     onEdit: (debt: Debt) => void
     onDelete: (id: string) => void
     onArchive?: (id: string) => void
+    onBalanceAdjust?: (id: string, value: number) => void
 }
 
-const DebtCard = ({ debt, onEdit, onDelete, onArchive }: DebtCardProps) => {
+const DebtCard = ({ debt, onEdit, onDelete, onArchive, onBalanceAdjust }: DebtCardProps) => {
     const [expanded, setExpanded] = useState(false)
     const [confirmDelete, setConfirmDelete] = useState(false)
+    const [localAdjust, setLocalAdjust] = useState<string | null>(null)
     const isCard = debt.category === 'tarjeta'
     const paid = debt.original_value - debt.current_value
     const percentPaid = Math.max(0, Math.min(100, (paid / debt.original_value) * 100))
 
+    const payments = (debt.linked_transactions ?? []).filter(t => t.charge_type !== 'charge')
+    const charges = (debt.linked_transactions ?? []).filter(t => t.charge_type === 'charge')
+
     const cardDetails = [
-        ['Saldo actual', formatCOP(debt.current_value)],
+        ['Saldo TC', formatCOP(debt.calculated_balance ?? debt.current_value)],
+        ...(debt.calculated_balance != null ? [['Saldo manual', formatCOP(debt.current_value)]] : []),
         ['Tasa de interés', `${debt.interest_rate}% EA`],
         ...(debt.due_date ? [['Día de corte', `Día ${debt.due_date}`]] : []),
         ['Categoría', CATEGORY_LABELS[debt.category]],
@@ -54,7 +60,7 @@ const DebtCard = ({ debt, onEdit, onDelete, onArchive }: DebtCardProps) => {
                 </div>
 
                 <div className="text-right shrink-0">
-                    <p className="text-sm font-bold text-secondary-900 dark:text-white">{formatCOP(debt.current_value)}</p>
+                    <p className="text-sm font-bold text-secondary-900 dark:text-white">{formatCOP(isCard && debt.calculated_balance != null ? debt.calculated_balance : debt.current_value)}</p>
                     <p className="text-xs text-secondary-400 dark:text-secondary-500">
                         {isCard ? `abono est. ${formatCOP(debt.monthly_payment)}/mes` : `${formatCOP(debt.monthly_payment)}/mes`}
                     </p>
@@ -76,6 +82,24 @@ const DebtCard = ({ debt, onEdit, onDelete, onArchive }: DebtCardProps) => {
                         ))}
                     </div>
 
+                    {isCard && debt.initial_balance != null && onBalanceAdjust && (
+                        <div className="mt-4 flex items-center justify-between gap-2">
+                            <span className="text-xs text-secondary-500 dark:text-secondary-400">Ajuste de conciliación</span>
+                            <input
+                                type="number"
+                                step="1000"
+                                value={localAdjust ?? (debt.balance_adjustment ?? 0)}
+                                onChange={e => setLocalAdjust(e.target.value)}
+                                onBlur={() => {
+                                    const val = parseFloat(localAdjust ?? '') || 0
+                                    onBalanceAdjust(debt.id, val)
+                                    setLocalAdjust(null)
+                                }}
+                                className="w-28 px-2 py-1 text-xs text-right border border-secondary-200 dark:border-secondary-600 rounded-lg bg-transparent text-secondary-700 dark:text-secondary-300 focus:outline-none focus:ring-1 focus:ring-primary-400 focus:bg-white dark:focus:bg-secondary-700"
+                            />
+                        </div>
+                    )}
+
                     {!isCard && (
                         <div className="mt-4">
                             <div className="flex justify-between text-xs text-secondary-400 dark:text-secondary-500 mb-1.5">
@@ -91,11 +115,11 @@ const DebtCard = ({ debt, onEdit, onDelete, onArchive }: DebtCardProps) => {
                         </div>
                     )}
 
-                    {debt.linked_transactions && debt.linked_transactions.length > 0 && (
+                    {payments.length > 0 && (
                         <div className="mt-4">
                             <p className="text-xs font-medium text-secondary-500 dark:text-secondary-400 mb-2">Pagos vinculados</p>
                             <div className="space-y-1.5 max-h-40 overflow-y-auto">
-                                {debt.linked_transactions.map(t => (
+                                {payments.map(t => (
                                     <div key={t.id} className="flex items-center justify-between gap-2 text-xs py-1.5 px-2.5 bg-secondary-50 dark:bg-secondary-600 rounded-lg">
                                         <div className="flex items-center gap-1.5 min-w-0">
                                             <ArrowDownLeft size={11} className="text-primary-500 shrink-0" />
@@ -103,6 +127,26 @@ const DebtCard = ({ debt, onEdit, onDelete, onArchive }: DebtCardProps) => {
                                         </div>
                                         <div className="text-right shrink-0">
                                             <span className="font-medium text-secondary-800 dark:text-secondary-200">{formatCOP(t.value)}</span>
+                                            <span className="text-secondary-400 dark:text-secondary-500 ml-1.5">{new Date(t.date + 'T00:00:00').toLocaleDateString('es-CO', { day: '2-digit', month: 'short' })}</span>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {charges.length > 0 && (
+                        <div className="mt-4">
+                            <p className="text-xs font-medium text-red-400 dark:text-red-400 mb-2">Cargos TC</p>
+                            <div className="space-y-1.5 max-h-40 overflow-y-auto">
+                                {charges.map(t => (
+                                    <div key={t.id} className="flex items-center justify-between gap-2 text-xs py-1.5 px-2.5 bg-red-50 dark:bg-red-900/10 rounded-lg">
+                                        <div className="flex items-center gap-1.5 min-w-0">
+                                            <ArrowUpRight size={11} className="text-red-400 shrink-0" />
+                                            <span className="text-secondary-600 dark:text-secondary-300 truncate">{t.name}</span>
+                                        </div>
+                                        <div className="text-right shrink-0">
+                                            <span className="font-medium text-red-600 dark:text-red-400">{formatCOP(t.value)}</span>
                                             <span className="text-secondary-400 dark:text-secondary-500 ml-1.5">{new Date(t.date + 'T00:00:00').toLocaleDateString('es-CO', { day: '2-digit', month: 'short' })}</span>
                                         </div>
                                     </div>

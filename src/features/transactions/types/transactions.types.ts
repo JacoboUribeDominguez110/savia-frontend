@@ -72,4 +72,5 @@ export interface Transaction {
     event_id: string | null
     event_name: string | null
     linked_cobro_name: string | null
+    charge_type: 'payment' | 'charge'
 }

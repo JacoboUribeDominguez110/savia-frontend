@@ -1,6 +1,8 @@
-import { useState, useCallback } from 'react'
-import { CalendarClock, ArrowRight, TrendingUp, TrendingDown, Check, Loader2, AlertCircle, Eye, EyeOff, ChevronDown, ChevronUp, Plus, X, CreditCard, Target } from 'lucide-react'
-import { useSelector } from 'react-redux'
+import { useState, useCallback, useRef, useEffect } from 'react'
+import { CalendarClock, ArrowRight, TrendingUp, TrendingDown, Check, Loader2, AlertCircle, Eye, EyeOff, ChevronDown, ChevronUp, Plus, X, CreditCard, Target, SlidersHorizontal, Wallet } from 'lucide-react'
+import { createPortal } from 'react-dom'
+import { useSelector, useDispatch } from 'react-redux'
+import { useQuery } from '@tanstack/react-query'
 import { useExpenses } from '../hooks/useExpenses'
 import { useBudgetPlans } from '../hooks/useBudgetPlans'
 import { useDebtPlannerOverrides } from '../hooks/useDebtPlannerOverrides'
@@ -10,6 +12,9 @@ import { useDebts } from '../../debts/hooks/useDebts'
 import { useGoals } from '../../goals/hooks/useGoals'
 import IncomeDistributor from './IncomeDistributor'
 import { IdeasPlannerSection } from './GoalsBudgetTable'
+import { getBalanceAccumulated } from '../../dashboard/api/dashboard.api'
+import { updateBalanceAdjustment } from '../../profile/api/profile.api'
+import { setBalanceAdjustment } from '../../auth/store/auth.slice'
 import type { RootState } from '../../../store'
 
 const nextMonthYear = (): string => {
@@ -51,6 +56,8 @@ const AmountInput = ({ value, onChange, onBlur }: AmountInputProps) => (
 
 const PlanningView = () => {
     const userId = useSelector((state: RootState) => state.shared.user_id)
+    const authUser = useSelector((state: RootState) => state.auth.user)
+    const dispatch = useDispatch()
     const { scheduledExpenses, variableExpenses, isLoading: expensesLoading } = useExpenses()
     const monthYear = nextMonthYear()
     const { planMap, isLoading: plansLoading, upsertPlan, applyPlan, isApplying, applyError } = useBudgetPlans(monthYear)
@@ -81,6 +88,33 @@ const PlanningView = () => {
     const [hypotheticalGoals, setHypotheticalGoals] = useState<{ id: string; name: string; amount: number }[]>([])
     const [distributionMode, setDistributionMode] = useState<'item' | 'category'>('item')
     const [totalIncome, setTotalIncome] = useState(0)
+    const [balancePopoverOpen, setBalancePopoverOpen] = useState(false)
+    const [localBalanceAdj, setLocalBalanceAdj] = useState('')
+    const [balanceSaving, setBalanceSaving] = useState(false)
+    const balanceTriggerRef = useRef<HTMLButtonElement>(null)
+    const balancePopoverRef = useRef<HTMLDivElement>(null)
+    const [balancePopoverPos, setBalancePopoverPos] = useState({ top: 0, left: 0 })
+
+    useEffect(() => {
+        if (!balancePopoverOpen) return
+        const handler = (e: MouseEvent) => {
+            if (
+                balanceTriggerRef.current && !balanceTriggerRef.current.contains(e.target as Node) &&
+                balancePopoverRef.current && !balancePopoverRef.current.contains(e.target as Node)
+            ) setBalancePopoverOpen(false)
+        }
+        document.addEventListener('mousedown', handler)
+        return () => document.removeEventListener('mousedown', handler)
+    }, [balancePopoverOpen])
+
+    const { data: balanceData } = useQuery({
+        queryKey: ['balance-accumulated'],
+        queryFn: async () => {
+            const res = await getBalanceAccumulated()
+            return res.data
+        },
+        staleTime: 5 * 60 * 1000,
+    })
     const [localSubitems, setLocalSubitems] = useState<Record<string, { name: string; amount: string; note?: string }[]>>(() => {
         try {
             const stored = localStorage.getItem(`savia_plan_subitems_${nextMonthYear()}`)
@@ -254,6 +288,33 @@ const PlanningView = () => {
         return planned !== b.currentAmount || planMap.has(key)
     })
 
+    const handleBalanceAdjSave = async () => {
+        const val = parseFloat(localBalanceAdj)
+        if (isNaN(val)) { setBalancePopoverOpen(false); return }
+        setBalanceSaving(true)
+        try {
+            await updateBalanceAdjustment(val)
+            dispatch(setBalanceAdjustment(val))
+            setBalancePopoverOpen(false)
+        } catch { /* restore silently */ } finally {
+            setBalanceSaving(false)
+        }
+    }
+
+    const openBalancePopover = () => {
+        if (balanceTriggerRef.current) {
+            const rect = balanceTriggerRef.current.getBoundingClientRect()
+            const popoverHeight = 170
+            const spaceBelow = window.innerHeight - rect.bottom
+            const top = spaceBelow >= popoverHeight + 8
+                ? rect.bottom + 6
+                : rect.top - popoverHeight - 6
+            setBalancePopoverPos({ top, left: rect.right })
+        }
+        setLocalBalanceAdj(String(authUser?.balance_adjustment ?? 0))
+        setBalancePopoverOpen(true)
+    }
+
     if (expensesLoading || plansLoading) {
         return (
             <div className="flex justify-center py-16">
@@ -276,8 +337,10 @@ const PlanningView = () => {
 
     const totalPlanned = budgets.reduce((s, b) => s + getPlannedAmount(getKey(b.type, b.id), b.currentAmount), 0) + totalDebtPlanned + totalGoalsPlanned
 
-    const balanceSurplus = totalIncome - totalPlanned
-    const balancePct = totalIncome > 0 ? Math.min((totalPlanned / totalIncome) * 100, 100) : 0
+    const accumulatedTotal = (balanceData?.balance ?? 0) + (authUser?.balance_adjustment ?? 0)
+    const effectiveBase = totalIncome + accumulatedTotal
+    const balanceSurplus = effectiveBase - totalPlanned
+    const balancePct = effectiveBase > 0 ? Math.min((totalPlanned / effectiveBase) * 100, 100) : 0
     const balanceBarColor = balancePct >= 100 ? 'bg-red-400' : balancePct > 80 ? 'bg-amber-400' : 'bg-primary-500 dark:bg-primary-400'
     const visibleBudgets = budgets.filter(b => !hiddenKeys.has(getKey(b.type, b.id)))
     const visibleDebts = debts.filter(d => !hiddenDebtKeys.has(d.id))
@@ -309,6 +372,7 @@ const PlanningView = () => {
     })()
 
     return (
+        <>
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
@@ -699,10 +763,11 @@ const PlanningView = () => {
                                 <h4 className="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-wide">
                                     Distribución del plan
                                 </h4>
-                                {totalIncome > 0 && (
+                                {effectiveBase > 0 && (
                                     <div className="flex items-center gap-3 text-xs">
                                         <span className="text-secondary-500 dark:text-secondary-400">
-                                            Ingreso <span className="font-semibold text-secondary-700 dark:text-secondary-300">{formatCurrency(totalIncome)}</span>
+                                            {accumulatedTotal !== 0 ? 'Disponible' : 'Ingreso'}{' '}
+                                            <span className="font-semibold text-secondary-700 dark:text-secondary-300">{formatCurrency(effectiveBase)}</span>
                                         </span>
                                         <span className="text-secondary-300 dark:text-secondary-600">→</span>
                                         <span className="text-secondary-500 dark:text-secondary-400">
@@ -715,7 +780,7 @@ const PlanningView = () => {
                                     </div>
                                 )}
                             </div>
-                            {totalIncome > 0 && (
+                            {effectiveBase > 0 && (
                                 <div className="w-full bg-secondary-200 dark:bg-secondary-600 rounded-full h-1.5 overflow-hidden">
                                     <div className={`h-full rounded-full transition-all duration-300 ${balanceBarColor}`} style={{ width: `${balancePct}%` }} />
                                 </div>
@@ -790,7 +855,7 @@ const PlanningView = () => {
                                     const s = polar(startDeg), e = polar(endDeg)
                                     const large = sweep > 180 ? 1 : 0
                                     const path = `M ${CX} ${CY} L ${s.x} ${s.y} A ${R} ${R} 0 ${large} 1 ${e.x} ${e.y} Z`
-                                    const result = { path, color: PIE_COLORS[i % PIE_COLORS.length], item, pctIncome: totalIncome > 0 ? (item.amount / totalIncome * 100) : (item.amount / total * 100) }
+                                    const result = { path, color: PIE_COLORS[i % PIE_COLORS.length], item, pctIncome: effectiveBase > 0 ? (item.amount / effectiveBase * 100) : (item.amount / total * 100) }
                                     startDeg = endDeg
                                     return result
                                 })
@@ -842,6 +907,43 @@ const PlanningView = () => {
                 )
             })()}
 
+            {balanceData !== undefined && (() => {
+                const adj = authUser?.balance_adjustment ?? 0
+                const total = (balanceData.balance ?? 0) + adj
+                return (
+                    <div className="bg-white dark:bg-secondary-800 rounded-2xl border border-secondary-100 dark:border-secondary-700 overflow-hidden">
+                        <div className="px-4 py-3 flex items-center justify-between gap-4">
+                            <div className="flex items-center gap-3">
+                                <div className="p-2 rounded-xl bg-secondary-50 dark:bg-secondary-700">
+                                    <Wallet size={16} className="text-secondary-500 dark:text-secondary-400" />
+                                </div>
+                                <div>
+                                    <p className="text-sm font-semibold text-secondary-900 dark:text-white">Saldo acumulado</p>
+                                    <p className="text-xs text-secondary-400 dark:text-secondary-500">
+                                        Calculado: {formatCurrency(balanceData.balance)}
+                                        {adj !== 0 && <span className="ml-1">| Ajuste: {formatCurrency(adj)}</span>}
+                                    </p>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <span className={`text-base font-bold ${total >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-500 dark:text-red-400'}`}>
+                                    {formatCurrency(total)}
+                                </span>
+                                <button
+                                    ref={balanceTriggerRef}
+                                    type="button"
+                                    title="Ajuste manual"
+                                    onClick={openBalancePopover}
+                                    className="p-1.5 rounded-lg text-secondary-400 dark:text-secondary-500 hover:text-secondary-600 dark:hover:text-secondary-300 hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors"
+                                >
+                                    <SlidersHorizontal size={14} />
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )
+            })()}
+
             <IdeasPlannerSection />
 
             {budgets.length === 0 && (
@@ -851,6 +953,52 @@ const PlanningView = () => {
                 </div>
             )}
         </div>
+
+        {balancePopoverOpen && createPortal(
+            <div
+                ref={balancePopoverRef}
+                style={{ position: 'fixed', top: balancePopoverPos.top, left: balancePopoverPos.left, transform: 'translateX(-100%)', zIndex: 9999 }}
+                className="w-72 bg-white dark:bg-secondary-800 rounded-2xl shadow-xl border border-secondary-200 dark:border-secondary-700 p-4 space-y-3"
+            >
+                <div>
+                    <p className="text-sm font-semibold text-secondary-900 dark:text-white">Ajuste manual</p>
+                    <p className="text-xs text-secondary-400 dark:text-secondary-500 mt-0.5">Corrige diferencias no registradas entre el saldo calculado y tu saldo real</p>
+                </div>
+                <div className="flex items-center gap-2 bg-secondary-50 dark:bg-secondary-700 rounded-xl px-3 py-2">
+                    <span className="text-sm text-secondary-400 dark:text-secondary-500">$</span>
+                    <input
+                        type="number"
+                        autoFocus
+                        value={localBalanceAdj}
+                        onChange={e => setLocalBalanceAdj(e.target.value)}
+                        onKeyDown={e => { if (e.key === 'Enter') handleBalanceAdjSave(); if (e.key === 'Escape') setBalancePopoverOpen(false) }}
+                        className="flex-1 bg-transparent text-sm text-secondary-900 dark:text-white focus:outline-none"
+                        disabled={balanceSaving}
+                        placeholder="0"
+                    />
+                </div>
+                <div className="flex items-center gap-2 pt-1">
+                    <button
+                        type="button"
+                        onClick={() => setBalancePopoverOpen(false)}
+                        className="flex-1 py-1.5 text-sm text-secondary-500 dark:text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-200 rounded-xl border border-secondary-200 dark:border-secondary-600 transition-colors"
+                    >
+                        Cancelar
+                    </button>
+                    <button
+                        type="button"
+                        onClick={handleBalanceAdjSave}
+                        disabled={balanceSaving}
+                        className="flex-1 py-1.5 text-sm font-semibold bg-primary-500 hover:bg-primary-600 text-white rounded-xl transition-colors disabled:opacity-50 flex items-center justify-center gap-1"
+                    >
+                        {balanceSaving ? <Loader2 size={13} className="animate-spin" /> : null}
+                        Guardar
+                    </button>
+                </div>
+            </div>,
+            document.body
+        )}
+        </>
     )
 }
 

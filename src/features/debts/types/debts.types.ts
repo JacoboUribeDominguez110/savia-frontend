@@ -7,6 +7,7 @@ export interface DebtTransaction {
     name: string
     value: number
     date: string
+    charge_type: 'payment' | 'charge'
 }
 
 export interface Debt {
@@ -25,6 +26,9 @@ export interface Debt {
     start_month?: string | null
     category: DebtCategory
     is_archived?: boolean
+    initial_balance?: number | null
+    balance_adjustment?: number
+    calculated_balance?: number | null
     linked_transactions?: DebtTransaction[]
     linked_transaction_id?: string | null
     created_at?: string

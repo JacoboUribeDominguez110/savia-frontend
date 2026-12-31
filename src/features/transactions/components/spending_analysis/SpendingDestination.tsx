@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { ChevronDown, ChevronUp } from 'lucide-react'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, Cell, ResponsiveContainer } from 'recharts'
 import { useUserPreferences } from '../../../profile/context/UserPreferencesContext'
 import { useTheme } from '../../../settings/context/ThemeContext'
@@ -12,7 +14,7 @@ interface Props {
 const TYPE_COLOR = {
     budget: '#22c55e',
     debt:   '#f97316',
-    goal:   '#10b981',
+    goal:   '#8b5cf6',
 }
 
 const TYPE_LABEL = {
@@ -25,6 +27,7 @@ const SpendingDestination = ({ budgetGrid, debtGrid, goalGrid }: Props) => {
     const { formatCurrency } = useUserPreferences()
     const { theme } = useTheme()
     const tickColor = theme === 'dark' ? '#e2e8f0' : '#475569'
+    const [collapsed, setCollapsed] = useState(false)
 
     const data = [
         ...budgetGrid.map(b => ({ name: b.name, value: b.spent,              type: 'budget' as const })),
@@ -38,16 +41,24 @@ const SpendingDestination = ({ budgetGrid, debtGrid, goalGrid }: Props) => {
 
     return (
         <div className="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-200 dark:border-secondary-700 shadow-sm p-5">
-            <div className="flex items-center justify-between mb-4">
+            <button
+                onClick={() => setCollapsed(c => !c)}
+                className="flex items-center justify-between w-full mb-4 text-left"
+            >
                 <h3 className="text-sm font-semibold text-secondary-900 dark:text-white uppercase tracking-wide">Destino del gasto</h3>
-                <div className="flex items-center gap-3 text-xs text-secondary-400 dark:text-secondary-500">
-                    <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-primary-500 inline-block" />Presupuesto</span>
-                    <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-orange-400 inline-block" />Deuda</span>
-                    <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-400 inline-block" />Objetivo</span>
+                <div className="flex items-center gap-3">
+                    {!collapsed && (
+                        <div className="flex items-center gap-3 text-xs text-secondary-400 dark:text-secondary-500">
+                            <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-primary-500 inline-block" />Presupuesto</span>
+                            <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-orange-400 inline-block" />Deuda</span>
+                            <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-violet-500 inline-block" />Objetivo</span>
+                        </div>
+                    )}
+                    {collapsed ? <ChevronDown size={15} className="text-secondary-400" /> : <ChevronUp size={15} className="text-secondary-400" />}
                 </div>
-            </div>
+            </button>
 
-            <ResponsiveContainer width="100%" height={data.length * 36 + 20}>
+            {!collapsed && <ResponsiveContainer width="100%" height={data.length * 36 + 20}>
                 <BarChart
                     data={data}
                     layout="vertical"
@@ -85,7 +96,7 @@ const SpendingDestination = ({ budgetGrid, debtGrid, goalGrid }: Props) => {
                         ))}
                     </Bar>
                 </BarChart>
-            </ResponsiveContainer>
+            </ResponsiveContainer>}
         </div>
     )
 }

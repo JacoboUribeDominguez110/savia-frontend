@@ -24,6 +24,11 @@ type SelectedItem =
     | { kind: 'goal';   item: GoalGridItem }
     | { kind: 'owed' }
     | { kind: 'informal_loans' }
+    | { kind: 'costo_financiero' }
+    | { kind: 'sin_categoria' }
+    | { kind: 'objetivos_personales' }
+    | { kind: 'deudas_compromisos' }
+    | { kind: 'category'; name: string }
 
 const PERIOD_KEY = 'savia_analysis_period'
 
@@ -97,6 +102,31 @@ const SpendingAnalysis = () => {
             filterInformalLoans: true as const,
             filterOwedItems: false as const,
         }
+        if (selected.kind === 'costo_financiero') return {
+            title: 'Costo financiero',
+            subtitle: 'Cargos importados de extractos TC',
+            filterCostoFinanciero: true as const,
+        }
+        if (selected.kind === 'sin_categoria') return {
+            title: 'Sin categoría',
+            subtitle: 'Gastos sin presupuesto, deuda ni objetivo asignado',
+            filterSinCategoria: true as const,
+        }
+        if (selected.kind === 'objetivos_personales') return {
+            title: 'Objetivos personales',
+            subtitle: 'Aportes a objetivos de ahorro',
+            filterDiscrecional: true as const,
+        }
+        if (selected.kind === 'deudas_compromisos') return {
+            title: 'Deudas / Compromisos',
+            subtitle: 'Pagos realizados a deudas',
+            filterDeudasCompromisos: true as const,
+        }
+        if (selected.kind === 'category') return {
+            title: selected.name,
+            subtitle: 'Gastos por categoría',
+            filterCategoryName: selected.name,
+        }
         return {
             title: selected.item.name,
             subtitle: `Objetivo · ${selected.item.term}`,
@@ -147,7 +177,17 @@ const SpendingAnalysis = () => {
             <GlobalHealth data={globalHealth} />
             <SpendingDestination budgetGrid={budgetGrid} debtGrid={debtGrid} goalGrid={goalGrid} />
             <MonthlyComparison defaultPeriod={period} />
-            <CategoryBreakdown categories={categoryBreakdown} totalSpent={globalHealth.spending_total} />
+            <CategoryBreakdown
+                categories={categoryBreakdown}
+                totalSpent={globalHealth.spending_total}
+                onCategoryClick={name => {
+                    if (name === 'Costo financiero') setSelected({ kind: 'costo_financiero' })
+                    else if (name === 'Sin categoría') setSelected({ kind: 'sin_categoria' })
+                    else if (name === 'Objetivos personales') setSelected({ kind: 'objetivos_personales' })
+                    else if (name === 'Deudas / Compromisos') setSelected({ kind: 'deudas_compromisos' })
+                    else setSelected({ kind: 'category', name })
+                }}
+            />
             <BudgetGrid budgets={budgetGrid} onBudgetClick={item => setSelected({ kind: 'budget', item })} />
             <DebtGrid  debts={debtGrid}    onDebtClick={item  => setSelected({ kind: 'debt',   item })} owedPaymentsTotal={owedPaymentsTotal} onOwedPaymentsClick={() => setSelected({ kind: 'owed' })} informalLoansCount={informalLoansCount} onInformalLoansClick={() => setSelected({ kind: 'informal_loans' })} />
             <GoalGrid  goals={goalGrid}    onGoalClick={item  => setSelected({ kind: 'goal',   item })} />

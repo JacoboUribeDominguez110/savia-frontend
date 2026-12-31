@@ -1,8 +1,12 @@
 import { useState, useMemo } from 'react'
-import { ChevronDown, ChevronUp, ChevronLeft, ChevronRight, RotateCcw, HelpCircle } from 'lucide-react'
+import { ChevronDown, ChevronUp, ChevronLeft, ChevronRight, RotateCcw, HelpCircle, Link2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useSelector } from 'react-redux'
 
 import { useDebts } from '../hooks/useDebts'
+import { fetchUnlinkedTC } from '../../transactions/api/transactions.api'
+import RetroactiveTCLinkModal from '../../transactions/components/RetroactiveTCLinkModal'
+import type { RootState } from '../../../store'
 import { useTutorial } from '../../tutorials/useTutorial'
 import TutorialModal from '../../tutorials/TutorialModal'
 import type { Debt, OwedItem, DrawerMode } from '../types/debts.types'
@@ -27,13 +31,29 @@ const Debts = () => {
         addDebt, updateDebt, removeDebt,
         addOwedItem, updateOwedItem, removeOwedItem, markOwedPaid,
         archiveOwedItem, unarchiveOwedItem, loadArchivedOwed,
+        adjustDebtBalance,
         batchArchiveResolved,
         archiveDebt, unarchiveDebt, loadArchivedDebts,
         totalDebt, totalOwed, netBalance, monthlyPaymentTotal,
     } = useDebts()
 
+    const userId = useSelector((state: RootState) => state.shared.user_id)
     const [activeTab, setActiveTab] = useState<'debts' | 'owed'>('debts')
     const [drawer, setDrawer] = useState<DrawerMode>({ open: false })
+    const [unlinkedTCTransactions, setUnlinkedTCTransactions] = useState<{ id: string; name: string; value: number; date: string; display_name: string | null }[]>([])
+    const [showRetroactiveTCModal, setShowRetroactiveTCModal] = useState(false)
+    const [loadingUnlinkedTC, setLoadingUnlinkedTC] = useState(false)
+
+    const handleOpenRetroactiveTC = async () => {
+        setLoadingUnlinkedTC(true)
+        try {
+            const res = await fetchUnlinkedTC(userId)
+            setUnlinkedTCTransactions(res.data ?? [])
+            setShowRetroactiveTCModal(true)
+        } finally {
+            setLoadingUnlinkedTC(false)
+        }
+    }
     const [detailItem, setDetailItem] = useState<OwedItem | null>(null)
     const [showArchivedOwed, setShowArchivedOwed] = useState(false)
     const [showArchivedDebts, setShowArchivedDebts] = useState(false)
@@ -98,6 +118,15 @@ const Debts = () => {
                     title="Cómo usar Deudas"
                 >
                     <HelpCircle size={18} />
+                </button>
+                <button
+                    onClick={handleOpenRetroactiveTC}
+                    disabled={loadingUnlinkedTC}
+                    className="ml-auto flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-secondary-600 dark:text-secondary-300 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 rounded-xl border border-secondary-200 dark:border-secondary-700 transition-colors disabled:opacity-50"
+                    title="Vincular transacciones TC sin asignar"
+                >
+                    <Link2 size={13} />
+                    Vincular TC
                 </button>
             </div>
 
@@ -171,6 +200,7 @@ const Debts = () => {
                         onArchiveOwed={handleArchiveOwed}
                         onBatchArchiveResolved={batchArchiveResolved}
                         onViewOwedDetail={setDetailItem}
+                        onBalanceAdjust={adjustDebtBalance}
                     />
 
                     {/* Archived debts section */}
@@ -275,6 +305,14 @@ const Debts = () => {
             )}
 
             </>)}
+
+            {showRetroactiveTCModal && (
+                <RetroactiveTCLinkModal
+                    transactions={unlinkedTCTransactions as never}
+                    onClose={() => setShowRetroactiveTCModal(false)}
+                    onSuccess={() => setShowRetroactiveTCModal(false)}
+                />
+            )}
         </div>
     )
 }
