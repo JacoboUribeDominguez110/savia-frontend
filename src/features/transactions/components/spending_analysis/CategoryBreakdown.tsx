@@ -2,7 +2,6 @@ import { resolveColor } from '../../utils/spending-analysis.utils'
 import { useUserPreferences } from '../../../profile/context/UserPreferencesContext'
 import type { CategoryBreakdownItem } from '../../types/spending-analysis.types'
 
-const VIRTUAL_CATEGORIES = new Set(['Costo financiero', 'Deudas / Compromisos', 'Objetivos personales', 'Sin categoría'])
 
 interface CategoryBreakdownProps {
     categories: CategoryBreakdownItem[]

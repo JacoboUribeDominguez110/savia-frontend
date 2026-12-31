@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react'
 import { useSelector } from 'react-redux'
 import { useQueryClient } from '@tanstack/react-query'
-import { CreditCard, Loader2, Check } from 'lucide-react'
+import { Loader2, Check } from 'lucide-react'
 import Modal from '../../../components/shared/modal/Modal'
 import { useDebts } from '../../debts/hooks/useDebts'
 import { useUserPreferences } from '../../profile/context/UserPreferencesContext'
